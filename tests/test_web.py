@@ -12,6 +12,7 @@ def client(tmp_path):
         tmp_path,
         allow_any_url=True,
         cookie_store=tmp_path / "store-cookies.txt",
+        history_store=tmp_path / "history.json",
     ).test_client()
 
 
@@ -53,10 +54,15 @@ def test_config_lists_sites(client):
 
 def test_probe_ok_and_error(client, monkeypatch):
     monkeypatch.setattr(
-        dl, "probe", lambda url, cookies=None: dl.MediaInfo("T", "U", 65, [1080, 720])
+        dl, "probe",
+        lambda url, cookies=None: dl.MediaInfo(
+            "T", "U", 65, [1080, 720], "https://x.test/thumb.jpg"
+        ),
     )
     r = post(client, "/api/probe", {"url": "https://x.test/v"})
-    assert r.status_code == 200 and r.get_json()["heights"] == [1080, 720]
+    data = r.get_json()
+    assert r.status_code == 200 and data["heights"] == [1080, 720]
+    assert data["thumbnail"] == "https://x.test/thumb.jpg"
 
     def boom(url, cookies=None):
         raise dl.DownloadFailed("ERROR: nope")
@@ -94,7 +100,9 @@ def test_download_flow(client, tmp_path, monkeypatch):
     r = post(client, "/api/download", {"url": "https://x.test/v", "kind": "video", "height": 720, "abr": 128})
     assert r.status_code == 202
     j = wait_done(client, r.get_json()["id"])
-    assert j["status"] == "done" and j["files"] == [{"name": "clip.mp4", "size": 5}]
+    assert j["status"] == "done" and j["files"] == [
+        {"name": "clip.mp4", "size": 5, "mime": "video/mp4"}
+    ]
     f = client.get(f"/api/jobs/{j['id']}/files/0")
     assert f.data == b"hello" and "attachment" in f.headers["Content-Disposition"]
     assert client.get(f"/api/jobs/{j['id']}/files/9").status_code == 404
@@ -190,3 +198,78 @@ def test_existing_cookie_store_is_loaded(tmp_path):
     cli.write_text(COOKIES_TXT, encoding="utf-8")
     c = create_app(tmp_path, cookies=cli, cookie_store=tmp_path / "missing.txt").test_client()
     assert c.get("/api/config").get_json()["cookies"] is True
+
+
+def test_history_records_serves_persists_and_clears(tmp_path, monkeypatch):
+    outdir = tmp_path / "out"
+    history_store = tmp_path / "history.json"
+
+    def fake(url, outdir, *, kind, height, abr, on_progress, cookies=None):
+        outdir.mkdir(parents=True, exist_ok=True)
+        f = outdir / "clip.mp4"
+        f.write_bytes(b"hello")
+        return f
+
+    monkeypatch.setattr(dl, "download_media", fake)
+    app = create_app(
+        outdir,
+        allow_any_url=True,
+        cookie_store=tmp_path / "cookies.txt",
+        history_store=history_store,
+    )
+    client = app.test_client()
+    r = post(client, "/api/download", {
+        "url": "https://www.youtube.com/watch?v=abc",
+        "kind": "video", "height": 720, "abr": 128, "title": "Test Clip",
+    })
+    assert r.status_code == 202
+    wait_done(client, r.get_json()["id"])
+
+    entries = client.get("/api/history").get_json()["history"]
+    assert len(entries) == 1
+    entry = entries[0]
+    assert entry["title"] == "Test Clip"
+    assert entry["site"] == "youtube" and entry["site_label"] == "YouTube"
+    assert entry["kind"] == "video" and entry["height"] == 720 and entry["abr"] == 128
+    assert entry["files"] == [{"name": "clip.mp4", "size": 5, "mime": "video/mp4"}]
+    assert history_store.stat().st_mode & 0o777 == 0o600
+
+    f = client.get(f"/api/history/{entry['id']}/files/0")
+    assert f.data == b"hello" and "attachment" in f.headers["Content-Disposition"]
+    assert client.get(f"/api/history/{entry['id']}/files/9").status_code == 404
+
+    # Survives an app restart.
+    restarted = create_app(
+        outdir,
+        allow_any_url=True,
+        cookie_store=tmp_path / "cookies.txt",
+        history_store=history_store,
+    ).test_client()
+    assert len(restarted.get("/api/history").get_json()["history"]) == 1
+
+    r = restarted.delete(
+        f"/api/history/{entry['id']}", headers={"Content-Type": "application/json"}
+    )
+    assert r.status_code == 200 and restarted.get("/api/history").get_json()["history"] == []
+
+
+def test_history_file_rejects_path_escape(tmp_path):
+    import json
+
+    outdir = tmp_path / "out"
+    outdir.mkdir()
+    (tmp_path / "secret.txt").write_text("nope", encoding="utf-8")
+    history = tmp_path / "history.json"
+    history.write_text(json.dumps([{
+        "id": "x",
+        "title": "x",
+        "kind": "image",
+        "files": [{"name": "secret.txt", "size": 4, "mime": "text/plain", "path": "../secret.txt"}],
+    }]), encoding="utf-8")
+    c = create_app(outdir, history_store=history).test_client()
+    assert c.get("/api/history/x/files/0").status_code == 404
+
+
+def test_history_and_cookie_delete_require_json(client):
+    assert client.delete("/api/history").status_code == 415
+    assert client.delete("/api/history/nope").status_code == 415

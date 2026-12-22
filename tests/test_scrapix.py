@@ -33,6 +33,7 @@ def test_video_format_best_and_no_ffmpeg():
 def test_media_info_heights():
     info = {
         "title": "t",
+        "thumbnail": "https://x.test/thumb.jpg",
         "formats": [
             {"height": 360, "vcodec": "avc1"},
             {"height": 1080, "vcodec": "avc1"},
@@ -41,7 +42,9 @@ def test_media_info_heights():
             {"height": 720, "vcodec": "none"},   # not real video
         ],
     }
-    assert _to_media_info(info).heights == [1080, 360]
+    media = _to_media_info(info)
+    assert media.heights == [1080, 360]
+    assert media.thumbnail == "https://x.test/thumb.jpg"
 
 
 def test_playlist_rejected():

@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import argparse
+import json
+import mimetypes
 import os
 import threading
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -20,6 +23,12 @@ MAX_JOBS = 50
 DEFAULT_OUTPUT = Path.home() / "Downloads" / "Scrapix"
 DEFAULT_COOKIE_STORE = Path.home() / ".config" / "scrapix" / "cookies.txt"
 MAX_COOKIE_BYTES = 512 * 1024
+DEFAULT_HISTORY_STORE = Path.home() / ".config" / "scrapix" / "history.json"
+MAX_HISTORY = 100
+
+
+def _mime_for(path: Path) -> str:
+    return mimetypes.guess_type(path.name)[0] or "application/octet-stream"
 
 
 @dataclass
@@ -39,7 +48,11 @@ class Job:
             "total": self.total,
             "message": self.message,
             "files": [
-                {"name": p.name, "size": p.stat().st_size if p.exists() else 0}
+                {
+                    "name": p.name,
+                    "size": p.stat().st_size if p.exists() else 0,
+                    "mime": _mime_for(p),
+                }
                 for p in self.files
             ],
         }
@@ -114,12 +127,15 @@ def create_app(
     allowed_hosts: set[str] | None = None,
     cookies: str | Path | None = None,
     cookie_store: str | Path | None = None,
+    history_store: str | Path | None = None,
 ) -> Flask:
     app = Flask(__name__, static_folder=None)
     jobs: dict[str, Job] = {}
     lock = threading.Lock()
     pool = ThreadPoolExecutor(max_workers=2)
     cookie_store_path = Path(cookie_store).expanduser() if cookie_store else DEFAULT_COOKIE_STORE
+    history_path = Path(history_store).expanduser() if history_store else DEFAULT_HISTORY_STORE
+    history_lock = threading.Lock()
     cli_cookies = Path(cookies).expanduser() if cookies else None
     cookie_lock = threading.Lock()
     cookie_state = {
@@ -131,6 +147,83 @@ def create_app(
     def active_cookies() -> Path | None:
         with cookie_lock:
             return cookie_state["uploaded"] or cli_cookies
+
+    def read_history() -> list[dict]:
+        try:
+            data = json.loads(history_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        if not isinstance(data, list):
+            return []
+        return [e for e in data if isinstance(e, dict)]
+
+    def write_history(entries: list[dict]) -> None:
+        _write_private(history_path, json.dumps(entries, ensure_ascii=False, indent=2))
+
+    def public_history_entry(e: dict) -> dict:
+        files = []
+        for f in e.get("files") or []:
+            if isinstance(f, dict):
+                files.append({
+                    "name": str(f.get("name", "")),
+                    "size": int(f.get("size", 0) or 0),
+                    "mime": str(f.get("mime", "")),
+                })
+        return {
+            "id": str(e.get("id", "")),
+            "title": str(e.get("title", "")),
+            "url": str(e.get("url", "")),
+            "site": str(e.get("site", "")),
+            "site_label": str(e.get("site_label", "")),
+            "kind": str(e.get("kind", "")),
+            "height": e.get("height") if isinstance(e.get("height"), int) else None,
+            "abr": e.get("abr") if isinstance(e.get("abr"), int) else None,
+            "created_at": int(e.get("created_at", 0) or 0),
+            "files": files,
+        }
+
+    def record_history(
+        job: Job, url: str, kind: str, height: int | None, abr: int | None,
+        title: str, site_key: str, site_label: str,
+    ) -> None:
+        if not job.files:
+            return
+        base = outdir.resolve()
+        files = []
+        for path in job.files:
+            try:
+                rel = path.resolve().relative_to(base).as_posix()
+            except (ValueError, OSError):
+                continue
+            files.append({
+                "name": path.name,
+                "size": path.stat().st_size if path.exists() else 0,
+                "mime": _mime_for(path),
+                "path": rel,
+            })
+        if not files:
+            return
+        entry = {
+            "id": job.id,
+            "title": (title.strip() or files[0]["name"])[:200],
+            "url": url,
+            "site": site_key,
+            "site_label": site_label,
+            "kind": kind,
+            "height": height,
+            "abr": abr,
+            "created_at": int(time.time()),
+            "files": files,
+        }
+        try:
+            with history_lock:
+                entries = read_history()
+                entries.insert(0, entry)
+                del entries[MAX_HISTORY:]
+                write_history(entries)
+        except OSError:
+            # History is best-effort; never fail a finished download over it.
+            pass
 
     @app.before_request
     def guard():
@@ -230,11 +323,17 @@ def create_app(
             uploader=info.uploader,
             duration=info.duration,
             heights=info.heights,
+            thumbnail=info.thumbnail,
         )
 
-    def run_job(job: Job, url: str, kind: str, height: int | None, abr: int | None) -> None:
+    def run_job(
+        job: Job, url: str, kind: str, height: int | None, abr: int | None, title: str = ""
+    ) -> None:
         job.status = "running"
         cookie = active_cookies()
+        site = detect_site(url)
+        site_key = site.key if site else ""
+        site_label = site.label if site else "Situs"
 
         def on_progress(done: int, total: int | None) -> None:
             job.done, job.total = done, total
@@ -258,6 +357,7 @@ def create_app(
                     on_progress=on_progress, cookies=cookie,
                 )
                 job.files = [path] if path else []
+            record_history(job, url, kind, height, abr, title, site_key, site_label)
             job.status = "done"
         except dl.DownloadFailed as e:
             job.status, job.message = "error", _short(str(e))
@@ -273,6 +373,8 @@ def create_app(
             abort(400, "Jenis download tidak valid")
         height = _int_or_none(data.get("height"), 100, 4320)
         abr = _int_or_none(data.get("abr"), 32, 512)
+        raw_title = data.get("title")
+        title = raw_title.strip()[:200] if isinstance(raw_title, str) else ""
         job = Job(id=uuid.uuid4().hex[:12])
         with lock:
             jobs[job.id] = job
@@ -281,7 +383,7 @@ def create_app(
                 if old is None:
                     break
                 del jobs[old]
-        pool.submit(run_job, job, url, kind, height, abr)
+        pool.submit(run_job, job, url, kind, height, abr, title)
         return jsonify(id=job.id), 202
 
     def get_job(job_id: str) -> Job:
@@ -300,6 +402,58 @@ def create_app(
         if not 0 <= index < len(job.files) or not job.files[index].exists():
             abort(404, "File tidak ada")
         return send_file(job.files[index], as_attachment=True)
+
+    # ---- history (persisted in ~/.config/scrapix/history.json) ----
+    @app.get("/api/history")
+    def history_list():
+        with history_lock:
+            entries = read_history()
+        return jsonify(history=[public_history_entry(e) for e in entries])
+
+    @app.delete("/api/history")
+    def history_clear():
+        try:
+            with history_lock:
+                write_history([])
+        except OSError:
+            abort(500, "Gagal menghapus riwayat")
+        return jsonify(ok=True)
+
+    @app.delete("/api/history/<entry_id>")
+    def history_delete(entry_id: str):
+        with history_lock:
+            entries = read_history()
+            kept = [e for e in entries if str(e.get("id", "")) != entry_id]
+            if len(kept) == len(entries):
+                abort(404, "Riwayat tidak ditemukan")
+            try:
+                write_history(kept)
+            except OSError:
+                abort(500, "Gagal menghapus riwayat")
+        return jsonify(ok=True)
+
+    @app.get("/api/history/<entry_id>/files/<int:index>")
+    def history_file(entry_id: str, index: int):
+        with history_lock:
+            entries = read_history()
+        entry = next((e for e in entries if str(e.get("id", "")) == entry_id), None)
+        if entry is None:
+            abort(404, "Riwayat tidak ditemukan")
+        files = entry.get("files") or []
+        if not 0 <= index < len(files) or not isinstance(files[index], dict):
+            abort(404, "File tidak ada")
+        rel = files[index].get("path")
+        if not isinstance(rel, str) or not rel:
+            abort(404, "File tidak ada")
+        base = outdir.resolve()
+        try:
+            target = (base / rel).resolve()
+            target.relative_to(base)
+        except (ValueError, OSError):
+            abort(404, "File tidak ada")
+        if not target.is_file():
+            abort(404, "File tidak ada")
+        return send_file(target, as_attachment=True)
 
     return app
 

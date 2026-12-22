@@ -41,6 +41,7 @@ class MediaInfo:
     uploader: str | None
     duration: int | None
     heights: list[int]  # available video heights, high to low
+    thumbnail: str | None = None
 
 
 def ffmpeg_path() -> str | None:
@@ -71,6 +72,7 @@ def _to_media_info(info: dict) -> MediaInfo:
         uploader=info.get("uploader"),
         duration=info.get("duration"),
         heights=heights,
+        thumbnail=info.get("thumbnail"),
     )
 
 
