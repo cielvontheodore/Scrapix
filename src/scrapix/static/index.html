@@ -55,6 +55,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+body.menu-open { overflow: hidden; }
 
 svg { display: block; }
 
@@ -64,18 +65,19 @@ svg { display: block; }
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
 }
 
-/* ---------- sidebar ---------- */
+/* ---------- sidebar / drawer ---------- */
 .sidebar {
   position: sticky;
   top: 0;
   height: 100vh;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 20px 14px 14px;
+  gap: 20px;
+  padding: 18px 14px 14px;
   background: var(--sidebar);
   border-right: 1px solid var(--border);
 }
+.sidebar-head { display: flex; align-items: center; gap: 10px; }
 
 .brand {
   display: flex;
@@ -83,7 +85,6 @@ svg { display: block; }
   gap: 10px;
   padding: 2px 8px;
 }
-
 .brand-mark {
   width: 28px;
   height: 28px;
@@ -98,14 +99,32 @@ svg { display: block; }
 .brand-mark svg { width: 16px; height: 16px; }
 .brand-name { font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; }
 
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--fg);
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.icon-btn svg { width: 18px; height: 18px; }
+.menu-btn, .menu-close { display: none; }
+.menu-close { margin-left: auto; }
+
 .nav-label {
   padding: 0 10px;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
   font-size: 0.6875rem;
   font-weight: 500;
   color: var(--muted-2);
 }
-
+.nav-gap { margin-top: 18px; }
 .nav-item {
   display: flex;
   align-items: center;
@@ -117,48 +136,21 @@ svg { display: block; }
   font-size: 0.8125rem;
   font-weight: 500;
   text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
+.nav-item + .nav-item { margin-top: 3px; }
 .nav-item svg { width: 16px; height: 16px; flex: none; }
+.nav-item:hover { color: var(--fg); background: var(--surface-2); }
 .nav-item.active {
   color: var(--fg);
   background: var(--surface-2);
   border-color: var(--border);
 }
-
-.side-card {
-  margin-top: auto;
-  padding: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-.side-card h3 {
-  margin: 0 0 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-.side-card p {
-  margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: var(--muted);
-}
-.side-sites {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-.side-sites span {
-  padding: 2px 7px;
-  font-size: 0.6875rem;
-  color: var(--muted);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-}
+.nav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .side-foot {
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -167,17 +159,11 @@ svg { display: block; }
   color: var(--muted-2);
 }
 .status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--muted-2);
-}
-.dot.on {
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted-2); }
+.dot.on { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .dot.off { background: #f87171; }
+
+.backdrop { display: none; }
 
 /* ---------- main ---------- */
 .main-wrap { min-width: 0; }
@@ -195,7 +181,7 @@ svg { display: block; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
+  gap: 12px 14px;
   margin-bottom: 22px;
 }
 
@@ -253,6 +239,7 @@ svg { display: block; }
   border: 1px solid var(--border);
 }
 .btn.ghost:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+.btn.ghost.confirm { color: var(--danger); border-color: rgba(248, 113, 113, 0.35); background: var(--danger-bg); }
 
 input, select {
   width: 100%;
@@ -330,6 +317,7 @@ select {
   font-size: 0.75rem;
   font-weight: 600;
 }
+.step svg { width: 14px; height: 14px; }
 .card-head-main {
   flex: 1;
   min-width: 0;
@@ -338,7 +326,6 @@ select {
   justify-content: space-between;
   gap: 12px;
 }
-.step svg { width: 14px; height: 14px; }
 .card-head h2 {
   margin: 0;
   font-size: 0.9375rem;
@@ -370,131 +357,84 @@ select {
   border-color: var(--border);
 }
 
-.support-line {
-  display: block;
-  margin-top: 10px;
-  font-size: 0.75rem;
-  color: var(--muted-2);
+/* ---------- preview ---------- */
+.preview {
+  margin-top: 14px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
 }
-
-/* ---------- supported sites ---------- */
-.site-list {
+.preview-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 8px;
+  place-items: center;
+  overflow: hidden;
+  color: var(--muted-2);
+  background: linear-gradient(135deg, #151518, #1d1d22);
 }
-.site-row {
+.preview-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.preview-media.no-img img { display: none; }
+.thumb-fallback svg { width: 34px; height: 34px; opacity: 0.7; }
+.preview-body {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 11px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 9px;
+  padding: 12px 14px;
 }
-.site-name {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.site-kinds {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 4px;
-}
-.tag {
-  padding: 2px 7px;
-  font-size: 0.6875rem;
-  line-height: 1.5;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.tag.video { color: #93c5fd; border-color: rgba(147, 197, 253, 0.28); background: rgba(96, 165, 250, 0.08); }
-.tag.audio { color: #86efac; border-color: var(--accent-line); background: var(--accent-soft); }
-.tag.image { color: #fcd34d; border-color: rgba(252, 211, 77, 0.28); background: rgba(251, 191, 36, 0.08); }
-
-.site-note {
-  margin: 12px 0 0;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: var(--muted-2);
-}
-
-/* ---------- cookies ---------- */
-.cookie-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.cookie-actions .btn.ghost { padding: 9px 13px; }
-.cookie-note { margin-top: 10px; }
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* ---------- chips ---------- */
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 9px 13px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  color: var(--fg);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-.chip svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
-.chip:hover:not(.on) { background: var(--surface-3); border-color: var(--border-strong); }
-.chip.on {
-  color: #86efac;
-  background: var(--accent-soft);
-  border-color: var(--accent-line);
-}
-.chip.on svg { color: #86efac; }
-.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* ---------- quality ---------- */
-.info-box {
-  padding: 13px 14px;
-  margin-bottom: 14px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-}
-.info-title {
+.preview-copy { min-width: 0; }
+.preview-title {
   font-size: 0.9375rem;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
-.info-meta {
+.preview-meta {
   margin-top: 4px;
   font-size: 0.8125rem;
   color: var(--muted);
 }
 
+/* ---------- kinds ---------- */
+.kind-list { display: flex; flex-direction: column; gap: 8px; }
+.kind-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.kind-row.selected { border-color: var(--accent-line); background: var(--accent-soft); }
+.kind-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.kind-label svg { width: 17px; height: 17px; flex: none; color: var(--muted); }
+.kind-row.selected .kind-label svg { color: #86efac; }
+.kind-row .btn {
+  width: auto;
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 0.8125rem;
+}
+
+/* ---------- quality ---------- */
 .quality-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -576,6 +516,134 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
   line-height: 1.45;
 }
 
+/* ---------- supported sites ---------- */
+.site-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+}
+.site-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.site-name { font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
+.site-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.tag {
+  padding: 2px 7px;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.tag.video { color: #93c5fd; border-color: rgba(147, 197, 253, 0.28); background: rgba(96, 165, 250, 0.08); }
+.tag.audio { color: #86efac; border-color: var(--accent-line); background: var(--accent-soft); }
+.tag.image { color: #fcd34d; border-color: rgba(252, 211, 77, 0.28); background: rgba(251, 191, 36, 0.08); }
+.site-note {
+  margin: 12px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+/* ---------- history ---------- */
+.history-list { display: flex; flex-direction: column; gap: 10px; }
+.history-item {
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.history-head { display: flex; align-items: flex-start; gap: 10px; }
+.history-head .file-icon { margin-top: 1px; }
+.history-copy { min-width: 0; flex: 1; }
+.history-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.history-meta {
+  margin-top: 3px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.history-files { margin-top: 9px; display: flex; flex-direction: column; gap: 6px; }
+.history-files a.file { margin-top: 0; padding: 8px 10px; font-size: 0.75rem; }
+.history-files .file-icon { width: 24px; height: 24px; border-radius: 6px; }
+.history-files .file-icon svg { width: 13px; height: 13px; }
+.empty {
+  margin: 4px 0 0;
+  padding: 14px 0;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* ---------- cookies / guide ---------- */
+.cookie-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cookie-note { margin-top: 10px; }
+
+.guide {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.guide h3 {
+  margin: 0 0 9px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.guide ol {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+.guide li { margin-bottom: 4px; }
+.guide strong { color: var(--fg); font-weight: 500; }
+.guide code {
+  padding: 1px 5px;
+  font-size: 0.75rem;
+  color: var(--fg);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+.guide-note {
+  margin: 12px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--muted-2);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .foot {
   margin-top: 22px;
   font-size: 0.75rem;
@@ -585,7 +653,30 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
 
 @media (max-width: 1023px) {
   .app { display: block; }
-  .sidebar { display: none; }
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100vh;
+    width: min(282px, 86vw);
+    z-index: 60;
+    visibility: hidden;
+    transform: translateX(-105%);
+    transition: transform 0.2s ease, visibility 0.2s ease;
+    padding-top: calc(18px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  }
+  .sidebar.open { visibility: visible; transform: translateX(0); }
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(0, 0, 0, 0.55);
+  }
+  .menu-btn, .menu-close { display: grid; }
   .mobile-brand { display: flex; }
   .page-title { order: 3; flex-basis: 100%; }
 }
@@ -601,27 +692,40 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-      </span>
-      <span class="brand-name">Scrapix</span>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        </span>
+        <span class="brand-name">Scrapix</span>
+      </div>
+      <button id="menuClose" class="icon-btn menu-close" type="button" aria-label="Tutup menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
     </div>
 
     <nav aria-label="Navigasi utama">
       <div class="nav-label">Tools</div>
-      <a class="nav-item active" href="/" aria-current="page">
+      <a class="nav-item active" href="#/" data-nav="downloader" aria-current="page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         Downloader
       </a>
-    </nav>
+      <a class="nav-item" href="#/history" data-nav="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        Riwayat
+      </a>
 
-    <div class="side-card">
-      <h3>Situs dideteksi otomatis</h3>
-      <p>Tempel link, Scrapix yang kenali situsnya.</p>
-      <div class="side-sites" id="sideSites"></div>
-    </div>
+      <div class="nav-label nav-gap">Lainnya</div>
+      <a class="nav-item" href="#/sites" data-nav="sites">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+        Situs didukung
+      </a>
+      <a class="nav-item" href="#/cookies" data-nav="cookies">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9 4 4 0 0 0 4 4 4 4 0 0 0 4 4 4 4 0 0 0 1 1Z"/><circle cx="8.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="12" cy="15" r=".75" fill="currentColor"/><circle cx="15.5" cy="10.5" r=".75" fill="currentColor"/></svg>
+        Cookies &amp; panduan
+      </a>
+    </nav>
 
     <div class="side-foot">
       <span class="status">
@@ -632,9 +736,14 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
     </div>
   </aside>
 
+  <div class="backdrop" id="backdrop" hidden></div>
+
   <div class="main-wrap">
     <div class="page">
       <header class="page-head">
+        <button id="menuBtn" class="icon-btn menu-btn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
         <div class="mobile-brand">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
@@ -642,112 +751,161 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
           <span class="brand-name">Scrapix</span>
         </div>
         <div class="page-title">
-          <h1>Downloader</h1>
-          <p>Video, audio, dan gambar dari situs sosial populer.</p>
+          <h1 id="pageTitle">Downloader</h1>
+          <p id="pageSubtitle">Video, audio, dan gambar dari situs sosial populer.</p>
         </div>
         <button id="install" class="btn ghost" type="button" hidden>Install App</button>
       </header>
 
       <div id="error" class="err" role="alert" hidden></div>
 
-      <section class="card" id="linkCard">
-        <div class="card-head">
-          <span class="step">1</span>
-          <div>
-            <h2>Tempel link</h2>
-            <p class="hint">Situs akan dideteksi otomatis.</p>
-          </div>
-        </div>
-        <div class="input-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          <input id="url" type="url" inputmode="url" placeholder="Tempel link di sini" autocomplete="off" autocapitalize="off" spellcheck="false">
-        </div>
-        <button id="check" class="btn" type="button">Lanjut</button>
-        <span class="support-line" id="supportLine"></span>
-      </section>
-
-      <section class="card" id="kindCard" hidden>
-        <div class="card-head">
-          <span class="step">2</span>
-          <div class="card-head-main">
+      <div id="view-downloader">
+        <section class="card" id="linkCard">
+          <div class="card-head">
+            <span class="step">1</span>
             <div>
-              <h2>Download apa?</h2>
-              <p class="hint">Pilih jenis konten yang mau diambil.</p>
+              <h2>Tempel link</h2>
+              <p class="hint">Situs akan dideteksi otomatis.</p>
             </div>
-            <span class="pill" id="siteBadge">YouTube</span>
           </div>
-        </div>
-        <div id="kinds" class="chips"></div>
-      </section>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <input id="url" type="url" inputmode="url" placeholder="Tempel link di sini" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <button id="check" class="btn" type="button">Lanjut</button>
 
-      <section class="card" id="qualCard" hidden>
-        <div class="card-head">
-          <span class="step">3</span>
-          <div>
-            <h2>Kualitas</h2>
-            <p class="hint">Atur resolusi video dan bitrate audio.</p>
+          <div class="preview" id="preview" hidden>
+            <div class="preview-media no-img" id="previewMedia">
+              <img id="previewThumb" alt="" referrerpolicy="no-referrer">
+              <span class="thumb-fallback" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>
+              </span>
+            </div>
+            <div class="preview-body">
+              <div class="preview-copy">
+                <div class="preview-title" id="previewTitle"></div>
+                <div class="preview-meta" id="previewMeta"></div>
+              </div>
+              <span class="pill" id="previewSite"></span>
+            </div>
           </div>
-        </div>
-        <div id="info" class="info-box"></div>
-        <div class="quality-grid">
-          <div id="heightWrap" class="field">
-            <label for="height">Kualitas Video</label>
-            <select id="height"></select>
-          </div>
-          <div class="field">
-            <label for="abr">Kualitas Audio</label>
-            <select id="abr"></select>
-          </div>
-        </div>
-        <button id="go" class="btn" type="button">Download Sekarang</button>
-      </section>
+        </section>
 
-      <section class="card" id="progCard" hidden>
-        <div class="card-head">
-          <span class="step">↓</span>
-          <div>
-            <h2>Progres download</h2>
-            <p class="hint" id="progText">Memulai...</p>
+        <section class="card" id="kindCard" hidden>
+          <div class="card-head">
+            <span class="step">2</span>
+            <div class="card-head-main">
+              <div>
+                <h2>Download apa?</h2>
+                <p class="hint">Pilih jenis konten yang mau diambil.</p>
+              </div>
+              <span class="pill" id="siteBadge"></span>
+            </div>
           </div>
-        </div>
-        <progress id="bar" max="100"></progress>
-        <div id="files" class="file-list"></div>
-      </section>
+          <div id="kinds" class="kind-list"></div>
+        </section>
 
-      <section class="card" id="sitesCard">
-        <div class="card-head">
-          <span class="step">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
-          </span>
-          <div>
-            <h2>Situs didukung</h2>
-            <p class="hint">Jenis konten yang bisa diambil dari tiap situs.</p>
-          </div>
-        </div>
-        <div id="siteList" class="site-list"></div>
-        <p class="site-note">Konten privat atau terbatas kadang butuh login/cookies.</p>
-      </section>
-
-      <section class="card" id="cookiesCard">
-        <div class="card-head">
-          <span class="step">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9 4 4 0 0 0 4 4 4 4 0 0 0 4 4 4 4 0 0 0 1 1Z"/><circle cx="8.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="12" cy="15" r=".75" fill="currentColor"/><circle cx="15.5" cy="10.5" r=".75" fill="currentColor"/></svg>
-          </span>
-          <div class="card-head-main">
+        <section class="card" id="qualCard" hidden>
+          <div class="card-head">
+            <span class="step">3</span>
             <div>
-              <h2>Cookies</h2>
-              <p class="hint">Opsional. Buat konten yang butuh login seperti Instagram, X, atau Facebook.</p>
+              <h2>Kualitas</h2>
+              <p class="hint" id="qualHint">Atur resolusi video dan bitrate audio.</p>
             </div>
-            <span class="pill off" id="cookieBadge">Tanpa cookies</span>
           </div>
-        </div>
-        <input type="file" id="cookieFile" class="visually-hidden" accept=".txt,text/plain" tabindex="-1">
-        <div class="cookie-actions">
-          <button id="cookiePick" class="btn ghost" type="button">Pilih cookies.txt</button>
-          <button id="cookieClear" class="btn ghost" type="button" hidden>Hapus</button>
-        </div>
-        <p class="hint cookie-note">Format Netscape cookies.txt. Disimpan lokal di folder config Scrapix.</p>
-      </section>
+          <div class="quality-grid">
+            <div id="heightWrap" class="field">
+              <label for="height">Kualitas Video</label>
+              <select id="height"></select>
+            </div>
+            <div class="field">
+              <label for="abr" id="abrLabel">Kualitas Audio</label>
+              <select id="abr"></select>
+            </div>
+          </div>
+          <button id="go" class="btn" type="button">Download Sekarang</button>
+        </section>
+
+        <section class="card" id="progCard" hidden>
+          <div class="card-head">
+            <span class="step">↓</span>
+            <div>
+              <h2>Progres download</h2>
+              <p class="hint" id="progText">Memulai...</p>
+            </div>
+          </div>
+          <progress id="bar" max="100"></progress>
+          <div id="files" class="file-list"></div>
+        </section>
+      </div>
+
+      <div id="view-history" hidden>
+        <section class="card">
+          <div class="card-head">
+            <span class="step">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <div class="card-head-main">
+              <div>
+                <h2>Riwayat download</h2>
+                <p class="hint">Maksimal 100 download terakhir.</p>
+              </div>
+              <button id="historyClear" class="btn ghost" type="button" hidden>Hapus</button>
+            </div>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </section>
+      </div>
+
+      <div id="view-sites" hidden>
+        <section class="card" id="sitesCard">
+          <div class="card-head">
+            <span class="step">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+            </span>
+            <div>
+              <h2>Situs didukung</h2>
+              <p class="hint">Jenis konten yang bisa diambil dari tiap situs.</p>
+            </div>
+          </div>
+          <div id="siteList" class="site-list"></div>
+          <p class="site-note">Konten privat atau terbatas kadang butuh login/cookies.</p>
+        </section>
+      </div>
+
+      <div id="view-cookies" hidden>
+        <section class="card" id="cookiesCard">
+          <div class="card-head">
+            <span class="step">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9 4 4 0 0 0 4 4 4 4 0 0 0 4 4 4 4 0 0 0 1 1Z"/><circle cx="8.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="12" cy="15" r=".75" fill="currentColor"/><circle cx="15.5" cy="10.5" r=".75" fill="currentColor"/></svg>
+            </span>
+            <div class="card-head-main">
+              <div>
+                <h2>Cookies</h2>
+                <p class="hint">Opsional. Buat konten yang butuh login seperti Instagram, X, atau Facebook.</p>
+              </div>
+              <span class="pill off" id="cookieBadge">Tanpa cookies</span>
+            </div>
+          </div>
+          <input type="file" id="cookieFile" class="visually-hidden" accept=".txt,text/plain" tabindex="-1">
+          <div class="cookie-actions">
+            <button id="cookiePick" class="btn ghost" type="button">Pilih cookies.txt</button>
+            <button id="cookieClear" class="btn ghost" type="button" hidden>Hapus</button>
+          </div>
+          <p class="hint cookie-note">Disimpan lokal di folder config Scrapix dengan izin 0600.</p>
+
+          <div class="guide">
+            <h3>Cara mendapatkan cookies.txt</h3>
+            <ol>
+              <li>Pasang extension cookies.txt exporter di Chrome/Firefox, misalnya <strong>Get cookies.txt LOCALLY</strong>.</li>
+              <li>Login ke situs yang mau diunduh (Instagram, X, atau Facebook) di browser itu.</li>
+              <li>Export cookies situs tersebut sebagai file format <code>Netscape</code> bernama <code>cookies.txt</code>.</li>
+              <li>Di sini, tekan <strong>Pilih cookies.txt</strong> lalu pilih file tadi. Badge berubah jadi <strong>Cookies aktif</strong>.</li>
+            </ol>
+            <p class="guide-note">Isi cookies.txt sama dengan sesi login kamu — jangan dibagi atau di-commit. Di desktop, bisa juga lewat CLI: <code>scrapix -c ~/cookies.txt</code>.</p>
+          </div>
+        </section>
+      </div>
 
       <p class="foot">Download hanya konten yang boleh kamu download.</p>
     </div>
@@ -765,9 +923,18 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
     image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg>',
   };
   const FILE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>';
+  const VIEW_META = {
+    downloader: ["Downloader", "Video, audio, dan gambar dari situs sosial populer."],
+    history: ["Riwayat", "Download yang sudah selesai."],
+    sites: ["Situs didukung", "Jenis konten yang bisa diambil dari tiap situs."],
+    cookies: ["Cookies & panduan", "Atur cookies dan lihat cara mendapatkannya."],
+  };
 
-  const st = { cfg: null, site: null, kind: null, url: "" };
+  const st = { cfg: null, site: null, kind: null, url: "", info: null, kinds: [] };
   let busy = false;
+  let clearArmed = false;
+  let clearTimer = null;
+  const autoSaved = new Set();
 
   async function api(path, body, method) {
     const opts = body || method
@@ -817,13 +984,6 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
     return h ? h + ":" + p(m) + ":" + p(x) : m + ":" + p(x);
   }
 
-  function resetFrom(step) {
-    if (step <= 2) $("#kindCard").hidden = true;
-    if (step <= 3) $("#qualCard").hidden = true;
-    $("#progCard").hidden = true;
-    showError("");
-  }
-
   function detectSite(url) {
     let host;
     try {
@@ -834,13 +994,6 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
     return st.cfg.sites.find((s) =>
       s.hosts.some((h) => host === h || host.endsWith("." + h))
     ) || null;
-  }
-
-  function renderCookieStatus(active) {
-    const badge = $("#cookieBadge");
-    badge.textContent = active ? "Cookies aktif" : "Tanpa cookies";
-    badge.className = "pill" + (active ? "" : " off");
-    $("#cookieClear").hidden = !active;
   }
 
   function renderSupport(cfg) {
@@ -862,132 +1015,156 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
       row.append(name, kinds);
       return row;
     }));
+  }
 
-    const side = $("#sideSites");
-    side.replaceChildren(...cfg.sites.map((site) => {
-      const s = document.createElement("span");
-      s.textContent = site.label;
-      return s;
-    }));
-    $("#supportLine").textContent = cfg.sites.map((site) => site.label).join(" · ");
+  function renderCookieStatus(active) {
+    const badge = $("#cookieBadge");
+    badge.textContent = active ? "Cookies aktif" : "Tanpa cookies";
+    badge.className = "pill" + (active ? "" : " off");
+    $("#cookieClear").hidden = !active;
+  }
+
+  function resetAfterLink() {
+    $("#kindCard").hidden = true;
+    $("#qualCard").hidden = true;
+    $("#progCard").hidden = true;
+    $("#preview").hidden = true;
+    $("#previewThumb").removeAttribute("src");
+    $("#previewMedia").classList.add("no-img");
+    $("#kinds").replaceChildren();
+    st.info = null;
+    st.kind = null;
+    st.kinds = [];
+  }
+
+  function setPreviewImage(url) {
+    const wrap = $("#previewMedia"), img = $("#previewThumb");
+    wrap.classList.add("no-img");
+    img.onload = () => wrap.classList.remove("no-img");
+    img.onerror = () => {
+      wrap.classList.add("no-img");
+      img.removeAttribute("src");
+    };
+    if (url && /^https?:\/\//i.test(url)) img.src = url;
+    else img.removeAttribute("src");
+  }
+
+  function renderPreview(info, site) {
+    $("#preview").hidden = false;
+    $("#previewSite").textContent = site.label;
+    if (!info) {
+      $("#previewTitle").textContent = "Preview tidak tersedia";
+      $("#previewMeta").textContent = "Kalau link ini gambar/foto, lanjut pilih Gambar di bawah.";
+      setPreviewImage("");
+      return;
+    }
+    $("#previewTitle").textContent = info.title || "Untitled";
+    $("#previewMeta").textContent = (info.uploader || "-") + " · " + fmtDuration(info.duration);
+    setPreviewImage(info.thumbnail || "");
   }
 
   function renderKinds() {
     const el = $("#kinds");
-    el.replaceChildren(...st.site.kinds.map((k) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "chip" + (k === st.kind ? " on" : "");
-      b.innerHTML = KIND_ICON[k];
-      const label = document.createElement("span");
-      label.textContent = KIND[k];
-      b.append(label);
-      b.onclick = () => pickKind(k);
-      return b;
+    el.replaceChildren(...st.kinds.map((k) => {
+      const row = document.createElement("div");
+      row.className = "kind-row" + (k === st.kind ? " selected" : "");
+      const label = document.createElement("div");
+      label.className = "kind-label";
+      label.innerHTML = KIND_ICON[k];
+      const text = document.createElement("span");
+      text.textContent = KIND[k];
+      label.append(text);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn";
+      btn.textContent = "Download";
+      btn.onclick = () => chooseKind(k);
+      row.append(label, btn);
+      return row;
     }));
   }
 
-  async function pickKind(kind) {
-    if (busy) return;
-    st.kind = kind;
-    resetFrom(3);
+  function showKinds() {
+    $("#siteBadge").textContent = st.site.label;
     renderKinds();
-    if (kind === "image") return startDownload(null, null);
-
-    const url = st.url;
-    busy = true;
-    try {
-      const info = await api("/api/probe", { url });
-      if (st.url === url && st.kind === kind) renderQuality(info);
-    } catch (e) {
-      if (st.url === url) showError(e.message);
-    } finally {
-      busy = false;
-    }
+    $("#kindCard").hidden = false;
   }
 
-  function checkLink() {
+  function renderQuality() {
+    const info = st.info || { heights: [] };
+    const heights = Array.isArray(info.heights) ? info.heights : [];
+    const isVideo = st.kind === "video";
+    $("#heightWrap").hidden = !(isVideo && heights.length);
+    fillSelect($("#height"), [["0", "Terbaik"], ...heights.map((h) => [String(h), h + "p"])]);
+    const rates = isVideo ? st.cfg.video_audio_bitrates : st.cfg.audio_bitrates;
+    fillSelect($("#abr"), [...(isVideo ? [["0", "Terbaik"]] : []), ...rates.map((r) => [String(r), r + " kbps"])]);
+    $("#abrLabel").textContent = isVideo ? "Kualitas Audio" : "Bitrate MP3";
+    $("#qualHint").textContent = isVideo
+      ? "Atur resolusi video dan bitrate audio."
+      : "Pilih bitrate audio MP3.";
+  }
+
+  function chooseKind(kind) {
+    if (busy || !st.site) return;
+    showError("");
+    st.kind = kind;
+    $("#qualCard").hidden = true;
+    $("#progCard").hidden = true;
+    renderKinds();
+    if (kind === "image") {
+      startDownload(null, null);
+      return;
+    }
+    renderQuality();
+    $("#qualCard").hidden = false;
+    $("#qualCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  async function checkLink() {
+    if (busy) return;
     showError("");
     if (!st.cfg) return showError("Tidak bisa konek ke server Scrapix.");
     const url = $("#url").value.trim();
     if (!url) return showError("Tempel link dulu.");
     if (!/^https?:\/\//i.test(url)) return showError("Link harus diawali http:// atau https://");
     const site = detectSite(url);
-    if (!site) return showError("Situs belum didukung. Cek daftar situs di bawah.");
+    if (!site) return showError("Situs belum didukung. Cek menu Situs didukung.");
     st.url = url;
     st.site = site;
-    st.kind = null;
-    resetFrom(2);
-    $("#siteBadge").textContent = site.label;
-    renderKinds();
-    $("#kindCard").hidden = false;
-    $("#kindCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-
-  function renderQuality(info) {
-    const box = $("#info");
-    box.replaceChildren();
-    const t = document.createElement("div");
-    t.className = "info-title";
-    t.textContent = info.title;
-    const m = document.createElement("div");
-    m.className = "info-meta";
-    m.textContent = (info.uploader || "-") + " · " + fmtDuration(info.duration);
-    box.append(t, m);
-
-    const isVideo = st.kind === "video";
-    $("#heightWrap").hidden = !(isVideo && info.heights.length);
-    fillSelect($("#height"), [["0", "Terbaik"], ...info.heights.map((h) => [String(h), h + "p"])]);
-
-    const rates = isVideo ? st.cfg.video_audio_bitrates : st.cfg.audio_bitrates;
-    fillSelect($("#abr"), [...(isVideo ? [["0", "Terbaik"]] : []), ...rates.map((r) => [String(r), r + " kbps"])]);
-    $("#qualCard").hidden = false;
-    $("#qualCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-
-  async function startDownload(height, abr) {
-    if (busy) return;
-    showError("");
+    resetAfterLink();
+    const btn = $("#check");
+    btn.disabled = true;
+    btn.textContent = "Mengecek...";
     busy = true;
-    $("#go").disabled = true;
-    $("#check").disabled = true;
-    $("#progCard").hidden = false;
-    $("#files").replaceChildren();
-    $("#progText").textContent = "Memulai...";
-    $("#bar").removeAttribute("value");
-    $("#progCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
     try {
-      const { id } = await api("/api/download", { url: st.url, kind: st.kind, height, abr });
-      await poll(id);
+      const info = await api("/api/probe", { url });
+      if (st.url !== url) return;
+      st.info = info;
+      renderPreview(info, site);
+      st.kinds = [...site.kinds];
+      showKinds();
     } catch (e) {
-      showError(e.message);
-      $("#progCard").hidden = true;
+      if (st.url !== url) return;
+      if (site.kinds.includes("image")) {
+        st.info = null;
+        renderPreview(null, site);
+        st.kinds = ["image"];
+        showKinds();
+      } else {
+        showError(e.message);
+      }
     } finally {
       busy = false;
-      $("#go").disabled = false;
-      $("#check").disabled = false;
+      btn.disabled = false;
+      btn.textContent = "Lanjut";
     }
   }
 
-  async function poll(id) {
-    for (;;) {
-      let job;
-      try {
-        job = await api("/api/jobs/" + id);
-      } catch (e) {
-        throw new Error("Server Scrapix tidak merespons. Masih jalan?");
-      }
-      renderJob(id, job);
-      if (job.status === "done" || job.status === "error") return;
-      await new Promise((r) => setTimeout(r, 700));
-    }
-  }
-
-  function fileRow(id, index, file) {
+  function makeFileLink(href, file) {
     const a = document.createElement("a");
     a.className = "file";
-    a.href = "/api/jobs/" + id + "/files/" + index;
-    a.download = file.name;
+    a.href = href;
+    a.download = file.name || "";
 
     const icon = document.createElement("span");
     icon.className = "file-icon";
@@ -995,14 +1172,33 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
 
     const name = document.createElement("span");
     name.className = "file-name";
-    name.textContent = file.name;
+    name.textContent = file.name || "file";
 
     const size = document.createElement("span");
     size.className = "size";
-    size.textContent = fmtBytes(file.size);
+    size.textContent = fmtBytes(file.size || 0);
 
     a.append(icon, name, size);
     return a;
+  }
+
+  function autoSaveJob(id, files) {
+    const bridge = window.ScrapixAndroid;
+    if (!bridge || typeof bridge.saveFile !== "function") return false;
+    if (autoSaved.has(id)) return true;
+    autoSaved.add(id);
+    let saved = false;
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      try {
+        const url = new URL("/api/jobs/" + id + "/files/" + i, location.href).href;
+        const ok = bridge.saveFile(url, f.name || "file", f.mime || "");
+        if (ok) saved = true;
+      } catch {
+        // fall back to the file links
+      }
+    }
+    return saved;
   }
 
   function renderJob(id, job) {
@@ -1025,20 +1221,201 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
     if (job.status === "done") {
       bar.max = 1;
       bar.value = 1;
-      txt.textContent = job.files.length ? "Selesai! Tersimpan di folder Scrapix." : "Selesai.";
-      $("#files").replaceChildren(...job.files.map((f, i) => fileRow(id, i, f)));
+      const files = Array.isArray(job.files) ? job.files : [];
+      const auto = autoSaveJob(id, files);
+      if (!files.length) txt.textContent = "Selesai.";
+      else if (auto) txt.textContent = "Selesai! Otomatis disimpan ke Downloads/Scrapix.";
+      else txt.textContent = "Selesai! Klik file di bawah untuk menyimpan.";
+      $("#files").replaceChildren(
+        ...files.map((f, i) => makeFileLink("/api/jobs/" + id + "/files/" + i, f))
+      );
     }
   }
 
+  async function poll(id) {
+    for (;;) {
+      let job;
+      try {
+        job = await api("/api/jobs/" + id);
+      } catch (e) {
+        throw new Error("Server Scrapix tidak merespons. Masih jalan?");
+      }
+      renderJob(id, job);
+      if (job.status === "done" || job.status === "error") return;
+      await new Promise((r) => setTimeout(r, 700));
+    }
+  }
+
+  async function startDownload(height, abr) {
+    if (busy || !st.url || !st.kind) return;
+    showError("");
+    busy = true;
+    $("#go").disabled = true;
+    $("#check").disabled = true;
+    $("#progCard").hidden = false;
+    $("#files").replaceChildren();
+    $("#progText").textContent = "Memulai...";
+    $("#bar").removeAttribute("value");
+    $("#progCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    try {
+      const title = st.info && st.info.title ? st.info.title : "";
+      const { id } = await api("/api/download", { url: st.url, kind: st.kind, height, abr, title });
+      await poll(id);
+      if (!$("#view-history").hidden) loadHistory();
+    } catch (e) {
+      showError(e.message);
+      $("#progCard").hidden = true;
+    } finally {
+      busy = false;
+      $("#go").disabled = false;
+      $("#check").disabled = false;
+    }
+  }
+
+  function qualityLabel(entry) {
+    if (entry.kind === "image") return "Gambar";
+    const parts = [];
+    if (entry.kind === "video" && entry.height) parts.push(entry.height + "p");
+    if (entry.abr) parts.push(entry.abr + " kbps");
+    return parts.length ? parts.join(" · ") : "Terbaik";
+  }
+
+  function formatDate(ts) {
+    if (!ts) return "";
+    try {
+      return new Date(ts * 1000).toLocaleString("id-ID", {
+        day: "numeric", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit",
+      });
+    } catch {
+      return "";
+    }
+  }
+
+  function resetHistoryClearButton() {
+    clearArmed = false;
+    if (clearTimer) {
+      clearTimeout(clearTimer);
+      clearTimer = null;
+    }
+    const btn = $("#historyClear");
+    btn.textContent = "Hapus";
+    btn.classList.remove("confirm");
+  }
+
+  function renderHistory(entries) {
+    resetHistoryClearButton();
+    const list = $("#historyList");
+    $("#historyClear").hidden = entries.length === 0;
+    if (!entries.length) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "Belum ada riwayat download.";
+      list.replaceChildren(p);
+      return;
+    }
+    list.replaceChildren(...entries.map((entry) => {
+      const item = document.createElement("div");
+      item.className = "history-item";
+
+      const head = document.createElement("div");
+      head.className = "history-head";
+      const icon = document.createElement("span");
+      icon.className = "file-icon";
+      icon.innerHTML = KIND_ICON[entry.kind] || FILE_ICON;
+      icon.setAttribute("aria-hidden", "true");
+
+      const copy = document.createElement("div");
+      copy.className = "history-copy";
+      const title = document.createElement("div");
+      title.className = "history-title";
+      title.textContent = entry.title || "Download";
+      const meta = document.createElement("div");
+      meta.className = "history-meta";
+      meta.textContent = [
+        entry.site_label || entry.site || "",
+        qualityLabel(entry),
+        formatDate(entry.created_at),
+      ].filter(Boolean).join(" · ");
+      copy.append(title, meta);
+      head.append(icon, copy);
+      item.append(head);
+
+      const files = Array.isArray(entry.files) ? entry.files : [];
+      if (files.length) {
+        const wrap = document.createElement("div");
+        wrap.className = "history-files";
+        files.forEach((f, i) => {
+          wrap.append(makeFileLink(
+            "/api/history/" + encodeURIComponent(entry.id) + "/files/" + i,
+            f,
+          ));
+        });
+        item.append(wrap);
+      }
+      return item;
+    }));
+  }
+
+  async function loadHistory() {
+    try {
+      const data = await api("/api/history");
+      renderHistory(Array.isArray(data.history) ? data.history : []);
+    } catch (e) {
+      showError(e.message);
+    }
+  }
+
+  function viewName() {
+    const h = (location.hash || "#/").toLowerCase();
+    if (h.startsWith("#/history")) return "history";
+    if (h.startsWith("#/sites")) return "sites";
+    if (h.startsWith("#/cookies")) return "cookies";
+    return "downloader";
+  }
+
+  function openMenu() {
+    $("#sidebar").classList.add("open");
+    $("#backdrop").hidden = false;
+    $("#menuBtn").setAttribute("aria-expanded", "true");
+    document.body.classList.add("menu-open");
+  }
+
+  function closeMenu() {
+    $("#sidebar").classList.remove("open");
+    $("#backdrop").hidden = true;
+    $("#menuBtn").setAttribute("aria-expanded", "false");
+    document.body.classList.remove("menu-open");
+  }
+
+  function route() {
+    const view = viewName();
+    for (const name of ["downloader", "history", "sites", "cookies"]) {
+      $("#view-" + name).hidden = name !== view;
+    }
+    const meta = VIEW_META[view];
+    $("#pageTitle").textContent = meta[0];
+    $("#pageSubtitle").textContent = meta[1];
+    document.querySelectorAll(".nav-item").forEach((a) => {
+      const active = a.dataset.nav === view;
+      a.classList.toggle("active", active);
+      if (active) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    closeMenu();
+    showError("");
+    if (view === "history") loadHistory();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---- downloader events ---- */
   $("#check").onclick = checkLink;
   $("#url").addEventListener("keydown", (e) => { if (e.key === "Enter") checkLink(); });
   $("#url").addEventListener("input", () => {
-    if (!st.site) return;
+    if (!st.site && !st.url) return;
     st.site = null;
-    st.kind = null;
     st.url = "";
-    $("#kindCard").hidden = true;
-    $("#qualCard").hidden = true;
+    resetAfterLink();
     showError("");
   });
   $("#go").onclick = () => {
@@ -1047,6 +1424,25 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
     startDownload(h, a);
   };
 
+  /* ---- history events ---- */
+  $("#historyClear").onclick = async () => {
+    if (!clearArmed) {
+      clearArmed = true;
+      $("#historyClear").textContent = "Klik lagi untuk hapus";
+      $("#historyClear").classList.add("confirm");
+      clearTimer = setTimeout(resetHistoryClearButton, 3000);
+      return;
+    }
+    resetHistoryClearButton();
+    try {
+      await api("/api/history", null, "DELETE");
+      loadHistory();
+    } catch (e) {
+      showError(e.message);
+    }
+  };
+
+  /* ---- cookies events ---- */
   $("#cookiePick").onclick = () => $("#cookieFile").click();
   $("#cookieFile").addEventListener("change", async () => {
     const file = $("#cookieFile").files[0];
@@ -1072,6 +1468,19 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
     }
   };
 
+  /* ---- menu / routing ---- */
+  $("#menuBtn").onclick = () => {
+    if ($("#sidebar").classList.contains("open")) closeMenu();
+    else openMenu();
+  };
+  $("#menuClose").onclick = closeMenu;
+  $("#backdrop").onclick = closeMenu;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+  document.querySelectorAll(".nav-item").forEach((a) => {
+    a.addEventListener("click", () => closeMenu());
+  });
+  window.addEventListener("hashchange", route);
+
   let deferredInstall = null;
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
@@ -1087,6 +1496,8 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
   };
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+
+  route();
 
   api("/api/config")
     .then((cfg) => {

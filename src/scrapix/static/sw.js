@@ -1,5 +1,5 @@
 // Network first, cache as fallback. API calls are never cached.
-const CACHE = "scrapix-shell-v3";
+const CACHE = "scrapix-shell-v4";
 const SHELL = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/fonts/inter-latin-var.woff2"];
 
 self.addEventListener("install", (e) => {
