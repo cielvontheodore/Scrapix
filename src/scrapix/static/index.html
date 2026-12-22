@@ -473,22 +473,28 @@ progress::-webkit-progress-value {
 progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 
 .file-list { margin-top: 4px; }
-a.file {
+.file {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   margin-top: 8px;
   padding: 10px 12px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--fg);
+  font: inherit;
   font-size: 0.8125rem;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
-a.file:hover { background: var(--surface-3); border-color: var(--border-strong); }
-a.file:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.file:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+.file:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.file:disabled { cursor: default; }
+.file.saved { border-color: var(--accent-line); background: var(--accent-soft); }
 .file-icon {
   flex: none;
   display: grid;
@@ -506,7 +512,17 @@ a.file:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--muted); }
+.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--muted); }
+.file .save-state {
+  flex: none;
+  margin-left: 8px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: #86efac;
+  white-space: nowrap;
+}
+.file.pending .save-state { color: var(--muted); }
+.file.failed .save-state { color: var(--danger); }
 
 .err {
   margin-bottom: 14px;
@@ -587,7 +603,7 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
   color: var(--muted);
 }
 .history-files { margin-top: 9px; display: flex; flex-direction: column; gap: 6px; }
-.history-files a.file { margin-top: 0; padding: 8px 10px; font-size: 0.75rem; }
+.history-files .file { margin-top: 0; padding: 8px 10px; font-size: 0.75rem; }
 .history-files .file-icon { width: 24px; height: 24px; border-radius: 6px; }
 .history-files .file-icon svg { width: 13px; height: 13px; }
 .empty {
@@ -941,7 +957,16 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
   let busy = false;
   let clearArmed = false;
   let clearTimer = null;
-  const autoSaved = new Set();
+  const pendingSaves = new Map();
+  let saveSeq = 0;
+
+  window.__scrapixSaveResult = (id, ok, message) => {
+    const pending = pendingSaves.get(id);
+    if (!pending) return;
+    pendingSaves.delete(id);
+    if (ok) pending.resolve(message || "Tersimpan");
+    else pending.reject(new Error(message || "Gagal menyimpan"));
+  };
 
   async function api(path, body, method) {
     const opts = body || method
@@ -1169,12 +1194,32 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
     }
   }
 
-  function makeFileLink(href, file) {
-    const a = document.createElement("a");
-    a.className = "file";
-    a.href = href;
-    a.download = file.name || "";
+  function hasAndroidBridge() {
+    return !!(window.ScrapixAndroid && typeof window.ScrapixAndroid.saveFile === "function");
+  }
 
+  function saveViaAndroid(url, name, mime) {
+    return new Promise((resolve, reject) => {
+      if (!hasAndroidBridge()) {
+        reject(new Error("Bridge Android tidak tersedia"));
+        return;
+      }
+      const id = "save-" + (++saveSeq) + "-" + Date.now();
+      pendingSaves.set(id, { resolve, reject });
+      try {
+        const queued = window.ScrapixAndroid.saveFile(url, name || "file", mime || "", id);
+        if (!queued) {
+          pendingSaves.delete(id);
+          reject(new Error("Gagal memulai penyimpanan"));
+        }
+      } catch (e) {
+        pendingSaves.delete(id);
+        reject(e);
+      }
+    });
+  }
+
+  function fileParts(file) {
     const icon = document.createElement("span");
     icon.className = "file-icon";
     icon.innerHTML = FILE_ICON;
@@ -1186,28 +1231,58 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
     const size = document.createElement("span");
     size.className = "size";
     size.textContent = fmtBytes(file.size || 0);
-
-    a.append(icon, name, size);
-    return a;
+    return { icon, name, size };
   }
 
-  function autoSaveJob(id, files) {
-    const bridge = window.ScrapixAndroid;
-    if (!bridge || typeof bridge.saveFile !== "function") return false;
-    if (autoSaved.has(id)) return true;
-    autoSaved.add(id);
-    let saved = false;
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i];
-      try {
-        const url = new URL("/api/jobs/" + id + "/files/" + i, location.href).href;
-        const ok = bridge.saveFile(url, f.name || "file", f.mime || "");
-        if (ok) saved = true;
-      } catch {
-        // fall back to the file links
-      }
+  function saveLabel(file) {
+    const mime = file && file.mime ? file.mime : "";
+    return (mime.startsWith("image/") || mime.startsWith("video/"))
+      ? "Simpan ke Galeri"
+      : "Simpan";
+  }
+
+  function makeFileRow(href, file) {
+    if (!hasAndroidBridge()) {
+      const a = document.createElement("a");
+      a.className = "file";
+      a.href = href;
+      a.download = file.name || "";
+      const { icon, name, size } = fileParts(file);
+      a.append(icon, name, size);
+      return a;
     }
-    return saved;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "file file-action";
+    const { icon, name, size } = fileParts(file);
+    const state = document.createElement("span");
+    state.className = "save-state";
+    state.textContent = saveLabel(file);
+    btn.append(icon, name, size, state);
+
+    const absoluteUrl = new URL(href, location.href).href;
+    btn.onclick = async () => {
+      if (btn.disabled) return;
+      showError("");
+      btn.disabled = true;
+      btn.classList.remove("saved", "failed");
+      btn.classList.add("pending");
+      state.textContent = "Menyimpan...";
+      try {
+        await saveViaAndroid(absoluteUrl, file.name || "file", file.mime || "");
+        btn.classList.remove("pending", "failed");
+        btn.classList.add("saved");
+        state.textContent = "Tersimpan ✓";
+      } catch (e) {
+        btn.disabled = false;
+        btn.classList.remove("pending");
+        btn.classList.add("failed");
+        state.textContent = "Gagal · tekan lagi";
+        showError(e.message || "Gagal menyimpan file.");
+      }
+    };
+    return btn;
   }
 
   function renderJob(id, job) {
@@ -1231,12 +1306,11 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
       bar.max = 1;
       bar.value = 1;
       const files = Array.isArray(job.files) ? job.files : [];
-      const auto = autoSaveJob(id, files);
       if (!files.length) txt.textContent = "Selesai.";
-      else if (auto) txt.textContent = "Selesai! Otomatis disimpan ke Downloads/Scrapix.";
-      else txt.textContent = "Selesai! Klik file di bawah untuk menyimpan.";
+      else if (hasAndroidBridge()) txt.textContent = "Selesai! Tekan file di bawah untuk menyimpan ke Galeri.";
+      else txt.textContent = "Selesai! Klik file di bawah untuk mengunduh.";
       $("#files").replaceChildren(
-        ...files.map((f, i) => makeFileLink("/api/jobs/" + id + "/files/" + i, f))
+        ...files.map((f, i) => makeFileRow("/api/jobs/" + id + "/files/" + i, f))
       );
     }
   }
@@ -1355,7 +1429,7 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
         const wrap = document.createElement("div");
         wrap.className = "history-files";
         files.forEach((f, i) => {
-          wrap.append(makeFileLink(
+          wrap.append(makeFileRow(
             "/api/history/" + encodeURIComponent(entry.id) + "/files/" + i,
             f,
           ));

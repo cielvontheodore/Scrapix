@@ -48,9 +48,11 @@ site supports -> quality -> download. The sidebar (desktop) / burger drawer (pho
 ## Android (APK)
 
 Runs fully on the phone: Python (Chaquopy) + Flask in a WebView, with FFmpeg bundled.
-Finished downloads are auto-saved to `Downloads/Scrapix` via the WebView JS bridge
-(fetched over loopback and written through MediaStore; no extra tap), with manual file
-links kept as fallback.
+Finished downloads are fetched over loopback and saved on tap through the WebView JS
+bridge: images to `Pictures/Scrapix`, videos to `Movies/Scrapix`, audio to `Music/Scrapix`,
+other files to `Download/Scrapix` (MediaStore on Android 10+, legacy public dirs + media
+scanner on Android 9). Each file row shows **Simpan ke Galeri** and changes to
+**Tersimpan ✓** once saved.
 
 **Download without building:** grab `Scrapix-android.apk` from the latest CI build at
 [Releases: android-latest](https://github.com/cielvontheodore/Scrapix/releases/tag/android-latest)
