@@ -43,6 +43,16 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 APK debug dibuat otomatis dengan debug keystore; bisa langsung di-sideload ke HP arm64 (Android 9+).
 Arsitektur yang didukung: **arm64-v8a saja** (FFmpeg prebuilt arm64, Python 3.14 64-bit).
 
+## Ambil APK dari GitHub Actions
+
+Push ke `main` menjalankan `.github/workflows/android.yml`: build debug APK, upload artifact,
+dan publish ke GitHub Release tag `android-latest`
+(`https://github.com/cielvontheodore/Scrapix/releases/tag/android-latest`, file
+`Scrapix-android.apk`). Local build dan CI memakai debug keystore yang sama
+(`android/keystore/debug.keystore`), jadi update APK bisa di-install di atas build lama.
+Di Android: buka halaman release itu → download `Scrapix-android.apk` → install (izinkan
+"Install unknown apps" untuk browser/Files). Lewat adb: `adb install -r Scrapix-android.apk`.
+
 ## Cara kerja
 
 1. `MainActivity` memilih port loopback bebas, lalu thread background memanggil

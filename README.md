@@ -51,6 +51,13 @@ Runs fully on the phone: Python (Chaquopy) + Flask in a WebView, with FFmpeg bun
 Finished downloads are auto-saved to `Downloads/Scrapix` via the WebView JS bridge and
 DownloadManager (no extra tap), with manual file links kept as fallback.
 
+**Download without building:** grab `Scrapix-android.apk` from the latest CI build at
+[Releases: android-latest](https://github.com/cielvontheodore/Scrapix/releases/tag/android-latest)
+(or the `scrapix-debug-apk` artifact in Actions). Updates install over existing builds
+because local and CI use the same debug key.
+
+Or build locally:
+
 ```bash
 cd android
 ./scripts/fetch-ffmpeg.sh     # downloads arm64 FFmpeg (gitignored)

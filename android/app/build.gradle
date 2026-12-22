@@ -20,7 +20,20 @@ android {
         }
     }
 
+    signingConfigs {
+        debug {
+            // Shared debug key so local and CI builds update over each other.
+            storeFile rootProject.file("keystore/debug.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
         release {
             minifyEnabled false
         }

@@ -17,6 +17,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -29,12 +31,16 @@ jobs:
         with:
           python-version: '3.14'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install Android platform 36
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort | tail -n 1)"
+          fi
+          echo "Using sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Fetch FFmpeg (arm64)
         run: ./android/scripts/fetch-ffmpeg.sh
@@ -42,7 +48,25 @@ jobs:
       - name: Build debug APK
         run: ./android/gradlew -p android assembleDebug --console=plain
 
+      - name: Prepare release APK
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/Scrapix-android.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: scrapix-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish to GitHub Release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Scrapix Android (latest debug build)
+          body: |
+            APK debug arm64 otomatis dari commit ${{ github.sha }}.
+
+            Download `Scrapix-android.apk` lalu install di HP (Android 9+).
+          files: android/app/build/outputs/apk/debug/Scrapix-android.apk
+          prerelease: true
+          overwrite_files: true
