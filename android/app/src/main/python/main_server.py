@@ -1,0 +1,32 @@
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+_server = None
+
+
+def run(port=8765, outdir=None, ffmpeg=None):
+    """Start the Flask app on loopback for the Android WebView."""
+    global _server
+    if ffmpeg and Path(ffmpeg).is_file():
+        os.environ["SCRAPIX_FFMPEG"] = str(ffmpeg)
+
+    from werkzeug.serving import make_server
+    from scrapix.web import create_app
+
+    port = int(port)
+    output = Path(outdir) if outdir else Path.home() / "downloads" / "scrapix"
+    app = create_app(
+        output,
+        allowed_hosts={f"127.0.0.1:{port}", f"localhost:{port}"},
+    )
+    _server = make_server("127.0.0.1", port, app, threaded=True)
+    _server.serve_forever()
+
+
+def stop():
+    global _server
+    server, _server = _server, None
+    if server is not None:
+        server.shutdown()

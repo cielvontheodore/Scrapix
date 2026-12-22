@@ -1,0 +1,306 @@
+package com.scrapix.app
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.app.DownloadManager
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.util.Log
+import android.webkit.ConsoleMessage
+import android.webkit.CookieManager
+import android.webkit.URLUtil
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+import com.chaquo.python.Python
+import com.chaquo.python.android.AndroidPlatform
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.ServerSocket
+import java.net.URL
+
+@Suppress("DEPRECATION")
+class MainActivity : Activity() {
+
+    companion object {
+        private const val TAG = "Scrapix"
+        private const val REQ_STORAGE = 1001
+        private const val REQ_FILE_CHOOSER = 1002
+    }
+
+    private data class PendingDownload(
+        val url: String,
+        val contentDisposition: String?,
+        val mimetype: String?,
+    )
+
+    private val port: Int = ServerSocket(0).use { it.localPort }
+    private val baseUrl: String = "http://127.0.0.1:$port"
+
+    private lateinit var webView: WebView
+    private var pendingDownload: PendingDownload? = null
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+
+    @Volatile
+    private var serverError: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        webView = findViewById(R.id.webView)
+        configureWebView()
+        startBackend()
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun configureWebView() {
+        webView.setBackgroundColor(Color.parseColor("#0a0a0b"))
+        webView.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+            cacheMode = WebSettings.LOAD_DEFAULT
+            mediaPlaybackRequiresUserGesture = false
+            setSupportZoom(false)
+        }
+        CookieManager.getInstance().setAcceptCookie(true)
+
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                val host = request?.url?.host ?: return true
+                // Stay on our local server; don't navigate anywhere else inside the app.
+                return !(host == "127.0.0.1" || host == "localhost")
+            }
+        }
+
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                webView: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: FileChooserParams?,
+            ): Boolean {
+                this@MainActivity.filePathCallback?.onReceiveValue(null)
+                this@MainActivity.filePathCallback = filePathCallback
+                val intent = fileChooserParams?.createIntent()
+                    ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "*/*"
+                    }
+                return try {
+                    startActivityForResult(intent, REQ_FILE_CHOOSER)
+                    true
+                } catch (e: ActivityNotFoundException) {
+                    this@MainActivity.filePathCallback = null
+                    Toast.makeText(this@MainActivity, "Tidak ada file picker", Toast.LENGTH_SHORT).show()
+                    false
+                }
+            }
+
+            override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
+                Log.d(TAG, "js: ${consoleMessage?.message()}")
+                return true
+            }
+        }
+
+        webView.setDownloadListener { url, _, contentDisposition, mimetype, _ ->
+            if (!url.startsWith("$baseUrl/") && url != baseUrl) return@setDownloadListener
+            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
+                checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                pendingDownload = PendingDownload(url, contentDisposition, mimetype)
+                requestPermissions(
+                    arrayOf(android.Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                    REQ_STORAGE,
+                )
+            } else {
+                enqueueDownload(url, contentDisposition, mimetype)
+            }
+        }
+    }
+
+    private fun startBackend() {
+        Thread {
+            try {
+                if (!Python.isStarted()) {
+                    Python.start(AndroidPlatform(applicationContext))
+                }
+                val module = Python.getInstance().getModule("main_server")
+                val outdir = File(filesDir, "downloads").apply { mkdirs() }.absolutePath
+                val ffmpeg = File(applicationInfo.nativeLibraryDir, "libffmpeg.so").absolutePath
+
+                Thread {
+                    try {
+                        module.callAttr("run", port, outdir, ffmpeg)
+                    } catch (t: Throwable) {
+                        serverError = t.message ?: t.toString()
+                        Log.e(TAG, "Python server stopped", t)
+                    }
+                }.apply {
+                    name = "scrapix-flask"
+                    start()
+                }
+
+                if (waitForServer()) {
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) webView.loadUrl("$baseUrl/")
+                    }
+                } else {
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            showStartupError(serverError ?: "Server Python tidak merespons.")
+                        }
+                    }
+                }
+            } catch (t: Throwable) {
+                Log.e(TAG, "Gagal memulai Python", t)
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        showStartupError(t.message ?: t.toString())
+                    }
+                }
+            }
+        }.apply {
+            name = "scrapix-start"
+            start()
+        }
+    }
+
+    private fun waitForServer(timeoutMs: Long = 30_000): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            if (serverError != null) return false
+            try {
+                val conn = URL("$baseUrl/api/config").openConnection() as HttpURLConnection
+                conn.connectTimeout = 400
+                conn.readTimeout = 800
+                conn.requestMethod = "GET"
+                val code = conn.responseCode
+                conn.disconnect()
+                if (code == 200) return true
+            } catch (_: Exception) {
+                // Server still starting.
+            }
+            Thread.sleep(150)
+        }
+        return false
+    }
+
+    private fun enqueueDownload(url: String, contentDisposition: String?, mimetype: String?) {
+        val guessed = URLUtil.guessFileName(url, contentDisposition, mimetype)
+        val filename = guessed.replace('/', '_').replace('\\', '_')
+        val request = DownloadManager.Request(Uri.parse(url))
+            .setMimeType(mimetype)
+            .setTitle(filename)
+            .setDescription("Scrapix")
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+            .setDestinationInExternalPublicDir(
+                Environment.DIRECTORY_DOWNLOADS,
+                "Scrapix/$filename",
+            )
+            .setAllowedOverMetered(true)
+            .setAllowedOverRoaming(true)
+        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        dm.enqueue(request)
+        Toast.makeText(this, "Menyimpan $filename ke Downloads/Scrapix", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showStartupError(message: String) {
+        val escaped = message
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+        val html = """
+            <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+            <style>
+            body{background:#0a0a0b;color:#f4f4f5;font-family:sans-serif;padding:24px;line-height:1.5}
+            pre{white-space:pre-wrap;color:#fca5a5;font-size:13px}
+            </style></head>
+            <body>
+            <h3>Scrapix gagal mulai</h3>
+            <p>Server Python tidak merespons.</p>
+            <pre>$escaped</pre>
+            </body></html>
+        """.trimIndent()
+        webView.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_STORAGE) {
+            val pending = pendingDownload
+            pendingDownload = null
+            if (pending != null && grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            ) {
+                enqueueDownload(pending.url, pending.contentDisposition, pending.mimetype)
+            } else {
+                Toast.makeText(
+                    this,
+                    "Izin storage dibutuhkan untuk menyimpan ke Downloads",
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQ_FILE_CHOOSER) {
+            val callback = filePathCallback
+            filePathCallback = null
+            callback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (::webView.isInitialized && webView.canGoBack()) {
+            webView.goBack()
+        } else {
+            super.onBackPressed()
+        }
+    }
+
+    override fun onPause() {
+        webView.onPause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        webView.onResume()
+    }
+
+    override fun onDestroy() {
+        runCatching {
+            if (Python.isStarted()) {
+                Thread {
+                    runCatching {
+                        Python.getInstance().getModule("main_server").callAttr("stop")
+                    }
+                }.start()
+            }
+        }
+        webView.destroy()
+        super.onDestroy()
+    }
+}
