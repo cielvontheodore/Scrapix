@@ -53,7 +53,9 @@ Arsitektur yang didukung: **arm64-v8a saja** (FFmpeg prebuilt arm64, Python 3.14
    `http://127.0.0.1:port/`. Gagal start → halaman error gelap.
 4. WebView `DownloadListener` menangkap link `/api/jobs/<id>/files/<n>` dan memakai
    **DownloadManager** untuk menyalin file ke `Downloads/Scrapix` di storage publik
-   (perlu izin `WRITE_EXTERNAL_STORAGE` hanya di API 28).
+   (perlu izin `WRITE_EXTERNAL_STORAGE` hanya di API 28). Untuk hasil download, JS
+   memanggil `window.ScrapixAndroid.saveFile(url, name, mime)` otomatis begitu job
+   selesai, jadi user tidak perlu tap link file lagi (link tetap ada sebagai fallback).
 5. `WebChromeClient.onShowFileChooser` membuka file picker Android supaya upload
    `cookies.txt` di UI tetap bisa. Cookies tersimpan di `files/.config/scrapix/cookies.txt`
    (0600), sama seperti versi desktop.
@@ -63,7 +65,9 @@ Arsitektur yang didukung: **arm64-v8a saja** (FFmpeg prebuilt arm64, Python 3.14
 ## Catatan
 
 - File hasil download pertama-tama ada di storage privat app (`files/downloads`), lalu
-  di-copy DownloadManager ke `Downloads/Scrapix` saat user klik link file di UI.
+  di-copy DownloadManager ke `Downloads/Scrapix` otomatis setelah job selesai.
+- Riwayat download (maks 100 entri) tersimpan di `~/.config/scrapix/history.json`
+  dan tetap ada setelah app restart; file lama bisa diunduh ulang selama masih ada.
 - Belum dites di perangkat Android asli dari sandbox; build APK + isi APK sudah diverifikasi.
 - Google Play kemungkinan menolak downloader YouTube; distribusi via GitHub Releases / F-Droid.
 - Untuk emulator x86_64 perlu tambah ABI di `abiFilters` dan FFmpeg x86_64; default hanya arm64.

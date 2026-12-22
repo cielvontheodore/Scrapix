@@ -40,9 +40,16 @@ In Chrome, use the "Install app" button (or the browser menu) to add it to the h
 screen. The server only listens on `127.0.0.1` by default and has no login, so do not
 expose it with `--host 0.0.0.0` on a network you do not trust.
 
+Flow: paste link -> **Lanjut** -> preview (thumbnail/title) + only the content kinds the
+site supports -> quality -> download. The sidebar (desktop) / burger drawer (phone) opens
+**Riwayat** (last 100 downloads, persisted at `~/.config/scrapix/history.json`),
+**Situs didukung**, and **Cookies & panduan** (upload + tutorial for `cookies.txt`).
+
 ## Android (APK)
 
 Runs fully on the phone: Python (Chaquopy) + Flask in a WebView, with FFmpeg bundled.
+Finished downloads are auto-saved to `Downloads/Scrapix` via the WebView JS bridge and
+DownloadManager (no extra tap), with manual file links kept as fallback.
 
 ```bash
 cd android
