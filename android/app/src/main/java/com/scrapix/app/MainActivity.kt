@@ -28,6 +28,7 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
+import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -50,19 +51,25 @@ class MainActivity : Activity() {
         val url: String,
         val filename: String,
         val mimetype: String?,
+        val callbackId: String = "",
     )
+
+    private data class SaveDestination(val collection: Uri, val relative: String)
 
     inner class AndroidBridge {
         @JavascriptInterface
-        fun saveFile(url: String, filename: String, mime: String?): Boolean {
-            Log.d(TAG, "saveFile($filename) from $url")
+        fun saveFile(url: String, filename: String, mime: String?, callbackId: String?): Boolean {
+            Log.d(TAG, "saveFile($filename, callback=$callbackId) from $url")
             if (!url.startsWith("$baseUrl/api/")) return false
-            if (!queueDownload(
-                    PendingDownload(url, sanitizeFilename(filename), mime?.takeIf { it.isNotBlank() }),
-                    notify = false,
-                )
-            ) return false
-            return true
+            return queueDownload(
+                PendingDownload(
+                    url,
+                    sanitizeFilename(filename),
+                    mime?.takeIf { it.isNotBlank() },
+                    callbackId ?: "",
+                ),
+                notify = false,
+            )
         }
     }
 
@@ -133,16 +140,31 @@ class MainActivity : Activity() {
         runOnUiThread { Toast.makeText(this, message, Toast.LENGTH_SHORT).show() }
     }
 
+    private fun notifySaveResult(callbackId: String, ok: Boolean, message: String) {
+        if (callbackId.isEmpty()) return
+        val js = "window.__scrapixSaveResult && window.__scrapixSaveResult(" +
+            "${JSONObject.quote(callbackId)}, ${if (ok) "true" else "false"}, " +
+            "${JSONObject.quote(message)})"
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
+                webView.evaluateJavascript(js, null)
+            }
+        }
+    }
+
     private fun enqueueDownload(download: PendingDownload, notify: Boolean): Boolean {
         return try {
             downloadExecutor.execute {
                 try {
-                    saveDownloadFile(download)
-                    Log.d(TAG, "Saved ${download.filename} to Downloads/Scrapix")
-                    if (notify) toast("Tersimpan di Downloads/Scrapix/${download.filename}")
+                    val savedPath = saveDownloadFile(download)
+                    Log.d(TAG, "Saved ${download.filename} to $savedPath")
+                    notifySaveResult(download.callbackId, true, savedPath)
+                    if (notify) toast("Tersimpan di $savedPath")
                 } catch (t: Throwable) {
                     Log.e(TAG, "Gagal menyimpan ${download.filename}", t)
-                    toast("Gagal menyimpan ${download.filename}: ${t.message ?: "error"}")
+                    val message = t.message ?: t.javaClass.simpleName
+                    notifySaveResult(download.callbackId, false, message)
+                    toast("Gagal menyimpan ${download.filename}: $message")
                 }
             }
             true
@@ -152,7 +174,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun saveDownloadFile(download: PendingDownload) {
+    private fun saveDownloadFile(download: PendingDownload): String {
         val conn = (URL(download.url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15000
             readTimeout = 60000
@@ -164,7 +186,7 @@ class MainActivity : Activity() {
             val mime = download.mimetype?.takeIf { it.isNotBlank() }
                 ?: guessMime(download.filename)
             conn.inputStream.use { input ->
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     saveViaMediaStore(download.filename, mime, input)
                 } else {
                     saveLegacy(download.filename, mime, input)
@@ -175,27 +197,47 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun saveViaMediaStore(filename: String, mime: String, input: InputStream) {
-        val collection = when {
-            mime.startsWith("image/") -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-            mime.startsWith("video/") -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-            mime.startsWith("audio/") -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-            else -> MediaStore.Downloads.EXTERNAL_CONTENT_URI
-        }
-        val relative = Environment.DIRECTORY_DOWNLOADS + "/Scrapix"
+    private fun saveDestination(mime: String): SaveDestination = when {
+        mime.startsWith("image/") -> SaveDestination(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            "${Environment.DIRECTORY_PICTURES}/Scrapix",
+        )
+        mime.startsWith("video/") -> SaveDestination(
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+            "${Environment.DIRECTORY_MOVIES}/Scrapix",
+        )
+        mime.startsWith("audio/") -> SaveDestination(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+            "${Environment.DIRECTORY_MUSIC}/Scrapix",
+        )
+        else -> SaveDestination(
+            MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+            "${Environment.DIRECTORY_DOWNLOADS}/Scrapix",
+        )
+    }
+
+    private fun legacyDirectory(mime: String): String = when {
+        mime.startsWith("image/") -> Environment.DIRECTORY_PICTURES
+        mime.startsWith("video/") -> Environment.DIRECTORY_MOVIES
+        mime.startsWith("audio/") -> Environment.DIRECTORY_MUSIC
+        else -> Environment.DIRECTORY_DOWNLOADS
+    }
+
+    private fun saveViaMediaStore(filename: String, mime: String, input: InputStream): String {
+        val dest = saveDestination(mime)
         var name = filename
         var n = 1
-        while (mediaNameExists(collection, name, relative)) {
+        while (mediaNameExists(dest.collection, name, dest.relative)) {
             name = numberedName(filename, n)
             n++
         }
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
             put(MediaStore.MediaColumns.MIME_TYPE, mime)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, relative)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, dest.relative)
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
-        val uri = contentResolver.insert(collection, values)
+        val uri = contentResolver.insert(dest.collection, values)
             ?: throw IOException("MediaStore insert gagal")
         try {
             val out = contentResolver.openOutputStream(uri)
@@ -212,6 +254,7 @@ class MainActivity : Activity() {
             }
             throw t
         }
+        return "${dest.relative}/$name"
     }
 
     private fun mediaNameExists(collection: Uri, name: String, relative: String): Boolean {
@@ -232,13 +275,14 @@ class MainActivity : Activity() {
     }
 
     @Suppress("DEPRECATION")
-    private fun saveLegacy(filename: String, mime: String, input: InputStream) {
+    private fun saveLegacy(filename: String, mime: String, input: InputStream): String {
+        val folderName = legacyDirectory(mime)
         val dir = File(
-            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+            Environment.getExternalStoragePublicDirectory(folderName),
             "Scrapix",
         )
         if (!dir.exists() && !dir.mkdirs()) {
-            throw IOException("Tidak bisa membuat folder Downloads/Scrapix")
+            throw IOException("Tidak bisa membuat folder $folderName/Scrapix")
         }
         var target = File(dir, filename)
         var n = 1
@@ -253,6 +297,7 @@ class MainActivity : Activity() {
             arrayOf(mime),
             null,
         )
+        return "$folderName/Scrapix/${target.name}"
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -420,9 +465,12 @@ class MainActivity : Activity() {
             if (granted) {
                 queued.forEach { enqueueDownload(it, notify = false) }
             } else {
+                queued.forEach {
+                    notifySaveResult(it.callbackId, false, "Izin storage ditolak")
+                }
                 Toast.makeText(
                     this,
-                    "Izin storage dibutuhkan untuk menyimpan ke Downloads",
+                    "Izin storage dibutuhkan untuk menyimpan ke Galeri",
                     Toast.LENGTH_LONG,
                 ).show()
             }
