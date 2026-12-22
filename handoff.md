@@ -40,8 +40,9 @@ src/scrapix/
 tests/                    test_scrapix.py, test_web.py, test_download_e2e.py (needs ffmpeg)
 ```
 
-Flow (TUI and web): pick site -> pick type -> paste link -> probe (yt-dlp, no download) ->
-pick video height + audio bitrate -> download with progress. Images skip the probe.
+Flow (TUI and web): paste link (site auto-detected from the host) -> pick type ->
+probe (yt-dlp, no download) -> pick video height + audio bitrate -> download with
+progress. Images skip the probe.
 
 Web API: `GET /api/config`, `POST /api/probe`, `POST /api/download` (returns job id),
 `GET /api/jobs/<id>`, `GET /api/jobs/<id>/files/<n>`. Jobs run in a 2-worker thread pool,
@@ -60,24 +61,28 @@ Tested (sandbox, local file server + ffmpeg, 16 tests pass):
 - Wheel contains the static files.
 
 **Not tested:**
-- Real YouTube / Instagram / TikTok links (sandbox has no access to them).
-- Real gallery-dl image download (only that the API can be called).
-- The web UI in a real browser, and the Chrome "Install app" prompt (`beforeinstallprompt`).
-- Anything on Termux or Android.
+- **Not yet verified on real sites or a real phone**:
+  - Real YouTube / Instagram / TikTok / X / Reddit / Facebook / Pinterest links.
+  - Real gallery-dl image download (only that the API can be called).
+  - The web UI in a real browser, and the Chrome "Install app" prompt (`beforeinstallprompt`).
+  - The Android APK on a real device (APK builds successfully; no device attached in the sandbox).
 
 ## Known issues and gaps
 
-- **Instagram needs login.** The user hit `401 Unauthorized` (gallery-dl exit code 4) on a
-  public photo post. Workaround given: gallery-dl config
-  `~/.config/gallery-dl/config.json` with `extractor.instagram.cookies: ["firefox"]`.
-  On Termux the browser-cookie route does not work; use a `cookies.txt` file path.
-  Not built into Scrapix yet.
+- **Instagram needs login.** Instagram, X/Twitter, Facebook and some Reddit
+  content often need cookies (401 / gallery-dl exit code 4 otherwise).
+  `--cookies FILE` (CLI/web) and web upload are now implemented; uploaded
+  cookies live at `~/.config/scrapix/cookies.txt` (0600) and gallery-dl/yt-dlp
+  both receive them. Image jobs serialize through `downloader.GALLERY_LOCK`
+  and folder diffing is inside that lock, so concurrent image jobs no longer
+  mix file lists.
 - Playlist links are rejected on purpose (single video only).
 - Video + audio are two streams, so the progress bar resets once during video downloads.
 - Image jobs find their files by diffing the output folder before/after. Two image jobs
   running at the same time can mix their file lists.
-- Default output is `~/Downloads/Scrapix`; on Termux it should be `~/storage/downloads/Scrapix`
-  (needs `termux-setup-storage`). No auto-detect yet.
+- Default output on desktop is `~/Downloads/Scrapix`. Android uses app-private
+  `files/downloads`; the WebView download listener copies finished files to public
+  `Downloads/Scrapix` via DownloadManager. Termux is deprecated/dropped.
 - Newer yt-dlp may want a JS runtime for YouTube (unverified). If YouTube errors mention it,
   try `nodejs`/`deno`.
 - A bug was found and fixed this session: audio extraction deleted a same-named video file.
@@ -86,19 +91,14 @@ Tested (sandbox, local file server + ffmpeg, 16 tests pass):
 
 ## Next steps (suggested order)
 
-1. User pushes v0.2.0, runs `scrapix-web`, opens `http://localhost:8000` in Chrome, checks
-   layout on a phone, and reports real-link errors.
-2. Add Instagram cookies support (`--cookies` option or a field in the web UI).
-3. Termux niceties: detect Termux and default to `~/storage/downloads/Scrapix`.
-4. Step 2, the APK:
-   - Android project with Chaquopy, a WebView, Python starting Flask on localhost.
-   - **ffmpeg must be bundled** (arm64 binary shipped as a native lib so Android lets it
-     execute). This is the hardest part.
-   - The sandbox has no Android SDK, so the user builds it (Android Studio) or we write a
-     GitHub Actions workflow.
-   - WebView needs a download listener for the `/files/<n>` links.
-   - Google Play will most likely reject a YouTube downloader. Distribute via GitHub
-     releases or F-Droid.
+1. Install `android/app/build/outputs/apk/debug/app-debug.apk` on a real arm64 Android 9+
+   phone and report issues (Python startup, WebView, cookie picker, DownloadManager,
+   FFmpeg extraction from nativeLibraryDir).
+2. Test real links for all 7 sites and real cookies (Instagram / X / Facebook).
+3. Polish before a release: replace placeholder manifest screenshot, bump version and
+   commit current work, maybe add signed release build + GitHub Release workflow.
+4. Google Play will most likely reject a YouTube downloader. Distribute via GitHub
+   releases or F-Droid.
 5. Existing apps that already do the video part: Seal and YTDLnis. Scrapix is only worth it
    for the custom flow.
 

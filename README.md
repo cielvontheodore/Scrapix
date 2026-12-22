@@ -1,19 +1,21 @@
 # Scrapix
 
-Downloader for YouTube, Instagram and TikTok. Wraps
+Downloader for YouTube, Instagram, TikTok, X/Twitter, Reddit, Facebook and
+Pinterest. Wraps
 [yt-dlp](https://github.com/yt-dlp/yt-dlp) (video, audio) and
 [gallery-dl](https://github.com/mikf/gallery-dl) (images).
 
-Two ways to use it:
+Three ways to use it:
 
 - `scrapix`: terminal menu (TUI)
 - `scrapix-web`: small local web app you can install from Chrome (PWA)
+- Android APK: the same web UI in a WebView with Python + FFmpeg embedded
 
 ## Install
 
 ```bash
-sudo pacman -S ffmpeg        # needed for merge + MP3 (Termux: pkg install ffmpeg)
-uv tool install .            # or: pipx install .   (Termux: pip install .)
+sudo pacman -S ffmpeg        # needed for merge + MP3
+uv tool install .            # or: pipx install .
 ```
 
 ## Terminal (TUI)
@@ -21,29 +23,47 @@ uv tool install .            # or: pipx install .   (Termux: pip install .)
 ```bash
 scrapix                      # saves to ~/Downloads/Scrapix
 scrapix -o ~/Videos          # pick another folder
+scrapix -c ~/cookies.txt     # optional login cookies (Netscape cookie file)
 ```
 
-Flow: pick site -> pick type -> paste link -> pick video/audio quality -> download.
+Flow: paste link (site is auto-detected) -> pick type -> pick video/audio quality -> download.
 
 ## Web app (PWA)
 
 ```bash
 scrapix-web                  # then open http://localhost:8000 in Chrome
 scrapix-web --port 9000 -o ~/Videos
+scrapix-web -c ~/cookies.txt # optional login cookies
 ```
 
 In Chrome, use the "Install app" button (or the browser menu) to add it to the home
 screen. The server only listens on `127.0.0.1` by default and has no login, so do not
 expose it with `--host 0.0.0.0` on a network you do not trust.
 
-On Termux, run `termux-setup-storage` once and use
-`scrapix-web -o ~/storage/downloads/Scrapix` so files show up in the gallery.
+## Android (APK)
+
+Runs fully on the phone: Python (Chaquopy) + Flask in a WebView, with FFmpeg bundled.
+
+```bash
+cd android
+./scripts/fetch-ffmpeg.sh     # downloads arm64 FFmpeg (gitignored)
+./gradlew assembleDebug       # -> app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Needs JDK 17, Android SDK platform 36, and Python 3.14 on the build machine. See
+[`android/README.md`](android/README.md) for details. Termux is not supported.
 
 ## Notes
 
-- Public links only for now. Instagram posts usually need a login: put your browser
-  cookies in gallery-dl's config (`~/.config/gallery-dl/config.json`, key
-  `extractor.instagram.cookies`). On Termux use a `cookies.txt` file path.
+- Public links only for now. Instagram, X/Twitter, Facebook and some Reddit
+  content often need a login. Pass a Netscape `cookies.txt` file with
+  `--cookies`, or upload it from the **Cookies** card in the web UI (saved
+  locally at `~/.config/scrapix/cookies.txt` with `0600` permissions, and can be
+  removed from the UI). gallery-dl's own config
+  (`~/.config/gallery-dl/config.json`) is still used when no Scrapix cookies
+  file is active. The web UI shows which content types (video, audio, image)
+  each supported site can fetch.
 - Download only what you have the right to download.
 
 ## Tests
