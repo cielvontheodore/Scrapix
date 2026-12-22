@@ -15,7 +15,7 @@ from rich.progress import (
 )
 
 from . import downloader as dl
-from .sites import SITES, Site, detect_site
+from .sites import Site, detect_site
 
 console = Console()
 
@@ -37,15 +37,6 @@ def _ask(question):
     return answer
 
 
-def pick_site() -> Site:
-    return _ask(
-        questionary.select(
-            "Mau ambil dari mana?",
-            choices=[questionary.Choice(s.label, value=s) for s in SITES],
-        )
-    )
-
-
 def pick_kind(site: Site) -> str:
     return _ask(
         questionary.select(
@@ -55,17 +46,18 @@ def pick_kind(site: Site) -> str:
     )
 
 
-def ask_url(site: Site) -> str:
+def ask_url() -> tuple[str, Site]:
     def valid(v: str):
         if v.strip().startswith(("http://", "https://")):
             return True
         return "Link harus diawali http:// atau https://"
 
-    url = _ask(questionary.text("Tempel link:", validate=valid)).strip()
-    found = detect_site(url)
-    if found is None or found.key != site.key:
-        console.print(f"[yellow]Link ini sepertinya bukan {site.label}. Lanjut saja.[/]")
-    return url
+    while True:
+        url = _ask(questionary.text("Tempel link:", validate=valid)).strip()
+        site = detect_site(url)
+        if site is not None:
+            return url, site
+        console.print("[yellow]Situs belum didukung. Coba YouTube, Instagram, TikTok, X, Reddit, Facebook, atau Pinterest.[/]")
 
 
 def pick_height(info: dl.MediaInfo) -> int | None:
@@ -107,14 +99,13 @@ def _with_progress(fn):
         return fn(on_progress)
 
 
-def run_flow(outdir: Path) -> None:
-    site = pick_site()
+def run_flow(outdir: Path, cookies: Path | None = None) -> None:
+    url, site = ask_url()
     kind = pick_kind(site)
-    url = ask_url(site)
 
     if kind == "image":
         console.print("[dim]Mengambil gambar...[/]")
-        code = dl.download_images(url, outdir)
+        code = dl.download_images(url, outdir, cookies=cookies)
         if code == 0:
             console.print(f"[green]Selesai.[/] Gambar ada di {outdir}")
         else:
@@ -122,7 +113,7 @@ def run_flow(outdir: Path) -> None:
         return
 
     with console.status("Cek info link..."):
-        info = dl.probe(url)
+        info = dl.probe(url, cookies=cookies)
     console.print(
         Panel(
             f"[bold]{info.title}[/]\n{info.uploader or '-'}  |  {_fmt_duration(info.duration)}",
@@ -146,18 +137,18 @@ def run_flow(outdir: Path) -> None:
 
     path = _with_progress(
         lambda cb: dl.download_media(
-            url, outdir, kind=kind, height=height, abr=abr, on_progress=cb
+            url, outdir, kind=kind, height=height, abr=abr, on_progress=cb, cookies=cookies
         )
     )
     console.print(f"[green]Selesai.[/] {path or outdir}")
 
 
-def run(outdir: Path) -> int:
-    console.print(Panel("[bold]Scrapix[/]  YouTube, Instagram, TikTok", expand=False))
+def run(outdir: Path, cookies: Path | None = None) -> int:
+    console.print(Panel("[bold]Scrapix[/]  Video, audio, gambar", expand=False))
     try:
         while True:
             try:
-                run_flow(outdir)
+                run_flow(outdir, cookies=cookies)
             except dl.DownloadFailed as e:
                 console.print(f"[red]Gagal:[/] {e}")
             if not _ask(questionary.confirm("Download lagi?", default=True)):

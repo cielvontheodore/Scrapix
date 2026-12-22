@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import os
 import shutil
 import tempfile
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -14,6 +16,10 @@ VIDEO_AUDIO_BITRATES = (192, 128)
 
 # on_progress(downloaded_bytes, total_bytes_or_None)
 ProgressFn = Callable[[int, "int | None"], None]
+
+# gallery-dl keeps its options in a process-wide config dict, so calls have to
+# be serialized (the web app also holds this lock around its folder snapshot).
+GALLERY_LOCK = threading.RLock()
 
 
 class _QuietLogger:
@@ -37,8 +43,16 @@ class MediaInfo:
     heights: list[int]  # available video heights, high to low
 
 
+def ffmpeg_path() -> str | None:
+    """FFmpeg executable from SCRAPIX_FFMPEG (Android) or PATH."""
+    path = os.environ.get("SCRAPIX_FFMPEG") or shutil.which("ffmpeg")
+    if path and Path(path).is_file():
+        return path
+    return None
+
+
 def has_ffmpeg() -> bool:
-    return shutil.which("ffmpeg") is not None
+    return ffmpeg_path() is not None
 
 
 def _to_media_info(info: dict) -> MediaInfo:
@@ -60,9 +74,21 @@ def _to_media_info(info: dict) -> MediaInfo:
     )
 
 
-def probe(url: str) -> MediaInfo:
+def _cookie_path(cookies: str | Path | None) -> str | None:
+    if cookies is None:
+        return None
+    path = Path(cookies).expanduser()
+    if not path.is_file():
+        raise DownloadFailed(f"File cookies tidak ditemukan: {path}")
+    return str(path)
+
+
+def probe(url: str, cookies: str | Path | None = None) -> MediaInfo:
     """Read info about the link without downloading anything."""
     opts = {"logger": _QuietLogger(), "noplaylist": True, "skip_download": True}
+    cookie = _cookie_path(cookies)
+    if cookie:
+        opts["cookiefile"] = cookie
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(url, download=False)
@@ -89,12 +115,15 @@ def download_media(
     height: int | None = None,
     abr: int | None = None,
     on_progress: ProgressFn | None = None,
+    cookies: str | Path | None = None,
 ) -> Path | None:
     """Download video (kind="video") or MP3 audio (kind="audio")."""
+    cookie = _cookie_path(cookies)
     outdir.mkdir(parents=True, exist_ok=True)
-    ffmpeg = has_ffmpeg()
+    ffmpeg_bin = ffmpeg_path()
+    ffmpeg = ffmpeg_bin is not None
     if kind == "audio" and not ffmpeg:
-        raise DownloadFailed("Audio MP3 butuh ffmpeg. Arch/CachyOS: sudo pacman -S ffmpeg")
+        raise DownloadFailed("Audio MP3 butuh ffmpeg.")
 
     # Audio is extracted in a private temp folder. yt-dlp deletes the source file
     # after extraction, and that source can share its name with a video the user
@@ -113,6 +142,10 @@ def download_media(
         "noprogress": True,
         "progress_hooks": [hook],
     }
+    if cookie:
+        opts["cookiefile"] = cookie
+    if ffmpeg_bin:
+        opts["ffmpeg_location"] = ffmpeg_bin
     if kind == "audio":
         q = abr or AUDIO_BITRATES[0]
         opts["format"] = f"ba[abr<={q}]/ba/b"
@@ -152,12 +185,22 @@ def _move_unique(src: Path, dest_dir: Path) -> Path:
     return target
 
 
-def download_images(url: str, outdir: Path) -> int:
+def download_images(
+    url: str,
+    outdir: Path,
+    cookies: str | Path | None = None,
+) -> int:
     """Download pictures with gallery-dl. Returns its status code (0 = ok)."""
     from gallery_dl import config, job
 
+    cookie = _cookie_path(cookies)
     outdir.mkdir(parents=True, exist_ok=True)
-    config.clear()
-    config.load()
-    config.set(("extractor",), "base-directory", str(outdir))
-    return job.DownloadJob(url).run()
+    with GALLERY_LOCK:
+        config.clear()
+        config.load()
+        config.set(("extractor",), "base-directory", str(outdir))
+        if cookie:
+            config.set((), "cookies", cookie)
+            # Don't let gallery-dl rewrite the cookie file with looser perms.
+            config.set((), "cookies-update", False)
+        return job.DownloadJob(url).run()

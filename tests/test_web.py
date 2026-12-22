@@ -8,7 +8,11 @@ from scrapix.web import create_app
 
 @pytest.fixture
 def client(tmp_path):
-    return create_app(tmp_path, allow_any_url=True).test_client()
+    return create_app(
+        tmp_path,
+        allow_any_url=True,
+        cookie_store=tmp_path / "store-cookies.txt",
+    ).test_client()
 
 
 def post(client, path, body):
@@ -32,21 +36,29 @@ def test_pwa_files_served(client):
     sw = client.get("/sw.js")
     assert sw.status_code == 200 and sw.headers["Cache-Control"] == "no-cache"
     assert client.get("/icon-512.png").status_code == 200
+    assert client.get("/fonts/inter-latin-var.woff2").status_code == 200
     assert client.get("/nope.txt").status_code == 404
 
 
 def test_config_lists_sites(client):
     cfg = client.get("/api/config").get_json()
-    assert [s["key"] for s in cfg["sites"]] == ["youtube", "instagram", "tiktok"]
+    assert [s["key"] for s in cfg["sites"]] == [
+        "youtube", "instagram", "tiktok", "twitter", "reddit", "facebook", "pinterest",
+    ]
+    hosts = {s["key"]: s["hosts"] for s in cfg["sites"]}
+    assert "youtube.com" in hosts["youtube"] and "youtu.be" in hosts["youtube"]
+    assert "x.com" in hosts["twitter"] and "redd.it" in hosts["reddit"]
     assert 320 in cfg["audio_bitrates"]
 
 
 def test_probe_ok_and_error(client, monkeypatch):
-    monkeypatch.setattr(dl, "probe", lambda url: dl.MediaInfo("T", "U", 65, [1080, 720]))
+    monkeypatch.setattr(
+        dl, "probe", lambda url, cookies=None: dl.MediaInfo("T", "U", 65, [1080, 720])
+    )
     r = post(client, "/api/probe", {"url": "https://x.test/v"})
     assert r.status_code == 200 and r.get_json()["heights"] == [1080, 720]
 
-    def boom(url):
+    def boom(url, cookies=None):
         raise dl.DownloadFailed("ERROR: nope")
 
     monkeypatch.setattr(dl, "probe", boom)
@@ -72,7 +84,7 @@ def test_host_guard(tmp_path):
 
 
 def test_download_flow(client, tmp_path, monkeypatch):
-    def fake(url, outdir, *, kind, height, abr, on_progress):
+    def fake(url, outdir, *, kind, height, abr, on_progress, cookies=None):
         on_progress(5, 10)
         f = outdir / "clip.mp4"
         f.write_bytes(b"hello")
@@ -100,7 +112,7 @@ def test_download_error_is_reported(client, monkeypatch):
 
 
 def test_image_job_collects_new_files(client, tmp_path, monkeypatch):
-    def fake_images(url, outdir):
+    def fake_images(url, outdir, cookies=None):
         d = outdir / "instagram" / "user"
         d.mkdir(parents=True)
         (d / "a.jpg").write_bytes(b"1")
@@ -111,3 +123,70 @@ def test_image_job_collects_new_files(client, tmp_path, monkeypatch):
     r = post(client, "/api/download", {"url": "https://x.test/p", "kind": "image"})
     j = wait_done(client, r.get_json()["id"])
     assert j["status"] == "done" and [f["name"] for f in j["files"]] == ["a.jpg", "b.jpg"]
+
+
+COOKIES_TXT = (
+    "# Netscape HTTP Cookie File\n"
+    ".instagram.com\tTRUE\t/\tTRUE\t0\tsessionid\tabc\n"
+)
+
+
+def test_upload_and_clear_cookies(client, tmp_path, monkeypatch):
+    store = tmp_path / "store-cookies.txt"
+    r = post(client, "/api/cookies", {"cookies": COOKIES_TXT})
+    assert r.status_code == 200 and r.get_json() == {"ok": True, "cookies": True}
+    assert store.read_text(encoding="utf-8") == COOKIES_TXT
+    assert store.stat().st_mode & 0o777 == 0o600
+    assert client.get("/api/config").get_json()["cookies"] is True
+
+    seen = {}
+
+    def fake_probe(url, cookies=None):
+        seen["cookies"] = cookies
+        return dl.MediaInfo("T", "U", 1, [])
+
+    monkeypatch.setattr(dl, "probe", fake_probe)
+    assert post(client, "/api/probe", {"url": "https://x.test/v"}).status_code == 200
+    assert seen["cookies"] == store
+
+    r = client.delete("/api/cookies", headers={"Content-Type": "application/json"})
+    assert r.status_code == 200 and r.get_json() == {"ok": True, "cookies": False}
+    assert not store.exists()
+    assert client.get("/api/config").get_json()["cookies"] is False
+
+
+def test_download_job_passes_cookies(client, tmp_path, monkeypatch):
+    store = tmp_path / "store-cookies.txt"
+    post(client, "/api/cookies", {"cookies": COOKIES_TXT})
+    seen = {}
+
+    def fake(url, outdir, *, kind, height, abr, on_progress, cookies=None):
+        seen["cookies"] = cookies
+        return None
+
+    monkeypatch.setattr(dl, "download_media", fake)
+    r = post(client, "/api/download", {"url": "https://x.test/v", "kind": "video"})
+    j = wait_done(client, r.get_json()["id"])
+    assert j["status"] == "done" and seen["cookies"] == store
+
+
+def test_cookies_validation(client, tmp_path):
+    store = tmp_path / "store-cookies.txt"
+    assert post(client, "/api/cookies", {"cookies": "bukan cookies"}).status_code == 400
+    assert post(client, "/api/cookies", {"cookies": ""}).status_code == 400
+    assert post(client, "/api/cookies", {"cookies": "x" * (512 * 1024 + 1)}).status_code == 400
+    assert client.post("/api/cookies", data="cookies=x").status_code == 415
+    assert client.delete("/api/cookies").status_code == 415
+    assert not store.exists()
+
+
+def test_existing_cookie_store_is_loaded(tmp_path):
+    store = tmp_path / "cookies.txt"
+    store.write_text(COOKIES_TXT, encoding="utf-8")
+    c = create_app(tmp_path, cookie_store=store).test_client()
+    assert c.get("/api/config").get_json()["cookies"] is True
+
+    cli = tmp_path / "cli-cookies.txt"
+    cli.write_text(COOKIES_TXT, encoding="utf-8")
+    c = create_app(tmp_path, cookies=cli, cookie_store=tmp_path / "missing.txt").test_client()
+    assert c.get("/api/config").get_json()["cookies"] is True
