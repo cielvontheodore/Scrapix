@@ -2,20 +2,22 @@ package com.scrapix.app
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.DownloadManager
 import android.content.ActivityNotFoundException
-import android.content.Context
+import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.provider.MediaStore
 import android.util.Log
 import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
+import android.webkit.MimeTypeMap
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -27,9 +29,13 @@ import android.widget.Toast
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.ServerSocket
 import java.net.URL
+import java.util.concurrent.Executors
 
 @Suppress("DEPRECATION")
 class MainActivity : Activity() {
@@ -49,6 +55,7 @@ class MainActivity : Activity() {
     inner class AndroidBridge {
         @JavascriptInterface
         fun saveFile(url: String, filename: String, mime: String?): Boolean {
+            Log.d(TAG, "saveFile($filename) from $url")
             if (!url.startsWith("$baseUrl/api/")) return false
             if (!queueDownload(
                     PendingDownload(url, sanitizeFilename(filename), mime?.takeIf { it.isNotBlank() }),
@@ -66,6 +73,7 @@ class MainActivity : Activity() {
     private val pendingDownloads = ArrayDeque<PendingDownload>()
     private var storageRequestInFlight = false
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private val downloadExecutor = Executors.newFixedThreadPool(2)
 
     @Volatile
     private var serverError: String? = null
@@ -106,35 +114,145 @@ class MainActivity : Activity() {
         return enqueueDownload(download, notify)
     }
 
+    private fun numberedName(filename: String, n: Int): String {
+        val dot = filename.lastIndexOf('.')
+        return if (dot > 0) {
+            "${filename.substring(0, dot)} ($n)${filename.substring(dot)}"
+        } else {
+            "$filename ($n)"
+        }
+    }
+
+    private fun guessMime(filename: String): String {
+        val ext = filename.substringAfterLast('.', "").lowercase()
+        return MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
+            ?: "application/octet-stream"
+    }
+
+    private fun toast(message: String) {
+        runOnUiThread { Toast.makeText(this, message, Toast.LENGTH_SHORT).show() }
+    }
+
     private fun enqueueDownload(download: PendingDownload, notify: Boolean): Boolean {
         return try {
-            val request = DownloadManager.Request(Uri.parse(download.url))
-                .setTitle(download.filename)
-                .setDescription("Scrapix")
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalPublicDir(
-                    Environment.DIRECTORY_DOWNLOADS,
-                    "Scrapix/${download.filename}",
-                )
-                .setAllowedOverMetered(true)
-                .setAllowedOverRoaming(true)
-            if (!download.mimetype.isNullOrBlank()) request.setMimeType(download.mimetype)
-            val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-            dm.enqueue(request)
-            if (notify) {
-                runOnUiThread {
-                    Toast.makeText(
-                        this,
-                        "Menyimpan ${download.filename} ke Downloads/Scrapix",
-                        Toast.LENGTH_SHORT,
-                    ).show()
+            downloadExecutor.execute {
+                try {
+                    saveDownloadFile(download)
+                    Log.d(TAG, "Saved ${download.filename} to Downloads/Scrapix")
+                    if (notify) toast("Tersimpan di Downloads/Scrapix/${download.filename}")
+                } catch (t: Throwable) {
+                    Log.e(TAG, "Gagal menyimpan ${download.filename}", t)
+                    toast("Gagal menyimpan ${download.filename}: ${t.message ?: "error"}")
                 }
             }
             true
         } catch (t: Throwable) {
-            Log.e(TAG, "Download gagal di-enqueue", t)
+            Log.e(TAG, "Download gagal diproses", t)
             false
         }
+    }
+
+    private fun saveDownloadFile(download: PendingDownload) {
+        val conn = (URL(download.url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15000
+            readTimeout = 60000
+            requestMethod = "GET"
+        }
+        try {
+            val code = conn.responseCode
+            if (code != HttpURLConnection.HTTP_OK) throw IOException("HTTP $code")
+            val mime = download.mimetype?.takeIf { it.isNotBlank() }
+                ?: guessMime(download.filename)
+            conn.inputStream.use { input ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    saveViaMediaStore(download.filename, mime, input)
+                } else {
+                    saveLegacy(download.filename, mime, input)
+                }
+            }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun saveViaMediaStore(filename: String, mime: String, input: InputStream) {
+        val collection = when {
+            mime.startsWith("image/") -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            mime.startsWith("video/") -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            mime.startsWith("audio/") -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+            else -> MediaStore.Downloads.EXTERNAL_CONTENT_URI
+        }
+        val relative = Environment.DIRECTORY_DOWNLOADS + "/Scrapix"
+        var name = filename
+        var n = 1
+        while (mediaNameExists(collection, name, relative)) {
+            name = numberedName(filename, n)
+            n++
+        }
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+            put(MediaStore.MediaColumns.MIME_TYPE, mime)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, relative)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = contentResolver.insert(collection, values)
+            ?: throw IOException("MediaStore insert gagal")
+        try {
+            val out = contentResolver.openOutputStream(uri)
+                ?: throw IOException("OutputStream gagal")
+            out.use { input.copyTo(it) }
+            val done = ContentValues().apply {
+                put(MediaStore.MediaColumns.IS_PENDING, 0)
+            }
+            contentResolver.update(uri, done, null, null)
+        } catch (t: Throwable) {
+            try {
+                contentResolver.delete(uri, null, null)
+            } catch (_: Throwable) {
+            }
+            throw t
+        }
+    }
+
+    private fun mediaNameExists(collection: Uri, name: String, relative: String): Boolean {
+        val rel = if (relative.endsWith("/")) relative else "$relative/"
+        val selection = "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND " +
+            "${MediaStore.MediaColumns.RELATIVE_PATH}=?"
+        return try {
+            contentResolver.query(
+                collection,
+                arrayOf(MediaStore.MediaColumns._ID),
+                selection,
+                arrayOf(name, rel),
+                null,
+            )?.use { it.moveToFirst() } ?: false
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun saveLegacy(filename: String, mime: String, input: InputStream) {
+        val dir = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+            "Scrapix",
+        )
+        if (!dir.exists() && !dir.mkdirs()) {
+            throw IOException("Tidak bisa membuat folder Downloads/Scrapix")
+        }
+        var target = File(dir, filename)
+        var n = 1
+        while (target.exists()) {
+            target = File(dir, numberedName(filename, n))
+            n++
+        }
+        FileOutputStream(target).use { input.copyTo(it) }
+        MediaScannerConnection.scanFile(
+            applicationContext,
+            arrayOf(target.absolutePath),
+            arrayOf(mime),
+            null,
+        )
     }
 
     @SuppressLint("SetJavaScriptEnabled")
