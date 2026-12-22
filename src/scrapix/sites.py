@@ -16,6 +16,10 @@ SITES: tuple[Site, ...] = (
     Site("youtube", "YouTube", ("youtube.com", "youtu.be"), ("video", "audio")),
     Site("instagram", "Instagram", ("instagram.com",), ("video", "audio", "image")),
     Site("tiktok", "TikTok", ("tiktok.com",), ("video", "audio", "image")),
+    Site("twitter", "X / Twitter", ("twitter.com", "x.com"), ("video", "audio", "image")),
+    Site("reddit", "Reddit", ("reddit.com", "redd.it"), ("video", "audio", "image")),
+    Site("facebook", "Facebook", ("facebook.com", "fb.watch", "fb.com"), ("video", "audio", "image")),
+    Site("pinterest", "Pinterest", ("pinterest.com", "pin.it"), ("video", "audio", "image")),
 )
 
 

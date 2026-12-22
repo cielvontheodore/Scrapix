@@ -9,6 +9,11 @@ def test_detect_site():
     assert detect_site("https://youtu.be/abc").key == "youtube"
     assert detect_site("https://www.instagram.com/reel/abc/").key == "instagram"
     assert detect_site("https://vm.tiktok.com/abc/").key == "tiktok"
+    assert detect_site("https://x.com/user/status/123").key == "twitter"
+    assert detect_site("https://www.reddit.com/r/x/comments/abc/").key == "reddit"
+    assert detect_site("https://v.redd.it/abc").key == "reddit"
+    assert detect_site("https://fb.watch/abc/").key == "facebook"
+    assert detect_site("https://pin.it/abc").key == "pinterest"
     assert detect_site("https://example.com/x") is None
     assert detect_site("https://notyoutube.com/x") is None
 
