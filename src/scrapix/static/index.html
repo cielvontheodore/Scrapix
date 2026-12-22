@@ -3,390 +3,793 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0a0a0b">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <title>Scrapix</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/*
-   Layout: Modern centered stack with soft elevation
-   Colors: Teal primary with Slate neutrals
-   Type: Inter (UI) + Space Grotesk (Headings)
-*/
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/inter-latin-var.woff2') format('woff2');
+}
+
 :root {
-  --bg: #f8fafc;
-  --fg: #0f172a;
-  --muted: #64748b;
-  --card: #ffffff;
-  --line: #e2e8f0;
-  --accent: #0d9488;
-  --accent-fg: #ffffff;
-  --accent-soft: #f0fdfa;
-  --err: #be123c;
-  --err-bg: #fff1f2;
-  --radius: 16px;
-  --radius-sm: 10px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #020617;
-    --fg: #f8fafc;
-    --muted: #94a3b8;
-    --card: #0f172a;
-    --line: #1e293b;
-    --accent: #2dd4bf;
-    --accent-fg: #042f2e;
-    --accent-soft: #042f2e40;
-    --err: #fda4af;
-    --err-bg: #4c0519;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --bg: #020617;
-  --fg: #f8fafc;
-  --muted: #94a3b8;
-  --card: #0f172a;
-  --line: #1e293b;
-  --accent: #2dd4bf;
-  --accent-fg: #042f2e;
-  --accent-soft: #042f2e40;
-  --err: #fda4af;
-  --err-bg: #4c0519;
   color-scheme: dark;
+  --bg: #0a0a0b;
+  --sidebar: #0d0d0f;
+  --surface: #111113;
+  --surface-2: #17171a;
+  --surface-3: #1e1e22;
+  --border: #222327;
+  --border-strong: #303137;
+  --fg: #f4f4f5;
+  --muted: #90929b;
+  --muted-2: #6c6e77;
+  --accent: #22c55e;
+  --accent-hover: #2dd468;
+  --accent-fg: #04150a;
+  --accent-soft: rgba(34, 197, 94, 0.11);
+  --accent-line: rgba(34, 197, 94, 0.35);
+  --danger: #fca5a5;
+  --danger-bg: rgba(248, 113, 113, 0.08);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --sidebar-w: 232px;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html, body { background: var(--bg); }
 
 body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: 'Inter', system-ui, sans-serif;
   margin: 0;
-  padding: env(safe-area-inset-top, 0) max(16px, env(safe-area-inset-left, 0)) env(safe-area-inset-bottom, 0) max(16px, env(safe-area-inset-right, 0));
   min-height: 100vh;
+  color: var(--fg);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+svg { display: block; }
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+}
+
+/* ---------- sidebar ---------- */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
   display: flex;
   flex-direction: column;
+  gap: 22px;
+  padding: 20px 14px 14px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
 }
 
-main {
-  width: 100%;
-  max-width: 560px;
-  margin: 0 auto;
-  padding-block: 24px 48px;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 8px;
 }
 
-header {
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--accent);
+}
+.brand-mark svg { width: 16px; height: 16px; }
+.brand-name { font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; }
+
+.nav-label {
+  padding: 0 10px;
+  margin-bottom: 8px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--muted-2);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.nav-item svg { width: 16px; height: 16px; flex: none; }
+.nav-item.active {
+  color: var(--fg);
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.side-card {
+  margin-top: auto;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.side-card h3 {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.side-card p {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.side-sites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.side-sites span {
+  padding: 2px 7px;
+  font-size: 0.6875rem;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.side-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 32px;
+  padding: 0 8px;
+  font-size: 0.75rem;
+  color: var(--muted-2);
 }
-
-h1 {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 1.75rem;
-  font-weight: 700;
-  margin: 0;
-  background: linear-gradient(135deg, var(--accent), #3b82f6);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 24px;
-  margin-bottom: 16px;
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-  transition: transform 0.2s ease, opacity 0.3s ease;
-}
-
-.card h2 {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 0.875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  margin: 0 0 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.card h2 span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  background: var(--accent-soft);
-  color: var(--accent);
+.status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
+.dot {
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  font-size: 0.7rem;
+  background: var(--muted-2);
 }
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.chip {
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--fg);
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.chip:hover:not(.on) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.chip.on {
+.dot.on {
   background: var(--accent);
-  color: var(--accent-fg);
-  border-color: var(--accent);
-  box-shadow: 0 10px 15px -3px rgb(13 148 136 / 0.2);
-}
-
-input, select {
-  width: 100%;
-  padding: 14px 16px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--fg);
-  font: inherit;
-  transition: border-color 0.2s;
-  appearance: none;
-}
-
-input:focus, select:focus {
-  outline: none;
-  border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
+.dot.off { background: #f87171; }
 
-select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  background-size: 1.25rem;
+/* ---------- main ---------- */
+.main-wrap { min-width: 0; }
+
+.page {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: calc(26px + env(safe-area-inset-top, 0px))
+           max(20px, env(safe-area-inset-right, 0px))
+           calc(40px + env(safe-area-inset-bottom, 0px))
+           max(20px, env(safe-area-inset-left, 0px));
 }
 
-label {
-  display: block;
-  font-size: 0.8125rem;
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 22px;
+}
+
+.mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+}
+.mobile-brand .brand-mark { width: 26px; height: 26px; border-radius: 7px; }
+.mobile-brand .brand-name { font-size: 0.875rem; }
+
+.page-title { flex: 1 1 320px; min-width: 0; }
+.page-title h1 {
+  margin: 0;
+  font-size: 1.5rem;
   font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.page-title p {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
   color: var(--muted);
-  margin: 16px 0 6px;
 }
 
+/* ---------- buttons / inputs ---------- */
 .btn {
   width: 100%;
-  margin-top: 16px;
-  padding: 14px;
+  margin-top: 14px;
+  padding: 12px 16px;
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--accent);
   color: var(--accent-fg);
-  font-size: 1rem;
+  font: inherit;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
 }
-
-.btn:hover:not(:disabled) {
-  filter: brightness(1.1);
-  transform: translateY(-1px);
-}
-
-.btn:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
+.btn:hover:not(:disabled) { background: var(--accent-hover); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .btn.ghost {
-  background: transparent;
-  color: var(--fg);
-  border: 1px solid var(--line);
   width: auto;
   margin: 0;
-  padding: 8px 14px;
-  font-size: 0.875rem;
+  padding: 8px 12px;
+  font-size: 0.8125rem;
+  color: var(--fg);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
 }
+.btn.ghost:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
 
-progress {
+input, select {
   width: 100%;
-  height: 8px;
-  border-radius: 999px;
-  overflow: hidden;
-  background-color: var(--line);
-  border: none;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.9375rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  appearance: none;
+}
+input::placeholder { color: var(--muted-2); }
+input:hover, select:hover { border-color: var(--border-strong); }
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-progress::-webkit-progress-bar { background-color: var(--line); }
-progress::-webkit-progress-value { background-color: var(--accent); transition: width 0.3s ease; }
-progress::-moz-progress-bar { background-color: var(--accent); }
+.input-wrap { position: relative; }
+.input-wrap > svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  color: var(--muted-2);
+  pointer-events: none;
+}
+.input-wrap input { padding-left: 37px; }
 
-.prog-info {
+select {
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2390929b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+}
+
+/* ---------- cards ---------- */
+.card {
+  margin-bottom: 14px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.card:not([hidden]) { animation: cardIn 0.2s ease-out; }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.card-head {
   display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.step {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.card-head-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-top: 8px;
-  font-size: 0.875rem;
+  gap: 12px;
+}
+.step svg { width: 14px; height: 14px; }
+.card-head h2 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+.hint {
+  margin: 3px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
   color: var(--muted);
 }
 
-.info-box {
-  background: var(--accent-soft);
-  padding: 16px;
-  border-radius: var(--radius-sm);
-  margin-bottom: 16px;
-}
-
-.info-title { font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
-.info-meta { font-size: 0.875rem; color: var(--muted); }
-
-.err {
-  background: var(--err-bg);
-  color: var(--err);
-  padding: 14px 16px;
-  border-radius: var(--radius-sm);
-  margin-top: 16px;
-  font-size: 0.9375rem;
-  line-height: 1.4;
+.pill {
+  flex: none;
+  padding: 3px 8px;
+  font-size: 0.6875rem;
   font-weight: 500;
-  border: 1px solid transparent;
+  color: #86efac;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.pill.off {
+  color: var(--muted);
+  background: var(--surface-2);
+  border-color: var(--border);
 }
 
-.file-list { margin-top: 16px; border-top: 1px solid var(--line); }
+.support-line {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.75rem;
+  color: var(--muted-2);
+}
 
-a.file {
+/* ---------- supported sites ---------- */
+.site-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+}
+.site-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
+  gap: 10px;
+  padding: 9px 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.site-name {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.site-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.tag {
+  padding: 2px 7px;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.tag.video { color: #93c5fd; border-color: rgba(147, 197, 253, 0.28); background: rgba(96, 165, 250, 0.08); }
+.tag.audio { color: #86efac; border-color: var(--accent-line); background: var(--accent-soft); }
+.tag.image { color: #fcd34d; border-color: rgba(252, 211, 77, 0.28); background: rgba(251, 191, 36, 0.08); }
+
+.site-note {
+  margin: 12px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+/* ---------- cookies ---------- */
+.cookie-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cookie-actions .btn.ghost { padding: 9px 13px; }
+.cookie-note { margin-top: 10px; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- chips ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
   color: var(--fg);
-  text-decoration: none;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.chip svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
+.chip:hover:not(.on) { background: var(--surface-3); border-color: var(--border-strong); }
+.chip.on {
+  color: #86efac;
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+.chip.on svg { color: #86efac; }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- quality ---------- */
+.info-box {
+  padding: 13px 14px;
+  margin-bottom: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.info-title {
   font-size: 0.9375rem;
-  transition: color 0.2s;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.info-meta {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--muted);
 }
 
-a.file:hover { color: var(--accent); }
-
-a.file span.size { font-size: 0.8125rem; color: var(--muted); }
-
-[hidden] { display: none !important; }
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+.quality-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
 }
 
-.card:not([hidden]) { animation: fadeIn 0.4s ease-out; }
+/* ---------- progress ---------- */
+progress {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-3);
+}
+progress::-webkit-progress-bar { background: var(--surface-3); }
+progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
+
+.file-list { margin-top: 4px; }
+a.file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+a.file:hover { background: var(--surface-3); border-color: var(--border-strong); }
+a.file:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.file-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: #86efac;
+}
+.file-icon svg { width: 15px; height: 15px; }
+.file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--muted); }
+
+.err {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: var(--danger-bg);
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  border-radius: var(--radius-sm);
+  color: var(--danger);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.foot {
+  margin-top: 22px;
+  font-size: 0.75rem;
+  color: var(--muted-2);
+  text-align: center;
+}
+
+@media (max-width: 1023px) {
+  .app { display: block; }
+  .sidebar { display: none; }
+  .mobile-brand { display: flex; }
+  .page-title { order: 3; flex-basis: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Scrapix</h1>
-    <button id="install" class="btn ghost" type="button" hidden>Install App</button>
-  </header>
-
-  <section class="card" id="siteCard">
-    <h2><span>1</span> Dari mana?</h2>
-    <div id="sites" class="chips"></div>
-  </section>
-
-  <section class="card" id="kindCard" hidden>
-    <h2><span>2</span> Download apa?</h2>
-    <div id="kinds" class="chips"></div>
-  </section>
-
-  <section class="card" id="linkCard" hidden>
-    <h2><span>3</span> Link</h2>
-    <input id="url" type="url" inputmode="url" placeholder="Tempel link video/gambar di sini" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <button id="check" class="btn" type="button">Cek Link</button>
-  </section>
-
-  <section class="card" id="qualCard" hidden>
-    <h2><span>4</span> Kualitas</h2>
-    <div id="info" class="info-box"></div>
-    <div id="heightWrap">
-      <label for="height">Kualitas Video</label>
-      <select id="height"></select>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      </span>
+      <span class="brand-name">Scrapix</span>
     </div>
-    <label for="abr">Kualitas Audio</label>
-    <select id="abr"></select>
-    <button id="go" class="btn" type="button">Download Sekarang</button>
-  </section>
 
-  <section class="card" id="progCard" hidden>
-    <h2>Progres Download</h2>
-    <progress id="bar" max="100"></progress>
-    <div class="prog-info">
-      <span id="progText">Memulai...</span>
+    <nav aria-label="Navigasi utama">
+      <div class="nav-label">Tools</div>
+      <a class="nav-item active" href="/" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        Downloader
+      </a>
+    </nav>
+
+    <div class="side-card">
+      <h3>Situs dideteksi otomatis</h3>
+      <p>Tempel link, Scrapix yang kenali situsnya.</p>
+      <div class="side-sites" id="sideSites"></div>
     </div>
-    <div id="files" class="file-list"></div>
-  </section>
 
-  <div id="error" class="err" hidden></div>
-</main>
+    <div class="side-foot">
+      <span class="status">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Menghubungkan</span>
+      </span>
+      <span id="version">v0.2.0</span>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <div class="page">
+      <header class="page-head">
+        <div class="mobile-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          </span>
+          <span class="brand-name">Scrapix</span>
+        </div>
+        <div class="page-title">
+          <h1>Downloader</h1>
+          <p>Video, audio, dan gambar dari situs sosial populer.</p>
+        </div>
+        <button id="install" class="btn ghost" type="button" hidden>Install App</button>
+      </header>
+
+      <div id="error" class="err" role="alert" hidden></div>
+
+      <section class="card" id="linkCard">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2>Tempel link</h2>
+            <p class="hint">Situs akan dideteksi otomatis.</p>
+          </div>
+        </div>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <input id="url" type="url" inputmode="url" placeholder="Tempel link di sini" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <button id="check" class="btn" type="button">Lanjut</button>
+        <span class="support-line" id="supportLine"></span>
+      </section>
+
+      <section class="card" id="kindCard" hidden>
+        <div class="card-head">
+          <span class="step">2</span>
+          <div class="card-head-main">
+            <div>
+              <h2>Download apa?</h2>
+              <p class="hint">Pilih jenis konten yang mau diambil.</p>
+            </div>
+            <span class="pill" id="siteBadge">YouTube</span>
+          </div>
+        </div>
+        <div id="kinds" class="chips"></div>
+      </section>
+
+      <section class="card" id="qualCard" hidden>
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2>Kualitas</h2>
+            <p class="hint">Atur resolusi video dan bitrate audio.</p>
+          </div>
+        </div>
+        <div id="info" class="info-box"></div>
+        <div class="quality-grid">
+          <div id="heightWrap" class="field">
+            <label for="height">Kualitas Video</label>
+            <select id="height"></select>
+          </div>
+          <div class="field">
+            <label for="abr">Kualitas Audio</label>
+            <select id="abr"></select>
+          </div>
+        </div>
+        <button id="go" class="btn" type="button">Download Sekarang</button>
+      </section>
+
+      <section class="card" id="progCard" hidden>
+        <div class="card-head">
+          <span class="step">↓</span>
+          <div>
+            <h2>Progres download</h2>
+            <p class="hint" id="progText">Memulai...</p>
+          </div>
+        </div>
+        <progress id="bar" max="100"></progress>
+        <div id="files" class="file-list"></div>
+      </section>
+
+      <section class="card" id="sitesCard">
+        <div class="card-head">
+          <span class="step">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+          </span>
+          <div>
+            <h2>Situs didukung</h2>
+            <p class="hint">Jenis konten yang bisa diambil dari tiap situs.</p>
+          </div>
+        </div>
+        <div id="siteList" class="site-list"></div>
+        <p class="site-note">Konten privat atau terbatas kadang butuh login/cookies.</p>
+      </section>
+
+      <section class="card" id="cookiesCard">
+        <div class="card-head">
+          <span class="step">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9 4 4 0 0 0 4 4 4 4 0 0 0 4 4 4 4 0 0 0 1 1Z"/><circle cx="8.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="12" cy="15" r=".75" fill="currentColor"/><circle cx="15.5" cy="10.5" r=".75" fill="currentColor"/></svg>
+          </span>
+          <div class="card-head-main">
+            <div>
+              <h2>Cookies</h2>
+              <p class="hint">Opsional. Buat konten yang butuh login seperti Instagram, X, atau Facebook.</p>
+            </div>
+            <span class="pill off" id="cookieBadge">Tanpa cookies</span>
+          </div>
+        </div>
+        <input type="file" id="cookieFile" class="visually-hidden" accept=".txt,text/plain" tabindex="-1">
+        <div class="cookie-actions">
+          <button id="cookiePick" class="btn ghost" type="button">Pilih cookies.txt</button>
+          <button id="cookieClear" class="btn ghost" type="button" hidden>Hapus</button>
+        </div>
+        <p class="hint cookie-note">Format Netscape cookies.txt. Disimpan lokal di folder config Scrapix.</p>
+      </section>
+
+      <p class="foot">Download hanya konten yang boleh kamu download.</p>
+    </div>
+  </div>
+</div>
 
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
   const KIND = { video: "Video Penuh", audio: "Audio (MP3)", image: "Gambar / Foto" };
-  const st = { cfg: null, site: null, kind: null, url: "" };
+  const TAG_LABEL = { video: "Video", audio: "Audio (MP3)", image: "Gambar" };
+  const KIND_ICON = {
+    video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>',
+    audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg>',
+  };
+  const FILE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>';
 
-  async function api(path, body) {
-    const opts = body
-      ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+  const st = { cfg: null, site: null, kind: null, url: "" };
+  let busy = false;
+
+  async function api(path, body, method) {
+    const opts = body || method
+      ? { method: method || "POST", headers: { "Content-Type": "application/json" } }
       : undefined;
+    if (body) opts.body = JSON.stringify(body);
     const res = await fetch(path, opts);
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "Error " + res.status);
     return data;
   }
 
+  function setServerStatus(online) {
+    $("#statusDot").className = "dot " + (online ? "on" : "off");
+    $("#statusText").textContent = online ? "Online" : "Offline";
+  }
+
   function showError(msg) {
     const el = $("#error");
     el.textContent = msg || "";
     el.hidden = !msg;
-    if (msg) el.scrollIntoView({ behavior: 'smooth' });
-  }
-
-  function chips(el, items, selected, onPick) {
-    el.replaceChildren(
-      ...items.map(([value, label]) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "chip" + (value === selected ? " on" : "");
-        b.textContent = label;
-        b.onclick = () => onPick(value);
-        return b;
-      })
-    );
+    if (msg) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function fillSelect(el, options) {
@@ -416,52 +819,109 @@ a.file span.size { font-size: 0.8125rem; color: var(--muted); }
 
   function resetFrom(step) {
     if (step <= 2) $("#kindCard").hidden = true;
-    if (step <= 3) $("#linkCard").hidden = true;
-    $("#qualCard").hidden = true;
+    if (step <= 3) $("#qualCard").hidden = true;
     $("#progCard").hidden = true;
     showError("");
   }
 
-  function renderSites() {
-    chips($("#sites"), st.cfg.sites.map((s) => [s.key, s.label]), st.site && st.site.key, (key) => {
-      st.site = st.cfg.sites.find((s) => s.key === key);
-      st.kind = null;
-      resetFrom(3);
-      renderSites();
-      renderKinds();
-      $("#kindCard").hidden = false;
-    });
+  function detectSite(url) {
+    let host;
+    try {
+      host = new URL(url).hostname.toLowerCase();
+    } catch {
+      return null;
+    }
+    return st.cfg.sites.find((s) =>
+      s.hosts.some((h) => host === h || host.endsWith("." + h))
+    ) || null;
+  }
+
+  function renderCookieStatus(active) {
+    const badge = $("#cookieBadge");
+    badge.textContent = active ? "Cookies aktif" : "Tanpa cookies";
+    badge.className = "pill" + (active ? "" : " off");
+    $("#cookieClear").hidden = !active;
+  }
+
+  function renderSupport(cfg) {
+    const list = $("#siteList");
+    list.replaceChildren(...cfg.sites.map((site) => {
+      const row = document.createElement("div");
+      row.className = "site-row";
+      const name = document.createElement("span");
+      name.className = "site-name";
+      name.textContent = site.label;
+      const kinds = document.createElement("span");
+      kinds.className = "site-kinds";
+      for (const k of site.kinds) {
+        const tag = document.createElement("span");
+        tag.className = "tag " + k;
+        tag.textContent = TAG_LABEL[k] || k;
+        kinds.append(tag);
+      }
+      row.append(name, kinds);
+      return row;
+    }));
+
+    const side = $("#sideSites");
+    side.replaceChildren(...cfg.sites.map((site) => {
+      const s = document.createElement("span");
+      s.textContent = site.label;
+      return s;
+    }));
+    $("#supportLine").textContent = cfg.sites.map((site) => site.label).join(" · ");
   }
 
   function renderKinds() {
-    chips($("#kinds"), st.site.kinds.map((k) => [k, KIND[k]]), st.kind, (kind) => {
-      st.kind = kind;
-      resetFrom(4);
-      renderKinds();
-      $("#check").textContent = kind === "image" ? "Download" : "Cek Link";
-      $("#linkCard").hidden = false;
-    });
+    const el = $("#kinds");
+    el.replaceChildren(...st.site.kinds.map((k) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (k === st.kind ? " on" : "");
+      b.innerHTML = KIND_ICON[k];
+      const label = document.createElement("span");
+      label.textContent = KIND[k];
+      b.append(label);
+      b.onclick = () => pickKind(k);
+      return b;
+    }));
   }
 
-  async function checkLink() {
+  async function pickKind(kind) {
+    if (busy) return;
+    st.kind = kind;
+    resetFrom(3);
+    renderKinds();
+    if (kind === "image") return startDownload(null, null);
+
+    const url = st.url;
+    busy = true;
+    try {
+      const info = await api("/api/probe", { url });
+      if (st.url === url && st.kind === kind) renderQuality(info);
+    } catch (e) {
+      if (st.url === url) showError(e.message);
+    } finally {
+      busy = false;
+    }
+  }
+
+  function checkLink() {
     showError("");
+    if (!st.cfg) return showError("Tidak bisa konek ke server Scrapix.");
     const url = $("#url").value.trim();
     if (!url) return showError("Tempel link dulu.");
+    if (!/^https?:\/\//i.test(url)) return showError("Link harus diawali http:// atau https://");
+    const site = detectSite(url);
+    if (!site) return showError("Situs belum didukung. Cek daftar situs di bawah.");
     st.url = url;
-    if (st.kind === "image") return startDownload(null, null);
-
-    const btn = $("#check");
-    btn.disabled = true;
-    btn.textContent = "Mengecek...";
-    $("#qualCard").hidden = true;
-    try {
-      renderQuality(await api("/api/probe", { url }));
-    } catch (e) {
-      showError(e.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Cek Link";
-    }
+    st.site = site;
+    st.kind = null;
+    resetFrom(2);
+    $("#siteBadge").textContent = site.label;
+    renderKinds();
+    $("#kindCard").hidden = false;
+    $("#kindCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function renderQuality(info) {
@@ -472,7 +932,7 @@ a.file span.size { font-size: 0.8125rem; color: var(--muted); }
     t.textContent = info.title;
     const m = document.createElement("div");
     m.className = "info-meta";
-    m.textContent = (info.uploader || "-") + "  •  " + fmtDuration(info.duration);
+    m.textContent = (info.uploader || "-") + " · " + fmtDuration(info.duration);
     box.append(t, m);
 
     const isVideo = st.kind === "video";
@@ -482,18 +942,20 @@ a.file span.size { font-size: 0.8125rem; color: var(--muted); }
     const rates = isVideo ? st.cfg.video_audio_bitrates : st.cfg.audio_bitrates;
     fillSelect($("#abr"), [...(isVideo ? [["0", "Terbaik"]] : []), ...rates.map((r) => [String(r), r + " kbps"])]);
     $("#qualCard").hidden = false;
-    $("#qualCard").scrollIntoView({ behavior: 'smooth' });
+    $("#qualCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   async function startDownload(height, abr) {
+    if (busy) return;
     showError("");
+    busy = true;
     $("#go").disabled = true;
     $("#check").disabled = true;
     $("#progCard").hidden = false;
     $("#files").replaceChildren();
     $("#progText").textContent = "Memulai...";
     $("#bar").removeAttribute("value");
-    $("#progCard").scrollIntoView({ behavior: 'smooth' });
+    $("#progCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
     try {
       const { id } = await api("/api/download", { url: st.url, kind: st.kind, height, abr });
       await poll(id);
@@ -501,6 +963,7 @@ a.file span.size { font-size: 0.8125rem; color: var(--muted); }
       showError(e.message);
       $("#progCard").hidden = true;
     } finally {
+      busy = false;
       $("#go").disabled = false;
       $("#check").disabled = false;
     }
@@ -518,6 +981,28 @@ a.file span.size { font-size: 0.8125rem; color: var(--muted); }
       if (job.status === "done" || job.status === "error") return;
       await new Promise((r) => setTimeout(r, 700));
     }
+  }
+
+  function fileRow(id, index, file) {
+    const a = document.createElement("a");
+    a.className = "file";
+    a.href = "/api/jobs/" + id + "/files/" + index;
+    a.download = file.name;
+
+    const icon = document.createElement("span");
+    icon.className = "file-icon";
+    icon.innerHTML = FILE_ICON;
+
+    const name = document.createElement("span");
+    name.className = "file-name";
+    name.textContent = file.name;
+
+    const size = document.createElement("span");
+    size.className = "size";
+    size.textContent = fmtBytes(file.size);
+
+    a.append(icon, name, size);
+    return a;
   }
 
   function renderJob(id, job) {
@@ -541,25 +1026,50 @@ a.file span.size { font-size: 0.8125rem; color: var(--muted); }
       bar.max = 1;
       bar.value = 1;
       txt.textContent = job.files.length ? "Selesai! Tersimpan di folder Scrapix." : "Selesai.";
-      $("#files").replaceChildren(
-        ...job.files.map((f, i) => {
-          const a = document.createElement("a");
-          a.className = "file";
-          a.href = "/api/jobs/" + id + "/files/" + i;
-          a.download = f.name;
-          a.innerHTML = `<span>${f.name}</span><span class="size">${fmtBytes(f.size)}</span>`;
-          return a;
-        })
-      );
+      $("#files").replaceChildren(...job.files.map((f, i) => fileRow(id, i, f)));
     }
   }
 
   $("#check").onclick = checkLink;
   $("#url").addEventListener("keydown", (e) => { if (e.key === "Enter") checkLink(); });
+  $("#url").addEventListener("input", () => {
+    if (!st.site) return;
+    st.site = null;
+    st.kind = null;
+    st.url = "";
+    $("#kindCard").hidden = true;
+    $("#qualCard").hidden = true;
+    showError("");
+  });
   $("#go").onclick = () => {
     const h = parseInt($("#height").value, 10) || null;
     const a = parseInt($("#abr").value, 10) || null;
     startDownload(h, a);
+  };
+
+  $("#cookiePick").onclick = () => $("#cookieFile").click();
+  $("#cookieFile").addEventListener("change", async () => {
+    const file = $("#cookieFile").files[0];
+    $("#cookieFile").value = "";
+    if (!file) return;
+    showError("");
+    try {
+      if (file.size > 512 * 1024) throw new Error("File cookies terlalu besar (maks 512 KB)");
+      const text = await file.text();
+      await api("/api/cookies", { cookies: text });
+      renderCookieStatus(true);
+    } catch (e) {
+      showError(e.message);
+    }
+  });
+  $("#cookieClear").onclick = async () => {
+    showError("");
+    try {
+      const res = await api("/api/cookies", null, "DELETE");
+      renderCookieStatus(!!res.cookies);
+    } catch (e) {
+      showError(e.message);
+    }
   };
 
   let deferredInstall = null;
@@ -579,8 +1089,17 @@ a.file span.size { font-size: 0.8125rem; color: var(--muted); }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 
   api("/api/config")
-    .then((cfg) => { st.cfg = cfg; renderSites(); })
-    .catch(() => showError("Tidak bisa konek ke server Scrapix."));
+    .then((cfg) => {
+      st.cfg = cfg;
+      $("#version").textContent = "v" + cfg.version;
+      renderSupport(cfg);
+      renderCookieStatus(!!cfg.cookies);
+      setServerStatus(true);
+    })
+    .catch(() => {
+      setServerStatus(false);
+      showError("Tidak bisa konek ke server Scrapix.");
+    });
 })();
 </script>
 </body>
