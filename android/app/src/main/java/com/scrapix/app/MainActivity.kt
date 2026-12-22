@@ -15,6 +15,7 @@ import android.os.Environment
 import android.util.Log
 import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -41,15 +42,29 @@ class MainActivity : Activity() {
 
     private data class PendingDownload(
         val url: String,
-        val contentDisposition: String?,
+        val filename: String,
         val mimetype: String?,
     )
+
+    inner class AndroidBridge {
+        @JavascriptInterface
+        fun saveFile(url: String, filename: String, mime: String?): Boolean {
+            if (!url.startsWith("$baseUrl/api/")) return false
+            if (!queueDownload(
+                    PendingDownload(url, sanitizeFilename(filename), mime?.takeIf { it.isNotBlank() }),
+                    notify = false,
+                )
+            ) return false
+            return true
+        }
+    }
 
     private val port: Int = ServerSocket(0).use { it.localPort }
     private val baseUrl: String = "http://127.0.0.1:$port"
 
     private lateinit var webView: WebView
-    private var pendingDownload: PendingDownload? = null
+    private val pendingDownloads = ArrayDeque<PendingDownload>()
+    private var storageRequestInFlight = false
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
 
     @Volatile
@@ -61,6 +76,65 @@ class MainActivity : Activity() {
         webView = findViewById(R.id.webView)
         configureWebView()
         startBackend()
+    }
+
+    private fun isLocalUrl(url: String): Boolean =
+        url.startsWith("$baseUrl/") || url == baseUrl
+
+    private fun sanitizeFilename(name: String): String {
+        val cleaned = name.replace('/', '_').replace('\\', '_').trim().trim('.')
+        return cleaned.ifEmpty { "scrapix-download" }
+    }
+
+    private fun queueDownload(download: PendingDownload, notify: Boolean): Boolean {
+        val needsPermission = Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
+            checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
+            PackageManager.PERMISSION_GRANTED
+        if (needsPermission) {
+            runOnUiThread {
+                pendingDownloads.add(download)
+                if (!storageRequestInFlight) {
+                    storageRequestInFlight = true
+                    requestPermissions(
+                        arrayOf(android.Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                        REQ_STORAGE,
+                    )
+                }
+            }
+            return true
+        }
+        return enqueueDownload(download, notify)
+    }
+
+    private fun enqueueDownload(download: PendingDownload, notify: Boolean): Boolean {
+        return try {
+            val request = DownloadManager.Request(Uri.parse(download.url))
+                .setTitle(download.filename)
+                .setDescription("Scrapix")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalPublicDir(
+                    Environment.DIRECTORY_DOWNLOADS,
+                    "Scrapix/${download.filename}",
+                )
+                .setAllowedOverMetered(true)
+                .setAllowedOverRoaming(true)
+            if (!download.mimetype.isNullOrBlank()) request.setMimeType(download.mimetype)
+            val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            dm.enqueue(request)
+            if (notify) {
+                runOnUiThread {
+                    Toast.makeText(
+                        this,
+                        "Menyimpan ${download.filename} ke Downloads/Scrapix",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
+            true
+        } catch (t: Throwable) {
+            Log.e(TAG, "Download gagal di-enqueue", t)
+            false
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -77,6 +151,7 @@ class MainActivity : Activity() {
             setSupportZoom(false)
         }
         CookieManager.getInstance().setAcceptCookie(true)
+        webView.addJavascriptInterface(AndroidBridge(), "ScrapixAndroid")
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -116,19 +191,12 @@ class MainActivity : Activity() {
         }
 
         webView.setDownloadListener { url, _, contentDisposition, mimetype, _ ->
-            if (!url.startsWith("$baseUrl/") && url != baseUrl) return@setDownloadListener
-            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
-                checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
-                PackageManager.PERMISSION_GRANTED
-            ) {
-                pendingDownload = PendingDownload(url, contentDisposition, mimetype)
-                requestPermissions(
-                    arrayOf(android.Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                    REQ_STORAGE,
-                )
-            } else {
-                enqueueDownload(url, contentDisposition, mimetype)
-            }
+            if (!isLocalUrl(url)) return@setDownloadListener
+            val guessed = URLUtil.guessFileName(url, contentDisposition, mimetype)
+            queueDownload(
+                PendingDownload(url, sanitizeFilename(guessed), mimetype?.takeIf { it.isNotBlank() }),
+                notify = true,
+            )
         }
     }
 
@@ -199,25 +267,6 @@ class MainActivity : Activity() {
         return false
     }
 
-    private fun enqueueDownload(url: String, contentDisposition: String?, mimetype: String?) {
-        val guessed = URLUtil.guessFileName(url, contentDisposition, mimetype)
-        val filename = guessed.replace('/', '_').replace('\\', '_')
-        val request = DownloadManager.Request(Uri.parse(url))
-            .setMimeType(mimetype)
-            .setTitle(filename)
-            .setDescription("Scrapix")
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setDestinationInExternalPublicDir(
-                Environment.DIRECTORY_DOWNLOADS,
-                "Scrapix/$filename",
-            )
-            .setAllowedOverMetered(true)
-            .setAllowedOverRoaming(true)
-        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        dm.enqueue(request)
-        Toast.makeText(this, "Menyimpan $filename ke Downloads/Scrapix", Toast.LENGTH_SHORT).show()
-    }
-
     private fun showStartupError(message: String) {
         val escaped = message
             .replace("&", "&amp;")
@@ -245,12 +294,13 @@ class MainActivity : Activity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_STORAGE) {
-            val pending = pendingDownload
-            pendingDownload = null
-            if (pending != null && grantResults.isNotEmpty() &&
+            storageRequestInFlight = false
+            val queued = pendingDownloads.toList()
+            pendingDownloads.clear()
+            val granted = grantResults.isNotEmpty() &&
                 grantResults[0] == PackageManager.PERMISSION_GRANTED
-            ) {
-                enqueueDownload(pending.url, pending.contentDisposition, pending.mimetype)
+            if (granted) {
+                queued.forEach { enqueueDownload(it, notify = false) }
             } else {
                 Toast.makeText(
                     this,
