@@ -200,6 +200,13 @@ def test_existing_cookie_store_is_loaded(tmp_path):
     assert c.get("/api/config").get_json()["cookies"] is True
 
 
+def test_image_job_without_new_files_is_error(client, monkeypatch):
+    monkeypatch.setattr(dl, "download_images", lambda url, outdir, cookies=None: 0)
+    r = post(client, "/api/download", {"url": "https://x.test/p", "kind": "image"})
+    j = wait_done(client, r.get_json()["id"])
+    assert j["status"] == "error" and "Tidak ada gambar" in j["message"]
+
+
 def test_history_records_serves_persists_and_clears(tmp_path, monkeypatch):
     outdir = tmp_path / "out"
     history_store = tmp_path / "history.json"

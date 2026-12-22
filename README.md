@@ -48,8 +48,9 @@ site supports -> quality -> download. The sidebar (desktop) / burger drawer (pho
 ## Android (APK)
 
 Runs fully on the phone: Python (Chaquopy) + Flask in a WebView, with FFmpeg bundled.
-Finished downloads are auto-saved to `Downloads/Scrapix` via the WebView JS bridge and
-DownloadManager (no extra tap), with manual file links kept as fallback.
+Finished downloads are auto-saved to `Downloads/Scrapix` via the WebView JS bridge
+(fetched over loopback and written through MediaStore; no extra tap), with manual file
+links kept as fallback.
 
 **Download without building:** grab `Scrapix-android.apk` from the latest CI build at
 [Releases: android-latest](https://github.com/cielvontheodore/Scrapix/releases/tag/android-latest)
@@ -70,8 +71,9 @@ Needs JDK 17, Android SDK platform 36, and Python 3.14 on the build machine. See
 
 ## Notes
 
-- Public links only for now. Instagram, X/Twitter, Facebook and some Reddit
-  content often need a login. Pass a Netscape `cookies.txt` file with
+- Public links only for now. Instagram, X/Twitter, Facebook, TikTok (restricted/
+  sensitive posts) and some Reddit content often need a login. Pass a Netscape
+  `cookies.txt` file with
   `--cookies`, or upload it from the **Cookies** card in the web UI (saved
   locally at `~/.config/scrapix/cookies.txt` with `0600` permissions, and can be
   removed from the UI). gallery-dl's own config

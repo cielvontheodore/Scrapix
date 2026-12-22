@@ -346,9 +346,11 @@ def create_app(
                     before = _snapshot(outdir)
                     code = dl.download_images(url, outdir, cookies=cookie)
                     new = sorted(_snapshot(outdir) - before)
-                if code != 0 and not new:
+                if not new:
+                    prefix = f"gallery-dl gagal (kode {code}). " if code != 0 else ""
                     raise dl.DownloadFailed(
-                        f"gallery-dl gagal (kode {code}). Konten ini mungkin butuh login/cookies."
+                        f"{prefix}Tidak ada gambar yang terunduh. Konten ini mungkin butuh "
+                        "login/cookies, atau link ini bukan post gambar."
                     )
                 job.files = new
             else:

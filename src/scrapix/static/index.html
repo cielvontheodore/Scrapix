@@ -401,7 +401,11 @@ select {
   margin-top: 4px;
   font-size: 0.8125rem;
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
+.preview-hint { margin-top: 6px; font-size: 0.75rem; }
+.preview-hint a { color: #86efac; text-decoration: none; }
+.preview-hint a:hover { text-decoration: underline; }
 
 /* ---------- kinds ---------- */
 .kind-list { display: flex; flex-direction: column; gap: 8px; }
@@ -785,6 +789,9 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
               <div class="preview-copy">
                 <div class="preview-title" id="previewTitle"></div>
                 <div class="preview-meta" id="previewMeta"></div>
+                <div class="preview-hint" id="previewHint" hidden>
+                  <a href="#/cookies">Buka Cookies &amp; panduan →</a>
+                </div>
               </div>
               <span class="pill" id="previewSite"></span>
             </div>
@@ -882,7 +889,7 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
             <div class="card-head-main">
               <div>
                 <h2>Cookies</h2>
-                <p class="hint">Opsional. Buat konten yang butuh login seperti Instagram, X, atau Facebook.</p>
+                <p class="hint">Opsional. Buat konten yang butuh login seperti Instagram, X, Facebook, atau TikTok.</p>
               </div>
               <span class="pill off" id="cookieBadge">Tanpa cookies</span>
             </div>
@@ -898,7 +905,7 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
             <h3>Cara mendapatkan cookies.txt</h3>
             <ol>
               <li>Pasang extension cookies.txt exporter di Chrome/Firefox, misalnya <strong>Get cookies.txt LOCALLY</strong>.</li>
-              <li>Login ke situs yang mau diunduh (Instagram, X, atau Facebook) di browser itu.</li>
+              <li>Login ke situs yang mau diunduh (Instagram, X, Facebook, atau TikTok) di browser itu.</li>
               <li>Export cookies situs tersebut sebagai file format <code>Netscape</code> bernama <code>cookies.txt</code>.</li>
               <li>Di sini, tekan <strong>Pilih cookies.txt</strong> lalu pilih file tadi. Badge berubah jadi <strong>Cookies aktif</strong>.</li>
             </ol>
@@ -1029,6 +1036,7 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
     $("#qualCard").hidden = true;
     $("#progCard").hidden = true;
     $("#preview").hidden = true;
+    $("#previewHint").hidden = true;
     $("#previewThumb").removeAttribute("src");
     $("#previewMedia").classList.add("no-img");
     $("#kinds").replaceChildren();
@@ -1049,12 +1057,17 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
     else img.removeAttribute("src");
   }
 
-  function renderPreview(info, site) {
+  function renderPreview(info, site, error) {
     $("#preview").hidden = false;
     $("#previewSite").textContent = site.label;
+    $("#previewHint").hidden = true;
     if (!info) {
+      const msg = error ? String(error) : "Info link tidak bisa dimuat.";
       $("#previewTitle").textContent = "Preview tidak tersedia";
-      $("#previewMeta").textContent = "Kalau link ini gambar/foto, lanjut pilih Gambar di bawah.";
+      $("#previewMeta").textContent = msg;
+      if (/cookie|log\s*in|sign\s*in|auth/i.test(msg)) {
+        $("#previewHint").hidden = false;
+      }
       setPreviewImage("");
       return;
     }
@@ -1145,14 +1158,10 @@ a.file .size { margin-left: auto; flex: none; font-size: 0.75rem; color: var(--m
       showKinds();
     } catch (e) {
       if (st.url !== url) return;
-      if (site.kinds.includes("image")) {
-        st.info = null;
-        renderPreview(null, site);
-        st.kinds = ["image"];
-        showKinds();
-      } else {
-        showError(e.message);
-      }
+      st.info = null;
+      renderPreview(null, site, e.message);
+      st.kinds = [...site.kinds];
+      showKinds();
     } finally {
       busy = false;
       btn.disabled = false;
