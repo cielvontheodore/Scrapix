@@ -45,6 +45,7 @@ class MainActivity : Activity() {
         private const val TAG = "Scrapix"
         private const val REQ_STORAGE = 1001
         private const val REQ_FILE_CHOOSER = 1002
+        private const val REQ_LOGIN = 1003
     }
 
     private data class PendingDownload(
@@ -70,6 +71,21 @@ class MainActivity : Activity() {
                 ),
                 notify = false,
             )
+        }
+
+        @JavascriptInterface
+        fun openLogin(site: String): Boolean {
+            val key = site.lowercase()
+            if (!LoginActivity.supports(key)) return false
+            runOnUiThread {
+                startActivityForResult(
+                    Intent(this@MainActivity, LoginActivity::class.java)
+                        .putExtra(LoginActivity.EXTRA_SITE, key)
+                        .putExtra(LoginActivity.EXTRA_PORT, port),
+                    REQ_LOGIN,
+                )
+            }
+            return true
         }
     }
 
@@ -482,6 +498,16 @@ class MainActivity : Activity() {
             val callback = filePathCallback
             filePathCallback = null
             callback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+            return
+        }
+        if (requestCode == REQ_LOGIN) {
+            val ok = resultCode == RESULT_OK
+            val message = data?.getStringExtra(LoginActivity.EXTRA_MESSAGE) ?: ""
+            val js = "window.__scrapixLoginResult && window.__scrapixLoginResult(" +
+                "${if (ok) "true" else "false"}, ${JSONObject.quote(message)})"
+            if (!isFinishing && !isDestroyed) {
+                webView.evaluateJavascript(js, null)
+            }
             return
         }
         super.onActivityResult(requestCode, resultCode, data)

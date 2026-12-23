@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Scrapix</string>
+    <string name="login_title">Login</string>
+    <string name="login_cancel">Batal</string>
+    <string name="login_save">Simpan cookies</string>
 </resources>
