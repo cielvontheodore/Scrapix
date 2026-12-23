@@ -788,27 +788,271 @@ button.file:disabled { cursor: default; }
 .convert-summary { font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
 .convert-field { margin-bottom: 12px; }
 .convert-note { margin: 10px 0 0; }
-.pdf-controls {
+.pdf-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.pdf-card {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 12px;
+  padding: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
-.pdf-controls .btn.ghost { padding: 8px 12px; }
-.pdf-info { min-width: 58px; text-align: center; font-size: 0.8125rem; color: var(--muted); }
-.pdf-stage {
-  margin-top: 12px;
-  max-height: 78vh;
-  overflow: auto;
+.pdf-card:hover { border-color: var(--border-strong); background: var(--surface-3); }
+.pdf-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pdf-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.pdf-thumb {
+  flex: none;
+  width: 62px;
+  height: 84px;
   display: grid;
   place-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.pdf-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pdf-thumb-empty { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.05em; color: var(--muted); }
+.pdf-card-info { flex: 1; min-width: 0; }
+.pdf-card-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pdf-card-meta { margin-top: 4px; font-size: 0.75rem; line-height: 1.45; color: var(--muted); }
+.pdf-delete-btn {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pdf-delete-btn:hover { color: var(--danger); background: var(--danger-bg); }
+.pdf-delete-btn svg { width: 18px; height: 18px; }
+.pdf-empty {
+  grid-column: 1 / -1;
+  padding: 24px 14px;
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+body.pdf-reader-open { overflow: hidden; }
+.pdf-reader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background: #080809;
+  color: #f4f4f5;
+}
+.pdf-reader[hidden] { display: none; }
+.pdf-reader-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 54px;
+  padding: 4px 6px;
+  padding-top: calc(4px + env(safe-area-inset-top, 0px));
+  background: #101012;
+  border-bottom: 1px solid #232326;
+}
+.pdf-icon-btn {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #f4f4f5;
+  cursor: pointer;
+}
+.pdf-icon-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.pdf-icon-btn svg { width: 22px; height: 22px; }
+.pdf-reader-title {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 1.03rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pdf-search-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #151518;
+  border-bottom: 1px solid #232326;
+}
+.pdf-search-bar[hidden] { display: none; }
+.pdf-search-bar input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 12px;
+  background: #1d1d21;
+  border: 1px solid #303036;
+  border-radius: 10px;
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+}
+.pdf-search-info { flex: none; min-width: 48px; text-align: right; font-size: 0.72rem; color: var(--muted); }
+.pdf-small-btn {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #303036;
+  border-radius: 8px;
+  background: #1d1d21;
+  color: #fff;
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.pdf-menu-panel {
+  position: absolute;
+  top: calc(52px + env(safe-area-inset-top, 0px));
+  right: 10px;
+  z-index: 4;
+  width: min(290px, calc(100vw - 20px));
+  padding: 10px;
+  background: #1a1a1e;
+  border: 1px solid #303036;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+.pdf-menu-panel[hidden] { display: none; }
+.pdf-menu-info {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--muted);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.pdf-menu-item {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+.pdf-menu-item.danger { color: var(--danger); border-color: rgba(248, 113, 113, 0.25); }
+.pdf-reader-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #080809;
+}
+.pdf-loading { padding: 44px 16px; text-align: center; font-size: 0.85rem; color: var(--muted); }
+.pdf-reader .pdf-stage {
+  display: block;
+  min-height: 100%;
+  max-height: none;
+  margin: 0;
+  overflow: visible;
+  padding: 14px 12px 96px;
+  text-align: center;
+  background: #080809;
+  border: 0;
+  border-radius: 0;
+}
+.pdf-stage {
+  margin-top: 12px;
+  overflow: auto;
+  display: block;
+  text-align: center;
   padding: 12px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
 }
-.pdf-stage canvas { display: block; background: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35); }
+.pdf-stage canvas { display: block; margin: 0 auto; background: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35); }
+.pdf-reader-controls {
+  position: absolute;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 20px);
+  padding: 6px 8px;
+  border: 1px solid #303036;
+  border-radius: 999px;
+  background: rgba(22, 22, 26, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.pdf-reader-controls[hidden] { display: none; }
+.pdf-ctrl-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #f4f4f5;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pdf-ctrl-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+.pdf-ctrl-btn:disabled { opacity: 0.35; cursor: default; }
+.pdf-ctrl-sep { width: 1px; height: 20px; margin: 0 2px; background: #303036; }
+.pdf-info { min-width: 54px; text-align: center; font-size: 0.78rem; color: #d4d4d8; font-variant-numeric: tabular-nums; }
 
 /* ---------- cookies / guide ---------- */
 .cookie-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1209,25 +1453,15 @@ button.file:disabled { cursor: default; }
             </span>
             <div>
               <h2>PDF Viewer</h2>
-              <p class="hint">Dibaca lokal di perangkat — file tidak diupload.</p>
+              <p class="hint">File PDF tersimpan lokal — tekan preview untuk membaca.</p>
             </div>
           </div>
-          <input type="file" id="pdfFile" class="visually-hidden" accept=".pdf,application/pdf" tabindex="-1">
+          <input type="file" id="pdfFile" class="visually-hidden" accept=".pdf,application/pdf" multiple tabindex="-1">
           <div class="convert-pick-row">
             <button id="pdfPick" class="btn ghost" type="button">Pilih PDF</button>
-            <span id="pdfName" class="convert-summary">Belum ada PDF.</span>
+            <span id="pdfSummary" class="convert-summary">Belum ada PDF.</span>
           </div>
-          <div id="pdfControls" class="pdf-controls" hidden>
-            <button id="pdfPrev" class="btn ghost" type="button" aria-label="Halaman sebelumnya">‹</button>
-            <span id="pdfPageInfo" class="pdf-info">1 / 1</span>
-            <button id="pdfNext" class="btn ghost" type="button" aria-label="Halaman berikutnya">›</button>
-            <button id="pdfZoomOut" class="btn ghost" type="button" aria-label="Perkecil">−</button>
-            <button id="pdfZoomIn" class="btn ghost" type="button" aria-label="Perbesar">+</button>
-            <button id="pdfRotate" class="btn ghost" type="button">Putar</button>
-          </div>
-          <div id="pdfStage" class="pdf-stage" hidden>
-            <canvas id="pdfCanvas"></canvas>
-          </div>
+          <div id="pdfList" class="pdf-list"></div>
         </section>
       </div>
 
@@ -1313,6 +1547,46 @@ button.file:disabled { cursor: default; }
   </div>
 </div>
 
+<div id="pdfReader" class="pdf-reader" hidden>
+  <header class="pdf-reader-bar">
+    <button id="pdfBack" class="pdf-icon-btn" type="button" aria-label="Kembali ke daftar PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+    </button>
+    <div class="pdf-reader-title" id="pdfReaderTitle">PDF</div>
+    <button id="pdfSearchToggle" class="pdf-icon-btn" type="button" aria-label="Cari di PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </button>
+    <button id="pdfMenuToggle" class="pdf-icon-btn" type="button" aria-label="Menu PDF" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="12" cy="19" r="1.75"/></svg>
+    </button>
+  </header>
+  <div id="pdfSearchBar" class="pdf-search-bar" hidden>
+    <input id="pdfSearchInput" type="search" placeholder="Cari teks di PDF..." autocomplete="off" autocapitalize="off" spellcheck="false">
+    <span id="pdfSearchInfo" class="pdf-search-info"></span>
+    <button id="pdfSearchPrev" class="pdf-small-btn" type="button" aria-label="Hasil sebelumnya">‹</button>
+    <button id="pdfSearchNext" class="pdf-small-btn" type="button" aria-label="Hasil berikutnya">›</button>
+  </div>
+  <div id="pdfMenuPanel" class="pdf-menu-panel" hidden>
+    <div class="pdf-menu-info" id="pdfMenuInfo"></div>
+    <button id="pdfMenuDelete" class="pdf-menu-item danger" type="button">Hapus PDF dari daftar</button>
+  </div>
+  <div id="pdfReaderBody" class="pdf-reader-body">
+    <div id="pdfLoading" class="pdf-loading">Memuat PDF...</div>
+    <div id="pdfStage" class="pdf-stage" hidden>
+      <canvas id="pdfCanvas"></canvas>
+    </div>
+  </div>
+  <div id="pdfControls" class="pdf-reader-controls" hidden>
+    <button id="pdfPrev" class="pdf-ctrl-btn" type="button" aria-label="Halaman sebelumnya">‹</button>
+    <span id="pdfPageInfo" class="pdf-info">1 / 1</span>
+    <button id="pdfNext" class="pdf-ctrl-btn" type="button" aria-label="Halaman berikutnya">›</button>
+    <span class="pdf-ctrl-sep"></span>
+    <button id="pdfZoomOut" class="pdf-ctrl-btn" type="button" aria-label="Perkecil">−</button>
+    <button id="pdfZoomIn" class="pdf-ctrl-btn" type="button" aria-label="Perbesar">+</button>
+    <button id="pdfRotate" class="pdf-ctrl-btn" type="button">Putar</button>
+  </div>
+</div>
+
 <script src="/vendor/hls.min.js"></script>
 <script>
 (() => {
@@ -1354,7 +1628,11 @@ button.file:disabled { cursor: default; }
   let convertFiles = [];
   let convertBusy = false;
   let convertOpsAvailable = [];
-  const pdfState = { doc: null, page: 1, zoom: 1, rotation: 0, seq: 0 };
+  const pdfState = {
+    doc: null, entry: null, page: 1, zoom: 1, rotation: 0, seq: 0, openSeq: 0,
+    library: [], pageText: new Map(), searchSeq: 0,
+  };
+  const pdfThumbQueue = new Set();
   let pdfjsPromise = null;
   const animeState = {
     results: [], current: null, episodes: [], episode: null,
@@ -1917,6 +2195,7 @@ button.file:disabled { cursor: default; }
 
   function route() {
     const view = viewName();
+    const pdfReadMatch = (location.hash || "").match(/^#\/pdf\/read\/([A-Za-z0-9_-]+)/i);
     for (const name of ["downloader", "history", "sites", "cookies", "convert", "pdf", "anime"]) {
       $("#view-" + name).hidden = name !== view;
     }
@@ -1933,6 +2212,16 @@ button.file:disabled { cursor: default; }
     closeMenu();
     showError("");
     if (view === "history") loadHistory();
+    if (view === "pdf") {
+      if (pdfReadMatch) {
+        openPdfFromHash(decodeURIComponent(pdfReadMatch[1]));
+      } else {
+        closePdfReader();
+        loadPdfLibrary();
+      }
+    } else {
+      closePdfReader();
+    }
     window.scrollTo(0, 0);
   }
 
@@ -2614,14 +2903,336 @@ button.file:disabled { cursor: default; }
     return pdfjsPromise;
   }
 
+  function pdfFileUrl(entry) {
+    return "/api/pdf/file/" + encodeURIComponent(entry.id);
+  }
+
+  function pdfThumbUrl(entry) {
+    return "/api/pdf/thumb/" + encodeURIComponent(entry.id) + "?v=" + (entry.thumb_at || 0);
+  }
+
+  function pdfMetaText(entry) {
+    const bits = [];
+    bits.push(entry.pages ? entry.pages + " halaman" : "Halaman ?");
+    bits.push(fmtBytes(entry.size || 0));
+    if (entry.added_at) bits.push(formatDate(entry.added_at));
+    return bits.join(" · ");
+  }
+
+  function renderPdfLibrary() {
+    const list = $("#pdfList");
+    const files = pdfState.library;
+    $("#pdfSummary").textContent = files.length
+      ? files.length + " PDF tersimpan"
+      : "Belum ada PDF.";
+    if (!files.length) {
+      const empty = document.createElement("div");
+      empty.className = "pdf-empty";
+      empty.textContent = "Belum ada PDF. Tekan Pilih PDF, atau buka file PDF dari aplikasi lain lalu pilih Scrapix.";
+      list.replaceChildren(empty);
+      return;
+    }
+    list.replaceChildren(...files.map((entry) => {
+      const card = document.createElement("div");
+      card.className = "pdf-card";
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "pdf-open";
+      const thumb = document.createElement("div");
+      thumb.className = "pdf-thumb";
+      if (entry.has_thumb) {
+        const img = document.createElement("img");
+        img.alt = "";
+        img.loading = "lazy";
+        img.src = pdfThumbUrl(entry);
+        img.onerror = () => {
+          img.remove();
+          thumb.classList.add("pdf-thumb-empty");
+          thumb.textContent = "PDF";
+        };
+        thumb.append(img);
+      } else {
+        thumb.classList.add("pdf-thumb-empty");
+        thumb.textContent = "PDF";
+      }
+      const info = document.createElement("div");
+      info.className = "pdf-card-info";
+      const name = document.createElement("div");
+      name.className = "pdf-card-name";
+      name.textContent = entry.name || "document.pdf";
+      const meta = document.createElement("div");
+      meta.className = "pdf-card-meta";
+      meta.textContent = pdfMetaText(entry);
+      info.append(name, meta);
+      open.append(thumb, info);
+      open.onclick = () => {
+        const target = "#/pdf/read/" + encodeURIComponent(entry.id);
+        if (location.hash === target) openPdfFromLibrary(entry);
+        else location.hash = target;
+      };
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "pdf-delete-btn";
+      del.setAttribute("aria-label", "Hapus " + (entry.name || "PDF"));
+      del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>';
+      del.onclick = (e) => {
+        e.stopPropagation();
+        deletePdfEntry(entry);
+      };
+      card.append(open, del);
+      return card;
+    }));
+  }
+
+  async function loadPdfLibrary() {
+    try {
+      const data = await api("/api/pdf/list");
+      pdfState.library = Array.isArray(data.files) ? data.files : [];
+      renderPdfLibrary();
+      const missing = pdfState.library.filter((entry) => !entry.has_thumb).slice(0, 4);
+      missing.forEach((entry) => ensurePdfThumb(entry).catch(() => {}));
+    } catch (e) {
+      showError("Gagal memuat daftar PDF: " + e.message);
+    }
+  }
+
+  async function ensurePdfThumb(entry, existingDoc) {
+    if (!entry || entry.has_thumb || pdfThumbQueue.has(entry.id)) return;
+    pdfThumbQueue.add(entry.id);
+    let doc = existingDoc || null;
+    let own = false;
+    try {
+      if (!doc) {
+        const pdfjs = await loadPdfjs();
+        doc = await pdfjs.getDocument({
+          url: pdfFileUrl(entry),
+          cMapUrl: "/pdfjs/cmaps/",
+          cMapPacked: true,
+          standardFontDataUrl: "/pdfjs/standard_fonts/",
+        }).promise;
+        own = true;
+      }
+      const page = await doc.getPage(1);
+      const base = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({ scale: 180 / Math.max(1, base.width) });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.ceil(viewport.width));
+      canvas.height = Math.max(1, Math.ceil(viewport.height));
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+      const data = canvas.toDataURL("image/jpeg", 0.72);
+      const res = await api("/api/pdf/thumb/" + encodeURIComponent(entry.id), { data });
+      entry.has_thumb = true;
+      entry.thumb_at = res.file ? res.file.thumb_at : Date.now();
+      const idx = pdfState.library.findIndex((item) => item.id === entry.id);
+      if (idx >= 0) pdfState.library[idx] = entry;
+      renderPdfLibrary();
+    } catch {
+      // Preview is optional; the PDF still opens without a thumbnail.
+    } finally {
+      pdfThumbQueue.delete(entry.id);
+      if (own && doc) {
+        try { await doc.destroy(); } catch {}
+      }
+    }
+  }
+
+  async function importPdfFiles(fileList) {
+    const files = [...fileList].filter((file) => file && (
+      /\.pdf$/i.test(file.name || "") ||
+      file.type === "application/pdf" ||
+      file.type === "application/x-pdf"
+    ));
+    if (!files.length) {
+      showError("File harus PDF.");
+      return;
+    }
+    if (files.length > 50) {
+      showError("Maksimal 50 PDF sekaligus.");
+      return;
+    }
+    showError("");
+    const btn = $("#pdfPick");
+    btn.disabled = true;
+    btn.textContent = "Mengimpor...";
+    try {
+      const fd = new FormData();
+      for (const file of files) fd.append("files", file, file.name);
+      const res = await fetch("/api/pdf/import", {
+        method: "POST",
+        headers: { "X-Scrapix-Request": "1" },
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Error " + res.status);
+      const imported = Array.isArray(data.files) ? data.files : [];
+      await loadPdfLibrary();
+      for (const entry of imported) {
+        await ensurePdfThumb(entry).catch(() => {});
+      }
+      await loadPdfLibrary();
+      if (Array.isArray(data.errors) && data.errors.length) {
+        showError(data.errors.join("; "));
+      }
+    } catch (e) {
+      showError("Gagal mengimpor PDF: " + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Pilih PDF";
+    }
+  }
+
+  async function deletePdfEntry(entry) {
+    if (!entry) return;
+    try {
+      await api("/api/pdf/" + encodeURIComponent(entry.id), null, "DELETE");
+      if (pdfState.entry && pdfState.entry.id === entry.id) {
+        closePdfReader();
+        if (location.hash.startsWith("#/pdf/read/")) {
+          history.replaceState(null, "", "#/pdf");
+          route();
+          return;
+        }
+      }
+      await loadPdfLibrary();
+    } catch (e) {
+      showError("Gagal menghapus PDF: " + e.message);
+    }
+  }
+
+  function updatePdfMenuInfo(entry) {
+    const lines = [entry.name || "document.pdf"];
+    lines.push(
+      (entry.pages ? entry.pages + " halaman" : "Jumlah halaman tidak diketahui") +
+      " · " + fmtBytes(entry.size || 0)
+    );
+    if (entry.added_at) lines.push("Ditambahkan " + formatDate(entry.added_at));
+    $("#pdfMenuInfo").textContent = lines.join("\n");
+  }
+
+  function closePdfReader() {
+    const reader = $("#pdfReader");
+    if (!reader || reader.hidden) return;
+    reader.hidden = true;
+    document.body.classList.remove("pdf-reader-open");
+    pdfState.openSeq++;
+    pdfState.seq++;
+    pdfState.searchSeq++;
+    pdfState.entry = null;
+    pdfState.page = 1;
+    pdfState.zoom = 1;
+    pdfState.rotation = 0;
+    pdfState.pageText.clear();
+    if (pdfState.doc) {
+      const doc = pdfState.doc;
+      pdfState.doc = null;
+      doc.destroy().catch(() => {});
+    }
+    const controls = $("#pdfControls");
+    if (controls) controls.hidden = true;
+    const stage = $("#pdfStage");
+    if (stage) stage.hidden = true;
+    const loading = $("#pdfLoading");
+    if (loading) loading.hidden = false;
+    const canvas = $("#pdfCanvas");
+    if (canvas) {
+      canvas.width = 1;
+      canvas.height = 1;
+    }
+    const menu = $("#pdfMenuPanel");
+    if (menu) menu.hidden = true;
+    const toggle = $("#pdfMenuToggle");
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+    const searchBar = $("#pdfSearchBar");
+    if (searchBar) searchBar.hidden = true;
+    const searchInput = $("#pdfSearchInput");
+    if (searchInput) searchInput.value = "";
+    const searchInfo = $("#pdfSearchInfo");
+    if (searchInfo) searchInfo.textContent = "";
+  }
+
+  async function openPdfFromLibrary(entry) {
+    if (!entry) return;
+    showError("");
+    const seq = ++pdfState.openSeq;
+    if (pdfState.doc) {
+      try { await pdfState.doc.destroy(); } catch {}
+      pdfState.doc = null;
+    }
+    pdfState.entry = entry;
+    pdfState.page = 1;
+    pdfState.zoom = 1;
+    pdfState.rotation = 0;
+    pdfState.pageText.clear();
+    pdfState.searchSeq++;
+    const reader = $("#pdfReader");
+    $("#pdfReaderTitle").textContent = entry.name || "PDF";
+    $("#pdfControls").hidden = true;
+    $("#pdfStage").hidden = true;
+    $("#pdfLoading").hidden = false;
+    $("#pdfLoading").textContent = "Memuat PDF...";
+    const canvas = $("#pdfCanvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    $("#pdfMenuPanel").hidden = true;
+    $("#pdfMenuToggle").setAttribute("aria-expanded", "false");
+    $("#pdfSearchBar").hidden = true;
+    $("#pdfSearchInput").value = "";
+    $("#pdfSearchInfo").textContent = "";
+    updatePdfMenuInfo(entry);
+    reader.hidden = false;
+    document.body.classList.add("pdf-reader-open");
+    $("#pdfReaderBody").scrollTop = 0;
+    try {
+      const pdfjs = await loadPdfjs();
+      const doc = await pdfjs.getDocument({
+        url: pdfFileUrl(entry),
+        cMapUrl: "/pdfjs/cmaps/",
+        cMapPacked: true,
+        standardFontDataUrl: "/pdfjs/standard_fonts/",
+      }).promise;
+      if (seq !== pdfState.openSeq) {
+        try { await doc.destroy(); } catch {}
+        return;
+      }
+      pdfState.doc = doc;
+      $("#pdfLoading").hidden = true;
+      $("#pdfStage").hidden = false;
+      $("#pdfControls").hidden = false;
+      await renderPdfPage();
+      if (seq !== pdfState.openSeq) return;
+      if (!entry.has_thumb) ensurePdfThumb(entry, doc).catch(() => {});
+    } catch (e) {
+      if (seq !== pdfState.openSeq) return;
+      $("#pdfLoading").hidden = false;
+      $("#pdfLoading").textContent = "Gagal membuka PDF: " + (e.message || e);
+      $("#pdfControls").hidden = true;
+    }
+  }
+
+  async function openPdfFromHash(entryId) {
+    if (!pdfState.library.length || !pdfState.library.some((e) => e.id === entryId)) {
+      await loadPdfLibrary();
+    }
+    const entry = pdfState.library.find((e) => e.id === entryId);
+    if (!entry) {
+      closePdfReader();
+      showError("PDF tidak ditemukan.");
+      return;
+    }
+    if (!pdfState.entry || pdfState.entry.id !== entryId || $("#pdfReader").hidden) {
+      openPdfFromLibrary(entry);
+    }
+  }
+
   async function renderPdfPage() {
     const doc = pdfState.doc;
     if (!doc) return;
     const token = ++pdfState.seq;
     const page = await doc.getPage(pdfState.page);
-    const stage = $("#pdfStage");
+    const body = $("#pdfReaderBody");
+    const available = Math.max(220, Math.floor(body.clientWidth - 24));
     const base = page.getViewport({ scale: 1, rotation: pdfState.rotation });
-    const available = Math.max(220, stage.clientWidth - 26);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const cssWidth = Math.max(120, available * pdfState.zoom);
     const scale = cssWidth / base.width;
@@ -2639,70 +3250,146 @@ button.file:disabled { cursor: default; }
     $("#pdfNext").disabled = pdfState.page >= doc.numPages;
   }
 
-  async function openPdfFile(file) {
-    if (!file) return;
-    if (!/\.pdf$/i.test(file.name || "") && file.type !== "application/pdf") {
-      showError("File harus PDF.");
-      return;
-    }
-    showError("");
-    $("#pdfName").textContent = file.name + " (" + fmtBytes(file.size || 0) + ")";
-    try {
-      const pdfjs = await loadPdfjs();
-      const data = new Uint8Array(await file.arrayBuffer());
-      const doc = await pdfjs.getDocument({
-        data,
-        cMapUrl: "/pdfjs/cmaps/",
-        cMapPacked: true,
-        standardFontDataUrl: "/pdfjs/standard_fonts/",
-      }).promise;
-      if (pdfState.doc) {
-        try { await pdfState.doc.destroy(); } catch {}
-      }
-      pdfState.doc = doc;
-      pdfState.page = 1;
-      pdfState.zoom = 1;
-      pdfState.rotation = 0;
-      $("#pdfControls").hidden = false;
-      $("#pdfStage").hidden = false;
-      await renderPdfPage();
-    } catch (e) {
-      showError("Gagal membuka PDF: " + (e.message || e));
-    }
+  function showPdfPage(pageNumber) {
+    const doc = pdfState.doc;
+    if (!doc) return;
+    const next = Math.min(doc.numPages, Math.max(1, pageNumber));
+    if (next === pdfState.page) return;
+    pdfState.page = next;
+    renderPdfPage();
+    $("#pdfReaderBody").scrollTop = 0;
   }
+
+  async function findPdfSearch(direction) {
+    const doc = pdfState.doc;
+    const query = $("#pdfSearchInput").value.trim().toLowerCase();
+    if (!doc || !query) return;
+    const seq = ++pdfState.searchSeq;
+    $("#pdfSearchInfo").textContent = "Mencari...";
+    const total = doc.numPages;
+    const basePage = direction < 0
+      ? (pdfState.page - 2 + total) % total
+      : pdfState.page - 1;
+    for (let step = 0; step < total; step++) {
+      const pageNumber = direction < 0
+        ? ((basePage - step + total * 2) % total) + 1
+        : ((basePage + step) % total) + 1;
+      let text = pdfState.pageText.get(pageNumber);
+      if (text == null) {
+        const page = await doc.getPage(pageNumber);
+        const content = await page.getTextContent();
+        text = (content.items || []).map((item) => item.str || "").join(" ").toLowerCase();
+        pdfState.pageText.set(pageNumber, text);
+      }
+      if (seq !== pdfState.searchSeq) return;
+      if (text.includes(query)) {
+        $("#pdfSearchInfo").textContent = "Hal " + pageNumber;
+        if (pageNumber !== pdfState.page) {
+          pdfState.page = pageNumber;
+          await renderPdfPage();
+          $("#pdfReaderBody").scrollTop = 0;
+        }
+        return;
+      }
+    }
+    if (seq === pdfState.searchSeq) $("#pdfSearchInfo").textContent = "Tidak ada";
+  }
+
+  function closePdfMenu() {
+    const panel = $("#pdfMenuPanel");
+    if (!panel || panel.hidden) return;
+    panel.hidden = true;
+    $("#pdfMenuToggle").setAttribute("aria-expanded", "false");
+  }
+
+  window.__scrapixPdfInboxReady = async () => {
+    try {
+      const data = await api("/api/pdf/sync-inbox", {});
+      const imported = Array.isArray(data.files) ? data.files : [];
+      if (!imported.length) {
+        if (Array.isArray(data.errors) && data.errors.length) {
+          showError(data.errors.join("; "));
+        }
+        return;
+      }
+      await loadPdfLibrary();
+      const first = imported[0];
+      const target = "#/pdf/read/" + encodeURIComponent(first.id);
+      if (location.hash === target) {
+        await openPdfFromHash(first.id);
+      } else {
+        history.replaceState(null, "", target);
+        route();
+      }
+    } catch (e) {
+      showError("Gagal membuka PDF: " + e.message);
+    }
+  };
 
   $("#pdfPick").onclick = () => $("#pdfFile").click();
   $("#pdfFile").addEventListener("change", () => {
-    const file = $("#pdfFile").files[0];
+    const files = [...$("#pdfFile").files];
     $("#pdfFile").value = "";
-    if (file) openPdfFile(file);
+    if (files.length) importPdfFiles(files);
   });
-  $("#pdfPrev").onclick = () => {
-    if (pdfState.page > 1) {
-      pdfState.page -= 1;
-      renderPdfPage();
+  $("#pdfBack").onclick = () => {
+    if (location.hash.startsWith("#/pdf/read/")) {
+      history.replaceState(null, "", "#/pdf");
+      route();
+    } else {
+      closePdfReader();
     }
   };
-  $("#pdfNext").onclick = () => {
-    if (pdfState.doc && pdfState.page < pdfState.doc.numPages) {
-      pdfState.page += 1;
-      renderPdfPage();
-    }
+  $("#pdfSearchToggle").onclick = () => {
+    const bar = $("#pdfSearchBar");
+    bar.hidden = !bar.hidden;
+    if (!bar.hidden) $("#pdfSearchInput").focus();
   };
+  $("#pdfSearchInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      findPdfSearch(e.shiftKey ? -1 : 1);
+    }
+  });
+  $("#pdfSearchNext").onclick = () => findPdfSearch(1);
+  $("#pdfSearchPrev").onclick = () => findPdfSearch(-1);
+  $("#pdfMenuToggle").onclick = (e) => {
+    e.stopPropagation();
+    const panel = $("#pdfMenuPanel");
+    panel.hidden = !panel.hidden;
+    $("#pdfMenuToggle").setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+  };
+  $("#pdfMenuDelete").onclick = () => {
+    if (pdfState.entry) deletePdfEntry(pdfState.entry);
+  };
+  document.addEventListener("click", (e) => {
+    if (
+      !$("#pdfMenuPanel").hidden &&
+      !e.target.closest("#pdfMenuPanel") &&
+      !e.target.closest("#pdfMenuToggle")
+    ) {
+      closePdfMenu();
+    }
+  });
+  $("#pdfPrev").onclick = () => showPdfPage(pdfState.page - 1);
+  $("#pdfNext").onclick = () => showPdfPage(pdfState.page + 1);
   $("#pdfZoomOut").onclick = () => {
+    if (!pdfState.doc) return;
     pdfState.zoom = Math.max(0.5, pdfState.zoom - 0.2);
     renderPdfPage();
   };
   $("#pdfZoomIn").onclick = () => {
+    if (!pdfState.doc) return;
     pdfState.zoom = Math.min(3, pdfState.zoom + 0.2);
     renderPdfPage();
   };
   $("#pdfRotate").onclick = () => {
+    if (!pdfState.doc) return;
     pdfState.rotation = (pdfState.rotation + 90) % 360;
     renderPdfPage();
   };
   window.addEventListener("resize", () => {
-    if (!$("#view-pdf").hidden && pdfState.doc) renderPdfPage();
+    if (pdfState.doc && !$("#pdfReader").hidden) renderPdfPage();
   });
 
   /* ---- history events ---- */
