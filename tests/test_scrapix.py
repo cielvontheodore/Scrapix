@@ -68,6 +68,39 @@ def test_ffmpeg_path_uses_env_override(tmp_path, monkeypatch):
     assert dl.has_ffmpeg() is False
 
 
+def test_probe_photo_metadata(monkeypatch):
+    from gallery_dl import job
+
+    class FakeDataJob:
+        def __init__(self, url, file=None):
+            self.url = url
+            self.data = [
+                (2, {
+                    "id": "123",
+                    "post_type": "image",
+                    "desc": "Foto mantap",
+                    "author": {"nickname": "Uqi"},
+                    "music": {"duration": 17},
+                    "imagePost": {"images": [{
+                        "imageURL": {"urlList": ["https://x.test/a.jpg"]},
+                    }]},
+                }),
+                (3, "https://x.test/a.jpg", {"type": "image"}),
+                (3, "https://x.test/a.mp3", {"type": "audio"}),
+            ]
+            self.data_meta = []
+
+        def run(self):
+            return 0
+
+    monkeypatch.setattr(job, "DataJob", FakeDataJob)
+    info = dl.probe_photo("https://www.tiktok.com/@u/photo/123")
+    assert info is not None
+    assert info.title == "Foto mantap" and info.uploader == "Uqi"
+    assert info.duration == 17 and info.photo_count == 1
+    assert info.thumbnail == "https://x.test/a.jpg" and info.heights == []
+
+
 def test_download_media_passes_ffmpeg_location(tmp_path, monkeypatch):
     fake_ffmpeg = tmp_path / "libffmpeg.so"
     fake_ffmpeg.write_bytes(b"x")

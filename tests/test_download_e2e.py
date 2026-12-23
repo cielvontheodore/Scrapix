@@ -1,6 +1,7 @@
 """Real downloads against a local file server. Needs ffmpeg."""
 import functools
 import http.server
+import shutil
 import subprocess
 import threading
 
@@ -49,3 +50,36 @@ def test_audio_twice_does_not_overwrite(sample_url, tmp_path):
 def test_bad_link_raises(sample_url, tmp_path):
     with pytest.raises(dl.DownloadFailed):
         dl.probe(sample_url.replace("sample.mp4", "missing.mp4"))
+
+
+def test_slideshow_compose(tmp_path, monkeypatch):
+    img = tmp_path / "pic.jpg"
+    audio = tmp_path / "song.mp3"
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
+         "-i", "color=c=red:s=64x64:d=1", "-frames:v", "1", str(img)],
+        check=True,
+    )
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
+         "-i", "sine=frequency=440:duration=2", str(audio)],
+        check=True,
+    )
+
+    def fake_images(url, outdir, cookies=None):
+        shutil.copy(img, outdir / "pic.jpg")
+        shutil.copy(audio, outdir / "song.mp3")
+        return 0
+
+    monkeypatch.setattr(
+        dl, "probe_photo",
+        lambda url, cookies=None: dl.MediaInfo(
+            "Slideshow Test", "U", 2, [], "", photo_count=1
+        ),
+    )
+    monkeypatch.setattr(dl, "download_images", fake_images)
+    out = tmp_path / "out"
+    path = dl.download_slideshow("https://www.tiktok.com/@u/photo/1", out)
+    assert path.is_file() and path.suffix == ".mp4"
+    assert path.stat().st_size > 1000
+    assert sorted(p.name for p in out.iterdir()) == [path.name]

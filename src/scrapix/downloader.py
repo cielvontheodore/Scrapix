@@ -1,12 +1,17 @@
 from __future__ import annotations
 
+import io
 import os
+import re
 import shutil
+import subprocess
 import tempfile
 import threading
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
+from urllib.parse import urlparse
 
 import yt_dlp
 from yt_dlp.utils import DownloadError
@@ -42,6 +47,7 @@ class MediaInfo:
     duration: int | None
     heights: list[int]  # available video heights, high to low
     thumbnail: str | None = None
+    photo_count: int = 0  # >0 for TikTok photo posts
 
 
 def ffmpeg_path() -> str | None:
@@ -83,6 +89,134 @@ def _cookie_path(cookies: str | Path | None) -> str | None:
     if not path.is_file():
         raise DownloadFailed(f"File cookies tidak ditemukan: {path}")
     return str(path)
+
+
+def _gallery_config(cookie: str | None, outdir: Path | None = None) -> None:
+    from gallery_dl import config
+
+    config.clear()
+    config.load()
+    if outdir is not None:
+        config.set(("extractor",), "base-directory", str(outdir))
+    if cookie:
+        config.set((), "cookies", cookie)
+        # Don't let gallery-dl rewrite the cookie file with looser perms.
+        config.set((), "cookies-update", False)
+
+
+def _resolve_short_url(url: str) -> str:
+    host = (urlparse(url).hostname or "").lower()
+    if host not in ("vt.tiktok.com", "vm.tiktok.com", "www.tiktok.com"):
+        return url
+    if host == "www.tiktok.com" and "/t/" not in urlparse(url).path:
+        return url
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+        )
+    }
+    for method in ("HEAD", "GET"):
+        try:
+            req = urllib.request.Request(url, headers=headers, method=method)
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                return resp.geturl()
+        except Exception:
+            continue
+    return url
+
+
+def probe_photo(
+    url: str,
+    cookies: str | Path | None = None,
+) -> MediaInfo | None:
+    """Probe a TikTok photo post through gallery-dl metadata.
+
+    Returns None when the link is not a supported photo post.
+    """
+    cookie = _cookie_path(cookies)
+    try:
+        from gallery_dl import job
+    except ImportError:
+        return None
+
+    target = _resolve_short_url(url)
+    with GALLERY_LOCK:
+        try:
+            _gallery_config(cookie)
+            sink = io.StringIO()
+            djob = job.DataJob(target, file=sink)
+            djob.run()
+        except Exception:
+            return None
+    data = getattr(djob, "data", None) or []
+    post = None
+    urls: list[tuple[str, dict]] = []
+    for entry in data:
+        if not isinstance(entry, (list, tuple)) or not entry:
+            continue
+        if entry[0] == 2 and len(entry) >= 2 and isinstance(entry[1], dict):
+            post = entry[1]
+        elif entry[0] == 3 and len(entry) >= 2:
+            meta = entry[2] if len(entry) >= 3 and isinstance(entry[2], dict) else {}
+            urls.append((str(entry[1]), meta))
+    if post is None:
+        for meta in getattr(djob, "data_meta", None) or []:
+            if isinstance(meta, dict):
+                post = meta
+                break
+    if not isinstance(post, dict):
+        return None
+
+    image_post = post.get("imagePost")
+    post_type = post.get("post_type")
+    if post_type != "image" and not image_post:
+        return None
+    images = image_post.get("images") if isinstance(image_post, dict) else None
+    if not isinstance(images, list):
+        images = []
+    image_count = sum(1 for _, meta in urls if meta.get("type") == "image")
+    photo_count = max(len(images), image_count)
+    if photo_count <= 0:
+        return None
+
+    music = post.get("music") if isinstance(post.get("music"), dict) else {}
+    duration = music.get("duration")
+    try:
+        duration = int(duration) if duration else None
+    except (TypeError, ValueError):
+        duration = None
+
+    author = post.get("author") if isinstance(post.get("author"), dict) else {}
+    uploader = author.get("nickname") or author.get("uniqueId")
+    if not uploader and isinstance(post.get("user"), str):
+        uploader = post.get("user")
+    title = str(
+        post.get("desc")
+        or post.get("title")
+        or f"TikTok photo #{post.get('id') or ''}"
+    ).strip()[:200]
+    thumbnail = None
+    if images and isinstance(images[0], dict):
+        image_field = images[0].get("imageURL")
+        url_list = image_field.get("urlList") if isinstance(image_field, dict) else None
+        if isinstance(url_list, list) and url_list:
+            thumbnail = str(url_list[0])
+    if not thumbnail:
+        for item_url, meta in urls:
+            if meta.get("type") == "image":
+                thumbnail = item_url
+                break
+    if not thumbnail and urls:
+        thumbnail = urls[0][0]
+    return MediaInfo(
+        title=title,
+        uploader=uploader,
+        duration=duration,
+        heights=[],
+        thumbnail=thumbnail,
+        photo_count=photo_count,
+    )
 
 
 def probe(url: str, cookies: str | Path | None = None) -> MediaInfo:
@@ -193,16 +327,137 @@ def download_images(
     cookies: str | Path | None = None,
 ) -> int:
     """Download pictures with gallery-dl. Returns its status code (0 = ok)."""
-    from gallery_dl import config, job
+    from gallery_dl import job
 
     cookie = _cookie_path(cookies)
     outdir.mkdir(parents=True, exist_ok=True)
     with GALLERY_LOCK:
-        config.clear()
-        config.load()
-        config.set(("extractor",), "base-directory", str(outdir))
-        if cookie:
-            config.set((), "cookies", cookie)
-            # Don't let gallery-dl rewrite the cookie file with looser perms.
-            config.set((), "cookies-update", False)
+        _gallery_config(cookie, outdir)
         return job.DownloadJob(url).run()
+
+
+_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
+_AUDIO_EXTS = {".mp3", ".m4a", ".aac", ".ogg", ".wav", ".opus"}
+
+
+def _safe_filename(name: str) -> str:
+    cleaned = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', " ", name or "")
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" .")
+    return (cleaned or "scrapix-slideshow")[:100]
+
+
+def _unique_path(dest_dir: Path, filename: str) -> Path:
+    target = dest_dir / filename
+    stem, suffix = target.stem, target.suffix
+    n = 1
+    while target.exists():
+        target = dest_dir / f"{stem} ({n}){suffix}"
+        n += 1
+    return target
+
+
+def _concat_path(path: Path) -> str:
+    return str(path.resolve()).replace("'", r"'\''")
+
+
+def _audio_duration(ffmpeg: str, audio: Path) -> float:
+    try:
+        proc = subprocess.run(
+            [ffmpeg, "-hide_banner", "-i", str(audio)],
+            capture_output=True, text=True, timeout=15,
+        )
+        match = re.search(
+            r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", proc.stderr or ""
+        )
+        if match:
+            return (
+                int(match.group(1)) * 3600
+                + int(match.group(2)) * 60
+                + float(match.group(3))
+            )
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return 0.0
+
+
+def download_slideshow(
+    url: str,
+    outdir: Path,
+    cookies: str | Path | None = None,
+) -> Path:
+    """Compose a TikTok photo post + music into an MP4 slideshow."""
+    ffmpeg = ffmpeg_path()
+    if not ffmpeg:
+        raise DownloadFailed("Video dari foto butuh ffmpeg.")
+    photo = probe_photo(url, cookies=cookies)
+    if photo is None:
+        raise DownloadFailed(
+            "Bukan post foto yang didukung, atau metadata fotonya tidak bisa dibaca."
+        )
+    outdir.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix=".scrapix-slides-", dir=outdir))
+    try:
+        code = download_images(url, work, cookies=cookies)
+        images: list[Path] = []
+        audios: list[Path] = []
+        for path in sorted(work.rglob("*")):
+            if not path.is_file():
+                continue
+            suffix = path.suffix.lower()
+            if suffix in _IMAGE_EXTS:
+                images.append(path)
+            elif suffix in _AUDIO_EXTS:
+                audios.append(path)
+        if not images:
+            raise DownloadFailed(
+                f"Tidak ada foto yang bisa diunduh (gallery-dl kode {code})."
+            )
+        images.sort(key=lambda p: p.name)
+        audio = audios[0] if audios else None
+        total = float(photo.duration or 0)
+        if total <= 0 and audio is not None:
+            total = _audio_duration(ffmpeg, audio)
+        if total <= 0:
+            total = 3.0 * len(images)
+        per = total / len(images)
+
+        lines: list[str] = []
+        for image in images:
+            lines.append(f"file '{_concat_path(image)}'")
+            lines.append(f"duration {per:.3f}")
+        lines.append(f"file '{_concat_path(images[-1])}'")
+        concat = work / "images.txt"
+        concat.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        out_tmp = work / "slideshow.mp4"
+        cmd = [
+            ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+            "-f", "concat", "-safe", "0", "-i", str(concat),
+        ]
+        if audio is not None:
+            cmd += ["-i", str(audio)]
+        cmd += [
+            "-vf",
+            "scale=1080:1920:force_original_aspect_ratio=decrease,"
+            "pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps=30",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+            "-pix_fmt", "yuv420p",
+        ]
+        if audio is not None:
+            cmd += ["-c:a", "aac", "-b:a", "192k", "-shortest"]
+        else:
+            cmd += ["-t", f"{total:.3f}"]
+        cmd += ["-movflags", "+faststart", str(out_tmp)]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise DownloadFailed(f"ffmpeg gagal dijalankan: {exc}") from exc
+        if proc.returncode != 0 or not out_tmp.is_file():
+            detail = (proc.stderr or "").strip().splitlines()
+            message = detail[-1] if detail else f"kode {proc.returncode}"
+            raise DownloadFailed(f"Gagal membuat video slideshow: {message[:300]}")
+        target = _unique_path(outdir, f"{_safe_filename(photo.title)}.mp4")
+        shutil.move(str(out_tmp), str(target))
+        return target
+    finally:
+        shutil.rmtree(work, ignore_errors=True)

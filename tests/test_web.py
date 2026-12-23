@@ -63,6 +63,7 @@ def test_probe_ok_and_error(client, monkeypatch):
     data = r.get_json()
     assert r.status_code == 200 and data["heights"] == [1080, 720]
     assert data["thumbnail"] == "https://x.test/thumb.jpg"
+    assert data["photo_count"] == 0
 
     def boom(url, cookies=None):
         raise dl.DownloadFailed("ERROR: nope")
@@ -70,6 +71,26 @@ def test_probe_ok_and_error(client, monkeypatch):
     monkeypatch.setattr(dl, "probe", boom)
     r = post(client, "/api/probe", {"url": "https://x.test/v"})
     assert r.status_code == 422 and r.get_json()["error"] == "nope"
+
+
+def test_probe_tiktok_photo_fallback(client, monkeypatch):
+    def probe_fail(url, cookies=None):
+        raise dl.DownloadFailed("ERROR: Unsupported URL")
+
+    monkeypatch.setattr(dl, "probe", probe_fail)
+    monkeypatch.setattr(
+        dl, "probe_photo",
+        lambda url, cookies=None: dl.MediaInfo(
+            "Foto lucu", "Uqi", 17, [], "https://x.test/foto.jpg", photo_count=1
+        ),
+    )
+    r = post(client, "/api/probe", {
+        "url": "https://www.tiktok.com/@kujounime/photo/123",
+    })
+    assert r.status_code == 200
+    data = r.get_json()
+    assert data["photo_count"] == 1 and data["heights"] == []
+    assert data["thumbnail"] == "https://x.test/foto.jpg" and data["duration"] == 17
 
 
 def test_rejects_bad_input(client, tmp_path):
@@ -228,6 +249,7 @@ def test_history_records_serves_persists_and_clears(tmp_path, monkeypatch):
     r = post(client, "/api/download", {
         "url": "https://www.youtube.com/watch?v=abc",
         "kind": "video", "height": 720, "abr": 128, "title": "Test Clip",
+        "thumbnail": "https://x.test/thumb.jpg",
     })
     assert r.status_code == 202
     wait_done(client, r.get_json()["id"])
@@ -238,11 +260,16 @@ def test_history_records_serves_persists_and_clears(tmp_path, monkeypatch):
     assert entry["title"] == "Test Clip"
     assert entry["site"] == "youtube" and entry["site_label"] == "YouTube"
     assert entry["kind"] == "video" and entry["height"] == 720 and entry["abr"] == 128
+    assert entry["thumbnail"] == "https://x.test/thumb.jpg"
     assert entry["files"] == [{"name": "clip.mp4", "size": 5, "mime": "video/mp4"}]
     assert history_store.stat().st_mode & 0o777 == 0o600
 
     f = client.get(f"/api/history/{entry['id']}/files/0")
     assert f.data == b"hello" and "attachment" in f.headers["Content-Disposition"]
+    inline = client.get(f"/api/history/{entry['id']}/files/0?inline=1")
+    assert inline.data == b"hello" and "attachment" not in inline.headers.get(
+        "Content-Disposition", ""
+    )
     assert client.get(f"/api/history/{entry['id']}/files/9").status_code == 404
 
     # Survives an app restart.
@@ -258,6 +285,30 @@ def test_history_records_serves_persists_and_clears(tmp_path, monkeypatch):
         f"/api/history/{entry['id']}", headers={"Content-Type": "application/json"}
     )
     assert r.status_code == 200 and restarted.get("/api/history").get_json()["history"] == []
+
+
+def test_slideshow_job_records_history(client, monkeypatch):
+    def fake_slideshow(url, outdir, cookies=None):
+        f = outdir / "slideshow.mp4"
+        f.write_bytes(b"mp4")
+        return f
+
+    monkeypatch.setattr(dl, "download_slideshow", fake_slideshow)
+    r = post(client, "/api/download", {
+        "url": "https://www.tiktok.com/@kujounime/photo/123",
+        "kind": "slideshow",
+        "title": "Foto lucu",
+        "thumbnail": "https://x.test/foto.jpg",
+    })
+    assert r.status_code == 202
+    j = wait_done(client, r.get_json()["id"])
+    assert j["status"] == "done" and j["files"] == [
+        {"name": "slideshow.mp4", "size": 3, "mime": "video/mp4"}
+    ]
+    entries = client.get("/api/history").get_json()["history"]
+    assert entries[0]["kind"] == "slideshow"
+    assert entries[0]["title"] == "Foto lucu"
+    assert entries[0]["thumbnail"] == "https://x.test/foto.jpg"
 
 
 def test_history_file_rejects_path_escape(tmp_path):

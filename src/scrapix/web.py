@@ -178,13 +178,14 @@ def create_app(
             "kind": str(e.get("kind", "")),
             "height": e.get("height") if isinstance(e.get("height"), int) else None,
             "abr": e.get("abr") if isinstance(e.get("abr"), int) else None,
+            "thumbnail": str(e.get("thumbnail", "")),
             "created_at": int(e.get("created_at", 0) or 0),
             "files": files,
         }
 
     def record_history(
         job: Job, url: str, kind: str, height: int | None, abr: int | None,
-        title: str, site_key: str, site_label: str,
+        title: str, site_key: str, site_label: str, thumbnail: str = "",
     ) -> None:
         if not job.files:
             return
@@ -212,6 +213,7 @@ def create_app(
             "kind": kind,
             "height": height,
             "abr": abr,
+            "thumbnail": thumbnail[:2000],
             "created_at": int(time.time()),
             "files": files,
         }
@@ -313,21 +315,32 @@ def create_app(
 
     @app.post("/api/probe")
     def probe():
-        url = clean_url(request.get_json(silent=True))
+        data = request.get_json(silent=True)
+        url = clean_url(data)
+        site = detect_site(url)
+        info = None
         try:
             info = dl.probe(url, cookies=active_cookies())
         except dl.DownloadFailed as e:
-            return jsonify(error=_short(str(e))), 422
+            if site is not None and site.key == "tiktok":
+                try:
+                    info = dl.probe_photo(url, cookies=active_cookies())
+                except Exception:
+                    info = None
+            if info is None:
+                return jsonify(error=_short(str(e))), 422
         return jsonify(
             title=info.title,
             uploader=info.uploader,
             duration=info.duration,
             heights=info.heights,
             thumbnail=info.thumbnail,
+            photo_count=info.photo_count,
         )
 
     def run_job(
-        job: Job, url: str, kind: str, height: int | None, abr: int | None, title: str = ""
+        job: Job, url: str, kind: str, height: int | None, abr: int | None,
+        title: str = "", thumbnail: str = "",
     ) -> None:
         job.status = "running"
         cookie = active_cookies()
@@ -339,7 +352,10 @@ def create_app(
             job.done, job.total = done, total
 
         try:
-            if kind == "image":
+            if kind == "slideshow":
+                path = dl.download_slideshow(url, outdir, cookies=cookie)
+                job.files = [path] if path else []
+            elif kind == "image":
                 # Hold the same lock as gallery-dl so two image jobs don't mix
                 # their folder diff or stomp on gallery-dl's global config.
                 with dl.GALLERY_LOCK:
@@ -359,7 +375,9 @@ def create_app(
                     on_progress=on_progress, cookies=cookie,
                 )
                 job.files = [path] if path else []
-            record_history(job, url, kind, height, abr, title, site_key, site_label)
+            record_history(
+                job, url, kind, height, abr, title, site_key, site_label, thumbnail
+            )
             job.status = "done"
         except dl.DownloadFailed as e:
             job.status, job.message = "error", _short(str(e))
@@ -371,12 +389,19 @@ def create_app(
         data = request.get_json(silent=True) or {}
         url = clean_url(data)
         kind = data.get("kind")
-        if kind not in ("video", "audio", "image"):
+        if kind not in ("video", "audio", "image", "slideshow"):
             abort(400, "Jenis download tidak valid")
         height = _int_or_none(data.get("height"), 100, 4320)
         abr = _int_or_none(data.get("abr"), 32, 512)
         raw_title = data.get("title")
         title = raw_title.strip()[:200] if isinstance(raw_title, str) else ""
+        raw_thumb = data.get("thumbnail")
+        thumbnail = (
+            raw_thumb.strip()[:2000]
+            if isinstance(raw_thumb, str)
+            and raw_thumb.strip().startswith(("http://", "https://"))
+            else ""
+        )
         job = Job(id=uuid.uuid4().hex[:12])
         with lock:
             jobs[job.id] = job
@@ -385,7 +410,7 @@ def create_app(
                 if old is None:
                     break
                 del jobs[old]
-        pool.submit(run_job, job, url, kind, height, abr, title)
+        pool.submit(run_job, job, url, kind, height, abr, title, thumbnail)
         return jsonify(id=job.id), 202
 
     def get_job(job_id: str) -> Job:
@@ -455,7 +480,8 @@ def create_app(
             abort(404, "File tidak ada")
         if not target.is_file():
             abort(404, "File tidak ada")
-        return send_file(target, as_attachment=True)
+        inline = request.args.get("inline") == "1"
+        return send_file(target, as_attachment=not inline)
 
     return app
 
