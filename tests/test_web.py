@@ -53,6 +53,7 @@ def test_config_lists_sites(client):
     assert "x.com" in hosts["twitter"] and "redd.it" in hosts["reddit"]
     assert 320 in cfg["audio_bitrates"]
     assert any(op["id"] == "pdf_to_docx" for op in cfg["convert_ops"])
+    assert cfg["anime_provider"].startswith("Miruro")
 
 
 def test_probe_ok_and_error(client, monkeypatch):
@@ -356,6 +357,109 @@ def test_convert_upload_and_validation(client, monkeypatch):
         "files": (io.BytesIO(png), "a.png"),
     }, headers={"X-Scrapix-Request": "1"}, content_type="multipart/form-data")
     assert r.status_code == 400
+
+
+def test_anime_search_play_proxy_and_download(client, monkeypatch):
+    from scrapix import anime as anime_mod
+    from scrapix import web as web_mod
+
+    monkeypatch.setattr(
+        anime_mod, "search",
+        lambda q: [{"id": "abc123", "title": "Naruto", "anilist": 20}],
+    )
+    monkeypatch.setattr(anime_mod, "episodes", lambda show: ["1", "2"])
+    monkeypatch.setattr(
+        anime_mod, "resolve_stream",
+        lambda show, ep, mode="sub": {
+            "url": "https://cdn.test/master.m3u8",
+            "headers": {"Origin": "https://cdn.test", "Referer": "https://cdn.test/"},
+            "track": "ssub",
+            "server": "srv1",
+            "subtitles": [{
+                "language": "en",
+                "label": "English",
+                "url": "https://cdn.test/sub.srt",
+            }],
+        },
+    )
+    r = client.get("/api/anime/search?q=naruto")
+    assert r.status_code == 200 and r.get_json()["results"][0]["id"] == "abc123"
+    r = client.get("/api/anime/episodes?show=abc123")
+    assert r.get_json()["episodes"] == ["1", "2"]
+
+    r = post(client, "/api/anime/play", {"show": "abc123", "episode": "1", "mode": "sub"})
+    assert r.status_code == 200
+    play = r.get_json()
+    assert play["url"].startswith("/api/anime/hls/")
+    assert play["subtitles"][0]["label"] == "English"
+    sub_url = play["subtitles"][0]["url"]
+    token = play["url"].rsplit("/", 1)[1]
+
+    playlist = (
+        "#EXTM3U\n"
+        "#EXT-X-KEY:METHOD=AES-128,URI=\"key.bin\"\n"
+        "#EXT-X-STREAM-INF:BANDWIDTH=1000\n"
+        "seg-1.jpg\n"
+    )
+
+    class FakeUpstream:
+        status_code = 200
+        url = "https://cdn.test/master.m3u8"
+        headers = {"Content-Type": "application/vnd.apple.mpegurl"}
+
+        def __init__(self, text=playlist):
+            self.text = text
+
+        def close(self):
+            pass
+
+    class FakeSubtitle:
+        status_code = 200
+        headers = {"Content-Type": "application/x-subrip"}
+        content = b"1\n00:00:01,000 --> 00:00:02,000\nHalo\n"
+
+        def close(self):
+            pass
+
+    calls = []
+
+    def fake_get(url, headers=None, **kwargs):
+        calls.append((url, headers))
+        if url.endswith(".srt"):
+            return FakeSubtitle()
+        return FakeUpstream()
+
+    monkeypatch.setattr(web_mod.requests, "get", fake_get)
+    p = client.get(f"/api/anime/hls/{token}")
+    assert p.status_code == 200
+    body = p.get_data(as_text=True)
+    assert body.startswith("#EXTM3U")
+    assert "key.bin" not in body and "seg-1.jpg" not in body
+    assert body.count("/api/anime/hls/") >= 2
+    assert calls[0][1]["Referer"] == "https://cdn.test/"
+    assert client.get("/api/anime/hls/unknown").status_code == 404
+
+    sp = client.get(sub_url)
+    assert sp.status_code == 200
+    assert sp.headers["Content-Type"].startswith("text/vtt")
+    assert sp.get_data(as_text=True).startswith("WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.000")
+    assert calls[-1][1]["Referer"] == "https://cdn.test/"
+
+    def fake_download(stream, outdir, title):
+        outdir.mkdir(parents=True, exist_ok=True)
+        f = outdir / "anime.mp4"
+        f.write_bytes(b"mp4")
+        return f
+
+    monkeypatch.setattr(anime_mod, "download_episode", fake_download)
+    r = post(client, "/api/anime/download", {
+        "show": "abc123", "episode": "1", "mode": "sub", "title": "Naruto - E1",
+    })
+    assert r.status_code == 202
+    j = wait_done(client, r.get_json()["id"])
+    assert j["status"] == "done" and j["files"][0]["mime"] == "video/mp4"
+    hist = client.get("/api/history").get_json()["history"]
+    assert hist[0]["kind"] == "anime" and hist[0]["site_label"] == "Anime"
 
 
 def test_history_file_rejects_path_escape(tmp_path):

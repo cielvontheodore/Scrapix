@@ -4,6 +4,8 @@ import argparse
 import json
 import mimetypes
 import os
+import re
+import secrets
 import shutil
 import tempfile
 import threading
@@ -12,11 +14,14 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urljoin
 
-from flask import Flask, abort, jsonify, request, send_file, send_from_directory
+import requests
+from flask import Flask, Response, abort, jsonify, request, send_file, send_from_directory
 from werkzeug.exceptions import HTTPException
 
 from . import __version__
+from . import anime as anime_mod
 from . import converter as cv
 from . import downloader as dl
 from .sites import SITES, detect_site
@@ -138,6 +143,31 @@ def create_app(
     jobs: dict[str, Job] = {}
     lock = threading.Lock()
     pool = ThreadPoolExecutor(max_workers=2)
+    hls_tokens: dict[str, dict] = {}
+    hls_lock = threading.Lock()
+
+    def register_hls(url: str, headers: dict | None, kind: str = "media") -> str:
+        if (
+            not isinstance(url, str)
+            or not url.lower().startswith(("http://", "https://"))
+            or len(url) > 4096
+        ):
+            raise ValueError("URL stream dari provider tidak valid")
+        token = secrets.token_urlsafe(12)
+        now = time.time()
+        with hls_lock:
+            for key in [k for k, v in hls_tokens.items() if v["expires"] < now]:
+                hls_tokens.pop(key, None)
+            while len(hls_tokens) >= 20000:
+                oldest = min(hls_tokens, key=lambda k: hls_tokens[k]["expires"])
+                hls_tokens.pop(oldest, None)
+            hls_tokens[token] = {
+                "url": url,
+                "headers": dict(headers or {}),
+                "kind": kind,
+                "expires": now + 4 * 3600,
+            }
+        return token
     cookie_store_path = Path(cookie_store).expanduser() if cookie_store else DEFAULT_COOKIE_STORE
     history_path = Path(history_store).expanduser() if history_store else DEFAULT_HISTORY_STORE
     history_lock = threading.Lock()
@@ -280,6 +310,7 @@ def create_app(
             video_audio_bitrates=list(dl.VIDEO_AUDIO_BITRATES),
             cookies=active_cookies() is not None,
             convert_ops=cv.public_operations(),
+            anime_provider=anime_mod.PROVIDER_LABEL,
         )
 
     @app.post("/api/cookies")
@@ -495,6 +526,194 @@ def create_app(
                 del jobs[old]
         pool.submit(run_convert_job, job, op_id, saved, workdir, title)
         return jsonify(id=job.id), 202
+
+    # ---- anime (ported from ani-cli 5.2.4 / Miruro) ----
+    def run_anime_job(job: Job, show: str, ep: str, mode: str, title: str) -> None:
+        job.status = "running"
+        try:
+            stream = anime_mod.resolve_stream(show, ep, mode)
+            path = anime_mod.download_episode(stream, outdir, title)
+            job.files = [path]
+            record_history(job, "", "anime", None, None, title, "", "Anime", "")
+            job.status = "done"
+        except anime_mod.AnimeError as e:
+            job.status, job.message = "error", _short(str(e))
+        except Exception as e:
+            job.status, job.message = "error", _short(f"Error tak terduga: {e}")
+
+    @app.get("/api/anime/search")
+    def anime_search():
+        query = (request.args.get("q") or "").strip()[:100]
+        if not query:
+            abort(400, "Kata kunci kosong")
+        try:
+            results = anime_mod.search(query)
+        except anime_mod.AnimeError as e:
+            return jsonify(error=_short(str(e))), 502
+        return jsonify(results=results)
+
+    @app.get("/api/anime/episodes")
+    def anime_episodes():
+        show = (request.args.get("show") or "").strip()
+        try:
+            episodes = anime_mod.episodes(show)
+        except anime_mod.AnimeError as e:
+            status = 400 if "tidak valid" in str(e).lower() else 502
+            return jsonify(error=_short(str(e))), status
+        return jsonify(episodes=episodes)
+
+    @app.post("/api/anime/play")
+    def anime_play():
+        data = request.get_json(silent=True) or {}
+        show = str(data.get("show", "")).strip()
+        ep = str(data.get("episode", "")).strip()
+        mode = str(data.get("mode", "sub")).strip().lower()
+        if not show or not ep:
+            abort(400, "Pilih anime dan episode dulu")
+        if mode not in ("sub", "dub"):
+            mode = "sub"
+        try:
+            stream = anime_mod.resolve_stream(show, ep, mode)
+        except anime_mod.AnimeError as e:
+            status = 400 if "tidak valid" in str(e).lower() else 502
+            return jsonify(error=_short(str(e))), status
+        try:
+            token = register_hls(stream["url"], stream.get("headers"))
+        except ValueError as e:
+            return jsonify(error=str(e)), 502
+        subtitles = []
+        for sub in stream.get("subtitles") or []:
+            try:
+                sub_token = register_hls(
+                    sub.get("url"), stream.get("headers"), kind="subtitle"
+                )
+            except (ValueError, AttributeError):
+                continue
+            subtitles.append({
+                "url": f"/api/anime/hls/{sub_token}",
+                "label": str(sub.get("label") or "Subtitle")[:80],
+                "language": str(sub.get("language") or "en")[:16],
+            })
+            if len(subtitles) >= 8:
+                break
+        return jsonify(
+            url=f"/api/anime/hls/{token}",
+            track=stream["track"],
+            server=stream["server"],
+            subtitles=subtitles,
+        )
+
+    @app.post("/api/anime/download")
+    def anime_download():
+        data = request.get_json(silent=True) or {}
+        show = str(data.get("show", "")).strip()
+        ep = str(data.get("episode", "")).strip()
+        mode = str(data.get("mode", "sub")).strip().lower()
+        if not show or not ep:
+            abort(400, "Pilih anime dan episode dulu")
+        if mode not in ("sub", "dub"):
+            mode = "sub"
+        raw_title = data.get("title")
+        title = raw_title.strip()[:150] if isinstance(raw_title, str) and raw_title.strip() else f"Anime E{ep}"
+        job = Job(id=uuid.uuid4().hex[:12])
+        with lock:
+            jobs[job.id] = job
+            while len(jobs) > MAX_JOBS:
+                old = next((k for k, j in jobs.items() if j.status in ("done", "error")), None)
+                if old is None:
+                    break
+                del jobs[old]
+        pool.submit(run_anime_job, job, show, ep, mode, title)
+        return jsonify(id=job.id), 202
+
+    @app.get("/api/anime/hls/<token>")
+    def anime_hls(token: str):
+        with hls_lock:
+            entry = hls_tokens.get(token)
+        if not entry or entry["expires"] < time.time():
+            abort(404, "Stream tidak ditemukan atau sudah kedaluwarsa")
+        headers = {"User-Agent": anime_mod.UA}
+        headers.update(entry["headers"])
+        if entry.get("kind") == "subtitle":
+            try:
+                upstream = requests.get(entry["url"], headers=headers, timeout=(10, 30))
+            except requests.RequestException as e:
+                abort(502, f"CDN subtitle error: {_short(str(e))}")
+            if upstream.status_code >= 400:
+                code = upstream.status_code
+                upstream.close()
+                abort(502, f"CDN subtitle HTTP {code}")
+            raw_bytes = upstream.content
+            upstream.close()
+            if len(raw_bytes) > 4 * 1024 * 1024:
+                abort(502, "File subtitle terlalu besar")
+            vtt = anime_mod.subtitle_as_vtt(raw_bytes.decode("utf-8", errors="replace"))
+            if not vtt:
+                abort(502, "Format subtitle tidak didukung")
+            resp = Response(vtt)
+            resp.headers["Content-Type"] = "text/vtt; charset=utf-8"
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
+        range_header = request.headers.get("Range")
+        if range_header:
+            headers["Range"] = range_header
+        try:
+            upstream = requests.get(
+                entry["url"], headers=headers, stream=True, timeout=(10, 30)
+            )
+        except requests.RequestException as e:
+            abort(502, f"CDN stream error: {_short(str(e))}")
+        if upstream.status_code >= 400:
+            code = upstream.status_code
+            upstream.close()
+            abort(502, f"CDN stream HTTP {code}")
+        ctype = upstream.headers.get("Content-Type", "")
+        looks_m3u8 = (
+            "mpegurl" in ctype.lower()
+            or entry["url"].split("?", 1)[0].lower().endswith(".m3u8")
+        )
+        if looks_m3u8:
+            text = upstream.text
+            upstream.close()
+            base = upstream.url or entry["url"]
+            lines: list[str] = []
+            for raw_line in text.replace("\r\n", "\n").split("\n"):
+                line = raw_line.strip()
+                if not line:
+                    continue
+                if line.startswith("#"):
+                    if 'URI="' in line:
+                        def repl(match, _base=base, _entry=entry):
+                            target = urljoin(_base, match.group(1))
+                            tok = register_hls(target, _entry["headers"])
+                            return f'URI="/api/anime/hls/{tok}"'
+                        line = re.sub(r'URI="([^"]+)"', repl, line)
+                    lines.append(line)
+                else:
+                    target = urljoin(base, line)
+                    tok = register_hls(target, entry["headers"])
+                    lines.append(f"/api/anime/hls/{tok}")
+            resp = Response("\n".join(lines) + "\n")
+            resp.headers["Content-Type"] = "application/vnd.apple.mpegurl"
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
+
+        def generate():
+            try:
+                for chunk in upstream.iter_content(chunk_size=65536):
+                    if chunk:
+                        yield chunk
+            finally:
+                upstream.close()
+
+        resp = Response(generate(), status=upstream.status_code)
+        for header in (
+            "Content-Type", "Content-Length", "Content-Range",
+            "Accept-Ranges", "Cache-Control",
+        ):
+            if header in upstream.headers:
+                resp.headers[header] = upstream.headers[header]
+        return resp
 
     def get_job(job_id: str) -> Job:
         job = jobs.get(job_id)

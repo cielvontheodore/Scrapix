@@ -1,0 +1,99 @@
+from scrapix import anime
+
+SEARCH_HTML = (
+    'prefix items:[{id:"abc123",external_ids:{mal:["20"],anilist:["20"]},'
+    'title:{romaji:"NARUTO",english:"Naruto",native:"NARUTO"},format:"TV",'
+    'season_year:2002,episode_count:220,cover_url:"https://x.test/cov.jpg"}'
+    '],entityItems:[],nextCursor:"x"'
+)
+
+TRACKS_HTML = (
+    'var a=1;tracks:[{track:"ssub",providers:[{provider:"sun",servers:['
+    '{server:"srv1",headers:{Origin:"https://cdn.test",Referer:"https://cdn.test/"},'
+    'embed:null,streams:[{url:"https://cdn.test/master.m3u8",format:"hls",quality:null}]}'
+    '],subtitles:[{language:"en",label:"English",'
+    'file:"https://cdn.test/sub.srt",format:"vtt",default:true}],'
+    'thumbnails:{vtt:null,sprite:null},downloads:[]}'
+    ']},{track:"dub",providers:[{provider:"sun",servers:['
+    '{server:"srv2",headers:{Origin:"https://cdn.test",Referer:"https://cdn.test/"},'
+    'embed:null,streams:[{url:"https://cdn.test/dub.m3u8",format:"hls",quality:null}]}'
+    ']}]}],config:{sun:{capabilities:{}}}'
+)
+
+
+class FakeResponse:
+    def __init__(self, text, status=200):
+        self.text = text
+        self.status_code = status
+
+
+def test_parse_search():
+    results = anime._parse_search(SEARCH_HTML)
+    assert results == [{
+        "id": "abc123",
+        "title": "Naruto",
+        "anilist": 20,
+        "year": 2002,
+        "format": "TV",
+        "episodes_count": 220,
+        "cover": "https://x.test/cov.jpg",
+    }]
+
+
+def test_parse_tracks():
+    tracks = anime._parse_tracks(TRACKS_HTML)
+    assert list(tracks) == ["ssub", "dub"]
+    assert tracks["ssub"][0]["url"] == "https://cdn.test/master.m3u8"
+    assert tracks["ssub"][0]["headers"]["Origin"] == "https://cdn.test"
+    assert tracks["ssub"][0]["subtitles"] == [{
+        "language": "en",
+        "label": "English",
+        "url": "https://cdn.test/sub.srt",
+    }]
+    assert tracks["dub"][0]["url"] == "https://cdn.test/dub.m3u8"
+    assert tracks["dub"][0]["subtitles"] == []
+
+
+def test_resolve_stream_prefers_sub_and_checks_playlist(monkeypatch):
+    def fake_request(url, **kwargs):
+        if "/watch/" in url:
+            return FakeResponse(TRACKS_HTML)
+        raise AssertionError(url)
+
+    checked = []
+
+    def fake_get(url, **kwargs):
+        checked.append((url, kwargs.get("headers")))
+        return FakeResponse("#EXTM3U\n#EXT-X-VERSION:3\n")
+
+    monkeypatch.setattr(anime, "_request", fake_request)
+    monkeypatch.setattr(anime.requests, "get", fake_get)
+    stream = anime.resolve_stream("abc123", "1", "sub")
+    assert stream["url"] == "https://cdn.test/master.m3u8"
+    assert stream["track"] == "ssub" and stream["server"] == "srv1"
+    assert checked[0][1]["Referer"] == "https://cdn.test/"
+    assert stream["subtitles"][0]["label"] == "English"
+
+    dub = anime.resolve_stream("abc123", "1", "dub")
+    assert dub["url"] == "https://cdn.test/dub.m3u8" and dub["track"] == "dub"
+
+
+def test_episodes_parsing(monkeypatch):
+    monkeypatch.setattr(
+        anime, "_request",
+        lambda url, **kw: FakeResponse(
+            '{number:1},{number:2},{number:2},{id:"x",number:3}'
+        ),
+    )
+    assert anime.episodes("abc123") == ["1", "2", "3"]
+
+
+def test_subtitle_as_vtt():
+    srt = "\ufeff1\r\n00:00:01,000 --> 00:00:02,500\r\nHalo\r\n"
+    assert anime.subtitle_as_vtt(srt) == (
+        "WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.500\nHalo\n"
+    )
+    vtt = "WEBVTT\n\n00:00.000 --> 00:01.000\nHalo\n"
+    assert anime.subtitle_as_vtt(vtt) == vtt
+    assert anime.subtitle_as_vtt("<html>403 Forbidden</html>") == ""
+    assert anime.subtitle_as_vtt("[Script Info]\nTitle: x") == ""
