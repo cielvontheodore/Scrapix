@@ -273,7 +273,31 @@ input:focus, select:focus {
   color: var(--muted-2);
   pointer-events: none;
 }
-.input-wrap input { padding-left: 37px; }
+.input-wrap input { padding-left: 37px; padding-right: 84px; }
+.input-actions {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 2px;
+}
+.input-btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.input-btn:hover:not(:disabled) { background: var(--surface-3); color: var(--fg); }
+.input-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.input-btn:disabled { opacity: 0.35; cursor: default; }
+.input-btn svg { width: 16px; height: 16px; }
 
 select {
   padding-right: 38px;
@@ -646,6 +670,33 @@ button.file:disabled { cursor: default; }
   color: var(--muted);
 }
 
+/* ---------- converter / pdf ---------- */
+.convert-pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.convert-summary { font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
+.convert-field { margin-bottom: 12px; }
+.convert-note { margin: 10px 0 0; }
+.pdf-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pdf-controls .btn.ghost { padding: 8px 12px; }
+.pdf-info { min-width: 58px; text-align: center; font-size: 0.8125rem; color: var(--muted); }
+.pdf-stage {
+  margin-top: 12px;
+  max-height: 78vh;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.pdf-stage canvas { display: block; background: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35); }
+
 /* ---------- cookies / guide ---------- */
 .cookie-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .cookie-note { margin-top: 10px; }
@@ -776,6 +827,14 @@ button.file:disabled { cursor: default; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         Downloader
       </a>
+      <a class="nav-item" href="#/convert" data-nav="convert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/></svg>
+        Konverter
+      </a>
+      <a class="nav-item" href="#/pdf" data-nav="pdf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+        PDF Viewer
+      </a>
       <a class="nav-item" href="#/history" data-nav="history">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
         Riwayat
@@ -836,6 +895,14 @@ button.file:disabled { cursor: default; }
           <div class="input-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             <input id="url" type="url" inputmode="url" placeholder="Tempel link di sini" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <div class="input-actions">
+              <button id="copyLink" class="input-btn" type="button" aria-label="Salin link" title="Salin link" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+              <button id="pasteLink" class="input-btn" type="button" aria-label="Tempel link" title="Tempel link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 13h6M9 17h4"/></svg>
+              </button>
+            </div>
           </div>
           <button id="check" class="btn" type="button">Lanjut</button>
 
@@ -904,6 +971,74 @@ button.file:disabled { cursor: default; }
           </div>
           <progress id="bar" max="100"></progress>
           <div id="files" class="file-list"></div>
+        </section>
+      </div>
+
+      <div id="view-convert" hidden>
+        <section class="card">
+          <div class="card-head">
+            <span class="step">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/></svg>
+            </span>
+            <div>
+              <h2>Konverter file</h2>
+              <p class="hint">Gambar, audio, video, PDF, DOCX — diproses lokal.</p>
+            </div>
+          </div>
+          <input type="file" id="convertFile" class="visually-hidden" multiple tabindex="-1">
+          <div class="convert-pick-row">
+            <button id="convertPick" class="btn ghost" type="button">Pilih file</button>
+            <span id="convertSummary" class="convert-summary">Belum ada file dipilih.</span>
+          </div>
+          <div id="convertOpts" hidden>
+            <div class="field convert-field">
+              <label for="convertOp">Mau jadi apa?</label>
+              <select id="convertOp"></select>
+            </div>
+            <p class="hint convert-note" id="convertNote" hidden></p>
+            <button id="convertGo" class="btn" type="button">Convert</button>
+          </div>
+          <p class="hint convert-note">Maks 200 MB per file. Beberapa operasi PDF/DOCX bersifat best-effort.</p>
+        </section>
+        <section class="card" id="convertProgCard" hidden>
+          <div class="card-head">
+            <span class="step">↓</span>
+            <div>
+              <h2>Proses konversi</h2>
+              <p class="hint" id="convertProgText">Memulai...</p>
+            </div>
+          </div>
+          <div id="convertFiles" class="file-list"></div>
+        </section>
+      </div>
+
+      <div id="view-pdf" hidden>
+        <section class="card">
+          <div class="card-head">
+            <span class="step">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+            </span>
+            <div>
+              <h2>PDF Viewer</h2>
+              <p class="hint">Dibaca lokal di perangkat — file tidak diupload.</p>
+            </div>
+          </div>
+          <input type="file" id="pdfFile" class="visually-hidden" accept=".pdf,application/pdf" tabindex="-1">
+          <div class="convert-pick-row">
+            <button id="pdfPick" class="btn ghost" type="button">Pilih PDF</button>
+            <span id="pdfName" class="convert-summary">Belum ada PDF.</span>
+          </div>
+          <div id="pdfControls" class="pdf-controls" hidden>
+            <button id="pdfPrev" class="btn ghost" type="button" aria-label="Halaman sebelumnya">‹</button>
+            <span id="pdfPageInfo" class="pdf-info">1 / 1</span>
+            <button id="pdfNext" class="btn ghost" type="button" aria-label="Halaman berikutnya">›</button>
+            <button id="pdfZoomOut" class="btn ghost" type="button" aria-label="Perkecil">−</button>
+            <button id="pdfZoomIn" class="btn ghost" type="button" aria-label="Perbesar">+</button>
+            <button id="pdfRotate" class="btn ghost" type="button">Putar</button>
+          </div>
+          <div id="pdfStage" class="pdf-stage" hidden>
+            <canvas id="pdfCanvas"></canvas>
+          </div>
         </section>
       </div>
 
@@ -997,6 +1132,7 @@ button.file:disabled { cursor: default; }
     audio: "Audio (MP3)",
     image: "Gambar / Foto",
     slideshow: "Video dari Foto + Lagu",
+    convert: "Konversi",
   };
   const TAG_LABEL = { video: "Video", audio: "Audio (MP3)", image: "Gambar" };
   const KIND_ICON = {
@@ -1004,11 +1140,14 @@ button.file:disabled { cursor: default; }
     audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
     image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg>',
     slideshow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>',
+    convert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/></svg>',
   };
   const FILE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>';
   const VIEW_META = {
     downloader: ["Downloader", "Video, audio, dan gambar dari situs sosial populer."],
-    history: ["Riwayat", "Download yang sudah selesai."],
+    convert: ["Konverter", "Convert gambar, audio, video, PDF, dan DOCX secara lokal."],
+    pdf: ["PDF Viewer", "Baca file PDF lokal tanpa upload."],
+    history: ["Riwayat", "Download dan konversi yang sudah selesai."],
     sites: ["Situs didukung", "Jenis konten yang bisa diambil dari tiap situs."],
     cookies: ["Cookies & panduan", "Atur cookies dan lihat cara mendapatkannya."],
   };
@@ -1019,6 +1158,11 @@ button.file:disabled { cursor: default; }
   let clearTimer = null;
   const pendingSaves = new Map();
   let saveSeq = 0;
+  let convertFiles = [];
+  let convertBusy = false;
+  let convertOpsAvailable = [];
+  const pdfState = { doc: null, page: 1, zoom: 1, rotation: 0, seq: 0 };
+  let pdfjsPromise = null;
 
   window.__scrapixSaveResult = (id, ok, message) => {
     const pending = pendingSaves.get(id);
@@ -1431,6 +1575,7 @@ button.file:disabled { cursor: default; }
   function qualityLabel(entry) {
     if (entry.kind === "image") return "Gambar";
     if (entry.kind === "slideshow") return "Video dari Foto + Lagu";
+    if (entry.kind === "convert") return "";
     const parts = [];
     if (entry.kind === "video" && entry.height) parts.push(entry.height + "p");
     if (entry.abr) parts.push(entry.abr + " kbps");
@@ -1550,6 +1695,8 @@ button.file:disabled { cursor: default; }
     if (h.startsWith("#/history")) return "history";
     if (h.startsWith("#/sites")) return "sites";
     if (h.startsWith("#/cookies")) return "cookies";
+    if (h.startsWith("#/convert")) return "convert";
+    if (h.startsWith("#/pdf")) return "pdf";
     return "downloader";
   }
 
@@ -1569,7 +1716,7 @@ button.file:disabled { cursor: default; }
 
   function route() {
     const view = viewName();
-    for (const name of ["downloader", "history", "sites", "cookies"]) {
+    for (const name of ["downloader", "history", "sites", "cookies", "convert", "pdf"]) {
       $("#view-" + name).hidden = name !== view;
     }
     const meta = VIEW_META[view];
@@ -1587,6 +1734,54 @@ button.file:disabled { cursor: default; }
     window.scrollTo(0, 0);
   }
 
+  const COPY_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const CHECK_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
+  let copyResetTimer = null;
+
+  function updateCopyButton() {
+    const btn = $("#copyLink");
+    if (btn.dataset.busy) return;
+    btn.disabled = $("#url").value.trim().length === 0;
+  }
+
+  async function copyToClipboard(text) {
+    const bridge = window.ScrapixAndroid;
+    if (bridge && typeof bridge.copyText === "function") {
+      try { if (bridge.copyText(text)) return true; } catch {}
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(text); return true; } catch {}
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      ta.setAttribute("readonly", "");
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  async function pasteFromClipboard() {
+    const bridge = window.ScrapixAndroid;
+    if (bridge && typeof bridge.pasteText === "function") {
+      try {
+        const text = bridge.pasteText();
+        if (typeof text === "string" && text.length) return text;
+      } catch {}
+    }
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      try { return await navigator.clipboard.readText(); } catch {}
+    }
+    return "";
+  }
+
   /* ---- downloader events ---- */
   $("#check").onclick = checkLink;
   $("#url").addEventListener("keydown", (e) => { if (e.key === "Enter") checkLink(); });
@@ -1597,11 +1792,286 @@ button.file:disabled { cursor: default; }
     resetAfterLink();
     showError("");
   });
+  $("#url").addEventListener("input", updateCopyButton);
+  $("#copyLink").onclick = async () => {
+    const text = $("#url").value.trim();
+    if (!text) return;
+    showError("");
+    const ok = await copyToClipboard(text);
+    if (!ok) {
+      showError("Gagal menyalin link.");
+      return;
+    }
+    const btn = $("#copyLink");
+    btn.dataset.busy = "1";
+    btn.innerHTML = CHECK_ICON_SVG;
+    btn.title = "Tersalin";
+    if (copyResetTimer) clearTimeout(copyResetTimer);
+    copyResetTimer = setTimeout(() => {
+      btn.innerHTML = COPY_ICON_SVG;
+      btn.title = "Salin link";
+      delete btn.dataset.busy;
+      updateCopyButton();
+    }, 1400);
+  };
+  $("#pasteLink").onclick = async () => {
+    showError("");
+    const text = (await pasteFromClipboard() || "").trim();
+    if (!text) {
+      showError("Clipboard kosong atau izin tempel ditolak.");
+      return;
+    }
+    const input = $("#url");
+    input.value = text;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    updateCopyButton();
+    input.focus();
+  };
+  updateCopyButton();
   $("#go").onclick = () => {
     const h = parseInt($("#height").value, 10) || null;
     const a = parseInt($("#abr").value, 10) || null;
     startDownload(h, a);
   };
+
+  /* ---- converter events ---- */
+  function fileExt(name) {
+    const i = (name || "").lastIndexOf(".");
+    return i >= 0 ? name.slice(i + 1).toLowerCase() : "";
+  }
+
+  function renderConvertSummary(extra) {
+    if (!convertFiles.length) {
+      $("#convertSummary").textContent = "Belum ada file dipilih.";
+      return;
+    }
+    const base = convertFiles.map((f) => (f.name || "file") + " (" + fmtBytes(f.size || 0) + ")").join(" · ");
+    $("#convertSummary").textContent = extra ? base + " — " + extra : base;
+  }
+
+  function updateConvertNote() {
+    const note = $("#convertNote");
+    const op = convertOpsAvailable.find((o) => o.id === $("#convertOp").value);
+    const text = op && op.note ? op.note : "";
+    note.textContent = text;
+    note.hidden = !text;
+  }
+
+  function renderConvertOps() {
+    const exts = convertFiles.map((f) => fileExt(f.name || ""));
+    const allOps = (st.cfg && Array.isArray(st.cfg.convert_ops)) ? st.cfg.convert_ops : [];
+    convertOpsAvailable = allOps.filter((op) => {
+      if (!op.multiple && convertFiles.length > 1) return false;
+      if (convertFiles.length < (op.min_files || 1)) return false;
+      return exts.length > 0 && exts.every((e) => op.input.includes(e));
+    });
+    const sel = $("#convertOp");
+    sel.replaceChildren(...convertOpsAvailable.map((op) => {
+      const option = document.createElement("option");
+      option.value = op.id;
+      option.textContent = op.label;
+      return option;
+    }));
+    if (!convertOpsAvailable.length) {
+      $("#convertOpts").hidden = true;
+      $("#convertNote").hidden = true;
+      renderConvertSummary("belum ada operasi yang cocok");
+      return;
+    }
+    renderConvertSummary("");
+    $("#convertOpts").hidden = false;
+    updateConvertNote();
+  }
+
+  $("#convertPick").onclick = () => $("#convertFile").click();
+  $("#convertFile").addEventListener("change", () => {
+    const picked = Array.from($("#convertFile").files || []);
+    $("#convertFile").value = "";
+    if (!picked.length) return;
+    showError("");
+    const tooBig = picked.find((f) => f.size > 200 * 1024 * 1024);
+    if (tooBig) {
+      showError("File terlalu besar (maks 200 MB): " + tooBig.name);
+      return;
+    }
+    convertFiles = picked;
+    $("#convertProgCard").hidden = true;
+    renderConvertOps();
+  });
+  $("#convertOp").addEventListener("change", updateConvertNote);
+
+  function renderConvertJob(id, job) {
+    const txt = $("#convertProgText");
+    if (job.status === "queued") txt.textContent = "Antre...";
+    if (job.status === "running") txt.textContent = "Memproses konversi...";
+    if (job.status === "error") {
+      $("#convertProgCard").hidden = true;
+      showError(job.message || "Konversi gagal.");
+    }
+    if (job.status === "done") {
+      const files = Array.isArray(job.files) ? job.files : [];
+      if (!files.length) {
+        txt.textContent = "Selesai.";
+      } else if (hasAndroidBridge()) {
+        txt.textContent = "Selesai! Tekan file di bawah untuk menyimpan.";
+      } else {
+        txt.textContent = "Selesai! Klik file di bawah untuk mengunduh.";
+      }
+      $("#convertFiles").replaceChildren(
+        ...files.map((f, i) => makeFileRow("/api/jobs/" + id + "/files/" + i, f))
+      );
+    }
+  }
+
+  async function pollConvert(id) {
+    for (;;) {
+      let job;
+      try {
+        job = await api("/api/jobs/" + id);
+      } catch (e) {
+        throw new Error("Server Scrapix tidak merespons. Masih jalan?");
+      }
+      renderConvertJob(id, job);
+      if (job.status === "done" || job.status === "error") return;
+      await new Promise((r) => setTimeout(r, 700));
+    }
+  }
+
+  $("#convertGo").onclick = async () => {
+    if (convertBusy || !convertFiles.length) return;
+    const opId = $("#convertOp").value;
+    if (!opId) return;
+    showError("");
+    convertBusy = true;
+    $("#convertGo").disabled = true;
+    $("#convertProgCard").hidden = false;
+    $("#convertFiles").replaceChildren();
+    $("#convertProgText").textContent = "Mengunggah file...";
+    $("#convertProgCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    try {
+      const fd = new FormData();
+      fd.append("op", opId);
+      for (const file of convertFiles) fd.append("files", file, file.name);
+      const res = await fetch("/api/convert", {
+        method: "POST",
+        headers: { "X-Scrapix-Request": "1" },
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Error " + res.status);
+      $("#convertProgText").textContent = "Memproses...";
+      await pollConvert(data.id);
+      if (!$("#view-history").hidden) loadHistory();
+    } catch (e) {
+      showError(e.message);
+      $("#convertProgCard").hidden = true;
+    } finally {
+      convertBusy = false;
+      $("#convertGo").disabled = false;
+    }
+  };
+
+  /* ---- PDF viewer events ---- */
+  function loadPdfjs() {
+    if (!pdfjsPromise) {
+      pdfjsPromise = import("/pdfjs/build/pdf.min.mjs").then((pdfjs) => {
+        pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/build/pdf.worker.min.mjs";
+        return pdfjs;
+      });
+    }
+    return pdfjsPromise;
+  }
+
+  async function renderPdfPage() {
+    const doc = pdfState.doc;
+    if (!doc) return;
+    const token = ++pdfState.seq;
+    const page = await doc.getPage(pdfState.page);
+    const stage = $("#pdfStage");
+    const base = page.getViewport({ scale: 1, rotation: pdfState.rotation });
+    const available = Math.max(220, stage.clientWidth - 26);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssWidth = Math.max(120, available * pdfState.zoom);
+    const scale = cssWidth / base.width;
+    const viewport = page.getViewport({ scale: scale * dpr, rotation: pdfState.rotation });
+    const canvas = $("#pdfCanvas");
+    canvas.width = Math.max(1, Math.floor(viewport.width));
+    canvas.height = Math.max(1, Math.floor(viewport.height));
+    canvas.style.width = Math.floor(viewport.width / dpr) + "px";
+    canvas.style.height = Math.floor(viewport.height / dpr) + "px";
+    const ctx = canvas.getContext("2d");
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    if (token !== pdfState.seq) return;
+    $("#pdfPageInfo").textContent = pdfState.page + " / " + doc.numPages;
+    $("#pdfPrev").disabled = pdfState.page <= 1;
+    $("#pdfNext").disabled = pdfState.page >= doc.numPages;
+  }
+
+  async function openPdfFile(file) {
+    if (!file) return;
+    if (!/\.pdf$/i.test(file.name || "") && file.type !== "application/pdf") {
+      showError("File harus PDF.");
+      return;
+    }
+    showError("");
+    $("#pdfName").textContent = file.name + " (" + fmtBytes(file.size || 0) + ")";
+    try {
+      const pdfjs = await loadPdfjs();
+      const data = new Uint8Array(await file.arrayBuffer());
+      const doc = await pdfjs.getDocument({
+        data,
+        cMapUrl: "/pdfjs/cmaps/",
+        cMapPacked: true,
+        standardFontDataUrl: "/pdfjs/standard_fonts/",
+      }).promise;
+      if (pdfState.doc) {
+        try { await pdfState.doc.destroy(); } catch {}
+      }
+      pdfState.doc = doc;
+      pdfState.page = 1;
+      pdfState.zoom = 1;
+      pdfState.rotation = 0;
+      $("#pdfControls").hidden = false;
+      $("#pdfStage").hidden = false;
+      await renderPdfPage();
+    } catch (e) {
+      showError("Gagal membuka PDF: " + (e.message || e));
+    }
+  }
+
+  $("#pdfPick").onclick = () => $("#pdfFile").click();
+  $("#pdfFile").addEventListener("change", () => {
+    const file = $("#pdfFile").files[0];
+    $("#pdfFile").value = "";
+    if (file) openPdfFile(file);
+  });
+  $("#pdfPrev").onclick = () => {
+    if (pdfState.page > 1) {
+      pdfState.page -= 1;
+      renderPdfPage();
+    }
+  };
+  $("#pdfNext").onclick = () => {
+    if (pdfState.doc && pdfState.page < pdfState.doc.numPages) {
+      pdfState.page += 1;
+      renderPdfPage();
+    }
+  };
+  $("#pdfZoomOut").onclick = () => {
+    pdfState.zoom = Math.max(0.5, pdfState.zoom - 0.2);
+    renderPdfPage();
+  };
+  $("#pdfZoomIn").onclick = () => {
+    pdfState.zoom = Math.min(3, pdfState.zoom + 0.2);
+    renderPdfPage();
+  };
+  $("#pdfRotate").onclick = () => {
+    pdfState.rotation = (pdfState.rotation + 90) % 360;
+    renderPdfPage();
+  };
+  window.addEventListener("resize", () => {
+    if (!$("#view-pdf").hidden && pdfState.doc) renderPdfPage();
+  });
 
   /* ---- history events ---- */
   $("#historyClear").onclick = async () => {
@@ -1716,6 +2186,7 @@ button.file:disabled { cursor: default; }
       $("#version").textContent = "v" + cfg.version;
       renderSupport(cfg);
       renderCookieStatus(!!cfg.cookies);
+      if (convertFiles.length) renderConvertOps();
       setServerStatus(true);
     })
     .catch(() => {
