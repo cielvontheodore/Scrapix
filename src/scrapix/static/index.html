@@ -44,7 +44,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 
-html, body { background: var(--bg); }
+html, body { background: var(--bg); overscroll-behavior-x: none; }
 
 body {
   margin: 0;
@@ -982,10 +982,11 @@ body.anime-fullscreen-open { overflow: hidden; }
 }
 .anime-subtitle-overlay {
   position: absolute;
-  left: 4%;
-  right: 4%;
-  bottom: 36px;
+  left: 50%;
+  top: 88%;
   z-index: 5;
+  width: max-content;
+  max-width: 88%;
   display: flex;
   justify-content: center;
   text-align: center;
@@ -995,16 +996,10 @@ body.anime-fullscreen-open { overflow: hidden; }
   font-size: clamp(15px, 2.5vw, 26px);
   font-weight: 600;
   line-height: 1.32;
+  transform: translate(-50%, -88%);
   text-shadow: 0 1px 2px #000, 0 0 4px #000, 0 0 8px rgba(0, 0, 0, 0.95);
-  transition: bottom 0.25s ease;
-}
-.anime-video-wrap:not(.chrome-hidden) .anime-subtitle-overlay { bottom: 76px; }
-.anime-video-wrap.is-fullscreen .anime-subtitle-overlay {
-  bottom: calc(42px + env(safe-area-inset-bottom, 0px));
-  font-size: clamp(18px, 2.4vw, 30px);
-}
-.anime-video-wrap.is-fullscreen:not(.chrome-hidden) .anime-subtitle-overlay {
-  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  transition: left 0.2s ease, top 0.2s ease, font-size 0.15s ease;
+  will-change: left, top;
 }
 .anime-subtitle-overlay:empty { display: none; }
 .anime-player-chrome {
@@ -1301,6 +1296,120 @@ body.anime-fullscreen-open { overflow: hidden; }
   font-size: 0.68rem;
   line-height: 1.4;
   color: var(--muted-2);
+}
+.anime-aa-btn {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.anime-aa-btn[aria-expanded="true"] {
+  background: var(--accent-soft);
+  color: #86efac;
+}
+.anime-subtitle-settings {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.anime-sub-head {
+  margin-bottom: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.anime-sub-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.anime-sub-preset {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.anime-sub-preset:hover {
+  color: var(--fg);
+  border-color: var(--border-strong);
+}
+.anime-sub-preset.on {
+  color: #86efac;
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.anime-sub-preset:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 1px;
+}
+.anime-sub-sliders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.anime-sub-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+.anime-sub-range input[type="range"] {
+  width: 92px;
+  margin: 0;
+  padding: 0;
+  accent-color: #22c55e;
+  cursor: pointer;
+}
+.anime-sub-range input[type="range"]:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 2px;
+}
+.anime-sub-range [data-sub-val] {
+  min-width: 34px;
+  text-align: right;
+  color: #86efac;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.anime-subtitle-panel {
+  position: absolute;
+  right: 10px;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  z-index: 7;
+  width: min(250px, calc(100% - 20px));
+  padding: 10px 12px;
+  border: 1px solid #303036;
+  border-radius: 12px;
+  background: rgba(17, 17, 19, 0.97);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  color: #e4e4e7;
+  font-size: 0.72rem;
+}
+.anime-subtitle-panel[hidden] { display: none !important; }
+.anime-video-wrap.is-fullscreen .anime-subtitle-panel {
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  bottom: calc(94px + env(safe-area-inset-bottom, 0px));
+  width: min(280px, calc(100vw - 32px));
+}
+.anime-subtitle-panel .anime-sub-head { color: #a1a1aa; }
+.anime-subtitle-panel .anime-sub-range {
+  display: flex;
+  margin-top: 7px;
+}
+.anime-subtitle-panel .anime-sub-range input[type="range"] {
+  flex: 1;
+  width: auto;
+  min-width: 0;
 }
 .anime-controls {
   display: flex;
@@ -2314,12 +2423,25 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
                   </button>
                   <span class="anime-time" aria-hidden="true"><span id="animeElapsed">0:00</span><span class="anime-time-sep"> / </span><span id="animeDuration">0:00</span></span>
                   <span class="anime-player-spacer"></span>
+                  <button id="animeSubtitleBtn" class="anime-pbtn anime-aa-btn" type="button" aria-label="Pengaturan subtitle" aria-expanded="false" title="Pengaturan subtitle">Aa</button>
                   <button id="animeFullscreenBtn" class="anime-pbtn" type="button" aria-label="Layar penuh" title="Layar penuh">
                     <svg class="anime-icon-fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
                     <svg class="anime-icon-fs-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
                   </button>
                 </div>
               </div>
+            </div>
+            <div id="animeSubtitlePanel" class="anime-subtitle-panel" hidden>
+              <div class="anime-sub-head">Subtitle</div>
+              <div class="anime-sub-presets" role="group" aria-label="Preset letak subtitle">
+                <button type="button" class="anime-sub-preset" data-sub-preset="left">Kiri</button>
+                <button type="button" class="anime-sub-preset" data-sub-preset="right">Kanan</button>
+                <button type="button" class="anime-sub-preset" data-sub-preset="top">Atas</button>
+                <button type="button" class="anime-sub-preset" data-sub-preset="bottom">Bawah</button>
+              </div>
+              <label class="anime-sub-range"><span>X</span><input type="range" data-sub-range="x" min="0" max="100" step="1" value="50"><span data-sub-val="x">50%</span></label>
+              <label class="anime-sub-range"><span>Y</span><input type="range" data-sub-range="y" min="0" max="100" step="1" value="88"><span data-sub-val="y">88%</span></label>
+              <label class="anime-sub-range"><span>Ukuran</span><input type="range" data-sub-range="size" min="70" max="180" step="5" value="100"><span data-sub-val="size">100%</span></label>
             </div>
           </div>
           <div class="anime-player-settings">
@@ -2330,6 +2452,20 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
               <input id="animeControlsTimeout" type="number" min="1" max="30" step="1" value="3" inputmode="numeric"> dtk
             </label>
             <span class="anime-player-hint">Tahan video = 2× speed · ketuk 2× kiri/kanan = skip</span>
+          </div>
+          <div class="anime-subtitle-settings" id="animeSubtitleSettings">
+            <div class="anime-sub-head">Subtitle</div>
+            <div class="anime-sub-presets" role="group" aria-label="Preset letak subtitle">
+              <button type="button" class="anime-sub-preset" data-sub-preset="left">Kiri</button>
+              <button type="button" class="anime-sub-preset" data-sub-preset="right">Kanan</button>
+              <button type="button" class="anime-sub-preset" data-sub-preset="top">Atas</button>
+              <button type="button" class="anime-sub-preset" data-sub-preset="bottom">Bawah</button>
+            </div>
+            <div class="anime-sub-sliders">
+              <label class="anime-sub-range"><span>X</span><input type="range" data-sub-range="x" min="0" max="100" step="1" value="50"><span data-sub-val="x">50%</span></label>
+              <label class="anime-sub-range"><span>Y</span><input type="range" data-sub-range="y" min="0" max="100" step="1" value="88"><span data-sub-val="y">88%</span></label>
+              <label class="anime-sub-range"><span>Ukuran</span><input type="range" data-sub-range="size" min="70" max="180" step="5" value="100"><span data-sub-val="size">100%</span></label>
+            </div>
           </div>
           <div class="anime-controls">
             <div class="field anime-quality">
@@ -2789,9 +2925,12 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   const pdfState = {
     doc: null, entry: null, page: 1, zoom: 1, rotation: 0, seq: 0, openSeq: 0,
     library: [], pageText: new Map(), searchSeq: 0,
+    loaded: false, suspended: false, readerScrollTop: 0,
   };
   const pdfThumbQueue = new Set();
   let pdfjsPromise = null;
+  let currentView = "";
+  const viewScrollPositions = new Map();
   const ANIME_CONTINUE_KEY = "scrapix-anime-continue-v1";
   const ANIME_HISTORY_KEY = "scrapix-anime-watch-history-v1";
   const COMIC_HISTORY_KEY = "scrapix-comic-history-v1";
@@ -2799,6 +2938,9 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   const COMIC_SOURCE_KEY = "scrapix-comic-source-v1";
   const ANIME_SKIP_KEY = "scrapix-anime-skip-seconds-v1";
   const ANIME_TIMEOUT_KEY = "scrapix-anime-controls-timeout-v1";
+  const ANIME_SUB_X_KEY = "scrapix-anime-sub-x-v1";
+  const ANIME_SUB_Y_KEY = "scrapix-anime-sub-y-v1";
+  const ANIME_SUB_SIZE_KEY = "scrapix-anime-sub-size-v1";
   const historyState = { mode: "", tab: "watch", seq: 0, downloads: [] };
   const comicState = {
     kind: "", source: "mangadex", home: null, homeLoading: false, results: [], searchOpen: false,
@@ -2808,6 +2950,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     currentChapter: null, pages: [], page: 1, mode: "paged", modePref: "auto",
     scrollHandler: null, chromeHidden: false, chromeTimer: 0, tapStart: null,
     downloadBusy: false, downloadId: "", downloadLabel: "", downloadTarget: "",
+    readerSuspended: false, readerScrollTop: 0,
   };
   const COMIC_CHROME_DELAY = 2000;
   const animeState = {
@@ -2819,6 +2962,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     resumeTime: 0, returnView: "home", searchOpen: false, searchSeq: 0,
     downloadLabel: "",
     skipSeconds: 10, controlsTimeout: 3,
+    subtitleX: 50, subtitleY: 88, subtitleSize: 100,
+    subtitlePreviewTimer: 0, resumeOnReturn: false,
     hideTimer: 0, chromeHidden: false, fullscreen: false, fsPushed: false,
     gesture: null, tapCandidate: null, tapTimer: 0, seeking: false,
     rateBeforeHold: 1, holding: false, skipToastTimer: 0, skipBurst: null,
@@ -3552,19 +3697,22 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     document.body.classList.remove("menu-open");
   }
 
+  function suspendView(view) {
+    if (view === "anime") suspendAnimeView();
+    else if (view === "comic") suspendComicView();
+    else if (view === "pdf") suspendPdfView();
+  }
+
   function route() {
     const view = viewName();
+    const previousView = currentView;
+    if (previousView && previousView !== view) {
+      viewScrollPositions.set(previousView, window.scrollY || 0);
+      suspendView(previousView);
+    }
     const pdfReadMatch = (location.hash || "").match(/^#\/pdf\/read\/([A-Za-z0-9_-]+)/i);
     for (const name of ["downloader", "history", "storage", "sites", "cookies", "convert", "pdf", "anime", "comic"]) {
       $("#view-" + name).hidden = name !== view;
-    }
-    if (view !== "anime") {
-      stopAnimePlayer();
-      stopAnimeHero();
-    }
-    if (view !== "comic") {
-      stopComicHero();
-      if (!$("#comicReader").hidden) closeComicReader(true);
     }
     const meta = VIEW_META[view];
     $("#pageTitle").textContent = meta[0];
@@ -3579,33 +3727,17 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     showError("");
     if (view === "history") loadHistory();
     if (view === "storage") loadStorage();
-    if (view === "pdf") {
-      if (pdfReadMatch) {
-        openPdfFromHash(decodeURIComponent(pdfReadMatch[1]));
-      } else {
-        closePdfReader();
-        loadPdfLibrary();
-      }
-    } else {
-      closePdfReader();
+    if (view === "pdf") handlePdfRoute(pdfReadMatch);
+    if (previousView !== view) {
+      if (view === "anime") resumeAnimeView();
+      if (view === "comic") resumeComicView();
+      const savedScroll = viewScrollPositions.get(view) || 0;
+      window.scrollTo(0, savedScroll);
+      requestAnimationFrame(() => {
+        if (viewName() === view) window.scrollTo(0, savedScroll);
+      });
     }
-    if (view === "anime") {
-      if (!animeState.current && !animeState.searchOpen) {
-        $("#animeHome").hidden = false;
-        renderAnimeContinue();
-        if (animeState.home) startAnimeHeroRotation();
-        else if (!animeState.homeLoading) loadAnimeHome();
-      }
-    }
-    if (view === "comic") {
-      if (!comicState.detail && !comicState.searchOpen) {
-        $("#comicHome").hidden = false;
-        renderComicContinue();
-        if (comicState.home) startComicHeroRotation();
-        else if (!comicState.homeLoading) loadComicHome();
-      }
-    }
-    window.scrollTo(0, 0);
+    currentView = view;
   }
 
   const COPY_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
@@ -3766,12 +3898,17 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   function setAnimeCueText(text, force) {
     const value = text || "";
     if (!force && value === animeState.lastSubText) return;
+    if (animeState.subtitlePreviewTimer) {
+      clearTimeout(animeState.subtitlePreviewTimer);
+      animeState.subtitlePreviewTimer = 0;
+    }
     animeState.lastSubText = value;
     const overlay = $("#animeSubtitleOverlay");
     if (overlay) overlay.textContent = value;
     if (hasAndroidBridge() && typeof window.ScrapixAndroid.setFullscreenSubtitle === "function") {
       try { window.ScrapixAndroid.setFullscreenSubtitle(value); } catch {}
     }
+    updateAnimeSubtitleLayout();
   }
 
   function updateAnimeCue() {
@@ -3947,6 +4084,9 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         comic_reader_mode: comicState.modePref,
         anime_skip_seconds: animeState.skipSeconds,
         anime_controls_timeout: animeState.controlsTimeout,
+        anime_subtitle_x: animeState.subtitleX,
+        anime_subtitle_y: animeState.subtitleY,
+        anime_subtitle_size: animeState.subtitleSize,
       },
     };
   }
@@ -4034,9 +4174,15 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
       let localSkip = null;
       let localTimeout = null;
+      let localSubX = null;
+      let localSubY = null;
+      let localSubSize = null;
       try {
         localSkip = localStorage.getItem(ANIME_SKIP_KEY);
         localTimeout = localStorage.getItem(ANIME_TIMEOUT_KEY);
+        localSubX = localStorage.getItem(ANIME_SUB_X_KEY);
+        localSubY = localStorage.getItem(ANIME_SUB_Y_KEY);
+        localSubSize = localStorage.getItem(ANIME_SUB_SIZE_KEY);
       } catch {}
       let skipSeconds = parseClampedInt(prefs.anime_skip_seconds, 2, 60, 10);
       if (skipSeconds === 10) {
@@ -4048,11 +4194,32 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         const local = parseClampedInt(localTimeout, 1, 30, null);
         if (local != null && local !== 3) controlsTimeout = local;
       }
+      let subtitleX = parseClampedInt(prefs.anime_subtitle_x, 0, 100, 50);
+      if (subtitleX === 50) {
+        const local = parseClampedInt(localSubX, 0, 100, null);
+        if (local != null && local !== 50) subtitleX = local;
+      }
+      let subtitleY = parseClampedInt(prefs.anime_subtitle_y, 0, 100, 88);
+      if (subtitleY === 88) {
+        const local = parseClampedInt(localSubY, 0, 100, null);
+        if (local != null && local !== 88) subtitleY = local;
+      }
+      let subtitleSize = parseClampedInt(prefs.anime_subtitle_size, 70, 180, 100);
+      if (subtitleSize === 100) {
+        const local = parseClampedInt(localSubSize, 70, 180, null);
+        if (local != null && local !== 100) subtitleSize = local;
+      }
       animeState.skipSeconds = skipSeconds;
       animeState.controlsTimeout = controlsTimeout;
+      animeState.subtitleX = subtitleX;
+      animeState.subtitleY = subtitleY;
+      animeState.subtitleSize = subtitleSize;
       try {
         localStorage.setItem(ANIME_SKIP_KEY, String(skipSeconds));
         localStorage.setItem(ANIME_TIMEOUT_KEY, String(controlsTimeout));
+        localStorage.setItem(ANIME_SUB_X_KEY, String(subtitleX));
+        localStorage.setItem(ANIME_SUB_Y_KEY, String(subtitleY));
+        localStorage.setItem(ANIME_SUB_SIZE_KEY, String(subtitleSize));
       } catch {}
       applyAnimeSettingsUi();
 
@@ -4062,6 +4229,9 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         ? prefs.comic_reader_mode : "auto";
       const remoteSkip = parseClampedInt(prefs.anime_skip_seconds, 2, 60, 10);
       const remoteTimeout = parseClampedInt(prefs.anime_controls_timeout, 1, 30, 3);
+      const remoteSubX = parseClampedInt(prefs.anime_subtitle_x, 0, 100, 50);
+      const remoteSubY = parseClampedInt(prefs.anime_subtitle_y, 0, 100, 88);
+      const remoteSubSize = parseClampedInt(prefs.anime_subtitle_size, 70, 180, 100);
       if (JSON.stringify(mergedAnime) !== JSON.stringify(remoteAnime)) {
         readingSync.dirty.anime = true;
         flushReadingSync("anime");
@@ -4071,7 +4241,9 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         flushReadingSync("comic");
       }
       if (source !== remotePrefsSource || mode !== remotePrefsMode ||
-          skipSeconds !== remoteSkip || controlsTimeout !== remoteTimeout) {
+          skipSeconds !== remoteSkip || controlsTimeout !== remoteTimeout ||
+          subtitleX !== remoteSubX || subtitleY !== remoteSubY ||
+          subtitleSize !== remoteSubSize) {
         readingSync.dirty.prefs = true;
         flushReadingSync("prefs");
       }
@@ -4177,6 +4349,36 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (saved) continueAnimeEntry(saved);
   }
 
+  const ANIME_SUB_PRESETS = {
+    left: { x: 8, y: 50 },
+    right: { x: 92, y: 50 },
+    top: { x: 50, y: 12 },
+    bottom: { x: 50, y: 88 },
+  };
+
+  function applyAnimeSubtitleUi() {
+    for (const input of document.querySelectorAll("[data-sub-range]")) {
+      const key = input.dataset.subRange;
+      const value = key === "x" ? animeState.subtitleX
+        : key === "y" ? animeState.subtitleY : animeState.subtitleSize;
+      input.value = String(value);
+    }
+    for (const span of document.querySelectorAll("[data-sub-val]")) {
+      const key = span.dataset.subVal;
+      const value = key === "x" ? animeState.subtitleX
+        : key === "y" ? animeState.subtitleY : animeState.subtitleSize;
+      span.textContent = value + "%";
+    }
+    for (const btn of document.querySelectorAll("[data-sub-preset]")) {
+      const preset = ANIME_SUB_PRESETS[btn.dataset.subPreset];
+      const active = !!preset && preset.x === animeState.subtitleX &&
+        preset.y === animeState.subtitleY;
+      btn.classList.toggle("on", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    updateAnimeSubtitleLayout();
+  }
+
   function applyAnimeSettingsUi() {
     const skipInput = $("#animeSkipSeconds");
     if (skipInput) skipInput.value = String(animeState.skipSeconds);
@@ -4196,12 +4398,16 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       forwardBtn.title = "Maju " + animeState.skipSeconds + " detik";
       forwardBtn.setAttribute("aria-label", forwardBtn.title);
     }
+    applyAnimeSubtitleUi();
   }
 
   function writeAnimeSettingsLocal() {
     try {
       localStorage.setItem(ANIME_SKIP_KEY, String(animeState.skipSeconds));
       localStorage.setItem(ANIME_TIMEOUT_KEY, String(animeState.controlsTimeout));
+      localStorage.setItem(ANIME_SUB_X_KEY, String(animeState.subtitleX));
+      localStorage.setItem(ANIME_SUB_Y_KEY, String(animeState.subtitleY));
+      localStorage.setItem(ANIME_SUB_SIZE_KEY, String(animeState.subtitleSize));
     } catch {}
   }
 
@@ -4209,8 +4415,14 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     try {
       const skip = parseClampedInt(localStorage.getItem(ANIME_SKIP_KEY), 2, 60, null);
       const timeout = parseClampedInt(localStorage.getItem(ANIME_TIMEOUT_KEY), 1, 30, null);
+      const subX = parseClampedInt(localStorage.getItem(ANIME_SUB_X_KEY), 0, 100, null);
+      const subY = parseClampedInt(localStorage.getItem(ANIME_SUB_Y_KEY), 0, 100, null);
+      const subSize = parseClampedInt(localStorage.getItem(ANIME_SUB_SIZE_KEY), 70, 180, null);
       if (skip != null) animeState.skipSeconds = skip;
       if (timeout != null) animeState.controlsTimeout = timeout;
+      if (subX != null) animeState.subtitleX = subX;
+      if (subY != null) animeState.subtitleY = subY;
+      if (subSize != null) animeState.subtitleSize = subSize;
     } catch {}
     applyAnimeSettingsUi();
   }
@@ -4228,6 +4440,115 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     writeAnimeSettingsLocal();
     scheduleReadingSync("prefs");
     if (!animeState.chromeHidden && animeVideoPlaying()) scheduleAnimeHide();
+  }
+
+  function updateAnimeSubtitleLayout() {
+    const wrap = $("#animePlayer");
+    const overlay = $("#animeSubtitleOverlay");
+    if (!wrap || !overlay) return;
+    const width = wrap.clientWidth;
+    const height = wrap.clientHeight;
+    if (!width || !height) return;
+    const base = Math.max(15, Math.min(26, window.innerWidth * 0.025));
+    const size = Math.max(10, Math.round(base * (animeState.subtitleSize / 100)));
+    overlay.style.fontSize = size + "px";
+    const boxW = overlay.offsetWidth;
+    const boxH = overlay.offsetHeight;
+    if (!boxW || !boxH) return;
+    const x = Math.max(0, Math.min(100, Number(animeState.subtitleX) || 0));
+    const y = Math.max(0, Math.min(100, Number(animeState.subtitleY) || 0));
+    let left = (x / 100) * width - (x / 100) * boxW;
+    let top = (y / 100) * height - (y / 100) * boxH;
+    if (!animeState.chromeHidden) {
+      const wrapRect = wrap.getBoundingClientRect();
+      const seekWrap = wrap.querySelector(".anime-seek-wrap");
+      const topBar = wrap.querySelector(".anime-player-top");
+      if (seekWrap) {
+        const seekRect = seekWrap.getBoundingClientRect();
+        if (seekRect.height > 0) {
+          const maxTop = seekRect.top - wrapRect.top - 6 - boxH;
+          if (top > maxTop) top = maxTop;
+        }
+      }
+      if (topBar) {
+        const topRect = topBar.getBoundingClientRect();
+        if (topRect.height > 0) {
+          const minTop = topRect.bottom - wrapRect.top + 4;
+          if (top < minTop) top = minTop;
+        }
+      }
+    }
+    left = Math.max(4, Math.min(width - boxW - 4, left));
+    top = Math.max(4, Math.min(height - boxH - 4, top));
+    overlay.style.left = left + "px";
+    overlay.style.top = top + "px";
+    overlay.style.right = "auto";
+    overlay.style.bottom = "auto";
+    overlay.style.transform = "none";
+  }
+
+  function showAnimeSubtitlePreview() {
+    const overlay = $("#animeSubtitleOverlay");
+    if (!overlay) return;
+    updateAnimeSubtitleLayout();
+    if (animeState.lastSubText) return;
+    overlay.textContent = "Contoh subtitle";
+    updateAnimeSubtitleLayout();
+    if (animeState.subtitlePreviewTimer) clearTimeout(animeState.subtitlePreviewTimer);
+    animeState.subtitlePreviewTimer = setTimeout(() => {
+      animeState.subtitlePreviewTimer = 0;
+      if (!animeState.lastSubText) {
+        const el = $("#animeSubtitleOverlay");
+        if (el) el.textContent = "";
+      }
+    }, 1600);
+  }
+
+  function setAnimeSubtitleSetting(key, rawValue) {
+    const value = Number(rawValue);
+    if (!Number.isFinite(value)) return;
+    const intValue = Math.trunc(value);
+    if (key === "x") animeState.subtitleX = Math.max(0, Math.min(100, intValue));
+    else if (key === "y") animeState.subtitleY = Math.max(0, Math.min(100, intValue));
+    else if (key === "size") animeState.subtitleSize = Math.max(70, Math.min(180, intValue));
+    applyAnimeSubtitleUi();
+    writeAnimeSettingsLocal();
+    scheduleReadingSync("prefs");
+    showAnimeSubtitlePreview();
+    if (!animeState.chromeHidden && animeVideoPlaying() && !animeSubtitlePanelOpen()) {
+      scheduleAnimeHide();
+    }
+  }
+
+  function animeSubtitlePanelOpen() {
+    const panel = $("#animeSubtitlePanel");
+    return !!(panel && !panel.hidden);
+  }
+
+  function closeAnimeSubtitlePanel() {
+    const panel = $("#animeSubtitlePanel");
+    if (!panel) return;
+    const wasOpen = !panel.hidden;
+    panel.hidden = true;
+    const btn = $("#animeSubtitleBtn");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    if (wasOpen && !animeState.chromeHidden && animeVideoPlaying()) scheduleAnimeHide();
+  }
+
+  function toggleAnimeSubtitlePanel() {
+    const panel = $("#animeSubtitlePanel");
+    if (!panel) return;
+    if (!panel.hidden) {
+      closeAnimeSubtitlePanel();
+      return;
+    }
+    clearAnimeHideTimer();
+    showAnimeChrome(false);
+    panel.hidden = false;
+    const btn = $("#animeSubtitleBtn");
+    if (btn) btn.setAttribute("aria-expanded", "true");
+    applyAnimeSubtitleUi();
+    showAnimeSubtitlePreview();
   }
 
   function updateAnimePlayerMeta() {
@@ -4255,6 +4576,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   function scheduleAnimeHide() {
     clearAnimeHideTimer();
     if (!animeVideoPlaying()) return;
+    if (animeSubtitlePanelOpen()) return;
     const seconds = Math.max(1, Math.min(30, Number(animeState.controlsTimeout) || 3));
     animeState.hideTimer = setTimeout(() => {
       animeState.hideTimer = 0;
@@ -4269,15 +4591,18 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     clearAnimeHideTimer();
     wrap.classList.remove("chrome-hidden");
     animeState.chromeHidden = false;
+    updateAnimeSubtitleLayout();
     if (autoHide && animeVideoPlaying()) scheduleAnimeHide();
   }
 
   function hideAnimeChrome() {
     const wrap = $("#animePlayer");
     if (!wrap) return;
+    if (animeSubtitlePanelOpen()) return;
     clearAnimeHideTimer();
     wrap.classList.add("chrome-hidden");
     animeState.chromeHidden = true;
+    updateAnimeSubtitleLayout();
   }
 
   function toggleAnimeChrome() {
@@ -4435,11 +4760,14 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       btn.setAttribute("aria-label", label);
       btn.title = label;
     }
+    updateAnimeSubtitleLayout();
+    requestAnimationFrame(() => updateAnimeSubtitleLayout());
   }
 
   async function enterAnimeFullscreen() {
     const wrap = $("#animePlayer");
     if (!wrap || animeState.fullscreen) return;
+    closeAnimeSubtitlePanel();
     animeState.fullscreen = true;
     if (!animeState.fsPushed) {
       try {
@@ -4461,6 +4789,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
   function exitAnimeFullscreen(fromPop = false, skipHistory = false) {
     if (!animeState.fullscreen && !animeState.fsPushed) return;
+    closeAnimeSubtitlePanel();
     animeState.fullscreen = false;
     const wasPushed = animeState.fsPushed;
     animeState.fsPushed = false;
@@ -4545,13 +4874,14 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       animeState.tapTimer = 0;
       animeState.tapCandidate = null;
       resetAnimeSkipBurst();
-      toggleAnimeChrome();
+      if (animeSubtitlePanelOpen()) closeAnimeSubtitlePanel();
+      else toggleAnimeChrome();
     }, 230);
   }
 
   function onAnimePlayerPointerDown(event) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    if (event.target.closest("button, input, .anime-player-bottom, .anime-player-top")) return;
+    if (event.target.closest("button, input, .anime-player-bottom, .anime-player-top, .anime-subtitle-panel")) return;
     const video = $("#animeVideo");
     if (!video) return;
     const active = animeState.gesture;
@@ -4613,7 +4943,12 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
   function resetAnimePlayerUi() {
     endAnimeHold();
+    closeAnimeSubtitlePanel();
     clearAnimeHideTimer();
+    if (animeState.subtitlePreviewTimer) {
+      clearTimeout(animeState.subtitlePreviewTimer);
+      animeState.subtitlePreviewTimer = 0;
+    }
     if (animeState.tapTimer) {
       clearTimeout(animeState.tapTimer);
       animeState.tapTimer = 0;
@@ -4663,6 +4998,60 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     }
     const quality = $("#animeQuality");
     if (quality) fillSelect(quality, [["-1", "Auto"]]);
+  }
+
+  function suspendAnimeView() {
+    const video = $("#animeVideo");
+    animeState.resumeOnReturn = !!(
+      video && (video.currentSrc || video.src) && !video.paused && !video.ended
+    );
+    if (animeState.fullscreen || animeState.fsPushed) {
+      exitAnimeFullscreen(true, true);
+    }
+    stopAnimeHero();
+    closeAnimeSubtitlePanel();
+    clearAnimeHideTimer();
+    resetAnimeSkipBurst();
+    if (animeState.tapTimer) {
+      clearTimeout(animeState.tapTimer);
+      animeState.tapTimer = 0;
+    }
+    animeState.tapCandidate = null;
+    animeState.gesture = null;
+    if (animeState.holding) endAnimeHold();
+    if (hasAndroidBridge()) stopAnimeSubtitleLoop();
+    if (video && !video.paused) {
+      try { video.pause(); } catch {}
+    }
+    saveAnimeProgress();
+  }
+
+  function resumeAnimeView() {
+    if (!animeState.current && !animeState.searchOpen) {
+      $("#animeHome").hidden = false;
+      renderAnimeContinue();
+      if (animeState.home) startAnimeHeroRotation();
+      else if (!animeState.homeLoading) loadAnimeHome();
+    }
+    const video = $("#animeVideo");
+    if (video && animeState.current && animeState.episode) {
+      updateAnimePlayerMeta();
+      updateAnimePlayUi();
+      updateAnimeTimeUi();
+      showAnimeChrome(false);
+      if (hasAndroidBridge() && animeState.subtitles.length) {
+        updateAnimeCue();
+        startAnimeSubtitleLoop();
+      }
+      updateAnimeSubtitleLayout();
+      if (animeState.resumeOnReturn && video.paused && !video.ended &&
+          (video.currentSrc || video.src)) {
+        const played = video.play();
+        if (played && played.catch) played.catch(() => {});
+      }
+    }
+    animeState.resumeOnReturn = false;
+    updateAnimeSubtitleLayout();
   }
 
   function stopAnimeHero() {
@@ -5078,6 +5467,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     setAnimeBuffering(false);
     try { video.playbackRate = 1; } catch {}
     showAnimeChrome(true);
+    updateAnimeSubtitleLayout();
+    animeVideoEl.addEventListener("loadedmetadata", updateAnimeSubtitleLayout, { once: true });
     video.querySelectorAll("track").forEach((track) => track.remove());
     animeState.subtitles = Array.isArray(subtitles)
       ? subtitles.slice(0, 20).filter((sub) => sub && sub.url)
@@ -5330,8 +5721,30 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   $("#animeBackBtn").onclick = () => skipAnimeBy(-animeState.skipSeconds);
   $("#animeForwardBtn").onclick = () => skipAnimeBy(animeState.skipSeconds);
   $("#animeFullscreenBtn").onclick = toggleAnimeFullscreen;
+  $("#animeSubtitleBtn").onclick = toggleAnimeSubtitlePanel;
   $("#animeSkipSeconds").addEventListener("change", updateAnimeSettingsFromInputs);
   $("#animeControlsTimeout").addEventListener("change", updateAnimeSettingsFromInputs);
+  document.querySelectorAll("[data-sub-range]").forEach((input) => {
+    input.addEventListener("input", () => {
+      setAnimeSubtitleSetting(input.dataset.subRange, input.value);
+    });
+  });
+  document.querySelectorAll("[data-sub-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const preset = ANIME_SUB_PRESETS[btn.dataset.subPreset];
+      if (!preset) return;
+      animeState.subtitleX = preset.x;
+      animeState.subtitleY = preset.y;
+      applyAnimeSubtitleUi();
+      writeAnimeSettingsLocal();
+      scheduleReadingSync("prefs");
+      showAnimeSubtitlePreview();
+      if (!animeState.chromeHidden && animeVideoPlaying() && !animeSubtitlePanelOpen()) {
+        scheduleAnimeHide();
+      }
+    });
+  });
+  window.addEventListener("resize", () => updateAnimeSubtitleLayout());
 
   const animeSeekEl = $("#animeSeek");
   animeSeekEl.addEventListener("pointerdown", () => {
@@ -5409,6 +5822,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (document.fullscreenElement !== animePlayerEl) {
       exitAnimeFullscreen(false);
     }
+    requestAnimationFrame(() => updateAnimeSubtitleLayout());
   });
   window.addEventListener("popstate", () => {
     if (animeState.fullscreen) exitAnimeFullscreen(true);
@@ -5657,6 +6071,72 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   function stopComicHero() {
     if (comicState.heroTimer) clearInterval(comicState.heroTimer);
     comicState.heroTimer = 0;
+  }
+
+  function suspendComicView() {
+    stopComicHero();
+    const reader = $("#comicReader");
+    if (comicState.readerOpen && reader && !reader.hidden) {
+      const body = $("#comicReaderBody");
+      comicState.readerScrollTop = body ? body.scrollTop : 0;
+      clearComicChromeTimer();
+      comicState.tapStart = null;
+      reader.hidden = true;
+      document.body.classList.remove("comic-reader-open");
+      comicState.readerSuspended = true;
+      comicState.readerPushed = false;
+      saveComicProgress();
+    }
+  }
+
+  function resumeComicView() {
+    const reader = $("#comicReader");
+    if (comicState.readerOpen && comicState.readerSuspended && reader) {
+      reader.hidden = false;
+      document.body.classList.add("comic-reader-open");
+      comicState.readerSuspended = false;
+      if (history.state && history.state.comicReader) {
+        comicState.readerPushed = true;
+      } else {
+        try {
+          history.pushState({ comicReader: true }, "", location.href);
+          comicState.readerPushed = true;
+        } catch {
+          comicState.readerPushed = false;
+        }
+      }
+      clearComicChromeTimer();
+      const body = $("#comicReaderBody");
+      const restore = () => {
+        if (!body || comicState.mode !== "vertical") return;
+        if (comicState.readerScrollTop > 0) {
+          body.scrollTop = comicState.readerScrollTop;
+        } else {
+          const target = comicState.pages.length
+            ? body.querySelector('[data-page="' + comicState.page + '"]')
+            : null;
+          if (target) body.scrollTop = Math.max(0, target.offsetTop);
+        }
+      };
+      requestAnimationFrame(restore);
+      setTimeout(restore, 60);
+      const modeSelect = $("#comicReaderMode");
+      if (modeSelect) modeSelect.value = comicState.modePref;
+      updateComicReaderTitle();
+      updateComicReaderControls();
+      if (!$("#comicReaderControls").hidden) {
+        showComicChrome(comicState.mode === "vertical");
+      } else {
+        showComicChrome(false);
+      }
+      return;
+    }
+    if (!comicState.detail && !comicState.searchOpen) {
+      $("#comicHome").hidden = false;
+      renderComicContinue();
+      if (comicState.home) startComicHeroRotation();
+      else if (!comicState.homeLoading) loadComicHome();
+    }
   }
 
   function renderComicHeroSlide() {
@@ -6375,14 +6855,16 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       autoHide &&
       comicState.readerOpen &&
       comicState.mode === "vertical" &&
-      !$("#comicReaderControls").hidden
+      !$("#comicReaderControls").hidden &&
+      viewName() === "comic"
     ) {
       comicState.chromeTimer = setTimeout(() => {
         comicState.chromeTimer = 0;
         if (
           comicState.readerOpen &&
           comicState.mode === "vertical" &&
-          !$("#comicReaderControls").hidden
+          !$("#comicReaderControls").hidden &&
+          !reader.hidden
         ) {
           comicState.chromeHidden = true;
           reader.classList.add("chrome-hidden");
@@ -6554,6 +7036,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     }
     reader.hidden = false;
     document.body.classList.add("comic-reader-open");
+    comicState.readerSuspended = false;
     $("#comicReaderControls").hidden = true;
     if (!comicState.downloadBusy) $("#comicReaderDl").hidden = true;
     $("#comicReaderMode").value = comicState.modePref;
@@ -6605,11 +7088,13 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
   function closeComicReader(fromPop = false) {
     const reader = $("#comicReader");
-    if (!reader || reader.hidden) return;
+    if (!reader || (!comicState.readerOpen && reader.hidden)) return;
     saveComicProgress();
     clearComicChromeTimer();
     comicState.chromeHidden = false;
     comicState.tapStart = null;
+    comicState.readerSuspended = false;
+    comicState.readerScrollTop = 0;
     reader.classList.remove("chrome-hidden");
     comicState.readerSeq++;
     reader.hidden = true;
@@ -6701,7 +7186,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     showComicChrome(comicState.mode === "vertical");
   };
   window.addEventListener("popstate", () => {
-    if (comicState.readerOpen) closeComicReader(true);
+    if (!comicState.readerOpen) return;
+    if (viewName() !== "comic") return;
+    if (currentView !== "comic") return;
+    closeComicReader(true);
   });
   document.addEventListener("keydown", (event) => {
     if (!comicState.readerOpen) return;
@@ -7023,6 +7511,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     try {
       const data = await api("/api/pdf/list");
       pdfState.library = Array.isArray(data.files) ? data.files : [];
+      pdfState.loaded = true;
       renderPdfLibrary();
       const missing = pdfState.library.filter((entry) => !entry.has_thumb).slice(0, 4);
       missing.forEach((entry) => ensurePdfThumb(entry).catch(() => {}));
@@ -7161,9 +7650,72 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     $("#pdfMenuInfo").textContent = lines.join("\n");
   }
 
-  function closePdfReader() {
+  function suspendPdfView() {
     const reader = $("#pdfReader");
     if (!reader || reader.hidden) return;
+    const body = $("#pdfReaderBody");
+    pdfState.readerScrollTop = body ? body.scrollTop : 0;
+    reader.hidden = true;
+    document.body.classList.remove("pdf-reader-open");
+    pdfState.suspended = true;
+    closePdfMenu();
+  }
+
+  function resumePdfView() {
+    if (!pdfState.suspended || !pdfState.entry) return false;
+    const reader = $("#pdfReader");
+    if (!reader) return false;
+    reader.hidden = false;
+    document.body.classList.add("pdf-reader-open");
+    pdfState.suspended = false;
+    updatePdfMenuInfo(pdfState.entry);
+    const loading = $("#pdfLoading");
+    const stage = $("#pdfStage");
+    const controls = $("#pdfControls");
+    if (pdfState.doc) {
+      if (loading) loading.hidden = true;
+      if (stage) stage.hidden = false;
+      if (controls) controls.hidden = false;
+      const body = $("#pdfReaderBody");
+      const scroll = pdfState.readerScrollTop;
+      renderPdfPage().then(() => {
+        if (body && scroll > 0) body.scrollTop = scroll;
+      }).catch(() => {});
+    } else {
+      if (loading) loading.hidden = false;
+      if (controls) controls.hidden = true;
+    }
+    return true;
+  }
+
+  function handlePdfRoute(pdfReadMatch) {
+    if (pdfState.suspended && pdfState.entry) {
+      if (!pdfReadMatch) {
+        resumePdfView();
+        return;
+      }
+      const targetId = decodeURIComponent(pdfReadMatch[1]);
+      if (targetId === pdfState.entry.id) {
+        resumePdfView();
+        return;
+      }
+      closePdfReader();
+    }
+    if (pdfReadMatch) {
+      openPdfFromHash(decodeURIComponent(pdfReadMatch[1]));
+      return;
+    }
+    const reader = $("#pdfReader");
+    if (reader && !reader.hidden) closePdfReader();
+    else if (pdfState.suspended) closePdfReader();
+    if (!pdfState.loaded) loadPdfLibrary();
+  }
+
+  function closePdfReader() {
+    const reader = $("#pdfReader");
+    if (!reader) return;
+    pdfState.suspended = false;
+    pdfState.readerScrollTop = 0;
     reader.hidden = true;
     document.body.classList.remove("pdf-reader-open");
     pdfState.openSeq++;
@@ -7205,6 +7757,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   async function openPdfFromLibrary(entry) {
     if (!entry) return;
     showError("");
+    pdfState.suspended = false;
     const seq = ++pdfState.openSeq;
     if (pdfState.doc) {
       try { await pdfState.doc.destroy(); } catch {}
@@ -7265,6 +7818,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   }
 
   async function openPdfFromHash(entryId) {
+    if (pdfState.suspended && pdfState.entry && pdfState.entry.id === entryId) {
+      resumePdfView();
+      return;
+    }
     if (!pdfState.library.length || !pdfState.library.some((e) => e.id === entryId)) {
       await loadPdfLibrary();
     }
@@ -8358,15 +8915,18 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
   async function loadStorage() {
     const seq = ++storageSeq;
-    $("#storageTotalHint").textContent = "Menghitung pemakaian...";
-    $("#storageSummary").replaceChildren();
-    $("#storageSections").replaceChildren();
+    const hasContent = $("#storageSections").children.length > 0;
+    if (!hasContent) $("#storageTotalHint").textContent = "Menghitung pemakaian...";
     try {
       const data = await api("/api/storage");
       if (seq !== storageSeq) return;
       renderStorage(data);
     } catch (e) {
       if (seq !== storageSeq) return;
+      if (hasContent) {
+        showError(e.message || "Gagal memuat penyimpanan.");
+        return;
+      }
       $("#storageTotalHint").textContent = "Gagal memuat penyimpanan.";
       const err = document.createElement("div");
       err.className = "storage-empty";
@@ -8425,10 +8985,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   async function storageClearPdf() {
     const res = await api("/api/pdf", null, "DELETE");
     showToast("PDF dihapus" + (res.freed ? " (" + fmtBytes(res.freed) + ")" : "") + ".");
-    if (viewName() === "pdf") {
-      closePdfReader();
-      loadPdfLibrary();
-    }
+    closePdfReader();
+    await loadPdfLibrary();
     await loadStorage();
   }
 
@@ -8454,6 +9012,88 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     a.addEventListener("click", () => closeMenu());
   });
   window.addEventListener("hashchange", route);
+
+  /* ---- edge swipe => burger menu (mobile) ---- */
+  const menuSwipe = {
+    tracking: false, closing: false, axis: null,
+    startX: 0, startY: 0, triggered: false,
+  };
+
+  function canStartMenuEdgeSwipe(target) {
+    if ($("#sidebar").classList.contains("open")) return false;
+    if (!$("#comicReader").hidden || !$("#pdfReader").hidden) return false;
+    if (animeState.fullscreen || document.fullscreenElement) return false;
+    if ($("#historyDrawer").classList.contains("open")) return false;
+    if (target && target.closest &&
+        target.closest("button, input, select, textarea, a, [role='button'], [contenteditable]")) {
+      return false;
+    }
+    return true;
+  }
+
+  document.addEventListener("touchstart", (event) => {
+    if (event.touches.length !== 1) {
+      menuSwipe.tracking = false;
+      return;
+    }
+    const touch = event.touches[0];
+    const sidebarOpen = $("#sidebar").classList.contains("open");
+    if (sidebarOpen) {
+      menuSwipe.tracking = true;
+      menuSwipe.closing = true;
+      menuSwipe.axis = null;
+      menuSwipe.startX = touch.clientX;
+      menuSwipe.startY = touch.clientY;
+      menuSwipe.triggered = false;
+      return;
+    }
+    if (touch.clientX > 26) return;
+    if (!canStartMenuEdgeSwipe(event.target)) return;
+    menuSwipe.tracking = true;
+    menuSwipe.closing = false;
+    menuSwipe.axis = null;
+    menuSwipe.startX = touch.clientX;
+    menuSwipe.startY = touch.clientY;
+    menuSwipe.triggered = false;
+  }, { passive: true });
+
+  document.addEventListener("touchmove", (event) => {
+    if (!menuSwipe.tracking || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    const dx = touch.clientX - menuSwipe.startX;
+    const dy = touch.clientY - menuSwipe.startY;
+    if (!menuSwipe.axis) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.2) {
+        menuSwipe.tracking = false;
+        return;
+      }
+      menuSwipe.axis = dx >= 0 ? "right" : "left";
+    }
+    if (menuSwipe.closing) {
+      if (menuSwipe.axis === "left" && dx <= -50) {
+        if (event.cancelable) event.preventDefault();
+        menuSwipe.tracking = false;
+        closeMenu();
+      }
+      return;
+    }
+    if (menuSwipe.axis === "right") {
+      if (event.cancelable) event.preventDefault();
+      if (dx >= 64 && !menuSwipe.triggered) {
+        menuSwipe.triggered = true;
+        menuSwipe.tracking = false;
+        openMenu();
+      }
+    }
+  }, { passive: false });
+
+  document.addEventListener("touchend", () => {
+    menuSwipe.tracking = false;
+  }, { passive: true });
+  document.addEventListener("touchcancel", () => {
+    menuSwipe.tracking = false;
+  }, { passive: true });
 
   let deferredInstall = null;
   window.addEventListener("beforeinstallprompt", (e) => {

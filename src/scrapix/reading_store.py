@@ -17,11 +17,18 @@ DEFAULT_PREFS = {
     "comic_reader_mode": "auto",
     "anime_skip_seconds": 10,
     "anime_controls_timeout": 3,
+    "anime_subtitle_x": 50,
+    "anime_subtitle_y": 88,
+    "anime_subtitle_size": 100,
 }
 ANIME_SKIP_MIN = 2
 ANIME_SKIP_MAX = 60
 ANIME_TIMEOUT_MIN = 1
 ANIME_TIMEOUT_MAX = 30
+SUBTITLE_POS_MIN = 0
+SUBTITLE_POS_MAX = 100
+SUBTITLE_SIZE_MIN = 70
+SUBTITLE_SIZE_MAX = 180
 
 
 def _pref_int(value, lo: int, hi: int, label: str) -> int:
@@ -133,6 +140,17 @@ class ReadingStore:
                 )
             except ReadingStoreError:
                 pass
+            for key, lo, hi, label in (
+                ("anime_subtitle_x", SUBTITLE_POS_MIN, SUBTITLE_POS_MAX, "Posisi X subtitle"),
+                ("anime_subtitle_y", SUBTITLE_POS_MIN, SUBTITLE_POS_MAX, "Posisi Y subtitle"),
+                ("anime_subtitle_size", SUBTITLE_SIZE_MIN, SUBTITLE_SIZE_MAX, "Ukuran subtitle"),
+            ):
+                try:
+                    data["prefs"][key] = _pref_int(
+                        prefs.get(key, DEFAULT_PREFS[key]), lo, hi, label
+                    )
+                except ReadingStoreError:
+                    pass
         return data
 
     def _write(self, data: dict) -> None:
@@ -191,6 +209,21 @@ class ReadingStore:
                 prefs["anime_controls_timeout"] = _pref_int(
                     updates.get("anime_controls_timeout"),
                     ANIME_TIMEOUT_MIN, ANIME_TIMEOUT_MAX, "Auto-hide kontrol",
+                )
+            if "anime_subtitle_x" in updates:
+                prefs["anime_subtitle_x"] = _pref_int(
+                    updates.get("anime_subtitle_x"),
+                    SUBTITLE_POS_MIN, SUBTITLE_POS_MAX, "Posisi X subtitle",
+                )
+            if "anime_subtitle_y" in updates:
+                prefs["anime_subtitle_y"] = _pref_int(
+                    updates.get("anime_subtitle_y"),
+                    SUBTITLE_POS_MIN, SUBTITLE_POS_MAX, "Posisi Y subtitle",
+                )
+            if "anime_subtitle_size" in updates:
+                prefs["anime_subtitle_size"] = _pref_int(
+                    updates.get("anime_subtitle_size"),
+                    SUBTITLE_SIZE_MIN, SUBTITLE_SIZE_MAX, "Ukuran subtitle",
                 )
             data["prefs"] = prefs
             self._write(data)

@@ -68,6 +68,9 @@ def test_reading_state_persists_across_restarts(tmp_path):
             "comic_reader_mode": "auto",
             "anime_skip_seconds": 10,
             "anime_controls_timeout": 3,
+            "anime_subtitle_x": 50,
+            "anime_subtitle_y": 88,
+            "anime_subtitle_size": 100,
         },
     }
     anime = [{
@@ -87,10 +90,12 @@ def test_reading_state_persists_across_restarts(tmp_path):
     r = client.put("/api/reading/prefs", json={
         "comic_source": "shinigami", "comic_reader_mode": "vertical",
         "anime_skip_seconds": 15, "anime_controls_timeout": 5,
+        "anime_subtitle_x": 12, "anime_subtitle_y": 70, "anime_subtitle_size": 135,
     })
     assert r.status_code == 200 and r.get_json()["prefs"] == {
         "comic_source": "shinigami", "comic_reader_mode": "vertical",
         "anime_skip_seconds": 15, "anime_controls_timeout": 5,
+        "anime_subtitle_x": 12, "anime_subtitle_y": 70, "anime_subtitle_size": 135,
     }
     reading_path = tmp_path / "reading.json"
     assert reading_path.is_file()
@@ -105,6 +110,9 @@ def test_reading_state_persists_across_restarts(tmp_path):
     assert state["prefs"]["comic_reader_mode"] == "vertical"
     assert state["prefs"]["anime_skip_seconds"] == 15
     assert state["prefs"]["anime_controls_timeout"] == 5
+    assert state["prefs"]["anime_subtitle_x"] == 12
+    assert state["prefs"]["anime_subtitle_y"] == 70
+    assert state["prefs"]["anime_subtitle_size"] == 135
 
 
 def test_reading_state_validation_and_clear(tmp_path):
@@ -118,9 +126,19 @@ def test_reading_state_validation_and_clear(tmp_path):
     assert client.put("/api/reading/prefs", json={"anime_skip_seconds": True}).status_code == 400
     assert client.put("/api/reading/prefs", json={"anime_controls_timeout": 0}).status_code == 400
     assert client.put("/api/reading/prefs", json={"anime_controls_timeout": 31}).status_code == 400
-    r = client.put("/api/reading/prefs", json={"anime_skip_seconds": 7})
+    assert client.put("/api/reading/prefs", json={"anime_subtitle_x": -1}).status_code == 400
+    assert client.put("/api/reading/prefs", json={"anime_subtitle_y": 101}).status_code == 400
+    assert client.put("/api/reading/prefs", json={"anime_subtitle_size": 69}).status_code == 400
+    assert client.put("/api/reading/prefs", json={"anime_subtitle_size": 181}).status_code == 400
+    r = client.put("/api/reading/prefs", json={
+        "anime_skip_seconds": 7,
+        "anime_subtitle_x": 0, "anime_subtitle_y": 100, "anime_subtitle_size": 180,
+    })
     assert r.status_code == 200 and r.get_json()["prefs"]["anime_skip_seconds"] == 7
     assert r.get_json()["prefs"]["anime_controls_timeout"] == 3
+    assert r.get_json()["prefs"]["anime_subtitle_x"] == 0
+    assert r.get_json()["prefs"]["anime_subtitle_y"] == 100
+    assert r.get_json()["prefs"]["anime_subtitle_size"] == 180
     assert client.put("/api/reading/prefs", data="{}", content_type="text/plain").status_code == 415
 
     big = [{"key": "x" * 5000, "showId": "s", "episode": "1"} for _ in range(120)]
