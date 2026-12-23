@@ -38,6 +38,8 @@ def test_pwa_files_served(client):
     assert sw.status_code == 200 and sw.headers["Cache-Control"] == "no-cache"
     assert client.get("/icon-512.png").status_code == 200
     assert client.get("/fonts/inter-latin-var.woff2").status_code == 200
+    pdfjs = client.get("/pdfjs/build/pdf.min.mjs")
+    assert pdfjs.status_code == 200 and "javascript" in pdfjs.mimetype
     assert client.get("/nope.txt").status_code == 404
 
 
@@ -50,6 +52,7 @@ def test_config_lists_sites(client):
     assert "youtube.com" in hosts["youtube"] and "youtu.be" in hosts["youtube"]
     assert "x.com" in hosts["twitter"] and "redd.it" in hosts["reddit"]
     assert 320 in cfg["audio_bitrates"]
+    assert any(op["id"] == "pdf_to_docx" for op in cfg["convert_ops"])
 
 
 def test_probe_ok_and_error(client, monkeypatch):
@@ -309,6 +312,50 @@ def test_slideshow_job_records_history(client, monkeypatch):
     assert entries[0]["kind"] == "slideshow"
     assert entries[0]["title"] == "Foto lucu"
     assert entries[0]["thumbnail"] == "https://x.test/foto.jpg"
+
+
+def test_convert_upload_and_validation(client, monkeypatch):
+    import io
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (16, 16), (10, 200, 100)).save(buf, format="PNG")
+    png = buf.getvalue()
+
+    # Missing custom header / non-multipart rejected.
+    r = client.post("/api/convert", data={
+        "op": "image_jpg",
+        "files": (io.BytesIO(png), "a.png"),
+    }, content_type="multipart/form-data")
+    assert r.status_code == 415
+
+    r = client.post("/api/convert", data={
+        "op": "image_jpg",
+        "files": (io.BytesIO(png), "a.png"),
+    }, headers={"X-Scrapix-Request": "1"}, content_type="multipart/form-data")
+    assert r.status_code == 202
+    j = wait_done(client, r.get_json()["id"])
+    assert j["status"] == "done"
+    assert j["files"][0]["name"].endswith(".jpg")
+    assert j["files"][0]["mime"] == "image/jpeg"
+    f = client.get(f"/api/jobs/{j['id']}/files/0")
+    assert f.data[:2] == b"\xff\xd8"
+    hist = client.get("/api/history").get_json()["history"]
+    assert hist[0]["kind"] == "convert" and hist[0]["site_label"] == "Konverter"
+
+    # Wrong extension for the chosen op.
+    r = client.post("/api/convert", data={
+        "op": "image_jpg",
+        "files": (io.BytesIO(b"hello"), "a.txt"),
+    }, headers={"X-Scrapix-Request": "1"}, content_type="multipart/form-data")
+    assert r.status_code == 400
+
+    # Unknown operation.
+    r = client.post("/api/convert", data={
+        "op": "nope",
+        "files": (io.BytesIO(png), "a.png"),
+    }, headers={"X-Scrapix-Request": "1"}, content_type="multipart/form-data")
+    assert r.status_code == 400
 
 
 def test_history_file_rejects_path_escape(tmp_path):

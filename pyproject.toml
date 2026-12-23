@@ -14,6 +14,9 @@ dependencies = [
     "questionary>=2.0",
     "rich>=13",
     "flask>=3.0",
+    "pypdf>=5.0",
+    "pillow>=10.0",
+    "fpdf2>=2.8",
 ]
 
 [project.optional-dependencies]

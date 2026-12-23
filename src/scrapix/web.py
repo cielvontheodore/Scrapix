@@ -4,6 +4,8 @@ import argparse
 import json
 import mimetypes
 import os
+import shutil
+import tempfile
 import threading
 import time
 import uuid
@@ -15,11 +17,13 @@ from flask import Flask, abort, jsonify, request, send_file, send_from_directory
 from werkzeug.exceptions import HTTPException
 
 from . import __version__
+from . import converter as cv
 from . import downloader as dl
 from .sites import SITES, detect_site
 
 STATIC = Path(__file__).parent / "static"
 MAX_JOBS = 50
+MAX_UPLOAD_BYTES = 200 * 1024 * 1024
 DEFAULT_OUTPUT = Path.home() / "Downloads" / "Scrapix"
 DEFAULT_COOKIE_STORE = Path.home() / ".config" / "scrapix" / "cookies.txt"
 MAX_COOKIE_BYTES = 512 * 1024
@@ -130,6 +134,7 @@ def create_app(
     history_store: str | Path | None = None,
 ) -> Flask:
     app = Flask(__name__, static_folder=None)
+    app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES + 1024 * 1024
     jobs: dict[str, Job] = {}
     lock = threading.Lock()
     pool = ThreadPoolExecutor(max_workers=2)
@@ -233,8 +238,14 @@ def create_app(
         if allowed_hosts is not None and request.host not in allowed_hosts:
             abort(403, "Host tidak diizinkan")
         # JSON-only non-GET: a web page on another site cannot send this cross-origin.
+        # The converter upload is multipart, but requires a custom header (CORS preflight).
         if request.method in ("POST", "DELETE") and not request.is_json:
-            abort(415, "Harus JSON")
+            if not (
+                request.path == "/api/convert"
+                and request.headers.get("X-Scrapix-Request") == "1"
+                and request.mimetype == "multipart/form-data"
+            ):
+                abort(415, "Harus JSON")
 
     @app.errorhandler(HTTPException)
     def on_http_error(e: HTTPException):
@@ -250,6 +261,8 @@ def create_app(
         resp = send_from_directory(STATIC, name)
         if name.endswith(".webmanifest"):
             resp.mimetype = "application/manifest+json"
+        if name.endswith(".mjs"):
+            resp.mimetype = "text/javascript"
         if name == "sw.js":
             resp.headers["Cache-Control"] = "no-cache"
         return resp
@@ -266,6 +279,7 @@ def create_app(
             audio_bitrates=list(dl.AUDIO_BITRATES),
             video_audio_bitrates=list(dl.VIDEO_AUDIO_BITRATES),
             cookies=active_cookies() is not None,
+            convert_ops=cv.public_operations(),
         )
 
     @app.post("/api/cookies")
@@ -411,6 +425,75 @@ def create_app(
                     break
                 del jobs[old]
         pool.submit(run_job, job, url, kind, height, abr, title, thumbnail)
+        return jsonify(id=job.id), 202
+
+    def run_convert_job(
+        job: Job, op_id: str, files: list[Path], workdir: Path, title: str
+    ) -> None:
+        job.status = "running"
+        try:
+            outputs = cv.convert(op_id, files, outdir)
+            if not outputs:
+                raise cv.ConversionError("Tidak ada file hasil konversi.")
+            job.files = outputs
+            record_history(job, "", "convert", None, None, title, "", "Konverter", "")
+            job.status = "done"
+        except cv.ConversionError as e:
+            job.status, job.message = "error", _short(str(e))
+        except Exception as e:
+            job.status, job.message = "error", _short(f"Error tak terduga: {e}")
+        finally:
+            shutil.rmtree(workdir, ignore_errors=True)
+
+    @app.post("/api/convert")
+    def convert_file():
+        if (
+            request.headers.get("X-Scrapix-Request") != "1"
+            or request.mimetype != "multipart/form-data"
+        ):
+            abort(415, "Permintaan konversi tidak valid")
+        op_id = (request.form.get("op") or "").strip()
+        op = next((o for o in cv.public_operations() if o["id"] == op_id), None)
+        if op is None:
+            abort(400, "Operasi konversi tidak dikenal")
+        uploads = [f for f in request.files.getlist("files") if f and f.filename]
+        if not uploads:
+            abort(400, "Pilih file dulu")
+        if len(uploads) < op["min_files"]:
+            abort(400, f"Operasi ini butuh minimal {op['min_files']} file")
+        if not op["multiple"] and len(uploads) > 1:
+            abort(400, "Operasi ini hanya menerima satu file")
+        if request.content_length and request.content_length > MAX_UPLOAD_BYTES:
+            abort(413, "File terlalu besar (maks 200 MB)")
+        names: list[str] = []
+        for upload in uploads:
+            original = Path(str(upload.filename).replace("\\", "/")).name
+            ext = Path(original).suffix.lower().lstrip(".")
+            if ext not in op["input"]:
+                abort(400, f"Tipe file .{ext or '?'} tidak didukung untuk {op['label']}.")
+            names.append(original or "file")
+        outdir.mkdir(parents=True, exist_ok=True)
+        workdir = Path(tempfile.mkdtemp(prefix=".scrapix-upload-", dir=outdir))
+        saved: list[Path] = []
+        try:
+            for idx, (upload, original) in enumerate(zip(uploads, names)):
+                safe_name = f"{idx}-{Path(original).name}"
+                target = workdir / safe_name
+                upload.save(str(target))
+                saved.append(target)
+        except Exception:
+            shutil.rmtree(workdir, ignore_errors=True)
+            abort(400, "Gagal menyimpan file upload")
+        title = f"{op['label']} · {names[0]}"[:200]
+        job = Job(id=uuid.uuid4().hex[:12])
+        with lock:
+            jobs[job.id] = job
+            while len(jobs) > MAX_JOBS:
+                old = next((k for k, j in jobs.items() if j.status in ("done", "error")), None)
+                if old is None:
+                    break
+                del jobs[old]
+        pool.submit(run_convert_job, job, op_id, saved, workdir, title)
         return jsonify(id=job.id), 202
 
     def get_job(job_id: str) -> Job:
