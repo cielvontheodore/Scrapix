@@ -3993,6 +3993,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       ? 'url("' + String(coverUrl).replace(/"/g, "%22") + '")'
       : "";
     const cover = $("#comicHeroCover");
+    cover.onerror = () => { cover.hidden = true; };
     if (coverUrl) {
       cover.src = coverUrl;
       cover.hidden = false;
@@ -4291,6 +4292,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   function renderComicDetail(detail) {
     const cover = $("#comicDetailCover");
     const coverUrl = comicCover(detail, true);
+    cover.onerror = () => { cover.hidden = true; };
     if (coverUrl) {
       cover.src = coverUrl;
       cover.hidden = false;
