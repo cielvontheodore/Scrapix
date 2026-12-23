@@ -46,6 +46,9 @@ TikTok photo posts detect as foto + musik: choose **Gambar / Foto** or
 **Video dari Foto + Lagu** (composed to MP4 with FFmpeg).
 
 The sidebar (desktop) / burger drawer (phone) opens:
+- **Anime** — search, stream, and download anime episodes via Miruro (Python port
+  of ani-cli 5.2.4). Streaming uses bundled hls.js with sub/dub, quality selector, and
+  subtitles (WebVTT/SRT); downloads become MP4 files in history.
 - **Konverter** — local file conversion: image (JPG/PNG/WEBP, image→PDF), audio/video
   (MP3/M4A/WAV/FLAC, video→MP4/GIF), PDF (merge, split, rotate, PDF→TXT,
   best-effort PDF→DOCX) and DOCX→PDF (simple best-effort). No upload to outside servers.
@@ -101,6 +104,18 @@ Needs JDK 17, Android SDK platform 36, and Python 3.13 on the build machine. See
   into an MP4 slideshow with the post's music (via FFmpeg; the app bundles a static LGPL
   FFmpeg on Android and falls back to MPEG-4 video when libx264 is unavailable; desktop
   needs `ffmpeg` on PATH).
+- Anime streaming uses bundled [hls.js](https://github.com/video-dev/hls.js) (vendor
+  license in `src/scrapix/static/vendor/hls.LICENSE`) and a local tokenized HLS proxy:
+  playlists/segments/keys are fetched server-side with the provider's `Origin`/`Referer`,
+  m3u8 URLs are rewritten to `/api/anime/hls/<token>`, tokens expire after 4 hours, and
+  `Range` requests are forwarded. Subtitles are proxied and normalized to WebVTT (SRT
+  converted on the fly). Episode downloads run through FFmpeg (`-c copy`, MP4, with an
+  encoder fallback if stream copy fails) into the normal job/history/save flow. The
+  provider is Miruro (`src/scrapix/anime.py`, port of ani-cli v5.2.4); no remote code
+  or auto-update is executed, so if Miruro changes its page format, update that module
+  and its tests.
+  Anime needs internet access and depends on a third-party provider that may change or
+  be blocked; the app does not host any content.
 - Download only what you have the right to download.
 
 ## Tests

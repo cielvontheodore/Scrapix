@@ -105,6 +105,13 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    memakai `converter.py`; dependency Python `pypdf`, `Pillow`, `fpdf2` di-install
    Chaquopy (butuh Python 3.13 karena belum ada wheel Pillow Android untuk 3.14).
    PDF viewer memakai PDF.js offline di `src/scrapix/static/pdfjs` (di-cache service worker).
+10. Anime: streaming memakai hls.js bundled (`src/scrapix/static/vendor/hls.min.js`, ikut
+    di-cache service worker) lewat proxy HLS lokal bertoken `/api/anime/hls/<token>`
+    (rewrite m3u8 + URI key/subtitle, teruskan `Range`, inject `Origin`/`Referer`
+    provider, token berlaku 4 jam). Pilihan Sub/Dub, kualitas, dan subtitle `<track>`
+    (WebVTT; SRT dinormalisasi di proxy). Download episode memakai FFmpeg `-c copy` ke
+    MP4 lalu masuk job/riwayat/penyimpanan biasa. Provider Miruro = port ani-cli 5.2.4
+    di `src/scrapix/anime.py`; butuh internet dan tidak menjalankan kode update remote.
 
 ## Catatan
 
@@ -121,6 +128,9 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
   gak bisa (OCR belum ada); layout Word kompleks bisa disederhanakan. PDF viewer jalan
   offline pakai PDF.js. Video re-encode di Android pakai MPEG-4 (LGPL FFmpeg gak ada
   libx264).
+- Anime butuh internet dan bergantung ke provider pihak ketiga (Miruro); kalau format
+  halaman/provider berubah, update `src/scrapix/anime.py` + test. Streaming belum dites
+  di perangkat Android asli, tapi jalur HLS+subtitle sudah dites di browser lokal.
 - Belum dites di perangkat Android asli dari sandbox; build APK + isi APK sudah diverifikasi.
 - Google Play kemungkinan menolak downloader YouTube; distribusi via GitHub Releases / F-Droid.
 - Untuk emulator x86_64 perlu tambah ABI di `abiFilters` dan FFmpeg x86_64; default hanya arm64.
