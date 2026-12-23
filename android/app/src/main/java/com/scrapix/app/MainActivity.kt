@@ -17,6 +17,11 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.view.WindowManager
 import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
@@ -139,6 +144,10 @@ class MainActivity : Activity() {
     private val baseUrl: String = "http://127.0.0.1:$port"
 
     private lateinit var webView: WebView
+    private lateinit var fullscreenOverlay: View
+    private lateinit var fullscreenContent: ViewGroup
+    private var fullscreenView: View? = null
+    private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
     private val pendingDownloads = ArrayDeque<PendingDownload>()
     private var storageRequestInFlight = false
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
@@ -151,6 +160,9 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         webView = findViewById(R.id.webView)
+        fullscreenOverlay = findViewById(R.id.fullscreenContainer)
+        fullscreenContent = findViewById(R.id.fullscreenContent)
+        findViewById<View>(R.id.fullscreenClose).setOnClickListener { exitFullscreen() }
         configureWebView()
         startBackend()
     }
@@ -362,6 +374,78 @@ class MainActivity : Activity() {
         return "$folderName/Scrapix/${target.name}"
     }
 
+    private fun applyFullscreen(active: Boolean) {
+        if (active) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val controller = window.insetsController
+            if (active) {
+                window.setDecorFitsSystemWindows(false)
+                controller?.let {
+                    it.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                    it.systemBarsBehavior =
+                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                }
+            } else {
+                controller?.let {
+                    it.show(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                    it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_DEFAULT
+                }
+                window.setDecorFitsSystemWindows(true)
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = if (active) {
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                    View.SYSTEM_UI_FLAG_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            } else {
+                View.SYSTEM_UI_FLAG_VISIBLE
+            }
+        }
+    }
+
+    private fun showFullscreen(view: View?, callback: WebChromeClient.CustomViewCallback?) {
+        if (view == null) {
+            callback?.onCustomViewHidden()
+            return
+        }
+        if (fullscreenView != null) {
+            callback?.onCustomViewHidden()
+            return
+        }
+        (view.parent as? ViewGroup)?.removeView(view)
+        fullscreenContent.removeAllViews()
+        fullscreenContent.addView(
+            view,
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            ),
+        )
+        fullscreenView = view
+        fullscreenCallback = callback
+        fullscreenOverlay.visibility = View.VISIBLE
+        applyFullscreen(true)
+    }
+
+    private fun exitFullscreen() {
+        val view = fullscreenView ?: return
+        val callback = fullscreenCallback
+        fullscreenView = null
+        fullscreenCallback = null
+        fullscreenContent.removeView(view)
+        fullscreenOverlay.visibility = View.GONE
+        applyFullscreen(false)
+        callback?.onCustomViewHidden()
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     private fun configureWebView() {
         webView.setBackgroundColor(Color.parseColor("#0a0a0b"))
@@ -387,6 +471,22 @@ class MainActivity : Activity() {
         }
 
         webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowCustomView(
+                view: View?,
+                requestedOrientation: Int,
+                callback: CustomViewCallback?,
+            ) {
+                showFullscreen(view, callback)
+            }
+
+            override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
+                showFullscreen(view, callback)
+            }
+
+            override fun onHideCustomView() {
+                exitFullscreen()
+            }
+
             override fun onShowFileChooser(
                 webView: WebView?,
                 filePathCallback: ValueCallback<Array<Uri>>?,
@@ -561,11 +661,18 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) {
+        if (fullscreenView != null) {
+            exitFullscreen()
+        } else if (::webView.isInitialized && webView.canGoBack()) {
             webView.goBack()
         } else {
             super.onBackPressed()
         }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && fullscreenView != null) applyFullscreen(true)
     }
 
     override fun onPause() {
@@ -579,6 +686,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        runCatching { exitFullscreen() }
         runCatching {
             if (Python.isStarted()) {
                 Thread {

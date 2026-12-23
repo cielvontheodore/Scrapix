@@ -11,4 +11,31 @@
         android:layout_height="match_parent"
         android:background="@color/bg" />
 
+    <FrameLayout
+        android:id="@+id/fullscreenContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/fullscreenContent"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ImageButton
+            android:id="@+id/fullscreenClose"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="14dp"
+            android:background="@drawable/bg_fullscreen_close"
+            android:contentDescription="Keluar dari layar penuh"
+            android:padding="10dp"
+            android:src="@drawable/ic_fullscreen_close"
+            android:tint="#ffffff" />
+    </FrameLayout>
+
 </FrameLayout>
