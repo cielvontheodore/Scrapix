@@ -57,19 +57,25 @@ The sidebar (desktop) / burger drawer (phone) opens:
   resume on tap. Streaming uses bundled hls.js with sub/dub, quality selector, and
   subtitles (WebVTT/SRT/ASS); downloads become MP4 files in history.
   Custom anime player (no native `<video controls>`): emerald overlay with green
-  seek bar (played/buffer/thumb, draggable), play/pause, skip buttons, elapsed/total
-  time, buffering spinner, fullscreen button, and auto-hiding top bar showing the
-  anime title + episode on the left (right side intentionally empty, no close X).
+  seek bar (played/buffer/thumb, draggable), play/pause buttons at bottom-left and
+  a large center overlay button (shown in both playing/paused states while chrome
+  is visible), green-arrow SVG skip buttons, elapsed/total time, buffering spinner,
+  fullscreen button, and auto-hiding top bar showing the anime title + episode on the
+  left (right side intentionally empty, no close X). Subtitle overlay sits lower
+  while controls are hidden and slides up above the controls when chrome shows.
   Controls + title fade out after a configurable timeout (default 3s, 1–30s) while
   playing, reappear on tap, and stay visible when paused. Hold the video ~420ms for
   temporary 2× speed (release restores previous rate); double tap/click left/right
-  skips backward/forward by the configurable skip amount (default 10s, 2–60s), center
-  toggles play/pause, with visual skip feedback. Both settings live in the player
-  card and persist in server reading prefs (`anime_skip_seconds`,
-  `anime_controls_timeout`). Fullscreen is an in-page fixed overlay using the
-  `ScrapixAndroid.setPlayerFullscreen` bridge on Android (immersive + landscape,
-  restore on exit) or the Fullscreen API on desktop; Back exits fullscreen. The
-  top-left title/episode fades together with the bottom controls.
+  skips backward/forward by the configurable skip amount (default 10s, 2–60s),
+  center toggles play/pause, with a green SVG-arrow indicator (no emoji). Rapid
+  repeated double-taps on the same side accumulate: e.g. 3× double-tap = +30s, shown
+  as an updated total and reset when switching sides or pausing the burst. Both
+  settings live in the player card and persist in server reading prefs
+  (`anime_skip_seconds`, `anime_controls_timeout`). Fullscreen is an in-page fixed
+  overlay using the `ScrapixAndroid.setPlayerFullscreen` bridge on Android
+  (immersive + landscape, restore on exit) or the Fullscreen API on desktop; Back
+  exits fullscreen. The top-left title/episode fades together with the bottom
+  controls.
 - **Komik** — one menu for **Manga / Manhwa / Manhua** with three sources:
   **MangaDex** (`comic.py`), **Comick** (`comic_comick.py`), and **Shinigami**
   (`comic_shinigami.py`, Indonesian translations), selectable in the source
