@@ -603,6 +603,107 @@ button.file:disabled { cursor: default; }
   color: var(--muted-2);
 }
 
+/* ---------- section history / drawer ---------- */
+.section-tool-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.section-tool-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.section-tool-btn svg { width: 15px; height: 15px; flex: none; }
+.anime-top-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.history-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, 0.58); }
+.history-backdrop[hidden] { display: none; }
+.history-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 85;
+  width: min(430px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: -20px 0 55px rgba(0, 0, 0, 0.55);
+  transform: translateX(102%);
+  visibility: hidden;
+  transition: transform 0.2s ease, visibility 0.2s ease;
+}
+.history-drawer.open { transform: translateX(0); visibility: visible; }
+.history-drawer-head {
+  flex: none;
+  padding: 16px 16px 12px;
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  border-bottom: 1px solid var(--border);
+}
+.history-drawer-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.history-drawer-title-row h2 { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+.history-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+}
+.history-drawer-body .history-list { gap: 10px; }
+.history-tabs { display: flex; gap: 6px; margin-top: 12px; }
+.history-tabs[hidden] { display: none; }
+.history-tab {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.history-tab.on { background: var(--accent-soft); border-color: var(--accent-line); color: #86efac; }
+.history-empty { padding: 26px 10px; text-align: center; font-size: 0.82rem; line-height: 1.5; color: var(--muted); }
+.history-loading { padding: 26px 10px; text-align: center; font-size: 0.82rem; color: var(--muted); }
+.history-anime-group { margin-bottom: 14px; padding: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.history-anime-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.history-anime-cover { flex: none; width: 40px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); }
+.history-anime-title { min-width: 0; flex: 1; }
+.history-anime-title h3 { margin: 0; font-size: 0.86rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.history-anime-title p { margin: 2px 0 0; font-size: 0.7rem; color: var(--muted); }
+.watch-row { display: flex; align-items: flex-start; gap: 8px; padding: 9px 0; border-top: 1px solid var(--border); }
+.watch-row:first-of-type { border-top: 0; padding-top: 2px; }
+.watch-row-main { flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.watch-row-title { font-size: 0.8rem; font-weight: 600; line-height: 1.35; }
+.watch-row-meta { margin-top: 2px; font-size: 0.7rem; color: var(--muted); line-height: 1.4; }
+.watch-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.watch-badge { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.64rem; font-weight: 600; line-height: 1.35; }
+.watch-badge.done { color: #86efac; border-color: var(--accent-line); background: var(--accent-soft); }
+.watch-badge.resume { color: #93c5fd; border-color: rgba(147, 197, 253, 0.28); background: rgba(96, 165, 250, 0.08); }
+.watch-badge.downloaded { color: #fcd34d; border-color: rgba(252, 211, 77, 0.28); background: rgba(251, 191, 36, 0.08); }
+.watch-progress { height: 3px; margin-top: 7px; overflow: hidden; border-radius: 999px; background: var(--surface-3); }
+.watch-progress > span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.watch-delete { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.watch-delete:hover { color: var(--danger); background: var(--danger-bg); }
+.watch-delete svg { width: 15px; height: 15px; }
+.history-download-entry { padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border); }
+.history-download-entry:first-of-type { padding-top: 0; margin-top: 0; border-top: 0; }
+.history-download-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 0.78rem; font-weight: 600; }
+.history-download-date { flex: none; font-size: 0.68rem; font-weight: 500; color: var(--muted); }
+.history-drawer .pdf-card { margin-top: 10px; }
+.history-drawer .pdf-card:first-child { margin-top: 0; }
+
 /* ---------- history ---------- */
 .history-list { display: flex; flex-direction: column; gap: 10px; }
 .history-item {
@@ -672,7 +773,7 @@ button.file:disabled { cursor: default; }
 
 /* ---------- anime ---------- */
 .anime-search-card { margin-bottom: 14px; }
-.anime-search-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.anime-search-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 12px; margin-bottom: 12px; }
 .anime-search-head h2 { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
 .anime-search-row { display: flex; gap: 8px; }
 .anime-search-row input { flex: 1; min-width: 0; margin: 0; }
@@ -978,7 +1079,7 @@ button.file:disabled { cursor: default; }
   border: 1px dashed var(--border);
   border-radius: 12px;
 }
-body.pdf-reader-open { overflow: hidden; }
+body.pdf-reader-open, body.history-open { overflow: hidden; }
 .pdf-reader {
   position: fixed;
   inset: 0;
@@ -1304,10 +1405,6 @@ body.pdf-reader-open { overflow: hidden; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
         PDF Viewer
       </a>
-      <a class="nav-item" href="#/history" data-nav="history">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-        Riwayat
-      </a>
 
       <div class="nav-label nav-gap">Lainnya</div>
       <a class="nav-item" href="#/sites" data-nav="sites">
@@ -1356,9 +1453,15 @@ body.pdf-reader-open { overflow: hidden; }
         <section class="card" id="linkCard">
           <div class="card-head">
             <span class="step">1</span>
-            <div>
-              <h2>Tempel link</h2>
-              <p class="hint">Situs akan dideteksi otomatis.</p>
+            <div class="card-head-main">
+              <div>
+                <h2>Tempel link</h2>
+                <p class="hint">Situs akan dideteksi otomatis.</p>
+              </div>
+              <button id="historyDownloaderBtn" class="section-tool-btn" type="button" title="Riwayat download">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                <span>Riwayat</span>
+              </button>
             </div>
           </div>
           <div class="input-wrap">
@@ -1449,6 +1552,16 @@ body.pdf-reader-open { overflow: hidden; }
             <div>
               <h2>Cari anime</h2>
               <p class="hint" id="animeProviderHint">Streaming &amp; download via Miruro (port ani-cli 5.2.4).</p>
+            </div>
+            <div class="anime-top-actions">
+              <button id="animeDownloadHistoryBtn" class="section-tool-btn" type="button" title="Riwayat download anime">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                <span>Download</span>
+              </button>
+              <button id="animeWatchHistoryBtn" class="section-tool-btn" type="button" title="Riwayat tontonan anime">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                <span>Riwayat</span>
+              </button>
             </div>
           </div>
           <div class="anime-search-row">
@@ -1567,9 +1680,15 @@ body.pdf-reader-open { overflow: hidden; }
             <span class="step">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/></svg>
             </span>
-            <div>
-              <h2>Konverter file</h2>
-              <p class="hint">Gambar, audio, video, PDF, DOCX — diproses lokal.</p>
+            <div class="card-head-main">
+              <div>
+                <h2>Konverter file</h2>
+                <p class="hint">Gambar, audio, video, PDF, DOCX — diproses lokal.</p>
+              </div>
+              <button id="historyConvertBtn" class="section-tool-btn" type="button" title="Riwayat konversi">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                <span>Riwayat</span>
+              </button>
             </div>
           </div>
           <input type="file" id="convertFile" class="visually-hidden" multiple tabindex="-1">
@@ -1605,9 +1724,15 @@ body.pdf-reader-open { overflow: hidden; }
             <span class="step">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
             </span>
-            <div>
-              <h2>PDF Viewer</h2>
-              <p class="hint">File PDF tersimpan lokal — tekan preview untuk membaca.</p>
+            <div class="card-head-main">
+              <div>
+                <h2>PDF Viewer</h2>
+                <p class="hint">File PDF tersimpan lokal — tekan preview untuk membaca.</p>
+              </div>
+              <button id="historyPdfBtn" class="section-tool-btn" type="button" title="Riwayat PDF dilihat">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                <span>Riwayat</span>
+              </button>
             </div>
           </div>
           <input type="file" id="pdfFile" class="visually-hidden" accept=".pdf,application/pdf" multiple tabindex="-1">
@@ -1701,6 +1826,23 @@ body.pdf-reader-open { overflow: hidden; }
   </div>
 </div>
 
+<div id="historyBackdrop" class="history-backdrop" hidden></div>
+<aside id="historyDrawer" class="history-drawer" aria-hidden="true" aria-labelledby="historyDrawerTitle">
+  <div class="history-drawer-head">
+    <div class="history-drawer-title-row">
+      <h2 id="historyDrawerTitle">Riwayat</h2>
+      <button id="historyDrawerClose" class="icon-btn" type="button" aria-label="Tutup riwayat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="historyTabs" class="history-tabs" hidden>
+      <button type="button" class="history-tab on" data-history-tab="watch">Ditonton</button>
+      <button type="button" class="history-tab" data-history-tab="download">Download</button>
+    </div>
+  </div>
+  <div id="historyDrawerBody" class="history-drawer-body"></div>
+</aside>
+
 <div id="pdfReader" class="pdf-reader" hidden>
   <header class="pdf-reader-bar">
     <button id="pdfBack" class="pdf-icon-btn" type="button" aria-label="Kembali ke daftar PDF">
@@ -1789,6 +1931,8 @@ body.pdf-reader-open { overflow: hidden; }
   const pdfThumbQueue = new Set();
   let pdfjsPromise = null;
   const ANIME_CONTINUE_KEY = "scrapix-anime-continue-v1";
+  const ANIME_HISTORY_KEY = "scrapix-anime-watch-history-v1";
+  const historyState = { mode: "", tab: "watch", seq: 0, downloads: [] };
   const animeState = {
     results: [], current: null, episodes: [], episode: null,
     mode: "sub", busy: false, hls: null,
@@ -2634,16 +2778,62 @@ body.pdf-reader-open { overflow: hidden; }
     select.value = subs.length ? "0" : "-1";
   }
 
-  function readAnimeContinue() {
+  function readAnimeWatchHistory() {
+    let list = [];
     try {
-      const raw = localStorage.getItem(ANIME_CONTINUE_KEY);
-      if (!raw) return null;
-      const data = JSON.parse(raw);
-      if (!data || typeof data !== "object" || !data.showId || data.episode == null) return null;
-      return data;
+      const raw = localStorage.getItem(ANIME_HISTORY_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) list = parsed.filter((entry) => entry && typeof entry === "object");
+      }
+      if (!list.length) {
+        const legacyRaw = localStorage.getItem(ANIME_CONTINUE_KEY);
+        if (legacyRaw) {
+          const old = JSON.parse(legacyRaw);
+          if (old && typeof old === "object" && old.showId && old.episode != null) {
+            list = [{
+              showId: old.showId,
+              showTitle: old.showTitle || "Anime",
+              cover: old.cover || "",
+              format: old.format || "",
+              year: old.year || null,
+              episode: String(old.episode),
+              time: Number(old.time) || 0,
+              duration: Number(old.duration) || 0,
+              mode: old.mode || "sub",
+              completed: false,
+              updatedAt: Number(old.updatedAt) || Date.now(),
+            }];
+          }
+        }
+      }
     } catch {
-      return null;
+      list = [];
     }
+    return list
+      .filter((entry) => entry.showId && entry.episode != null)
+      .map((entry) => ({
+        ...entry,
+        key: String(entry.key || (String(entry.showId) + "::" + String(entry.episode))),
+        showId: String(entry.showId),
+        episode: String(entry.episode),
+        time: Number(entry.time) || 0,
+        duration: Number(entry.duration) || 0,
+        completed: !!entry.completed,
+        updatedAt: Number(entry.updatedAt) || 0,
+      }))
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+
+  function writeAnimeWatchHistory(list) {
+    try {
+      localStorage.setItem(ANIME_HISTORY_KEY, JSON.stringify((list || []).slice(0, 200)));
+      localStorage.removeItem(ANIME_CONTINUE_KEY);
+    } catch {}
+  }
+
+  function readAnimeContinue() {
+    return readAnimeWatchHistory().find((entry) => !entry.completed && entry.time >= 1) || null;
   }
 
   function saveAnimeProgress() {
@@ -2654,24 +2844,28 @@ body.pdf-reader-open { overflow: hidden; }
     const time = Number(video.currentTime) || 0;
     const duration = Number.isFinite(video.duration) ? Number(video.duration) : 0;
     if (time < 1) return;
-    try {
-      if (duration > 0 && time >= duration - 2) {
-        localStorage.removeItem(ANIME_CONTINUE_KEY);
-        return;
-      }
-      localStorage.setItem(ANIME_CONTINUE_KEY, JSON.stringify({
-        showId: current.id,
-        showTitle: current.title || "Anime",
-        cover: current.cover || "",
-        format: current.format || "",
-        year: current.year || null,
-        episode: String(ep),
-        time: Math.floor(time),
-        duration: Math.floor(duration),
-        mode: animeState.mode || "sub",
-        updatedAt: Date.now(),
-      }));
-    } catch {}
+    const completed = duration > 0 && time >= duration - 2;
+    const key = String(current.id) + "::" + String(ep);
+    const list = readAnimeWatchHistory();
+    const index = list.findIndex((entry) => entry.key === key);
+    const previous = index >= 0 ? list[index] : null;
+    const entry = {
+      key,
+      showId: String(current.id),
+      showTitle: current.title || "Anime",
+      cover: current.cover || (previous && previous.cover) || "",
+      format: current.format || (previous && previous.format) || "",
+      year: current.year || (previous && previous.year) || null,
+      episode: String(ep),
+      time: completed ? Math.round(duration || time) : Math.floor(time),
+      duration: Math.floor(duration),
+      mode: animeState.mode || "sub",
+      completed,
+      updatedAt: Date.now(),
+    };
+    if (index >= 0) list.splice(index, 1);
+    list.unshift(entry);
+    writeAnimeWatchHistory(list);
   }
 
   function renderAnimeContinue() {
@@ -2697,22 +2891,26 @@ body.pdf-reader-open { overflow: hidden; }
     }
   }
 
-  function continueAnime() {
-    const saved = readAnimeContinue();
-    if (!saved) return;
+  function continueAnimeEntry(entry) {
+    closeHistory();
     animeState.returnView = "home";
     openAnimeItem({
-      id: saved.showId,
-      title: saved.showTitle || "Anime",
-      cover: saved.cover || "",
-      format: saved.format || "",
-      year: saved.year || null,
+      id: entry.showId,
+      title: entry.showTitle || "Anime",
+      cover: entry.cover || "",
+      format: entry.format || "",
+      year: entry.year || null,
       episodes_count: null,
     }, {
-      autoWatchEpisode: saved.episode,
-      resumeTime: Number(saved.time) || 0,
-      mode: saved.mode || "sub",
+      autoWatchEpisode: entry.episode,
+      resumeTime: entry.completed ? 0 : Number(entry.time) || 0,
+      mode: entry.mode || "sub",
     });
+  }
+
+  function continueAnime() {
+    const saved = readAnimeContinue();
+    if (saved) continueAnimeEntry(saved);
   }
 
   function stopAnimePlayer() {
@@ -3336,6 +3534,8 @@ body.pdf-reader-open { overflow: hidden; }
         episode: String(animeState.episode),
         mode: animeState.mode,
         title,
+        show_title: animeState.current.title || "Anime",
+        thumbnail: animeState.current.cover || "",
       });
       await pollAnime(id);
       if (!$("#view-history").hidden) loadHistory();
@@ -3519,6 +3719,7 @@ body.pdf-reader-open { overflow: hidden; }
     const bits = [];
     bits.push(entry.pages ? entry.pages + " halaman" : "Halaman ?");
     bits.push(fmtBytes(entry.size || 0));
+    if (entry.last_page > 1) bits.push("Terakhir hal " + entry.last_page);
     if (entry.added_at) bits.push(formatDate(entry.added_at));
     return bits.join(" · ");
   }
@@ -3704,6 +3905,23 @@ body.pdf-reader-open { overflow: hidden; }
     }
   }
 
+  function savePdfProgress() {
+    const entry = pdfState.entry;
+    if (!entry || !pdfState.doc) return;
+    const page = pdfState.page;
+    api("/api/pdf/" + encodeURIComponent(entry.id) + "/progress", { page })
+      .then((data) => {
+        if (!data || !data.file) return;
+        const index = pdfState.library.findIndex((item) => item.id === entry.id);
+        if (index >= 0) pdfState.library[index] = { ...pdfState.library[index], ...data.file };
+        if (pdfState.entry && pdfState.entry.id === entry.id) {
+          pdfState.entry.last_viewed_at = data.file.last_viewed_at;
+          pdfState.entry.last_page = data.file.last_page;
+        }
+      })
+      .catch(() => {});
+  }
+
   function updatePdfMenuInfo(entry) {
     const lines = [entry.name || "document.pdf"];
     lines.push(
@@ -3800,11 +4018,14 @@ body.pdf-reader-open { overflow: hidden; }
         return;
       }
       pdfState.doc = doc;
+      const savedPage = Math.max(1, Number(entry.last_page) || 1);
+      pdfState.page = Math.min(doc.numPages, savedPage);
       $("#pdfLoading").hidden = true;
       $("#pdfStage").hidden = false;
       $("#pdfControls").hidden = false;
       await renderPdfPage();
       if (seq !== pdfState.openSeq) return;
+      savePdfProgress();
       if (!entry.has_thumb) ensurePdfThumb(entry, doc).catch(() => {});
     } catch (e) {
       if (seq !== pdfState.openSeq) return;
@@ -3861,6 +4082,7 @@ body.pdf-reader-open { overflow: hidden; }
     if (next === pdfState.page) return;
     pdfState.page = next;
     renderPdfPage();
+    savePdfProgress();
     $("#pdfReaderBody").scrollTop = 0;
   }
 
@@ -3891,6 +4113,7 @@ body.pdf-reader-open { overflow: hidden; }
         if (pageNumber !== pdfState.page) {
           pdfState.page = pageNumber;
           await renderPdfPage();
+          savePdfProgress();
           $("#pdfReaderBody").scrollTop = 0;
         }
         return;
@@ -3994,6 +4217,423 @@ body.pdf-reader-open { overflow: hidden; }
   };
   window.addEventListener("resize", () => {
     if (pdfState.doc && !$("#pdfReader").hidden) renderPdfPage();
+  });
+
+  /* ---- per-section history drawer ---- */
+  function buildHistoryCard(entry) {
+    const item = document.createElement("div");
+    item.className = "history-item";
+    const head = document.createElement("div");
+    head.className = "history-head";
+    const thumb = document.createElement("div");
+    thumb.className = "history-thumb";
+    const icon = document.createElement("span");
+    icon.className = "file-icon";
+    icon.innerHTML = KIND_ICON[entry.kind] || FILE_ICON;
+    icon.setAttribute("aria-hidden", "true");
+    thumb.append(icon);
+    const files = Array.isArray(entry.files) ? entry.files : [];
+    let thumbUrl = entry.thumbnail || "";
+    if (!thumbUrl && entry.kind === "image" && files.length) {
+      thumbUrl = "/api/history/" + encodeURIComponent(entry.id) + "/files/0?inline=1";
+    }
+    if (thumbUrl && /^(https?:\/\/|\/)/.test(thumbUrl)) {
+      const img = document.createElement("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+      img.onerror = () => img.remove();
+      img.src = thumbUrl;
+      thumb.append(img);
+    }
+    const copy = document.createElement("div");
+    copy.className = "history-copy";
+    const title = document.createElement("div");
+    title.className = "history-title";
+    title.textContent = entry.title || "Download";
+    const meta = document.createElement("div");
+    meta.className = "history-meta";
+    meta.textContent = [
+      entry.site_label || entry.site || "",
+      qualityLabel(entry),
+      formatDate(entry.created_at),
+    ].filter(Boolean).join(" · ");
+    copy.append(title, meta);
+    head.append(thumb, copy);
+    item.append(head);
+    if (files.length) {
+      const details = document.createElement("details");
+      details.className = "history-details";
+      const summary = document.createElement("summary");
+      summary.textContent = "Lihat file (" + files.length + ")";
+      const wrap = document.createElement("div");
+      wrap.className = "history-files";
+      files.forEach((file, index) => {
+        wrap.append(makeFileRow(
+          "/api/history/" + encodeURIComponent(entry.id) + "/files/" + index,
+          file,
+        ));
+      });
+      details.append(summary, wrap);
+      item.append(details);
+    }
+    return item;
+  }
+
+  function renderGeneralHistory(entries, emptyText) {
+    const body = $("#historyDrawerBody");
+    if (!entries.length) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = emptyText;
+      body.replaceChildren(empty);
+      return;
+    }
+    const list = document.createElement("div");
+    list.className = "history-list";
+    list.append(...entries.map(buildHistoryCard));
+    body.replaceChildren(list);
+  }
+
+  function renderPdfHistory(entries) {
+    const body = $("#historyDrawerBody");
+    if (!entries.length) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = "Belum ada PDF yang dibuka.";
+      body.replaceChildren(empty);
+      return;
+    }
+    const list = document.createElement("div");
+    list.className = "history-list";
+    entries.forEach((entry) => {
+      const card = document.createElement("div");
+      card.className = "pdf-card";
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "pdf-open";
+      const thumb = document.createElement("div");
+      thumb.className = "pdf-thumb";
+      if (entry.has_thumb) {
+        const img = document.createElement("img");
+        img.alt = "";
+        img.loading = "lazy";
+        img.src = pdfThumbUrl(entry);
+        img.onerror = () => {
+          img.remove();
+          thumb.classList.add("pdf-thumb-empty");
+          thumb.textContent = "PDF";
+        };
+        thumb.append(img);
+      } else {
+        thumb.classList.add("pdf-thumb-empty");
+        thumb.textContent = "PDF";
+      }
+      const info = document.createElement("div");
+      info.className = "pdf-card-info";
+      const name = document.createElement("div");
+      name.className = "pdf-card-name";
+      name.textContent = entry.name || "document.pdf";
+      const meta = document.createElement("div");
+      meta.className = "pdf-card-meta";
+      const bits = [];
+      if (entry.pages) bits.push(entry.pages + " halaman");
+      if (entry.last_page) bits.push("terakhir hal " + entry.last_page);
+      bits.push(fmtBytes(entry.size || 0));
+      if (entry.last_viewed_at) bits.push(formatDate(entry.last_viewed_at));
+      meta.textContent = bits.join(" · ");
+      info.append(name, meta);
+      open.append(thumb, info);
+      open.onclick = () => {
+        const index = pdfState.library.findIndex((item) => item.id === entry.id);
+        if (index >= 0) pdfState.library[index] = { ...pdfState.library[index], ...entry };
+        closeHistory();
+        const target = "#/pdf/read/" + encodeURIComponent(entry.id);
+        if (location.hash === target) openPdfFromHash(entry.id);
+        else location.hash = target;
+      };
+      card.append(open);
+      list.append(card);
+    });
+    body.replaceChildren(list);
+  }
+
+  function historyGroupCover(container, url) {
+    if (url) {
+      const img = document.createElement("img");
+      img.className = "history-anime-cover";
+      img.alt = "";
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+      img.onerror = () => img.remove();
+      img.src = url;
+      container.append(img);
+    }
+  }
+
+  function renderAnimeDownloadHistory(downloads) {
+    const body = $("#historyDrawerBody");
+    if (!downloads.length) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = "Belum ada download anime.";
+      body.replaceChildren(empty);
+      return;
+    }
+    const groups = new Map();
+    for (const entry of downloads) {
+      const key = entry.show_id || entry.show_title || entry.title || "anime";
+      if (!groups.has(key)) {
+        groups.set(key, {
+          title: entry.show_title || entry.title || "Anime",
+          cover: entry.thumbnail || "",
+          entries: [],
+        });
+      }
+      const group = groups.get(key);
+      if (!group.cover && entry.thumbnail) group.cover = entry.thumbnail;
+      group.entries.push(entry);
+    }
+    const wrap = document.createElement("div");
+    for (const group of groups.values()) {
+      const card = document.createElement("div");
+      card.className = "history-anime-group";
+      const head = document.createElement("div");
+      head.className = "history-anime-head";
+      historyGroupCover(head, group.cover);
+      const copy = document.createElement("div");
+      copy.className = "history-anime-title";
+      const title = document.createElement("h3");
+      title.textContent = group.title;
+      const meta = document.createElement("p");
+      meta.textContent = group.entries.length + " download";
+      copy.append(title, meta);
+      head.append(copy);
+      card.append(head);
+      for (const entry of group.entries) {
+        const row = document.createElement("div");
+        row.className = "history-download-entry";
+        const metaRow = document.createElement("div");
+        metaRow.className = "history-download-meta";
+        const label = document.createElement("span");
+        label.textContent = entry.episode ? "Episode " + entry.episode : (entry.title || "Download");
+        const date = document.createElement("span");
+        date.className = "history-download-date";
+        date.textContent = formatDate(entry.created_at);
+        metaRow.append(label, date);
+        row.append(metaRow);
+        const files = Array.isArray(entry.files) ? entry.files : [];
+        files.forEach((file, index) => {
+          row.append(makeFileRow(
+            "/api/history/" + encodeURIComponent(entry.id) + "/files/" + index,
+            file,
+          ));
+        });
+        card.append(row);
+      }
+      wrap.append(card);
+    }
+    body.replaceChildren(wrap);
+  }
+
+  function renderAnimeWatchHistory(downloads) {
+    const body = $("#historyDrawerBody");
+    const entries = readAnimeWatchHistory();
+    if (!entries.length) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = "Belum ada riwayat tontonan.";
+      body.replaceChildren(empty);
+      return;
+    }
+    const downloaded = new Set();
+    for (const item of downloads) {
+      if (item.show_id && item.episode) downloaded.add(String(item.show_id) + "::" + String(item.episode));
+    }
+    const groups = new Map();
+    for (const entry of entries) {
+      const key = entry.showId || entry.showTitle || "anime";
+      if (!groups.has(key)) {
+        groups.set(key, {
+          showTitle: entry.showTitle || "Anime",
+          cover: entry.cover || "",
+          entries: [],
+        });
+      }
+      const group = groups.get(key);
+      if (!group.cover && entry.cover) group.cover = entry.cover;
+      group.entries.push(entry);
+    }
+    const wrap = document.createElement("div");
+    for (const group of groups.values()) {
+      const card = document.createElement("div");
+      card.className = "history-anime-group";
+      const head = document.createElement("div");
+      head.className = "history-anime-head";
+      historyGroupCover(head, group.cover);
+      const copy = document.createElement("div");
+      copy.className = "history-anime-title";
+      const title = document.createElement("h3");
+      title.textContent = group.showTitle;
+      const meta = document.createElement("p");
+      meta.textContent = group.entries.length + " episode";
+      copy.append(title, meta);
+      head.append(copy);
+      card.append(head);
+      for (const entry of group.entries) {
+        const row = document.createElement("div");
+        row.className = "watch-row";
+        const main = document.createElement("button");
+        main.type = "button";
+        main.className = "watch-row-main";
+        const title = document.createElement("div");
+        title.className = "watch-row-title";
+        title.textContent = "Episode " + entry.episode;
+        const meta = document.createElement("div");
+        meta.className = "watch-row-meta";
+        meta.textContent = formatDate(Math.floor((entry.updatedAt || 0) / 1000));
+        const badges = document.createElement("div");
+        badges.className = "watch-badges";
+        if (entry.completed) {
+          const done = document.createElement("span");
+          done.className = "watch-badge done";
+          done.textContent = "Ditonton ✓";
+          badges.append(done);
+        } else {
+          const resume = document.createElement("span");
+          resume.className = "watch-badge resume";
+          resume.textContent = "Lanjut " + fmtDuration(entry.time);
+          badges.append(resume);
+        }
+        if (downloaded.has(entry.showId + "::" + entry.episode)) {
+          const dl = document.createElement("span");
+          dl.className = "watch-badge downloaded";
+          dl.textContent = "Terdownload ✓";
+          badges.append(dl);
+        }
+        main.append(title, meta, badges);
+        if (!entry.completed && entry.duration > 0 && entry.time > 0) {
+          const bar = document.createElement("div");
+          bar.className = "watch-progress";
+          const fill = document.createElement("span");
+          fill.style.width = Math.min(100, Math.max(2, (entry.time / entry.duration) * 100)) + "%";
+          bar.append(fill);
+          main.append(bar);
+        }
+        main.onclick = () => continueAnimeEntry(entry);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "watch-delete";
+        del.setAttribute("aria-label", "Hapus riwayat episode " + entry.episode);
+        del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>';
+        del.onclick = (event) => {
+          event.stopPropagation();
+          writeAnimeWatchHistory(readAnimeWatchHistory().filter((item) => item.key !== entry.key));
+          renderHistoryDrawer();
+          renderAnimeContinue();
+        };
+        row.append(main, del);
+        card.append(row);
+      }
+      wrap.append(card);
+    }
+    body.replaceChildren(wrap);
+  }
+
+  function renderHistoryDrawer() {
+    const mode = historyState.mode;
+    if (!mode) return;
+    const tabs = $("#historyTabs");
+    tabs.hidden = mode !== "anime";
+    if (mode === "anime") {
+      tabs.querySelectorAll("[data-history-tab]").forEach((btn) => {
+        btn.classList.toggle("on", btn.dataset.historyTab === historyState.tab);
+      });
+      if (historyState.tab === "download") renderAnimeDownloadHistory(historyState.downloads);
+      else renderAnimeWatchHistory(historyState.downloads);
+    }
+  }
+
+  async function openHistory(mode, tab = "watch") {
+    const seq = ++historyState.seq;
+    historyState.mode = mode;
+    historyState.tab = mode === "anime" && tab === "download" ? "download" : "watch";
+    historyState.downloads = [];
+    const titles = {
+      downloader: "Riwayat Download",
+      convert: "Riwayat Konversi",
+      pdf: "Riwayat PDF",
+      anime: "Riwayat Anime",
+    };
+    $("#historyDrawerTitle").textContent = titles[mode] || "Riwayat";
+    $("#historyTabs").hidden = mode !== "anime";
+    if (mode === "anime") {
+      $("#historyTabs").querySelectorAll("[data-history-tab]").forEach((btn) => {
+        btn.classList.toggle("on", btn.dataset.historyTab === historyState.tab);
+      });
+    }
+    const loading = document.createElement("div");
+    loading.className = "history-loading";
+    loading.textContent = "Memuat riwayat...";
+    $("#historyDrawerBody").replaceChildren(loading);
+    $("#historyBackdrop").hidden = false;
+    $("#historyDrawer").classList.add("open");
+    $("#historyDrawer").setAttribute("aria-hidden", "false");
+    document.body.classList.add("history-open");
+    try {
+      if (mode === "pdf") {
+        const data = await api("/api/pdf/history");
+        if (seq !== historyState.seq) return;
+        renderPdfHistory(Array.isArray(data.files) ? data.files : []);
+      } else if (mode === "anime") {
+        const data = await api("/api/history?scope=anime");
+        if (seq !== historyState.seq) return;
+        historyState.downloads = Array.isArray(data.history) ? data.history : [];
+        renderHistoryDrawer();
+      } else {
+        const data = await api("/api/history?scope=" + encodeURIComponent(mode));
+        if (seq !== historyState.seq) return;
+        renderGeneralHistory(
+          Array.isArray(data.history) ? data.history : [],
+          mode === "convert" ? "Belum ada riwayat konversi." : "Belum ada riwayat download.",
+        );
+      }
+    } catch (e) {
+      if (seq !== historyState.seq) return;
+      const err = document.createElement("div");
+      err.className = "history-empty";
+      err.textContent = "Gagal memuat riwayat: " + e.message;
+      $("#historyDrawerBody").replaceChildren(err);
+    }
+  }
+
+  function closeHistory() {
+    historyState.seq++;
+    const drawer = $("#historyDrawer");
+    if (!drawer) return;
+    drawer.classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+    $("#historyBackdrop").hidden = true;
+    document.body.classList.remove("history-open");
+  }
+
+  $("#historyDownloaderBtn").onclick = () => openHistory("downloader");
+  $("#historyConvertBtn").onclick = () => openHistory("convert");
+  $("#historyPdfBtn").onclick = () => openHistory("pdf");
+  $("#animeDownloadHistoryBtn").onclick = () => openHistory("anime", "download");
+  $("#animeWatchHistoryBtn").onclick = () => openHistory("anime", "watch");
+  $("#historyDrawerClose").onclick = closeHistory;
+  $("#historyBackdrop").onclick = closeHistory;
+  $("#historyTabs").addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-history-tab]");
+    if (!btn || historyState.mode !== "anime") return;
+    historyState.tab = btn.dataset.historyTab === "download" ? "download" : "watch";
+    renderHistoryDrawer();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && $("#historyDrawer").classList.contains("open")) {
+      closeHistory();
+    }
   });
 
   /* ---- history events ---- */
