@@ -984,7 +984,7 @@ body.anime-fullscreen-open { overflow: hidden; }
   position: absolute;
   left: 4%;
   right: 4%;
-  bottom: 78px;
+  bottom: 36px;
   z-index: 5;
   display: flex;
   justify-content: center;
@@ -998,9 +998,13 @@ body.anime-fullscreen-open { overflow: hidden; }
   text-shadow: 0 1px 2px #000, 0 0 4px #000, 0 0 8px rgba(0, 0, 0, 0.95);
   transition: bottom 0.25s ease;
 }
+.anime-video-wrap:not(.chrome-hidden) .anime-subtitle-overlay { bottom: 76px; }
 .anime-video-wrap.is-fullscreen .anime-subtitle-overlay {
-  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(42px + env(safe-area-inset-bottom, 0px));
   font-size: clamp(18px, 2.4vw, 30px);
+}
+.anime-video-wrap.is-fullscreen:not(.chrome-hidden) .anime-subtitle-overlay {
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
 }
 .anime-subtitle-overlay:empty { display: none; }
 .anime-player-chrome {
@@ -1073,11 +1077,15 @@ body.anime-fullscreen-open { overflow: hidden; }
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   transition: opacity 0.18s ease, transform 0.18s ease;
 }
-.anime-center-play svg { width: 28px; height: 28px; margin-left: 3px; }
+.anime-center-play svg { width: 28px; height: 28px; }
+.anime-center-play .anime-icon-pause { margin-left: 0; }
 .anime-video-wrap.is-playing .anime-center-play {
-  opacity: 0;
-  pointer-events: none !important;
-  transform: scale(0.86);
+  opacity: 0.76;
+  transform: none;
+}
+.anime-video-wrap.is-playing .anime-center-play:hover {
+  opacity: 1;
+  background: rgba(10, 10, 11, 0.78);
 }
 .anime-player-bottom {
   padding: 34px 12px calc(10px + env(safe-area-inset-bottom, 0px));
@@ -1180,7 +1188,7 @@ body.anime-fullscreen-open { overflow: hidden; }
 .anime-video-wrap.is-fullscreen .anime-icon-fs-enter { display: none; }
 .anime-video-wrap:not(.is-fullscreen) .anime-icon-fs-exit { display: none; }
 .anime-skip-btn { gap: 3px; padding: 0 8px; }
-.anime-skip-glyph { font-size: 1rem; line-height: 1; color: #86efac; }
+.anime-skip-btn svg { width: 16px; height: 16px; color: #22c55e; }
 .anime-time {
   display: inline-flex;
   align-items: baseline;
@@ -1236,6 +1244,9 @@ body.anime-fullscreen-open { overflow: hidden; }
   position: absolute;
   top: 50%;
   z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   transform: translateY(-50%);
   padding: 8px 14px;
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -1247,6 +1258,12 @@ body.anime-fullscreen-open { overflow: hidden; }
   white-space: nowrap;
   pointer-events: none;
   backdrop-filter: blur(8px);
+}
+.anime-skip-toast svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: #22c55e;
 }
 .anime-skip-toast.back { left: 12%; }
 .anime-skip-toast.forward { right: 12%; }
@@ -2272,7 +2289,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
               </div>
               <div class="anime-player-center">
                 <button id="animeCenterPlay" class="anime-center-play" type="button" aria-label="Putar video">
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.54.84l10-6.5a1 1 0 0 0 0-1.68l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>
+                  <svg class="anime-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.54.84l10-6.5a1 1 0 0 0 0-1.68l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>
+                  <svg class="anime-icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
                 </button>
               </div>
               <div class="anime-player-bottom">
@@ -2289,10 +2307,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
                     <svg class="anime-icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
                   </button>
                   <button id="animeBackBtn" class="anime-pbtn anime-skip-btn" type="button" aria-label="Mundur 10 detik" title="Mundur 10 detik">
-                    <span class="anime-skip-glyph">«</span><span id="animeBackLabel">10s</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6 5 12l6 6"/><path d="m18 6-6 6 6 6"/></svg><span id="animeBackLabel">10s</span>
                   </button>
                   <button id="animeForwardBtn" class="anime-pbtn anime-skip-btn" type="button" aria-label="Maju 10 detik" title="Maju 10 detik">
-                    <span id="animeForwardLabel">10s</span><span class="anime-skip-glyph">»</span>
+                    <span id="animeForwardLabel">10s</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 6 6-6 6"/><path d="m13 6 6 6-6 6"/></svg>
                   </button>
                   <span class="anime-time" aria-hidden="true"><span id="animeElapsed">0:00</span><span class="anime-time-sep"> / </span><span id="animeDuration">0:00</span></span>
                   <span class="anime-player-spacer"></span>
@@ -2803,7 +2821,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     skipSeconds: 10, controlsTimeout: 3,
     hideTimer: 0, chromeHidden: false, fullscreen: false, fsPushed: false,
     gesture: null, tapCandidate: null, tapTimer: 0, seeking: false,
-    rateBeforeHold: 1, holding: false, skipToastTimer: 0, buffering: false,
+    rateBeforeHold: 1, holding: false, skipToastTimer: 0, skipBurst: null,
+    buffering: false,
   };
   const READING_SYNC_DELAY = 500;
   const readingSync = {
@@ -4308,7 +4327,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       playBtn.title = label;
     }
     const center = $("#animeCenterPlay");
-    if (center) center.setAttribute("aria-label", label);
+    if (center) {
+      center.setAttribute("aria-label", label);
+      center.title = label;
+    }
   }
 
   function toggleAnimePlay() {
@@ -4336,35 +4358,69 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (el) el.hidden = !show;
   }
 
-  function showAnimeSkipToast(delta) {
+  const ANIME_ARROW_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6 5 12l6 6"/><path d="m18 6-6 6 6 6"/></svg>';
+  const ANIME_ARROW_FORWARD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 6 6-6 6"/><path d="m13 6 6 6-6 6"/></svg>';
+
+  function resetAnimeSkipBurst() {
+    animeState.skipBurst = null;
+    if (animeState.skipToastTimer) {
+      clearTimeout(animeState.skipToastTimer);
+      animeState.skipToastTimer = 0;
+    }
+    const el = $("#animeSkipToast");
+    if (el) el.hidden = true;
+  }
+
+  function showAnimeSkipToast(delta, side) {
     const el = $("#animeSkipToast");
     if (!el) return;
+    const direction = side === "back" || (side !== "forward" && delta < 0) ? "back" : "forward";
     el.classList.remove("back", "forward");
-    if (delta < 0) {
-      el.classList.add("back");
-      el.textContent = "⏪ " + Math.abs(delta) + " dtk";
-    } else {
-      el.classList.add("forward");
-      el.textContent = "⏩ " + delta + " dtk";
+    el.classList.add(direction);
+    el.innerHTML = (direction === "back" ? ANIME_ARROW_BACK : ANIME_ARROW_FORWARD) +
+      '<span class="anime-skip-text"></span>';
+    const text = el.querySelector(".anime-skip-text");
+    if (text) {
+      text.textContent = (delta < 0 ? "−" : "+") + Math.abs(delta) + " dtk";
     }
     el.hidden = false;
     if (animeState.skipToastTimer) clearTimeout(animeState.skipToastTimer);
     animeState.skipToastTimer = setTimeout(() => {
       animeState.skipToastTimer = 0;
       el.hidden = true;
+      animeState.skipBurst = null;
     }, 900);
   }
 
-  function skipAnimeBy(delta) {
+  function skipAnimeBy(delta, options = {}) {
     const video = $("#animeVideo");
     if (!video) return;
     const duration = Number.isFinite(video.duration) ? Number(video.duration) : null;
     let target = (Number(video.currentTime) || 0) + delta;
     target = duration != null ? Math.min(duration, Math.max(0, target)) : Math.max(0, target);
     try { video.currentTime = target; } catch {}
-    showAnimeSkipToast(delta);
+    if (!options.silent) {
+      animeState.skipBurst = null;
+      showAnimeSkipToast(delta, delta < 0 ? "back" : "forward");
+    }
     updateAnimeTimeUi();
     if (!animeState.chromeHidden && animeVideoPlaying()) scheduleAnimeHide();
+  }
+
+  function triggerAnimeSkipBurst(delta, side) {
+    const now = performance.now();
+    const burst = animeState.skipBurst;
+    let total;
+    if (burst && burst.side === side && now - burst.lastAt <= 900) {
+      burst.total += delta;
+      burst.lastAt = now;
+      total = burst.total;
+    } else {
+      animeState.skipBurst = { side, total: delta, lastAt: now };
+      total = delta;
+    }
+    skipAnimeBy(delta, { silent: true });
+    showAnimeSkipToast(total, side);
   }
 
   function updateAnimeFullscreenUi() {
@@ -4463,9 +4519,12 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (!wrap) return;
     const rect = wrap.getBoundingClientRect();
     const ratio = (x - rect.left) / Math.max(1, rect.width);
-    if (ratio < 0.35) skipAnimeBy(-animeState.skipSeconds);
-    else if (ratio > 0.65) skipAnimeBy(animeState.skipSeconds);
-    else toggleAnimePlay();
+    if (ratio < 0.35) triggerAnimeSkipBurst(-animeState.skipSeconds, "back");
+    else if (ratio > 0.65) triggerAnimeSkipBurst(animeState.skipSeconds, "forward");
+    else {
+      resetAnimeSkipBurst();
+      toggleAnimePlay();
+    }
   }
 
   function handleAnimeTap(g) {
@@ -4485,6 +4544,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     animeState.tapTimer = setTimeout(() => {
       animeState.tapTimer = 0;
       animeState.tapCandidate = null;
+      resetAnimeSkipBurst();
       toggleAnimeChrome();
     }, 230);
   }
@@ -4558,17 +4618,12 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       clearTimeout(animeState.tapTimer);
       animeState.tapTimer = 0;
     }
-    if (animeState.skipToastTimer) {
-      clearTimeout(animeState.skipToastTimer);
-      animeState.skipToastTimer = 0;
-    }
+    resetAnimeSkipBurst();
     animeState.tapCandidate = null;
     animeState.seeking = false;
     animeState.gesture = null;
     showAnimeHoldBadge(false);
     setAnimeBuffering(false);
-    const skipToast = $("#animeSkipToast");
-    if (skipToast) skipToast.hidden = true;
     const wrap = $("#animePlayer");
     if (wrap) wrap.classList.remove("chrome-hidden", "is-playing");
     animeState.chromeHidden = false;
