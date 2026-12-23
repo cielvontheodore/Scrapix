@@ -12,7 +12,28 @@ MAX_COMIC_ENTRIES = 300
 MAX_SECTION_BYTES = 512 * 1024
 COMIC_SOURCES = ("mangadex", "comick", "shinigami")
 COMIC_READER_MODES = ("auto", "vertical", "paged")
-DEFAULT_PREFS = {"comic_source": "mangadex", "comic_reader_mode": "auto"}
+DEFAULT_PREFS = {
+    "comic_source": "mangadex",
+    "comic_reader_mode": "auto",
+    "anime_skip_seconds": 10,
+    "anime_controls_timeout": 3,
+}
+ANIME_SKIP_MIN = 2
+ANIME_SKIP_MAX = 60
+ANIME_TIMEOUT_MIN = 1
+ANIME_TIMEOUT_MAX = 30
+
+
+def _pref_int(value, lo: int, hi: int, label: str) -> int:
+    if isinstance(value, bool):
+        raise ReadingStoreError(f"{label} tidak valid.")
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        raise ReadingStoreError(f"{label} tidak valid.") from None
+    if not lo <= number <= hi:
+        raise ReadingStoreError(f"{label} harus {lo}–{hi}.")
+    return number
 
 
 class ReadingStoreError(ValueError):
@@ -95,6 +116,23 @@ class ReadingStore:
                 data["prefs"]["comic_source"] = source
             if mode in COMIC_READER_MODES:
                 data["prefs"]["comic_reader_mode"] = mode
+            try:
+                data["prefs"]["anime_skip_seconds"] = _pref_int(
+                    prefs.get("anime_skip_seconds", DEFAULT_PREFS["anime_skip_seconds"]),
+                    ANIME_SKIP_MIN, ANIME_SKIP_MAX, "Skip anime",
+                )
+            except ReadingStoreError:
+                pass
+            try:
+                data["prefs"]["anime_controls_timeout"] = _pref_int(
+                    prefs.get(
+                        "anime_controls_timeout",
+                        DEFAULT_PREFS["anime_controls_timeout"],
+                    ),
+                    ANIME_TIMEOUT_MIN, ANIME_TIMEOUT_MAX, "Auto-hide kontrol",
+                )
+            except ReadingStoreError:
+                pass
         return data
 
     def _write(self, data: dict) -> None:
@@ -144,6 +182,16 @@ class ReadingStore:
                 if mode not in COMIC_READER_MODES:
                     raise ReadingStoreError("Mode baca komik tidak valid.")
                 prefs["comic_reader_mode"] = mode
+            if "anime_skip_seconds" in updates:
+                prefs["anime_skip_seconds"] = _pref_int(
+                    updates.get("anime_skip_seconds"),
+                    ANIME_SKIP_MIN, ANIME_SKIP_MAX, "Skip anime",
+                )
+            if "anime_controls_timeout" in updates:
+                prefs["anime_controls_timeout"] = _pref_int(
+                    updates.get("anime_controls_timeout"),
+                    ANIME_TIMEOUT_MIN, ANIME_TIMEOUT_MAX, "Auto-hide kontrol",
+                )
             data["prefs"] = prefs
             self._write(data)
             return copy.deepcopy(prefs)

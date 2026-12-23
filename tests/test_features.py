@@ -63,7 +63,12 @@ def test_reading_state_persists_across_restarts(tmp_path):
     assert client.get("/api/reading").get_json() == {
         "anime_history": [],
         "comic_history": [],
-        "prefs": {"comic_source": "mangadex", "comic_reader_mode": "auto"},
+        "prefs": {
+            "comic_source": "mangadex",
+            "comic_reader_mode": "auto",
+            "anime_skip_seconds": 10,
+            "anime_controls_timeout": 3,
+        },
     }
     anime = [{
         "key": "show1::1", "showId": "show1", "showTitle": "Show",
@@ -81,9 +86,11 @@ def test_reading_state_persists_across_restarts(tmp_path):
     assert r.status_code == 200 and r.get_json()["history"][0]["source"] == "shinigami"
     r = client.put("/api/reading/prefs", json={
         "comic_source": "shinigami", "comic_reader_mode": "vertical",
+        "anime_skip_seconds": 15, "anime_controls_timeout": 5,
     })
     assert r.status_code == 200 and r.get_json()["prefs"] == {
         "comic_source": "shinigami", "comic_reader_mode": "vertical",
+        "anime_skip_seconds": 15, "anime_controls_timeout": 5,
     }
     reading_path = tmp_path / "reading.json"
     assert reading_path.is_file()
@@ -96,6 +103,8 @@ def test_reading_state_persists_across_restarts(tmp_path):
     assert state["comic_history"] == comic
     assert state["prefs"]["comic_source"] == "shinigami"
     assert state["prefs"]["comic_reader_mode"] == "vertical"
+    assert state["prefs"]["anime_skip_seconds"] == 15
+    assert state["prefs"]["anime_controls_timeout"] == 5
 
 
 def test_reading_state_validation_and_clear(tmp_path):
@@ -104,6 +113,14 @@ def test_reading_state_validation_and_clear(tmp_path):
     assert client.put("/api/reading/comic", json={"history": {}}).status_code == 400
     assert client.put("/api/reading/prefs", json={"comic_source": "bad"}).status_code == 400
     assert client.put("/api/reading/prefs", json={"comic_reader_mode": "bad"}).status_code == 400
+    assert client.put("/api/reading/prefs", json={"anime_skip_seconds": 1}).status_code == 400
+    assert client.put("/api/reading/prefs", json={"anime_skip_seconds": 61}).status_code == 400
+    assert client.put("/api/reading/prefs", json={"anime_skip_seconds": True}).status_code == 400
+    assert client.put("/api/reading/prefs", json={"anime_controls_timeout": 0}).status_code == 400
+    assert client.put("/api/reading/prefs", json={"anime_controls_timeout": 31}).status_code == 400
+    r = client.put("/api/reading/prefs", json={"anime_skip_seconds": 7})
+    assert r.status_code == 200 and r.get_json()["prefs"]["anime_skip_seconds"] == 7
+    assert r.get_json()["prefs"]["anime_controls_timeout"] == 3
     assert client.put("/api/reading/prefs", data="{}", content_type="text/plain").status_code == 415
 
     big = [{"key": "x" * 5000, "showId": "s", "episode": "1"} for _ in range(120)]

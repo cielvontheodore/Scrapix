@@ -946,22 +946,46 @@ button.file:disabled { cursor: default; }
   background: #000;
   border: 1px solid var(--border);
   border-radius: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
 }
+.anime-video-wrap.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  touch-action: none;
+}
+body.anime-fullscreen-open { overflow: hidden; }
 .anime-video {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   margin: 0;
   background: #000;
+  object-fit: contain;
   border: 0;
   border-radius: 0;
+  cursor: pointer;
+}
+.anime-video-wrap.is-fullscreen .anime-video {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
 }
 .anime-subtitle-overlay {
   position: absolute;
   left: 4%;
   right: 4%;
-  bottom: 56px;
-  z-index: 2;
+  bottom: 78px;
+  z-index: 5;
   display: flex;
   justify-content: center;
   text-align: center;
@@ -972,8 +996,295 @@ button.file:disabled { cursor: default; }
   font-weight: 600;
   line-height: 1.32;
   text-shadow: 0 1px 2px #000, 0 0 4px #000, 0 0 8px rgba(0, 0, 0, 0.95);
+  transition: bottom 0.25s ease;
+}
+.anime-video-wrap.is-fullscreen .anime-subtitle-overlay {
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  font-size: clamp(18px, 2.4vw, 30px);
 }
 .anime-subtitle-overlay:empty { display: none; }
+.anime-player-chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.anime-player-chrome button,
+.anime-player-chrome input { pointer-events: auto; }
+.anime-video-wrap.chrome-hidden .anime-player-chrome { opacity: 0; }
+.anime-video-wrap.chrome-hidden .anime-player-chrome * { pointer-events: none !important; }
+.anime-player-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 64px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 30px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.36) 60%, transparent);
+  pointer-events: none;
+}
+.anime-player-title-wrap { min-width: 0; max-width: 78%; }
+.anime-player-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #fff;
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.anime-player-episode {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #86efac;
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.anime-player-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.anime-center-play {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  background: rgba(10, 10, 11, 0.62);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.anime-center-play svg { width: 28px; height: 28px; margin-left: 3px; }
+.anime-video-wrap.is-playing .anime-center-play {
+  opacity: 0;
+  pointer-events: none !important;
+  transform: scale(0.86);
+}
+.anime-player-bottom {
+  padding: 34px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.5) 55%, transparent);
+  pointer-events: none;
+}
+.anime-video-wrap.is-fullscreen .anime-player-bottom {
+  padding-left: calc(14px + env(safe-area-inset-left, 0px));
+  padding-right: calc(14px + env(safe-area-inset-right, 0px));
+}
+.anime-seek-wrap {
+  position: relative;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 2px;
+}
+.anime-seek-track {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.anime-seek-buffer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  background: rgba(34, 197, 94, 0.35);
+}
+.anime-seek-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: #22c55e;
+}
+.anime-seek-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.anime-seek-input:focus-visible { outline: 2px solid #22c55e; outline-offset: 3px; border-radius: 999px; }
+.anime-seek-input::-webkit-slider-runnable-track { height: 22px; background: transparent; }
+.anime-seek-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  border: 2px solid #0a0a0b;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.65), 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.anime-seek-input::-moz-range-track { height: 22px; background: transparent; }
+.anime-seek-input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #0a0a0b;
+  border-radius: 50%;
+  background: #22c55e;
+}
+.anime-player-buttons { display: flex; align-items: center; gap: 5px; }
+.anime-pbtn {
+  height: 36px;
+  min-width: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #f4f4f5;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.anime-pbtn:hover { background: rgba(255, 255, 255, 0.12); }
+.anime-pbtn:focus-visible { outline: 2px solid #22c55e; outline-offset: 1px; }
+.anime-pbtn svg { width: 20px; height: 20px; }
+.anime-video-wrap.is-playing .anime-icon-play { display: none; }
+.anime-video-wrap:not(.is-playing) .anime-icon-pause { display: none; }
+.anime-video-wrap.is-fullscreen .anime-icon-fs-enter { display: none; }
+.anime-video-wrap:not(.is-fullscreen) .anime-icon-fs-exit { display: none; }
+.anime-skip-btn { gap: 3px; padding: 0 8px; }
+.anime-skip-glyph { font-size: 1rem; line-height: 1; color: #86efac; }
+.anime-time {
+  display: inline-flex;
+  align-items: baseline;
+  margin-left: 3px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #d4d4d8;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
+}
+#animeElapsed { color: #86efac; font-weight: 700; }
+.anime-time-sep { color: #71717a; }
+.anime-player-spacer { flex: 1; }
+.anime-buffering {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.14);
+}
+.anime-buffering[hidden] { display: none !important; }
+.anime-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #22c55e;
+  border-radius: 50%;
+  animation: animeSpin 0.8s linear infinite;
+}
+@keyframes animeSpin { to { transform: rotate(360deg); } }
+.anime-hold-badge {
+  position: absolute;
+  top: 15%;
+  left: 50%;
+  z-index: 6;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: rgba(4, 21, 10, 0.86);
+  color: #86efac;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.anime-hold-badge[hidden] { display: none !important; }
+.anime-skip-toast {
+  position: absolute;
+  top: 50%;
+  z-index: 6;
+  transform: translateY(-50%);
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(10, 10, 11, 0.78);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+}
+.anime-skip-toast.back { left: 12%; }
+.anime-skip-toast.forward { right: 12%; }
+.anime-skip-toast[hidden] { display: none !important; }
+.anime-player-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 10px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.anime-setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.anime-setting input {
+  width: 54px;
+  margin: 0;
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.72rem;
+  text-align: center;
+}
+.anime-setting input:focus { outline: 2px solid var(--accent-line); outline-offset: 1px; }
+.anime-player-hint {
+  flex-basis: 100%;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: var(--muted-2);
+}
 .anime-controls {
   display: flex;
   flex-wrap: wrap;
@@ -1944,9 +2255,63 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
               <button id="animeModeDub" class="btn ghost" type="button">Dub</button>
             </div>
           </div>
-          <div class="anime-video-wrap">
-            <video id="animeVideo" class="anime-video" controls playsinline preload="metadata"></video>
+          <div id="animePlayer" class="anime-video-wrap">
+            <video id="animeVideo" class="anime-video" playsinline preload="metadata"></video>
             <div id="animeSubtitleOverlay" class="anime-subtitle-overlay" aria-live="polite"></div>
+            <div id="animeBuffering" class="anime-buffering" hidden aria-hidden="true">
+              <span class="anime-spinner"></span>
+            </div>
+            <div id="animeHoldBadge" class="anime-hold-badge" hidden>2×</div>
+            <div id="animeSkipToast" class="anime-skip-toast" hidden></div>
+            <div id="animePlayerChrome" class="anime-player-chrome">
+              <div class="anime-player-top">
+                <div class="anime-player-title-wrap">
+                  <div id="animePlayerTitle" class="anime-player-title"></div>
+                  <div id="animePlayerEpisode" class="anime-player-episode"></div>
+                </div>
+              </div>
+              <div class="anime-player-center">
+                <button id="animeCenterPlay" class="anime-center-play" type="button" aria-label="Putar video">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.54.84l10-6.5a1 1 0 0 0 0-1.68l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>
+                </button>
+              </div>
+              <div class="anime-player-bottom">
+                <div class="anime-seek-wrap">
+                  <div class="anime-seek-track" aria-hidden="true">
+                    <div id="animeSeekBuffer" class="anime-seek-buffer"></div>
+                    <div id="animeSeekFill" class="anime-seek-fill"></div>
+                  </div>
+                  <input id="animeSeek" class="anime-seek-input" type="range" min="0" max="1000" step="1" value="0" aria-label="Posisi video">
+                </div>
+                <div class="anime-player-buttons">
+                  <button id="animePlayBtn" class="anime-pbtn" type="button" aria-label="Putar">
+                    <svg class="anime-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.54.84l10-6.5a1 1 0 0 0 0-1.68l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>
+                    <svg class="anime-icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
+                  </button>
+                  <button id="animeBackBtn" class="anime-pbtn anime-skip-btn" type="button" aria-label="Mundur 10 detik" title="Mundur 10 detik">
+                    <span class="anime-skip-glyph">«</span><span id="animeBackLabel">10s</span>
+                  </button>
+                  <button id="animeForwardBtn" class="anime-pbtn anime-skip-btn" type="button" aria-label="Maju 10 detik" title="Maju 10 detik">
+                    <span id="animeForwardLabel">10s</span><span class="anime-skip-glyph">»</span>
+                  </button>
+                  <span class="anime-time" aria-hidden="true"><span id="animeElapsed">0:00</span><span class="anime-time-sep"> / </span><span id="animeDuration">0:00</span></span>
+                  <span class="anime-player-spacer"></span>
+                  <button id="animeFullscreenBtn" class="anime-pbtn" type="button" aria-label="Layar penuh" title="Layar penuh">
+                    <svg class="anime-icon-fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+                    <svg class="anime-icon-fs-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="anime-player-settings">
+            <label class="anime-setting" for="animeSkipSeconds">Skip 2× tap
+              <input id="animeSkipSeconds" type="number" min="2" max="60" step="1" value="10" inputmode="numeric"> dtk
+            </label>
+            <label class="anime-setting" for="animeControlsTimeout">Kontrol hilang
+              <input id="animeControlsTimeout" type="number" min="1" max="30" step="1" value="3" inputmode="numeric"> dtk
+            </label>
+            <span class="anime-player-hint">Tahan video = 2× speed · ketuk 2× kiri/kanan = skip</span>
           </div>
           <div class="anime-controls">
             <div class="field anime-quality">
@@ -2414,6 +2779,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   const COMIC_HISTORY_KEY = "scrapix-comic-history-v1";
   const COMIC_MODE_KEY = "scrapix-comic-reader-mode-v1";
   const COMIC_SOURCE_KEY = "scrapix-comic-source-v1";
+  const ANIME_SKIP_KEY = "scrapix-anime-skip-seconds-v1";
+  const ANIME_TIMEOUT_KEY = "scrapix-anime-controls-timeout-v1";
   const historyState = { mode: "", tab: "watch", seq: 0, downloads: [] };
   const comicState = {
     kind: "", source: "mangadex", home: null, homeLoading: false, results: [], searchOpen: false,
@@ -2433,6 +2800,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     home: null, homeLoading: false, heroItems: [], heroIndex: 0, heroTimer: 0,
     resumeTime: 0, returnView: "home", searchOpen: false, searchSeq: 0,
     downloadLabel: "",
+    skipSeconds: 10, controlsTimeout: 3,
+    hideTimer: 0, chromeHidden: false, fullscreen: false, fsPushed: false,
+    gesture: null, tapCandidate: null, tapTimer: 0, seeking: false,
+    rateBeforeHold: 1, holding: false, skipToastTimer: 0, buffering: false,
   };
   const READING_SYNC_DELAY = 500;
   const readingSync = {
@@ -2569,6 +2940,26 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = Math.floor(s % 60);
     const p = (v) => String(v).padStart(2, "0");
     return h ? h + ":" + p(m) + ":" + p(x) : m + ":" + p(x);
+  }
+
+  function parseClampedInt(value, min, max, fallback = null) {
+    if (value === null || value === undefined || value === "" || typeof value === "boolean") {
+      return fallback;
+    }
+    const number = Number(value);
+    if (!Number.isFinite(number)) return fallback;
+    const integer = Math.trunc(number);
+    if (integer < min || integer > max) return fallback;
+    return integer;
+  }
+
+  function fmtPlayerTime(seconds) {
+    const total = Math.max(0, Math.floor(Number(seconds) || 0));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const pad = (v) => String(v).padStart(2, "0");
+    return h ? h + ":" + pad(m) + ":" + pad(s) : m + ":" + pad(s);
   }
 
   function detectSite(url) {
@@ -3535,6 +3926,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       body: {
         comic_source: normalizeComicSource(comicState.source),
         comic_reader_mode: comicState.modePref,
+        anime_skip_seconds: animeState.skipSeconds,
+        anime_controls_timeout: animeState.controlsTimeout,
       },
     };
   }
@@ -3620,10 +4013,36 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       if (modeSelect) modeSelect.value = mode;
       prepareComicSource(source);
 
+      let localSkip = null;
+      let localTimeout = null;
+      try {
+        localSkip = localStorage.getItem(ANIME_SKIP_KEY);
+        localTimeout = localStorage.getItem(ANIME_TIMEOUT_KEY);
+      } catch {}
+      let skipSeconds = parseClampedInt(prefs.anime_skip_seconds, 2, 60, 10);
+      if (skipSeconds === 10) {
+        const local = parseClampedInt(localSkip, 2, 60, null);
+        if (local != null && local !== 10) skipSeconds = local;
+      }
+      let controlsTimeout = parseClampedInt(prefs.anime_controls_timeout, 1, 30, 3);
+      if (controlsTimeout === 3) {
+        const local = parseClampedInt(localTimeout, 1, 30, null);
+        if (local != null && local !== 3) controlsTimeout = local;
+      }
+      animeState.skipSeconds = skipSeconds;
+      animeState.controlsTimeout = controlsTimeout;
+      try {
+        localStorage.setItem(ANIME_SKIP_KEY, String(skipSeconds));
+        localStorage.setItem(ANIME_TIMEOUT_KEY, String(controlsTimeout));
+      } catch {}
+      applyAnimeSettingsUi();
+
       readingSync.ready = true;
       const remotePrefsSource = normalizeComicSource(prefs.comic_source || "mangadex");
       const remotePrefsMode = ["auto", "vertical", "paged"].includes(prefs.comic_reader_mode)
         ? prefs.comic_reader_mode : "auto";
+      const remoteSkip = parseClampedInt(prefs.anime_skip_seconds, 2, 60, 10);
+      const remoteTimeout = parseClampedInt(prefs.anime_controls_timeout, 1, 30, 3);
       if (JSON.stringify(mergedAnime) !== JSON.stringify(remoteAnime)) {
         readingSync.dirty.anime = true;
         flushReadingSync("anime");
@@ -3632,7 +4051,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         readingSync.dirty.comic = true;
         flushReadingSync("comic");
       }
-      if (source !== remotePrefsSource || mode !== remotePrefsMode) {
+      if (source !== remotePrefsSource || mode !== remotePrefsMode ||
+          skipSeconds !== remoteSkip || controlsTimeout !== remoteTimeout) {
         readingSync.dirty.prefs = true;
         flushReadingSync("prefs");
       }
@@ -3738,8 +4158,434 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (saved) continueAnimeEntry(saved);
   }
 
+  function applyAnimeSettingsUi() {
+    const skipInput = $("#animeSkipSeconds");
+    if (skipInput) skipInput.value = String(animeState.skipSeconds);
+    const timeoutInput = $("#animeControlsTimeout");
+    if (timeoutInput) timeoutInput.value = String(animeState.controlsTimeout);
+    const backLabel = $("#animeBackLabel");
+    const forwardLabel = $("#animeForwardLabel");
+    if (backLabel) backLabel.textContent = animeState.skipSeconds + "s";
+    if (forwardLabel) forwardLabel.textContent = animeState.skipSeconds + "s";
+    const backBtn = $("#animeBackBtn");
+    if (backBtn) {
+      backBtn.title = "Mundur " + animeState.skipSeconds + " detik";
+      backBtn.setAttribute("aria-label", backBtn.title);
+    }
+    const forwardBtn = $("#animeForwardBtn");
+    if (forwardBtn) {
+      forwardBtn.title = "Maju " + animeState.skipSeconds + " detik";
+      forwardBtn.setAttribute("aria-label", forwardBtn.title);
+    }
+  }
+
+  function writeAnimeSettingsLocal() {
+    try {
+      localStorage.setItem(ANIME_SKIP_KEY, String(animeState.skipSeconds));
+      localStorage.setItem(ANIME_TIMEOUT_KEY, String(animeState.controlsTimeout));
+    } catch {}
+  }
+
+  function initAnimePlayerPrefs() {
+    try {
+      const skip = parseClampedInt(localStorage.getItem(ANIME_SKIP_KEY), 2, 60, null);
+      const timeout = parseClampedInt(localStorage.getItem(ANIME_TIMEOUT_KEY), 1, 30, null);
+      if (skip != null) animeState.skipSeconds = skip;
+      if (timeout != null) animeState.controlsTimeout = timeout;
+    } catch {}
+    applyAnimeSettingsUi();
+  }
+
+  function updateAnimeSettingsFromInputs() {
+    const skipRaw = Number($("#animeSkipSeconds").value);
+    const timeoutRaw = Number($("#animeControlsTimeout").value);
+    if (Number.isFinite(skipRaw) && $("#animeSkipSeconds").value !== "") {
+      animeState.skipSeconds = Math.max(2, Math.min(60, Math.trunc(skipRaw)));
+    }
+    if (Number.isFinite(timeoutRaw) && $("#animeControlsTimeout").value !== "") {
+      animeState.controlsTimeout = Math.max(1, Math.min(30, Math.trunc(timeoutRaw)));
+    }
+    applyAnimeSettingsUi();
+    writeAnimeSettingsLocal();
+    scheduleReadingSync("prefs");
+    if (!animeState.chromeHidden && animeVideoPlaying()) scheduleAnimeHide();
+  }
+
+  function updateAnimePlayerMeta() {
+    const current = animeState.current;
+    const title = (current && current.title) || "Anime";
+    const ep = animeState.episode;
+    const titleEl = $("#animePlayerTitle");
+    const epEl = $("#animePlayerEpisode");
+    if (titleEl) titleEl.textContent = title;
+    if (epEl) epEl.textContent = ep != null ? "Episode " + String(ep) : "";
+  }
+
+  function clearAnimeHideTimer() {
+    if (animeState.hideTimer) {
+      clearTimeout(animeState.hideTimer);
+      animeState.hideTimer = 0;
+    }
+  }
+
+  function animeVideoPlaying() {
+    const video = $("#animeVideo");
+    return !!(video && !video.paused && !video.ended);
+  }
+
+  function scheduleAnimeHide() {
+    clearAnimeHideTimer();
+    if (!animeVideoPlaying()) return;
+    const seconds = Math.max(1, Math.min(30, Number(animeState.controlsTimeout) || 3));
+    animeState.hideTimer = setTimeout(() => {
+      animeState.hideTimer = 0;
+      if (!animeVideoPlaying()) return;
+      hideAnimeChrome();
+    }, seconds * 1000);
+  }
+
+  function showAnimeChrome(autoHide = true) {
+    const wrap = $("#animePlayer");
+    if (!wrap) return;
+    clearAnimeHideTimer();
+    wrap.classList.remove("chrome-hidden");
+    animeState.chromeHidden = false;
+    if (autoHide && animeVideoPlaying()) scheduleAnimeHide();
+  }
+
+  function hideAnimeChrome() {
+    const wrap = $("#animePlayer");
+    if (!wrap) return;
+    clearAnimeHideTimer();
+    wrap.classList.add("chrome-hidden");
+    animeState.chromeHidden = true;
+  }
+
+  function toggleAnimeChrome() {
+    if (animeState.chromeHidden) showAnimeChrome(true);
+    else hideAnimeChrome();
+  }
+
+  function updateAnimeTimeUi() {
+    const video = $("#animeVideo");
+    if (!video) return;
+    const current = Number(video.currentTime) || 0;
+    const duration = Number.isFinite(video.duration) ? Number(video.duration) : 0;
+    const elapsed = $("#animeElapsed");
+    const durationEl = $("#animeDuration");
+    if (elapsed) elapsed.textContent = fmtPlayerTime(current);
+    if (durationEl) durationEl.textContent = fmtPlayerTime(duration);
+    const pct = duration > 0 ? Math.max(0, Math.min(100, (current / duration) * 100)) : 0;
+    const fill = $("#animeSeekFill");
+    if (fill) fill.style.width = pct + "%";
+    const seek = $("#animeSeek");
+    if (seek && !animeState.seeking) seek.value = String(Math.round(pct * 10));
+    const buffer = $("#animeSeekBuffer");
+    if (buffer) {
+      let bufferedEnd = 0;
+      try {
+        const ranges = video.buffered;
+        for (let i = 0; i < ranges.length; i++) {
+          bufferedEnd = Math.max(bufferedEnd, ranges.end(i));
+        }
+      } catch {}
+      const bufPct = duration > 0
+        ? Math.max(0, Math.min(100, (bufferedEnd / duration) * 100)) : 0;
+      buffer.style.width = bufPct + "%";
+    }
+  }
+
+  function updateAnimePlayUi() {
+    const wrap = $("#animePlayer");
+    const video = $("#animeVideo");
+    if (!wrap || !video) return;
+    const playing = !video.paused && !video.ended;
+    wrap.classList.toggle("is-playing", playing);
+    const label = playing ? "Jeda" : "Putar";
+    const playBtn = $("#animePlayBtn");
+    if (playBtn) {
+      playBtn.setAttribute("aria-label", label);
+      playBtn.title = label;
+    }
+    const center = $("#animeCenterPlay");
+    if (center) center.setAttribute("aria-label", label);
+  }
+
+  function toggleAnimePlay() {
+    const video = $("#animeVideo");
+    if (!video) return;
+    if (!video.currentSrc && !video.src) return;
+    if (video.paused || video.ended) {
+      const played = video.play();
+      if (played && played.catch) {
+        played.catch((e) => showError(e.message || "Gagal memutar video."));
+      }
+    } else {
+      video.pause();
+    }
+  }
+
+  function setAnimeBuffering(show) {
+    animeState.buffering = !!show;
+    const el = $("#animeBuffering");
+    if (el) el.hidden = !show;
+  }
+
+  function showAnimeHoldBadge(show) {
+    const el = $("#animeHoldBadge");
+    if (el) el.hidden = !show;
+  }
+
+  function showAnimeSkipToast(delta) {
+    const el = $("#animeSkipToast");
+    if (!el) return;
+    el.classList.remove("back", "forward");
+    if (delta < 0) {
+      el.classList.add("back");
+      el.textContent = "⏪ " + Math.abs(delta) + " dtk";
+    } else {
+      el.classList.add("forward");
+      el.textContent = "⏩ " + delta + " dtk";
+    }
+    el.hidden = false;
+    if (animeState.skipToastTimer) clearTimeout(animeState.skipToastTimer);
+    animeState.skipToastTimer = setTimeout(() => {
+      animeState.skipToastTimer = 0;
+      el.hidden = true;
+    }, 900);
+  }
+
+  function skipAnimeBy(delta) {
+    const video = $("#animeVideo");
+    if (!video) return;
+    const duration = Number.isFinite(video.duration) ? Number(video.duration) : null;
+    let target = (Number(video.currentTime) || 0) + delta;
+    target = duration != null ? Math.min(duration, Math.max(0, target)) : Math.max(0, target);
+    try { video.currentTime = target; } catch {}
+    showAnimeSkipToast(delta);
+    updateAnimeTimeUi();
+    if (!animeState.chromeHidden && animeVideoPlaying()) scheduleAnimeHide();
+  }
+
+  function updateAnimeFullscreenUi() {
+    const wrap = $("#animePlayer");
+    if (!wrap) return;
+    const active = !!animeState.fullscreen;
+    wrap.classList.toggle("is-fullscreen", active);
+    document.body.classList.toggle("anime-fullscreen-open", active);
+    const btn = $("#animeFullscreenBtn");
+    if (btn) {
+      const label = active ? "Keluar dari layar penuh" : "Layar penuh";
+      btn.setAttribute("aria-label", label);
+      btn.title = label;
+    }
+  }
+
+  async function enterAnimeFullscreen() {
+    const wrap = $("#animePlayer");
+    if (!wrap || animeState.fullscreen) return;
+    animeState.fullscreen = true;
+    if (!animeState.fsPushed) {
+      try {
+        history.pushState({ animeFullscreen: true }, "", location.href);
+        animeState.fsPushed = true;
+      } catch {}
+    }
+    updateAnimeFullscreenUi();
+    showAnimeChrome(true);
+    const bridge = window.ScrapixAndroid;
+    if (bridge && typeof bridge.setPlayerFullscreen === "function") {
+      try { bridge.setPlayerFullscreen(true); } catch {}
+      return;
+    }
+    if (typeof wrap.requestFullscreen === "function") {
+      try { await wrap.requestFullscreen(); } catch {}
+    }
+  }
+
+  function exitAnimeFullscreen(fromPop = false, skipHistory = false) {
+    if (!animeState.fullscreen && !animeState.fsPushed) return;
+    animeState.fullscreen = false;
+    const wasPushed = animeState.fsPushed;
+    animeState.fsPushed = false;
+    updateAnimeFullscreenUi();
+    const bridge = window.ScrapixAndroid;
+    if (bridge && typeof bridge.setPlayerFullscreen === "function") {
+      try { bridge.setPlayerFullscreen(false); } catch {}
+    }
+    const wrap = $("#animePlayer");
+    if (wrap && document.fullscreenElement === wrap &&
+        typeof document.exitFullscreen === "function") {
+      try { document.exitFullscreen().catch(() => {}); } catch {}
+    }
+    if (!fromPop && !skipHistory && wasPushed) {
+      try { history.back(); } catch {}
+    }
+    if (animeVideoPlaying()) showAnimeChrome(true);
+    else showAnimeChrome(false);
+  }
+
+  function toggleAnimeFullscreen() {
+    if (animeState.fullscreen) exitAnimeFullscreen();
+    else enterAnimeFullscreen();
+  }
+
+  function endAnimeHold() {
+    const video = $("#animeVideo");
+    if (animeState.holding) {
+      const restore = Number(animeState.rateBeforeHold);
+      if (video) {
+        try {
+          video.playbackRate = Number.isFinite(restore) && restore > 0 ? restore : 1;
+        } catch {}
+      }
+      animeState.holding = false;
+    }
+    showAnimeHoldBadge(false);
+    if (!animeState.chromeHidden && animeVideoPlaying()) scheduleAnimeHide();
+  }
+
+  function startAnimeHold() {
+    const video = $("#animeVideo");
+    const g = animeState.gesture;
+    if (!g || !video || video.paused || video.ended) return false;
+    g.longPressed = true;
+    animeState.rateBeforeHold = video.playbackRate;
+    animeState.holding = true;
+    try { video.playbackRate = 2; } catch {}
+    showAnimeHoldBadge(true);
+    clearAnimeHideTimer();
+    return true;
+  }
+
+  function handleAnimeDoubleTap(x, y) {
+    const wrap = $("#animePlayer");
+    if (!wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    const ratio = (x - rect.left) / Math.max(1, rect.width);
+    if (ratio < 0.35) skipAnimeBy(-animeState.skipSeconds);
+    else if (ratio > 0.65) skipAnimeBy(animeState.skipSeconds);
+    else toggleAnimePlay();
+  }
+
+  function handleAnimeTap(g) {
+    const now = performance.now();
+    const prev = animeState.tapCandidate;
+    if (prev && now - prev.t <= 320 && Math.hypot(g.x - prev.x, g.y - prev.y) <= 44) {
+      if (animeState.tapTimer) {
+        clearTimeout(animeState.tapTimer);
+        animeState.tapTimer = 0;
+      }
+      animeState.tapCandidate = null;
+      handleAnimeDoubleTap(g.x, g.y);
+      return;
+    }
+    animeState.tapCandidate = { x: g.x, y: g.y, t: now };
+    if (animeState.tapTimer) clearTimeout(animeState.tapTimer);
+    animeState.tapTimer = setTimeout(() => {
+      animeState.tapTimer = 0;
+      animeState.tapCandidate = null;
+      toggleAnimeChrome();
+    }, 230);
+  }
+
+  function onAnimePlayerPointerDown(event) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.target.closest("button, input, .anime-player-bottom, .anime-player-top")) return;
+    const video = $("#animeVideo");
+    if (!video) return;
+    const active = animeState.gesture;
+    if (active && active.holdTimer) clearTimeout(active.holdTimer);
+    const g = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      moved: false,
+      longPressed: false,
+      holdTimer: 0,
+    };
+    animeState.gesture = g;
+    g.holdTimer = setTimeout(() => {
+      g.holdTimer = 0;
+      if (animeState.gesture !== g || g.moved) return;
+      startAnimeHold();
+    }, 420);
+  }
+
+  function onAnimePointerMove(event) {
+    const g = animeState.gesture;
+    if (!g || g.id !== event.pointerId) return;
+    if (Math.hypot(event.clientX - g.x, event.clientY - g.y) > 12) {
+      g.moved = true;
+      if (g.holdTimer) {
+        clearTimeout(g.holdTimer);
+        g.holdTimer = 0;
+      }
+    }
+  }
+
+  function onAnimePointerUp(event) {
+    const g = animeState.gesture;
+    if (!g || g.id !== event.pointerId) return;
+    animeState.gesture = null;
+    if (g.holdTimer) {
+      clearTimeout(g.holdTimer);
+      g.holdTimer = 0;
+    }
+    if (g.longPressed) {
+      endAnimeHold();
+      return;
+    }
+    if (g.moved) return;
+    handleAnimeTap(g);
+  }
+
+  function onAnimePointerCancel(event) {
+    const g = animeState.gesture;
+    if (!g || g.id !== event.pointerId) return;
+    animeState.gesture = null;
+    if (g.holdTimer) {
+      clearTimeout(g.holdTimer);
+      g.holdTimer = 0;
+    }
+    if (g.longPressed) endAnimeHold();
+  }
+
+  function resetAnimePlayerUi() {
+    endAnimeHold();
+    clearAnimeHideTimer();
+    if (animeState.tapTimer) {
+      clearTimeout(animeState.tapTimer);
+      animeState.tapTimer = 0;
+    }
+    if (animeState.skipToastTimer) {
+      clearTimeout(animeState.skipToastTimer);
+      animeState.skipToastTimer = 0;
+    }
+    animeState.tapCandidate = null;
+    animeState.seeking = false;
+    animeState.gesture = null;
+    showAnimeHoldBadge(false);
+    setAnimeBuffering(false);
+    const skipToast = $("#animeSkipToast");
+    if (skipToast) skipToast.hidden = true;
+    const wrap = $("#animePlayer");
+    if (wrap) wrap.classList.remove("chrome-hidden", "is-playing");
+    animeState.chromeHidden = false;
+    const video = $("#animeVideo");
+    if (video) {
+      try { video.playbackRate = 1; } catch {}
+    }
+    updateAnimePlayUi();
+    updateAnimeTimeUi();
+  }
+
   function stopAnimePlayer() {
     saveAnimeProgress();
+    if (animeState.fullscreen || animeState.fsPushed) {
+      exitAnimeFullscreen(true, true);
+    }
+    resetAnimePlayerUi();
     stopAnimeSubtitleLoop();
     animeState.subSeq++;
     animeState.subSelect = -1;
@@ -4164,6 +5010,19 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   function setupAnimePlayer(streamUrl, subtitles) {
     const video = $("#animeVideo");
     const quality = $("#animeQuality");
+    updateAnimePlayerMeta();
+    updateAnimeTimeUi();
+    updateAnimePlayUi();
+    const wrap = $("#animePlayer");
+    if (wrap) wrap.classList.remove("chrome-hidden", "is-playing");
+    animeState.chromeHidden = false;
+    clearAnimeHideTimer();
+    animeState.holding = false;
+    animeState.rateBeforeHold = 1;
+    showAnimeHoldBadge(false);
+    setAnimeBuffering(false);
+    try { video.playbackRate = 1; } catch {}
+    showAnimeChrome(true);
     video.querySelectorAll("track").forEach((track) => track.remove());
     animeState.subtitles = Array.isArray(subtitles)
       ? subtitles.slice(0, 20).filter((sub) => sub && sub.url)
@@ -4244,6 +5103,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (options.mode === "sub" || options.mode === "dub") animeState.mode = options.mode;
     animeState.resumeTime = Math.max(0, Number(options.resumeTime) || 0);
     renderAnimeEpisodes();
+    updateAnimePlayerMeta();
     $("#animeWatchCard").hidden = false;
     $("#animeWatchTitle").textContent = (animeState.current.title || "Anime") + " — Episode " + epStr;
     $("#animeWatchMeta").textContent = "Memuat stream...";
@@ -4407,15 +5267,97 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   };
 
   const animeVideoEl = $("#animeVideo");
+  const animePlayerEl = $("#animePlayer");
   let lastAnimeProgressSave = 0;
+
+  $("#animePlayBtn").onclick = toggleAnimePlay;
+  $("#animeCenterPlay").onclick = toggleAnimePlay;
+  $("#animeBackBtn").onclick = () => skipAnimeBy(-animeState.skipSeconds);
+  $("#animeForwardBtn").onclick = () => skipAnimeBy(animeState.skipSeconds);
+  $("#animeFullscreenBtn").onclick = toggleAnimeFullscreen;
+  $("#animeSkipSeconds").addEventListener("change", updateAnimeSettingsFromInputs);
+  $("#animeControlsTimeout").addEventListener("change", updateAnimeSettingsFromInputs);
+
+  const animeSeekEl = $("#animeSeek");
+  animeSeekEl.addEventListener("pointerdown", () => {
+    animeState.seeking = true;
+    clearAnimeHideTimer();
+  });
+  animeSeekEl.addEventListener("input", () => {
+    const video = animeVideoEl;
+    const duration = Number.isFinite(video.duration) ? video.duration : 0;
+    if (!(duration > 0)) return;
+    const ratio = Math.max(0, Math.min(1, Number(animeSeekEl.value) / 1000));
+    const time = ratio * duration;
+    try { video.currentTime = time; } catch {}
+    const fill = $("#animeSeekFill");
+    if (fill) fill.style.width = (ratio * 100) + "%";
+    const elapsed = $("#animeElapsed");
+    if (elapsed) elapsed.textContent = fmtPlayerTime(time);
+  });
+  animeSeekEl.addEventListener("change", () => {
+    animeState.seeking = false;
+    updateAnimeTimeUi();
+    showAnimeChrome(true);
+  });
+
+  animePlayerEl.addEventListener("pointerdown", onAnimePlayerPointerDown);
+  window.addEventListener("pointermove", onAnimePointerMove, { passive: true });
+  window.addEventListener("pointerup", onAnimePointerUp);
+  window.addEventListener("pointercancel", onAnimePointerCancel);
+
+  animeVideoEl.addEventListener("loadedmetadata", () => {
+    animeState.seeking = false;
+    updateAnimeTimeUi();
+  });
+  animeVideoEl.addEventListener("durationchange", updateAnimeTimeUi);
+  animeVideoEl.addEventListener("progress", updateAnimeTimeUi);
   animeVideoEl.addEventListener("timeupdate", () => {
+    updateAnimeTimeUi();
     const now = Date.now();
     if (now - lastAnimeProgressSave < 2000) return;
     lastAnimeProgressSave = now;
     saveAnimeProgress();
   });
-  animeVideoEl.addEventListener("pause", () => saveAnimeProgress());
-  animeVideoEl.addEventListener("ended", () => saveAnimeProgress());
+  animeVideoEl.addEventListener("play", () => {
+    updateAnimePlayUi();
+    showAnimeChrome(true);
+  });
+  animeVideoEl.addEventListener("playing", () => {
+    updateAnimePlayUi();
+    setAnimeBuffering(false);
+    showAnimeChrome(true);
+  });
+  animeVideoEl.addEventListener("pause", () => {
+    updateAnimePlayUi();
+    setAnimeBuffering(false);
+    if (animeState.holding) endAnimeHold();
+    showAnimeChrome(false);
+    saveAnimeProgress();
+  });
+  animeVideoEl.addEventListener("ended", () => {
+    updateAnimePlayUi();
+    setAnimeBuffering(false);
+    if (animeState.holding) endAnimeHold();
+    clearAnimeHideTimer();
+    showAnimeChrome(false);
+    saveAnimeProgress();
+  });
+  animeVideoEl.addEventListener("waiting", () => setAnimeBuffering(true));
+  animeVideoEl.addEventListener("stalled", () => setAnimeBuffering(true));
+  animeVideoEl.addEventListener("canplay", () => setAnimeBuffering(false));
+  animeVideoEl.addEventListener("seeked", () => setAnimeBuffering(false));
+  animePlayerEl.addEventListener("contextmenu", (event) => event.preventDefault());
+
+  document.addEventListener("fullscreenchange", () => {
+    if (!animeState.fullscreen) return;
+    if (document.fullscreenElement !== animePlayerEl) {
+      exitAnimeFullscreen(false);
+    }
+  });
+  window.addEventListener("popstate", () => {
+    if (animeState.fullscreen) exitAnimeFullscreen(true);
+  });
 
   /* ---- comic events ---- */
   const COMIC_KIND_LABELS = { manga: "Manga", manhwa: "Manhwa", manhua: "Manhua" };
@@ -7481,6 +8423,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   window.addEventListener("beforeunload", () => flushAllReadingSync(true));
 
   setupLoginUi();
+  initAnimePlayerPrefs();
   loadReadingState();
   route();
 

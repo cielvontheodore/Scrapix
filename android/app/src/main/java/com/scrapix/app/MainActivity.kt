@@ -102,6 +102,28 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun setPlayerFullscreen(active: Boolean) {
+            runOnUiThread {
+                if (active) {
+                    if (!playerFullscreenActive) {
+                        playerFullscreenActive = true
+                        playerPreviousOrientation = requestedOrientation
+                    }
+                    applyFullscreen(true)
+                    requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                } else if (playerFullscreenActive) {
+                    playerFullscreenActive = false
+                    if (fullscreenView == null) applyFullscreen(false)
+                    val restore = playerPreviousOrientation
+                    playerPreviousOrientation = null
+                    if (restore != null && !isFinishing && !isDestroyed) {
+                        requestedOrientation = restore
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun cancelSave(callbackId: String?): Boolean {
             val id = callbackId ?: return false
             val active = activeSaves[id]
@@ -268,6 +290,8 @@ class MainActivity : Activity() {
     private var fullscreenView: View? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
     private var previousOrientation: Int? = null
+    private var playerFullscreenActive = false
+    private var playerPreviousOrientation: Int? = null
 
     @Volatile
     private var latestSubtitle: String = ""
@@ -688,7 +712,7 @@ class MainActivity : Activity() {
         fullscreenContent.removeView(view)
         fullscreenSubtitle.visibility = View.GONE
         fullscreenOverlay.visibility = View.GONE
-        applyFullscreen(false)
+        if (!playerFullscreenActive) applyFullscreen(false)
         val restore = previousOrientation
         previousOrientation = null
         if (restore != null && !isFinishing && !isDestroyed) {
@@ -1071,12 +1095,12 @@ class MainActivity : Activity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && fullscreenView != null) applyFullscreen(true)
+        if (hasFocus && (fullscreenView != null || playerFullscreenActive)) applyFullscreen(true)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        if (fullscreenView != null) applyFullscreen(true)
+        if (fullscreenView != null || playerFullscreenActive) applyFullscreen(true)
     }
 
     override fun onPause() {
@@ -1093,6 +1117,16 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         webAppReady = false
+        runCatching {
+            if (playerFullscreenActive) {
+                playerFullscreenActive = false
+                val restore = playerPreviousOrientation
+                playerPreviousOrientation = null
+                if (restore != null && !isFinishing && !isDestroyed) {
+                    requestedOrientation = restore
+                }
+            }
+        }
         runCatching { pdfInboxExecutor.shutdownNow() }
         runCatching { exitFullscreen() }
         runCatching {
