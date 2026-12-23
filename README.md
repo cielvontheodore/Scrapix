@@ -48,7 +48,7 @@ TikTok photo posts detect as foto + musik: choose **Gambar / Foto** or
 The sidebar (desktop) / burger drawer (phone) opens:
 - **Anime** — search, stream, and download anime episodes via Miruro (Python port
   of ani-cli 5.2.4). Streaming uses bundled hls.js with sub/dub, quality selector, and
-  subtitles (WebVTT/SRT); downloads become MP4 files in history.
+  subtitles (WebVTT/SRT/ASS); downloads become MP4 files in history.
 - **Konverter** — local file conversion: image (JPG/PNG/WEBP, image→PDF), audio/video
   (MP3/M4A/WAV/FLAC, video→MP4/GIF), PDF (merge, split, rotate, PDF→TXT,
   best-effort PDF→DOCX) and DOCX→PDF (simple best-effort). No upload to outside servers.
@@ -108,8 +108,9 @@ Needs JDK 17, Android SDK platform 36, and Python 3.13 on the build machine. See
   license in `src/scrapix/static/vendor/hls.LICENSE`) and a local tokenized HLS proxy:
   playlists/segments/keys are fetched server-side with the provider's `Origin`/`Referer`,
   m3u8 URLs are rewritten to `/api/anime/hls/<token>`, tokens expire after 4 hours, and
-  `Range` requests are forwarded. Subtitles are proxied and normalized to WebVTT (SRT
-  converted on the fly). Desktop/PWA use native `<track>` subtitles + CC; on Android
+  `Range` requests are forwarded. Subtitles are proxied and normalized to WebVTT
+  (SRT and ASS/SSA converted on the fly; Indonesian/English tracks sorted first, up
+  to 20 options). Desktop/PWA use native `<track>` subtitles + CC; on Android
   WebView (which does not render `<track>` in its native video player) the UI parses
   WebVTT cues itself, shows a Subtitle selector, and mirrors the active cue into the
   native fullscreen overlay via `ScrapixAndroid.setFullscreenSubtitle`. Episode

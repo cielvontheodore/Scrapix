@@ -115,7 +115,8 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     di-cache service worker) lewat proxy HLS lokal bertoken `/api/anime/hls/<token>`
     (rewrite m3u8 + URI key/subtitle, teruskan `Range`, inject `Origin`/`Referer`
     provider, token berlaku 4 jam). Pilihan Sub/Dub dan kualitas. Subtitle WebVTT
-    (SRT dinormalisasi di proxy): di desktop/PWA pakai `<track>` native, tapi native
+    (SRT + ASS/SSA dinormalisasi di proxy; track Indonesian/English diurutkan duluan,
+    maks 20 pilihan): di desktop/PWA pakai `<track>` native, tapi native
     video player WebView Android tidak merender `<track>`, jadi UI fetch VTT dari
     proxy, parse cue di JS, render overlay DOM di atas video, dan sediakan dropdown
     Subtitle (Off / English / Signs). Teks cue aktif juga dikirim ke
