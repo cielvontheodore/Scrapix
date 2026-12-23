@@ -730,15 +730,41 @@ button.file:disabled { cursor: default; }
   background: var(--accent-soft);
   color: #86efac;
 }
-.anime-video {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
+.anime-video-wrap {
+  position: relative;
   margin-top: 4px;
+  overflow: hidden;
   background: #000;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
 }
+.anime-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+  background: #000;
+  border: 0;
+  border-radius: 0;
+}
+.anime-subtitle-overlay {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 56px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  white-space: pre-line;
+  pointer-events: none;
+  color: #fff;
+  font-size: clamp(15px, 2.5vw, 26px);
+  font-weight: 600;
+  line-height: 1.32;
+  text-shadow: 0 1px 2px #000, 0 0 4px #000, 0 0 8px rgba(0, 0, 0, 0.95);
+}
+.anime-subtitle-overlay:empty { display: none; }
 .anime-controls {
   display: flex;
   flex-wrap: wrap;
@@ -747,6 +773,7 @@ button.file:disabled { cursor: default; }
   margin-top: 12px;
 }
 .anime-quality { flex: 1; min-width: 140px; margin: 0; }
+.anime-subtitle-field { flex: 1; min-width: 140px; margin: 0; }
 .anime-controls .btn { width: auto; margin: 0; padding: 11px 16px; }
 .anime-mode-group { display: flex; gap: 6px; flex: none; }
 .anime-mode-group .btn.ghost { padding: 7px 11px; }
@@ -1107,11 +1134,18 @@ button.file:disabled { cursor: default; }
               </div>
             </div>
           </div>
-          <video id="animeVideo" class="anime-video" controls playsinline preload="metadata"></video>
+          <div class="anime-video-wrap">
+            <video id="animeVideo" class="anime-video" controls playsinline preload="metadata"></video>
+            <div id="animeSubtitleOverlay" class="anime-subtitle-overlay" aria-live="polite"></div>
+          </div>
           <div class="anime-controls">
             <div class="field anime-quality">
               <label for="animeQuality">Kualitas</label>
               <select id="animeQuality"><option value="-1">Auto</option></select>
+            </div>
+            <div class="field anime-subtitle-field" id="animeSubtitleField" hidden>
+              <label for="animeSubtitle">Subtitle</label>
+              <select id="animeSubtitle"><option value="-1">Off</option></select>
             </div>
             <button id="animeDownload" class="btn" type="button">Download Episode</button>
           </div>
@@ -1325,6 +1359,8 @@ button.file:disabled { cursor: default; }
   const animeState = {
     results: [], current: null, episodes: [], episode: null,
     mode: "sub", busy: false, hls: null,
+    subtitles: [], subSelect: -1, subCues: [], subCache: new Map(),
+    subSeq: 0, subRAF: 0, lastSubText: "",
   };
 
   window.__scrapixSaveResult = (id, ok, message) => {
@@ -2001,7 +2037,133 @@ button.file:disabled { cursor: default; }
   };
 
   /* ---- anime events ---- */
+  function animeVttTime(raw) {
+    const parts = String(raw || "").replace(",", ".").split(":");
+    let total = 0;
+    for (const part of parts) total = total * 60 + (parseFloat(part) || 0);
+    return total;
+  }
+
+  function cleanAnimeCue(raw) {
+    const stripped = String(raw || "")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<[^>]*>/g, "");
+    try {
+      return (new DOMParser().parseFromString(stripped, "text/html").body.textContent || "").trim();
+    } catch {
+      return stripped.trim();
+    }
+  }
+
+  function parseAnimeVtt(raw) {
+    const text = String(raw || "").replace(/\r\n?/g, "\n");
+    const cues = [];
+    for (const block of text.split(/\n{2,}/)) {
+      const lines = block.split("\n").map((line) => line.trimEnd());
+      const timingIndex = lines.findIndex((line) => line.includes("-->"));
+      if (timingIndex < 0) continue;
+      const match = lines[timingIndex].match(
+        /^((?:\d{1,3}:)?\d{1,2}:\d{2}[.,]\d{3})\s+-->\s+((?:\d{1,3}:)?\d{1,2}:\d{2}[.,]\d{3})/
+      );
+      if (!match) continue;
+      const start = animeVttTime(match[1]);
+      const end = animeVttTime(match[2]);
+      const textCue = cleanAnimeCue(lines.slice(timingIndex + 1).join("\n"));
+      if (textCue && end > start) cues.push({ start, end, text: textCue });
+    }
+    cues.sort((a, b) => a.start - b.start);
+    return cues;
+  }
+
+  function setAnimeCueText(text, force) {
+    const value = text || "";
+    if (!force && value === animeState.lastSubText) return;
+    animeState.lastSubText = value;
+    const overlay = $("#animeSubtitleOverlay");
+    if (overlay) overlay.textContent = value;
+    if (hasAndroidBridge() && typeof window.ScrapixAndroid.setFullscreenSubtitle === "function") {
+      try { window.ScrapixAndroid.setFullscreenSubtitle(value); } catch {}
+    }
+  }
+
+  function updateAnimeCue() {
+    if (animeState.subSelect < 0 || !animeState.subCues.length) {
+      setAnimeCueText("");
+      return;
+    }
+    const video = $("#animeVideo");
+    const now = video ? video.currentTime || 0 : 0;
+    let text = "";
+    for (const cue of animeState.subCues) {
+      if (cue.start > now) break;
+      if (now < cue.end) { text = cue.text; break; }
+    }
+    setAnimeCueText(text);
+  }
+
+  function stopAnimeSubtitleLoop() {
+    if (animeState.subRAF) cancelAnimationFrame(animeState.subRAF);
+    animeState.subRAF = 0;
+  }
+
+  function startAnimeSubtitleLoop() {
+    stopAnimeSubtitleLoop();
+    const tick = () => {
+      updateAnimeCue();
+      animeState.subRAF = requestAnimationFrame(tick);
+    };
+    animeState.subRAF = requestAnimationFrame(tick);
+  }
+
+  async function loadAnimeSubtitle(index) {
+    const seq = ++animeState.subSeq;
+    animeState.subSelect = index;
+    animeState.subCues = [];
+    setAnimeCueText("", true);
+    if (index < 0) return;
+    const sub = animeState.subtitles[index];
+    if (!sub || !sub.url) return;
+    try {
+      let raw = animeState.subCache.get(sub.url);
+      if (raw == null) {
+        const res = await fetch(sub.url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        raw = await res.text();
+      }
+      if (seq !== animeState.subSeq) return;
+      const cues = parseAnimeVtt(raw);
+      if (!cues.length) throw new Error("cue tidak terbaca");
+      animeState.subCache.set(sub.url, raw);
+      animeState.subCues = cues;
+      updateAnimeCue();
+    } catch (e) {
+      if (seq !== animeState.subSeq) return;
+      showError("Gagal memuat subtitle: " + e.message);
+    }
+  }
+
+  function renderAnimeSubtitleOptions() {
+    const field = $("#animeSubtitleField");
+    const select = $("#animeSubtitle");
+    const subs = animeState.subtitles;
+    field.hidden = !hasAndroidBridge() || !subs.length;
+    fillSelect(select, [
+      ["-1", "Off"],
+      ...subs.map((sub, index) => [String(index), sub.label || ("Subtitle " + (index + 1))]),
+    ]);
+    select.value = subs.length ? "0" : "-1";
+  }
+
   function stopAnimePlayer() {
+    stopAnimeSubtitleLoop();
+    animeState.subSeq++;
+    animeState.subSelect = -1;
+    animeState.subCues = [];
+    animeState.subtitles = [];
+    animeState.subCache.clear();
+    setAnimeCueText("", true);
+    const subField = $("#animeSubtitleField");
+    if (subField) subField.hidden = true;
     const video = $("#animeVideo");
     if (video) {
       try { video.pause(); } catch {}
@@ -2120,9 +2282,24 @@ button.file:disabled { cursor: default; }
     const video = $("#animeVideo");
     const quality = $("#animeQuality");
     video.querySelectorAll("track").forEach((track) => track.remove());
-    if (Array.isArray(subtitles)) {
-      subtitles.slice(0, 8).forEach((sub, index) => {
-        if (!sub || !sub.url) return;
+    animeState.subtitles = Array.isArray(subtitles)
+      ? subtitles.slice(0, 8).filter((sub) => sub && sub.url)
+      : [];
+    animeState.subCache.clear();
+    animeState.subCues = [];
+    animeState.subSeq++;
+    animeState.subSelect = -1;
+    setAnimeCueText("", true);
+    if (hasAndroidBridge()) {
+      // Android WebView does not render <track> cues in its native video player;
+      // draw subtitles ourselves and mirror them into the fullscreen overlay.
+      renderAnimeSubtitleOptions();
+      if (animeState.subtitles.length) loadAnimeSubtitle(0);
+      startAnimeSubtitleLoop();
+    } else {
+      $("#animeSubtitleField").hidden = true;
+      $("#animeSubtitle").replaceChildren();
+      animeState.subtitles.forEach((sub, index) => {
         const track = document.createElement("track");
         track.kind = "subtitles";
         track.label = sub.label || ("Subtitle " + (index + 1));
@@ -2238,6 +2415,10 @@ button.file:disabled { cursor: default; }
   $("#animeQuality").onchange = () => {
     if (!animeState.hls) return;
     animeState.hls.currentLevel = parseInt($("#animeQuality").value, 10);
+  };
+  $("#animeSubtitle").onchange = () => {
+    const index = parseInt($("#animeSubtitle").value, 10);
+    loadAnimeSubtitle(Number.isFinite(index) ? index : -1);
   };
   $("#animeModeSub").onclick = () => {
     if (animeState.mode === "sub") return;

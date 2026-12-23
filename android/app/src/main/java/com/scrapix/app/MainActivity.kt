@@ -33,6 +33,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.TextView
 import android.widget.Toast
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
@@ -138,6 +139,19 @@ class MainActivity : Activity() {
             }
             return result
         }
+
+        @JavascriptInterface
+        fun setFullscreenSubtitle(text: String?) {
+            val value = (text ?: "").take(600)
+            latestSubtitle = value
+            runOnUiThread {
+                if (fullscreenView != null && ::fullscreenSubtitle.isInitialized) {
+                    fullscreenSubtitle.text = value
+                    fullscreenSubtitle.visibility =
+                        if (value.isEmpty()) View.GONE else View.VISIBLE
+                }
+            }
+        }
     }
 
     private val port: Int = ServerSocket(0).use { it.localPort }
@@ -146,8 +160,12 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var fullscreenOverlay: View
     private lateinit var fullscreenContent: ViewGroup
+    private lateinit var fullscreenSubtitle: TextView
     private var fullscreenView: View? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
+
+    @Volatile
+    private var latestSubtitle: String = ""
     private val pendingDownloads = ArrayDeque<PendingDownload>()
     private var storageRequestInFlight = false
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
@@ -162,6 +180,7 @@ class MainActivity : Activity() {
         webView = findViewById(R.id.webView)
         fullscreenOverlay = findViewById(R.id.fullscreenContainer)
         fullscreenContent = findViewById(R.id.fullscreenContent)
+        fullscreenSubtitle = findViewById(R.id.fullscreenSubtitle)
         findViewById<View>(R.id.fullscreenClose).setOnClickListener { exitFullscreen() }
         configureWebView()
         startBackend()
@@ -431,6 +450,9 @@ class MainActivity : Activity() {
         )
         fullscreenView = view
         fullscreenCallback = callback
+        fullscreenSubtitle.text = latestSubtitle
+        fullscreenSubtitle.visibility =
+            if (latestSubtitle.isEmpty()) View.GONE else View.VISIBLE
         fullscreenOverlay.visibility = View.VISIBLE
         applyFullscreen(true)
     }
@@ -441,6 +463,7 @@ class MainActivity : Activity() {
         fullscreenView = null
         fullscreenCallback = null
         fullscreenContent.removeView(view)
+        fullscreenSubtitle.visibility = View.GONE
         fullscreenOverlay.visibility = View.GONE
         applyFullscreen(false)
         callback?.onCustomViewHidden()
