@@ -52,7 +52,11 @@ The sidebar (desktop) / burger drawer (phone) opens:
 - **Konverter** — local file conversion: image (JPG/PNG/WEBP, image→PDF), audio/video
   (MP3/M4A/WAV/FLAC, video→MP4/GIF), PDF (merge, split, rotate, PDF→TXT,
   best-effort PDF→DOCX) and DOCX→PDF (simple best-effort). No upload to outside servers.
-- **PDF Viewer** — bundled PDF.js reads local PDFs offline (pages, zoom, rotate).
+- **PDF Viewer** — local PDF library with first-page previews + file details
+  (name, pages, size, date). Tap a preview for a fullscreen-style reader (bundled
+  PDF.js): back/title/search/menu bar, page navigation, zoom, rotate and page text
+  search. Offline; files stay on-device. On the Android APK, Scrapix also appears
+  in **Open with / Share** for PDF files and opens them straight in the reader.
 - **Riwayat** — last 100 downloads/conversions, persisted at
   `~/.config/scrapix/history.json`, with thumbnails + expandable file list.
 - **Situs didukung** and **Cookies & panduan** (upload + tutorial for `cookies.txt`,

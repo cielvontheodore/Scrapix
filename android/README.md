@@ -111,6 +111,24 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    memakai `converter.py`; dependency Python `pypdf`, `Pillow`, `fpdf2` di-install
    Chaquopy (butuh Python 3.13 karena belum ada wheel Pillow Android untuk 3.14).
    PDF viewer memakai PDF.js offline di `src/scrapix/static/pdfjs` (di-cache service worker).
+   Library PDF lokal (`pdf_store.py`, disimpan di `files/pdfs` + index JSON): upload
+   lewat `POST /api/pdf/import` (multipart + `X-Scrapix-Request: 1`), daftar
+   `GET /api/pdf/list`, file `GET /api/pdf/file/<id>`, preview JPEG
+   `GET/POST /api/pdf/thumb/<id>`, hapus `DELETE /api/pdf/<id>`. UI PDF Viewer
+   menampilkan kartu file dengan thumbnail halaman pertama + keterangan (nama,
+   jumlah halaman, ukuran, tanggal); tekan kartu untuk membuka reader overlay
+   (top bar back/judul/cari/menu, navigasi halaman, zoom, putar, cari teks per
+   halaman). `create_app` menerima `pdf_store`/`pdf_inbox`; `main_server.py`
+   memakai `filesDir/pdfs` dan `filesDir/pdf_inbox`.
+   **Open with Android**: `MainActivity` punya intent-filter `VIEW` (`content/file`
+   `application/pdf` + `application/x-pdf`), `SEND`, dan `SEND_MULTIPLE`, serta
+   `launchMode=singleTask`. Saat dibuka dari file manager/aplikasi lain, URI dibaca
+   lewat `ContentResolver` dan disalin ke `filesDir/pdf_inbox` (maks 200 MB) dengan
+   sidecar nama; halaman memanggil `window.__scrapixPdfInboxReady()` → JS
+   `POST /api/pdf/sync-inbox` memindahkan file ke library, refresh daftar, lalu
+   membuka `#/pdf/read/<id>` langsung di reader (termasuk saat app sudah jalan lewat
+   `onNewIntent`). Hardware Back mengikuti history WebView; tombol back di reader
+   kembali ke daftar PDF.
 10. Anime: streaming memakai hls.js bundled (`src/scrapix/static/vendor/hls.min.js`, ikut
     di-cache service worker) lewat proxy HLS lokal bertoken `/api/anime/hls/<token>`
     (rewrite m3u8 + URI key/subtitle, teruskan `Range`, inject `Origin`/`Referer`
