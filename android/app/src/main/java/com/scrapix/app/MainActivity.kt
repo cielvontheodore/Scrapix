@@ -3,7 +3,10 @@ package com.scrapix.app
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -36,7 +39,9 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.ServerSocket
 import java.net.URL
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 @Suppress("DEPRECATION")
 class MainActivity : Activity() {
@@ -86,6 +91,47 @@ class MainActivity : Activity() {
                 )
             }
             return true
+        }
+
+        @JavascriptInterface
+        fun copyText(text: String): Boolean {
+            return try {
+                runOnUiThread {
+                    val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("Scrapix link", text))
+                }
+                true
+            } catch (t: Throwable) {
+                Log.e(TAG, "Clipboard copy failed", t)
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun pasteText(): String {
+            val latch = CountDownLatch(1)
+            var result = ""
+            runOnUiThread {
+                try {
+                    val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    val clip = cm.primaryClip
+                    if (clip != null && clip.itemCount > 0) {
+                        val item = clip.getItemAt(0)
+                        result = item.coerceToText(this@MainActivity)?.toString()
+                            ?: item.text?.toString()
+                            ?: ""
+                    }
+                } catch (t: Throwable) {
+                    Log.e(TAG, "Clipboard paste failed", t)
+                } finally {
+                    latch.countDown()
+                }
+            }
+            try {
+                latch.await(2, TimeUnit.SECONDS)
+            } catch (_: InterruptedException) {
+            }
+            return result
         }
     }
 
