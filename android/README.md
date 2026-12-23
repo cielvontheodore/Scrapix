@@ -14,9 +14,11 @@ android/
     ├── build.gradle                          # AGP 8.13, Kotlin 2.2.10, Chaquopy 17.2
     └── src/main/
         ├── AndroidManifest.xml
-        ├── java/com/scrapix/app/MainActivity.kt
+        ├── java/com/scrapix/app/
+        │   ├── MainActivity.kt               # WebView, bridge, saver, history callbacks
+        │   └── LoginActivity.kt              # in-app WebView login -> cookies.txt
         ├── python/main_server.py             # Flask loopback via werkzeug make_server
-        ├── res/...                           # layout, theme gelap, icon
+        ├── res/...                           # layout, theme gelap, icon adaptive
         └── jniLibs/arm64-v8a/libffmpeg.so    # di-download, tidak di-commit
 ```
 
@@ -78,8 +80,18 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
 5. `WebChromeClient.onShowFileChooser` membuka file picker Android supaya upload
    `cookies.txt` di UI tetap bisa. Cookies tersimpan di `files/.config/scrapix/cookies.txt`
    (0600), sama seperti versi desktop.
+   Di halaman **Cookies & panduan**, tombol **Login TikTok / Instagram / X / Facebook**
+   memanggil `ScrapixAndroid.openLogin(...)` → `LoginActivity` membuka WebView situs login
+   (domain login/auth saja). Tombol **Simpan cookies** membaca `CookieManager.getCookie`
+   untuk URL HTTPS situs itu, menyusun format Netscape, lalu POST ke `/api/cookies`
+   lokal. Hasil dikirim balik ke JS lewat `window.__scrapixLoginResult`.
 6. FFmpeg: `libffmpeg.so` diekstrak ke `nativeLibraryDir` (executable), dipakai yt-dlp lewat
-   `ffmpeg_location`. Karena dijalankan dari native lib dir, aturan W^X Android 10+ tidak kena.
+   `ffmpeg_location` dan dipakai `downloader.download_slideshow` untuk compose foto + musik
+   TikTok jadi MP4. Karena dijalankan dari native lib dir, aturan W^X Android 10+ tidak kena.
+   Probe foto TikTok memakai metadata gallery-dl (`probe_photo`, DataJob, tanpa download).
+7. Riwayat menyimpan `thumbnail` + entry lama tanpa thumbnail fallback ke file gambar
+   pertama (`/api/history/<id>/files/0?inline=1`) atau icon jenis; daftar file ada di
+   `<details>` agar ringkas.
 
 ## Catatan
 
@@ -88,6 +100,10 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
   (lihat daftar folder di atas) dan label tombol jadi **Tersimpan ✓**.
 - Riwayat download (maks 100 entri) tersimpan di `~/.config/scrapix/history.json`
   dan tetap ada setelah app restart; file lama bisa diunduh ulang selama masih ada.
+- Login in-app memakai WebView; Google OAuth/2FA/captcha kadang ditolak WebView.
+  Kalau gagal, export `cookies.txt` dari browser desktop lalu upload / transfer ke HP.
+- Post TikTok foto + musik bisa dipilih jadi **Video dari Foto + Lagu**; hasilnya MP4
+  H.264/AAC 1080×1920 dengan durasi mengikuti musik (foto dibagi rata / di-loop).
 - Belum dites di perangkat Android asli dari sandbox; build APK + isi APK sudah diverifikasi.
 - Google Play kemungkinan menolak downloader YouTube; distribusi via GitHub Releases / F-Droid.
 - Untuk emulator x86_64 perlu tambah ABI di `abiFilters` dan FFmpeg x86_64; default hanya arm64.

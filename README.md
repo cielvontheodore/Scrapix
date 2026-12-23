@@ -41,9 +41,12 @@ screen. The server only listens on `127.0.0.1` by default and has no login, so d
 expose it with `--host 0.0.0.0` on a network you do not trust.
 
 Flow: paste link -> **Lanjut** -> preview (thumbnail/title) + only the content kinds the
-site supports -> quality -> download. The sidebar (desktop) / burger drawer (phone) opens
-**Riwayat** (last 100 downloads, persisted at `~/.config/scrapix/history.json`),
-**Situs didukung**, and **Cookies & panduan** (upload + tutorial for `cookies.txt`).
+site supports -> quality -> download. TikTok photo posts detect as foto + musik: choose
+**Gambar / Foto** or **Video dari Foto + Lagu** (composed to MP4 with FFmpeg). The
+sidebar (desktop) / burger drawer (phone) opens **Riwayat** (last 100 downloads,
+persisted at `~/.config/scrapix/history.json`, with thumbnails + expandable file list),
+**Situs didukung**, and **Cookies & panduan** (upload + tutorial for `cookies.txt`, plus
+in-app login on the Android APK).
 
 ## Android (APK)
 
@@ -76,12 +79,17 @@ Needs JDK 17, Android SDK platform 36, and Python 3.14 on the build machine. See
 - Public links only for now. Instagram, X/Twitter, Facebook, TikTok (restricted/
   sensitive posts) and some Reddit content often need a login. Pass a Netscape
   `cookies.txt` file with
-  `--cookies`, or upload it from the **Cookies** card in the web UI (saved
-  locally at `~/.config/scrapix/cookies.txt` with `0600` permissions, and can be
-  removed from the UI). gallery-dl's own config
+  `--cookies`, upload it from the **Cookies** page, or on the Android APK use the
+  in-app **Login TikTok / Instagram / X / Facebook** buttons (WebView login, cookies
+  captured via `CookieManager` and converted to Netscape format). Cookies are saved
+  locally at `~/.config/scrapix/cookies.txt` with `0600` permissions and can be
+  removed from the UI. gallery-dl's own config
   (`~/.config/gallery-dl/config.json`) is still used when no Scrapix cookies
   file is active. The web UI shows which content types (video, audio, image)
   each supported site can fetch.
+- TikTok photo posts ("Photo Mode") can be saved as the original images or composed
+  into an MP4 slideshow with the post's music (via FFmpeg; the app bundles FFmpeg on
+  Android, desktop needs `ffmpeg` on PATH).
 - Download only what you have the right to download.
 
 ## Tests
