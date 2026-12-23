@@ -445,7 +445,10 @@ def test_anime_search_play_proxy_and_download(client, monkeypatch):
     assert sp.get_data(as_text=True).startswith("WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.000")
     assert calls[-1][1]["Referer"] == "https://cdn.test/"
 
+    seen_streams = []
+
     def fake_download(stream, outdir, title):
+        seen_streams.append(stream)
         outdir.mkdir(parents=True, exist_ok=True)
         f = outdir / "anime.mp4"
         f.write_bytes(b"mp4")
@@ -458,6 +461,9 @@ def test_anime_search_play_proxy_and_download(client, monkeypatch):
     assert r.status_code == 202
     j = wait_done(client, r.get_json()["id"])
     assert j["status"] == "done" and j["files"][0]["mime"] == "video/mp4"
+    # ffmpeg must read from the local HTTP HLS proxy, not remote HTTPS directly.
+    assert seen_streams[0]["url"].startswith("http://localhost/api/anime/hls/")
+    assert seen_streams[0]["headers"] == {}
     hist = client.get("/api/history").get_json()["history"]
     assert hist[0]["kind"] == "anime" and hist[0]["site_label"] == "Anime"
 

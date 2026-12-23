@@ -528,11 +528,22 @@ def create_app(
         return jsonify(id=job.id), 202
 
     # ---- anime (ported from ani-cli 5.2.4 / Miruro) ----
-    def run_anime_job(job: Job, show: str, ep: str, mode: str, title: str) -> None:
+    def run_anime_job(
+        job: Job, show: str, ep: str, mode: str, title: str, local_base: str
+    ) -> None:
         job.status = "running"
         try:
             stream = anime_mod.resolve_stream(show, ep, mode)
-            path = anime_mod.download_episode(stream, outdir, title)
+            try:
+                token = register_hls(stream["url"], stream.get("headers"))
+            except ValueError as e:
+                raise anime_mod.AnimeError(str(e))
+            # The bundled Android FFmpeg has no TLS/HTTPS protocol, so ffmpeg reads
+            # the HLS playlist/segments from our local tokenized HTTP proxy.
+            local_stream = dict(stream)
+            local_stream["url"] = f"{local_base}/api/anime/hls/{token}"
+            local_stream["headers"] = {}
+            path = anime_mod.download_episode(local_stream, outdir, title)
             job.files = [path]
             record_history(job, "", "anime", None, None, title, "", "Anime", "")
             job.status = "done"
@@ -615,6 +626,7 @@ def create_app(
             mode = "sub"
         raw_title = data.get("title")
         title = raw_title.strip()[:150] if isinstance(raw_title, str) and raw_title.strip() else f"Anime E{ep}"
+        local_base = request.host_url.rstrip("/")
         job = Job(id=uuid.uuid4().hex[:12])
         with lock:
             jobs[job.id] = job
@@ -623,7 +635,7 @@ def create_app(
                 if old is None:
                     break
                 del jobs[old]
-        pool.submit(run_anime_job, job, show, ep, mode, title)
+        pool.submit(run_anime_job, job, show, ep, mode, title, local_base)
         return jsonify(id=job.id), 202
 
     @app.get("/api/anime/hls/<token>")
