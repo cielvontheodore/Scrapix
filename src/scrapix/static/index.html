@@ -1052,15 +1052,25 @@ body.comic-reader-open { overflow: hidden; }
 .comic-reader { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: #070708; color: #f4f4f5; }
 .comic-reader[hidden] { display: none; }
 .comic-reader-bar {
-  flex: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
   display: flex;
   align-items: center;
   gap: 4px;
   min-height: 54px;
   padding: 4px 6px;
   padding-top: calc(4px + env(safe-area-inset-top, 0px));
-  background: #101012;
-  border-bottom: 1px solid #232326;
+  background: linear-gradient(180deg, rgba(16, 16, 18, 0.97), rgba(16, 16, 18, 0.82));
+  border-bottom: 1px solid rgba(35, 35, 38, 0.85);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.comic-reader.chrome-hidden .comic-reader-bar {
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
 }
 .comic-reader-title {
   flex: 1;
@@ -1084,9 +1094,24 @@ body.comic-reader-open { overflow: hidden; }
   font-size: 0.72rem;
 }
 .comic-reader-body { position: relative; flex: 1; min-height: 0; overflow: auto; background: #070708; overscroll-behavior: contain; }
-.comic-reader-body.paged { display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 8px; }
+.comic-reader-body.paged {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: calc(62px + env(safe-area-inset-top, 0px)) 8px 8px;
+}
 .comic-reader-body.vertical { padding: 0 0 86px; }
-.comic-page-img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #111; }
+.comic-page-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  background: #111;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
 .comic-reader-body.paged .comic-page-img { max-height: 100%; width: auto; max-width: 100%; object-fit: contain; }
 .comic-reader-body.vertical .comic-page-img { width: 100%; min-height: 120px; }
 .comic-reader-loading { padding: 48px 16px; text-align: center; font-size: 0.85rem; color: var(--muted); }
@@ -1107,6 +1132,12 @@ body.comic-reader-open { overflow: hidden; }
   background: rgba(22, 22, 26, 0.95);
   backdrop-filter: blur(12px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.comic-reader.chrome-hidden .comic-reader-controls {
+  opacity: 0;
+  transform: translateX(-50%) translateY(18px);
+  pointer-events: none;
 }
 .comic-reader-controls[hidden] { display: none; }
 .comic-ctrl-btn {
@@ -2210,8 +2241,9 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     chapterSeq: 0, returnView: "home", heroItems: [], heroIndex: 0, heroTimer: 0,
     readerOpen: false, readerPushed: false, readerSeq: 0, currentChapterIndex: -1,
     currentChapter: null, pages: [], page: 1, mode: "paged", modePref: "auto",
-    scrollHandler: null,
+    scrollHandler: null, chromeHidden: false, chromeTimer: 0, tapStart: null,
   };
+  const COMIC_CHROME_DELAY = 2000;
   const animeState = {
     results: [], current: null, episodes: [], episode: null,
     mode: "sub", busy: false, hls: null,
@@ -4613,6 +4645,52 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     return detail && detail.kind === "manhwa" ? "vertical" : "paged";
   }
 
+  function clearComicChromeTimer() {
+    if (comicState.chromeTimer) {
+      clearTimeout(comicState.chromeTimer);
+      comicState.chromeTimer = 0;
+    }
+  }
+
+  function showComicChrome(autoHide = true) {
+    const reader = $("#comicReader");
+    if (!reader) return;
+    clearComicChromeTimer();
+    comicState.chromeHidden = false;
+    reader.classList.remove("chrome-hidden");
+    if (
+      autoHide &&
+      comicState.readerOpen &&
+      comicState.mode === "vertical" &&
+      !$("#comicReaderControls").hidden
+    ) {
+      comicState.chromeTimer = setTimeout(() => {
+        comicState.chromeTimer = 0;
+        if (
+          comicState.readerOpen &&
+          comicState.mode === "vertical" &&
+          !$("#comicReaderControls").hidden
+        ) {
+          comicState.chromeHidden = true;
+          reader.classList.add("chrome-hidden");
+        }
+      }, COMIC_CHROME_DELAY);
+    }
+  }
+
+  function hideComicChrome() {
+    clearComicChromeTimer();
+    if (!comicState.readerOpen || comicState.mode !== "vertical") return;
+    comicState.chromeHidden = true;
+    $("#comicReader").classList.add("chrome-hidden");
+  }
+
+  function toggleComicChrome() {
+    if (!comicState.readerOpen || comicState.mode !== "vertical") return;
+    if (comicState.chromeHidden) showComicChrome(true);
+    else hideComicChrome();
+  }
+
   function updateComicReaderTitle() {
     const detail = comicState.detail;
     const chapter = comicState.currentChapter;
@@ -4724,6 +4802,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (!total) return;
     const next = Math.max(1, Math.min(total, pageNumber));
     if (next === comicState.page) return;
+    if (comicState.mode === "vertical") showComicChrome(true);
     comicState.page = next;
     if (comicState.mode === "paged") {
       renderComicReader();
@@ -4757,6 +4836,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     document.body.classList.add("comic-reader-open");
     $("#comicReaderControls").hidden = true;
     $("#comicReaderMode").value = comicState.modePref;
+    showComicChrome(false);
     updateComicReaderTitle();
     comicState.pages = [];
     comicState.page = Math.max(1, Number(resumePage) || 1);
@@ -4779,6 +4859,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       $("#comicReaderControls").hidden = false;
       renderComicReader();
       saveComicProgress();
+      showComicChrome(true);
       renderComicChapters();
     } catch (e) {
       if (seq !== comicState.readerSeq) return;
@@ -4797,6 +4878,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       err.append(errText, switchBtn);
       body.replaceChildren(err);
       $("#comicReaderControls").hidden = true;
+      showComicChrome(false);
     }
   }
 
@@ -4804,6 +4886,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     const reader = $("#comicReader");
     if (!reader || reader.hidden) return;
     saveComicProgress();
+    clearComicChromeTimer();
+    comicState.chromeHidden = false;
+    comicState.tapStart = null;
+    reader.classList.remove("chrome-hidden");
     comicState.readerSeq++;
     reader.hidden = true;
     document.body.classList.remove("comic-reader-open");
@@ -4878,6 +4964,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (!comicState.readerOpen) return;
     comicState.mode = comicEffectiveMode(comicState.detail);
     renderComicReader();
+    showComicChrome(comicState.mode === "vertical");
   };
   window.addEventListener("popstate", () => {
     if (comicState.readerOpen) closeComicReader(true);
@@ -4893,6 +4980,30 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       event.preventDefault();
       comicGoToPage(comicState.page + 1);
     }
+  });
+  const comicReaderBodyEl = $("#comicReaderBody");
+  comicReaderBodyEl.addEventListener("pointerdown", (event) => {
+    if (!comicState.readerOpen || comicState.mode !== "vertical") return;
+    if (event.target.closest("button, select, a, input")) return;
+    comicState.tapStart = {
+      x: event.clientX,
+      y: event.clientY,
+      t: Date.now(),
+      id: event.pointerId,
+    };
+  });
+  comicReaderBodyEl.addEventListener("pointerup", (event) => {
+    const start = comicState.tapStart;
+    comicState.tapStart = null;
+    if (!start || start.id !== event.pointerId) return;
+    if (!comicState.readerOpen || comicState.mode !== "vertical") return;
+    const dx = Math.abs(event.clientX - start.x);
+    const dy = Math.abs(event.clientY - start.y);
+    if (dx > 10 || dy > 10 || Date.now() - start.t > 500) return;
+    toggleComicChrome();
+  });
+  comicReaderBodyEl.addEventListener("pointercancel", () => {
+    comicState.tapStart = null;
   });
   try {
     const savedMode = localStorage.getItem(COMIC_MODE_KEY);
