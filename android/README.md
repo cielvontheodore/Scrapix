@@ -171,17 +171,22 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     `thumbnail` agar grouping & badge `Terdownload ✓` akurat. Provider Miruro =
     port ani-cli 5.2.4 di `src/scrapix/anime.py`;
     butuh internet dan tidak menjalankan kode update remote.
-12. Komik (manga/manhwa/manhua): `src/scrapix/comic.py` memakai MangaDex API
-    (`/api/comic/home`, `/search`, `/detail/<id>`, `/chapters/<id>?lang=id|en`,
-    `/chapter/<chapter_id>`). Cover dan halaman chapter diproksi lokal lewat token
-    `/api/comic/image/<token>` (Referer MangaDex, TTL 2 jam) supaya WebView bisa
-    memuat gambar. Beranda punya cache 10 menit + stale fallback, filter aman
-    `safe/suggestive`, chapter eksternal dilewati. UI **Komik**: chip Semua/Manga/
-    Manhwa/Manhua, beranda ala YouTube, detail + pilihan bahasa, reader overlay
-    (default scroll vertikal untuk manhwa, paged untuk manga; bisa diganti), progress
-    per chapter di localStorage `scrapix-comic-history-v1`, kartu Lanjut Baca, dan
-    riwayat komik per judul di pojok kanan atas. Butuh internet; belum bisa live-test
-    MangaDex dari sandbox (jaringan sandbox 503), jadi parser diuji via fixture.
+12. Komik (manga/manhwa/manhua): dua sumber, `src/scrapix/comic.py` (MangaDex) dan
+    `src/scrapix/comic_comick.py` (Comick `api.comick.dev`), dipilih lewat dropdown
+    **Sumber** (`?source=mangadex|comick`; default MangaDex). Endpoint `/api/comic/
+    home`, `/search`, `/detail/<id>`, `/chapters/<id>?lang=id|en`, `/chapter/<id>`
+    menerima `source`; cache home per sumber + stale fallback. Cover/halaman
+    diproksi lokal `/api/comic/image/<token>` dengan header per sumber (MangaDex
+    Referer `mangadex.org`; Comick Referer/Origin `comick.dev` + UA browser, TTL 2
+    jam). UI **Komik**: dropdown sumber + chip Semua/Manga/Manhwa/Manhua, beranda,
+    detail + pilihan bahasa, tombol **Cari di MangaDex/Comick** untuk judul yang
+    nggak lengkap, reader overlay (scroll vertikal default manhwa, paged manga),
+    progress per chapter + sumber di localStorage `scrapix-comic-history-v1` (migrasi
+    entry lama tanpa source dianggap MangaDex), kartu Lanjut Baca, riwayat per judul
+    di pojok kanan atas. Comick lama sering `get_images` kosong; reader nampilin
+    pesan jelas + tombol pindah sumber, bukan error diam-diam. Comick live-tested
+    dari sandbox (search/detail/chapter list/cover/gambar chapter baru); MangaDex
+    diuji via fixture karena jaringan sandbox 503.
 
 ## Catatan
 
