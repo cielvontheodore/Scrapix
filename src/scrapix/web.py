@@ -24,6 +24,7 @@ from . import __version__
 from . import anime as anime_mod
 from . import converter as cv
 from . import downloader as dl
+from .pdf_store import MAX_PDF_BYTES, PdfStore, PdfStoreError
 from .sites import SITES, detect_site
 
 STATIC = Path(__file__).parent / "static"
@@ -33,7 +34,9 @@ DEFAULT_OUTPUT = Path.home() / "Downloads" / "Scrapix"
 DEFAULT_COOKIE_STORE = Path.home() / ".config" / "scrapix" / "cookies.txt"
 MAX_COOKIE_BYTES = 512 * 1024
 DEFAULT_HISTORY_STORE = Path.home() / ".config" / "scrapix" / "history.json"
+DEFAULT_PDF_STORE = Path.home() / ".config" / "scrapix" / "pdfs"
 MAX_HISTORY = 100
+MAX_PDF_IMPORT_FILES = 50
 
 
 def _mime_for(path: Path) -> str:
@@ -137,6 +140,8 @@ def create_app(
     cookies: str | Path | None = None,
     cookie_store: str | Path | None = None,
     history_store: str | Path | None = None,
+    pdf_store: str | Path | None = None,
+    pdf_inbox: str | Path | None = None,
 ) -> Flask:
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES + 1024 * 1024
@@ -170,6 +175,18 @@ def create_app(
         return token
     cookie_store_path = Path(cookie_store).expanduser() if cookie_store else DEFAULT_COOKIE_STORE
     history_path = Path(history_store).expanduser() if history_store else DEFAULT_HISTORY_STORE
+    if pdf_store is None:
+        if history_store is not None:
+            pdf_store_path = Path(history_store).expanduser().parent / "pdfs"
+        else:
+            pdf_store_path = DEFAULT_PDF_STORE
+    else:
+        pdf_store_path = Path(pdf_store).expanduser()
+    if pdf_inbox is None:
+        pdf_inbox_path = pdf_store_path.parent / "pdf_inbox"
+    else:
+        pdf_inbox_path = Path(pdf_inbox).expanduser()
+    pdf_library = PdfStore(pdf_store_path, pdf_inbox_path)
     history_lock = threading.Lock()
     cli_cookies = Path(cookies).expanduser() if cookies else None
     cookie_lock = threading.Lock()
@@ -268,13 +285,14 @@ def create_app(
         if allowed_hosts is not None and request.host not in allowed_hosts:
             abort(403, "Host tidak diizinkan")
         # JSON-only non-GET: a web page on another site cannot send this cross-origin.
-        # The converter upload is multipart, but requires a custom header (CORS preflight).
+        # Local uploads are multipart but require a custom header (CORS preflight).
         if request.method in ("POST", "DELETE") and not request.is_json:
-            if not (
-                request.path == "/api/convert"
-                and request.headers.get("X-Scrapix-Request") == "1"
+            upload = (
+                request.headers.get("X-Scrapix-Request") == "1"
                 and request.mimetype == "multipart/form-data"
-            ):
+                and request.path in ("/api/convert", "/api/pdf/import")
+            )
+            if not upload:
                 abort(415, "Harus JSON")
 
     @app.errorhandler(HTTPException)
@@ -743,6 +761,87 @@ def create_app(
         if not 0 <= index < len(job.files) or not job.files[index].exists():
             abort(404, "File tidak ada")
         return send_file(job.files[index], as_attachment=True)
+
+    # ---- local PDF library (used by PDF viewer + Android open-with) ----
+    @app.get("/api/pdf/list")
+    def pdf_list():
+        return jsonify(files=pdf_library.list())
+
+    @app.post("/api/pdf/import")
+    def pdf_import():
+        uploads = request.files.getlist("files")
+        if not uploads:
+            uploads = request.files.getlist("file")
+        if not uploads:
+            abort(400, "Pilih file PDF dulu")
+        imported: list[dict] = []
+        errors: list[str] = []
+        for upload in uploads[:MAX_PDF_IMPORT_FILES]:
+            filename = upload.filename or "document.pdf"
+            data = upload.stream.read(MAX_PDF_BYTES + 1)
+            try:
+                imported.append(pdf_library.import_bytes(filename, data))
+            except PdfStoreError as exc:
+                errors.append(f"{filename}: {exc}")
+            except OSError:
+                errors.append(f"{filename}: gagal menyimpan file")
+        if not imported:
+            abort(400, errors[0] if errors else "Tidak ada PDF yang diimpor")
+        return jsonify(files=imported, errors=errors)
+
+    @app.post("/api/pdf/sync-inbox")
+    def pdf_sync_inbox():
+        try:
+            imported, errors = pdf_library.sync_inbox()
+        except OSError:
+            abort(500, "Gagal membaca inbox PDF")
+        if not imported and errors:
+            return jsonify(error=errors[0], errors=errors, files=[]), 400
+        return jsonify(files=imported, errors=errors)
+
+    @app.get("/api/pdf/file/<entry_id>")
+    def pdf_file(entry_id: str):
+        path = pdf_library.file_path(entry_id)
+        if path is None:
+            abort(404, "PDF tidak ditemukan")
+        entry = pdf_library.get(entry_id) or {}
+        resp = send_file(
+            path,
+            mimetype="application/pdf",
+            as_attachment=False,
+            download_name=entry.get("name", "document.pdf"),
+            conditional=True,
+        )
+        resp.headers["Cache-Control"] = "private, max-age=600"
+        return resp
+
+    @app.get("/api/pdf/thumb/<entry_id>")
+    def pdf_thumb_get(entry_id: str):
+        path = pdf_library.thumb_path(entry_id)
+        if path is None:
+            abort(404, "Preview tidak ada")
+        resp = send_file(path, mimetype="image/jpeg")
+        resp.headers["Cache-Control"] = "private, max-age=86400"
+        return resp
+
+    @app.post("/api/pdf/thumb/<entry_id>")
+    def pdf_thumb_put(entry_id: str):
+        data = request.get_json(silent=True) or {}
+        try:
+            entry = pdf_library.save_thumb(entry_id, data.get("data", ""))
+        except PdfStoreError as exc:
+            abort(400, str(exc))
+        except OSError:
+            abort(500, "Gagal menyimpan preview")
+        if entry is None:
+            abort(404, "PDF tidak ditemukan")
+        return jsonify(ok=True, file=entry)
+
+    @app.delete("/api/pdf/<entry_id>")
+    def pdf_delete(entry_id: str):
+        if not pdf_library.delete(entry_id):
+            abort(404, "PDF tidak ditemukan")
+        return jsonify(ok=True)
 
     # ---- history (persisted in ~/.config/scrapix/history.json) ----
     @app.get("/api/history")

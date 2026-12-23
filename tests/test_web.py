@@ -1,3 +1,5 @@
+import base64
+import io
 import time
 
 import pytest
@@ -14,6 +16,16 @@ def client(tmp_path):
         cookie_store=tmp_path / "store-cookies.txt",
         history_store=tmp_path / "history.json",
     ).test_client()
+
+
+def _pdf_bytes(text="Hello PDF"):
+    from fpdf import FPDF
+
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=12)
+    pdf.cell(0, 10, text)
+    return bytes(pdf.output())
 
 
 def post(client, path, body):
@@ -519,6 +531,74 @@ def test_anime_ass_subtitle_proxy_returns_vtt(client, monkeypatch):
     assert body.startswith("WEBVTT\n\n")
     assert "00:00:14.970 --> 00:00:17.540\nHello, world\nline two" in body
     assert headers_seen[0]["Referer"] == "https://cdn.test/"
+
+
+def test_pdf_library_import_list_thumb_and_delete(client):
+    pdf = _pdf_bytes("Test PDF")
+    r = client.post(
+        "/api/pdf/import",
+        data={"files": (io.BytesIO(pdf), "Panduan PKL.pdf")},
+        headers={"X-Scrapix-Request": "1"},
+        content_type="multipart/form-data",
+    )
+    assert r.status_code == 200
+    entry = r.get_json()["files"][0]
+    assert entry["name"] == "Panduan PKL.pdf"
+    assert entry["size"] == len(pdf) and entry["pages"] == 1
+    assert entry["has_thumb"] is False
+    entry_id = entry["id"]
+
+    listed = client.get("/api/pdf/list").get_json()["files"]
+    assert [e["id"] for e in listed] == [entry_id]
+    file_resp = client.get(f"/api/pdf/file/{entry_id}")
+    assert file_resp.status_code == 200 and file_resp.data == pdf
+    assert file_resp.mimetype == "application/pdf"
+
+    jpeg = b"\xff\xd8\xff\xd9"
+    thumb_data = "data:image/jpeg;base64," + base64.b64encode(jpeg).decode()
+    r = post(client, f"/api/pdf/thumb/{entry_id}", {"data": thumb_data})
+    assert r.status_code == 200 and r.get_json()["file"]["has_thumb"] is True
+    thumb = client.get(f"/api/pdf/thumb/{entry_id}")
+    assert thumb.status_code == 200 and thumb.data == jpeg
+    assert thumb.mimetype == "image/jpeg"
+
+    bad = client.post(
+        "/api/pdf/import",
+        data={"files": (io.BytesIO(b"not a pdf"), "bad.pdf")},
+        headers={"X-Scrapix-Request": "1"},
+        content_type="multipart/form-data",
+    )
+    assert bad.status_code == 400
+    no_header = client.post(
+        "/api/pdf/import",
+        data={"files": (io.BytesIO(pdf), "x.pdf")},
+        content_type="multipart/form-data",
+    )
+    assert no_header.status_code == 415
+
+    assert client.delete(f"/api/pdf/{entry_id}", json={}).status_code == 200
+    assert client.get("/api/pdf/list").get_json()["files"] == []
+    assert client.get(f"/api/pdf/file/{entry_id}").status_code == 404
+
+
+def test_pdf_library_sync_android_inbox(client, tmp_path):
+    inbox = tmp_path / "pdf_inbox"
+    inbox.mkdir()
+    (inbox / "abc.pdf").write_bytes(_pdf_bytes("From Android"))
+    (inbox / "abc.name").write_text("Dari HP.pdf", encoding="utf-8")
+    r = post(client, "/api/pdf/sync-inbox", {})
+    assert r.status_code == 200
+    files = r.get_json()["files"]
+    assert len(files) == 1 and files[0]["name"] == "Dari HP.pdf"
+    assert files[0]["pages"] == 1
+    assert not (inbox / "abc.pdf").exists()
+    assert not (inbox / "abc.name").exists()
+
+    (inbox / "bad.pdf").write_bytes(b"bukan pdf")
+    r = post(client, "/api/pdf/sync-inbox", {})
+    assert r.status_code == 400
+    assert "Bukan file PDF" in r.get_json()["error"]
+    assert not (inbox / "bad.pdf").exists()
 
 
 def test_history_file_rejects_path_escape(tmp_path):
