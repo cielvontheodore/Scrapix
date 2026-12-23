@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -46,6 +47,7 @@ import java.net.HttpURLConnection
 import java.net.ServerSocket
 import java.net.URL
 import java.util.concurrent.CountDownLatch
+import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
@@ -170,6 +172,9 @@ class MainActivity : Activity() {
     private var storageRequestInFlight = false
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val downloadExecutor = Executors.newFixedThreadPool(2)
+    private val pdfInboxExecutor = Executors.newSingleThreadExecutor()
+    private var webAppReady = false
+    private var pdfInboxPending = false
 
     @Volatile
     private var serverError: String? = null
@@ -183,6 +188,7 @@ class MainActivity : Activity() {
         fullscreenSubtitle = findViewById(R.id.fullscreenSubtitle)
         findViewById<View>(R.id.fullscreenClose).setOnClickListener { exitFullscreen() }
         configureWebView()
+        handleIncomingPdfIntent(intent)
         startBackend()
     }
 
@@ -469,6 +475,135 @@ class MainActivity : Activity() {
         callback?.onCustomViewHidden()
     }
 
+    @Suppress("DEPRECATION")
+    private fun extractPdfUris(intent: Intent): List<Uri> {
+        val uris = mutableListOf<Uri>()
+        when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data?.let { uris.add(it) }
+            Intent.ACTION_SEND -> {
+                val stream = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                } else {
+                    intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+                }
+                if (stream != null) uris.add(stream)
+            }
+            Intent.ACTION_SEND_MULTIPLE -> {
+                val streams = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                } else {
+                    intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+                }
+                streams?.let { uris.addAll(it) }
+            }
+        }
+        if (uris.isEmpty()) {
+            val clip = intent.clipData
+            if (clip != null) {
+                for (index in 0 until clip.itemCount) {
+                    clip.getItemAt(index).uri?.let { uris.add(it) }
+                }
+            }
+        }
+        return uris.distinct()
+    }
+
+    private fun queryPdfDisplayName(uri: Uri): String? {
+        try {
+            contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (index >= 0) return cursor.getString(index)
+                }
+            }
+        } catch (_: Throwable) {
+        }
+        return uri.lastPathSegment?.substringAfterLast('/')
+    }
+
+    private fun sanitizePdfName(raw: String?): String {
+        var name = (raw ?: "").replace('/', '_').replace('\\', '_').trim()
+        if (name.isEmpty()) name = "Dokumen.pdf"
+        if (!name.lowercase().endsWith(".pdf")) name += ".pdf"
+        return name.take(160)
+    }
+
+    private fun copyPdfUriToInbox(uri: Uri) {
+        val inbox = File(filesDir, "pdf_inbox").apply { mkdirs() }
+        val key = UUID.randomUUID().toString().replace("-", "").take(16)
+        val part = File(inbox, "$key.pdf.part")
+        val target = File(inbox, "$key.pdf")
+        val nameFile = File(inbox, "$key.name")
+        val maxBytes = 200L * 1024 * 1024
+        var total = 0L
+        try {
+            val input = contentResolver.openInputStream(uri)
+                ?: throw IOException("Tidak bisa membaca file PDF")
+            input.use { stream ->
+                FileOutputStream(part).use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val read = stream.read(buffer)
+                        if (read < 0) break
+                        total += read
+                        if (total > maxBytes) throw IOException("File lebih dari 200 MB")
+                        output.write(buffer, 0, read)
+                    }
+                }
+            }
+            if (total == 0L) throw IOException("File kosong")
+            nameFile.writeText(sanitizePdfName(queryPdfDisplayName(uri)), Charsets.UTF_8)
+            if (!part.renameTo(target)) throw IOException("Gagal menyiapkan file PDF")
+        } catch (t: Throwable) {
+            runCatching { part.delete() }
+            runCatching { target.delete() }
+            runCatching { nameFile.delete() }
+            throw t
+        }
+    }
+
+    private fun handleIncomingPdfIntent(intent: Intent?) {
+        if (intent == null) return
+        val uris = extractPdfUris(intent)
+        if (uris.isEmpty()) return
+        if (fullscreenView != null) exitFullscreen()
+        pdfInboxExecutor.execute {
+            var copied = 0
+            for (uri in uris) {
+                try {
+                    copyPdfUriToInbox(uri)
+                    copied++
+                } catch (t: Throwable) {
+                    Log.e(TAG, "Gagal membaca PDF $uri", t)
+                    val message = t.message ?: t.javaClass.simpleName
+                    runOnUiThread { Toast.makeText(this, "Gagal membaca PDF: $message", Toast.LENGTH_LONG).show() }
+                }
+            }
+            if (copied > 0) {
+                runOnUiThread {
+                    pdfInboxPending = true
+                    notifyPdfInboxIfReady()
+                }
+            }
+        }
+    }
+
+    private fun notifyPdfInboxIfReady() {
+        if (isFinishing || isDestroyed) return
+        if (!webAppReady || !pdfInboxPending) return
+        pdfInboxPending = false
+        webView.evaluateJavascript(
+            "window.__scrapixPdfInboxReady && window.__scrapixPdfInboxReady()",
+            null,
+        )
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     private fun configureWebView() {
         webView.setBackgroundColor(Color.parseColor("#0a0a0b"))
@@ -490,6 +625,14 @@ class MainActivity : Activity() {
                 val host = request?.url?.host ?: return true
                 // Stay on our local server; don't navigate anywhere else inside the app.
                 return !(host == "127.0.0.1" || host == "localhost")
+            }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                if (!url.isNullOrEmpty() && url.startsWith(baseUrl)) {
+                    webAppReady = true
+                    notifyPdfInboxIfReady()
+                }
             }
         }
 
@@ -522,6 +665,9 @@ class MainActivity : Activity() {
                         addCategory(Intent.CATEGORY_OPENABLE)
                         type = "*/*"
                     }
+                if (fileChooserParams?.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) {
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                }
                 return try {
                     startActivityForResult(intent, REQ_FILE_CHOOSER)
                     true
@@ -682,6 +828,12 @@ class MainActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingPdfIntent(intent)
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (fullscreenView != null) {
@@ -709,6 +861,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        webAppReady = false
+        runCatching { pdfInboxExecutor.shutdownNow() }
         runCatching { exitFullscreen() }
         runCatching {
             if (Python.isStarted()) {
