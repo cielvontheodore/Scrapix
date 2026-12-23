@@ -8,7 +8,9 @@ import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Color
 import android.media.MediaScannerConnection
 import android.net.Uri
@@ -165,6 +167,7 @@ class MainActivity : Activity() {
     private lateinit var fullscreenSubtitle: TextView
     private var fullscreenView: View? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
+    private var previousOrientation: Int? = null
 
     @Volatile
     private var latestSubtitle: String = ""
@@ -461,6 +464,8 @@ class MainActivity : Activity() {
             if (latestSubtitle.isEmpty()) View.GONE else View.VISIBLE
         fullscreenOverlay.visibility = View.VISIBLE
         applyFullscreen(true)
+        previousOrientation = requestedOrientation
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
     }
 
     private fun exitFullscreen() {
@@ -472,6 +477,11 @@ class MainActivity : Activity() {
         fullscreenSubtitle.visibility = View.GONE
         fullscreenOverlay.visibility = View.GONE
         applyFullscreen(false)
+        val restore = previousOrientation
+        previousOrientation = null
+        if (restore != null && !isFinishing && !isDestroyed) {
+            requestedOrientation = restore
+        }
         callback?.onCustomViewHidden()
     }
 
@@ -848,6 +858,11 @@ class MainActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus && fullscreenView != null) applyFullscreen(true)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (fullscreenView != null) applyFullscreen(true)
     }
 
     override fun onPause() {
