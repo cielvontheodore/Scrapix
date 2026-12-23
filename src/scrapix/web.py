@@ -24,6 +24,7 @@ from . import __version__
 from . import anime as anime_mod
 from . import comic as comic_mod
 from . import comic_comick
+from . import comic_shinigami
 from . import converter as cv
 from . import downloader as dl
 from .pdf_store import MAX_PDF_BYTES, PdfStore, PdfStoreError
@@ -49,6 +50,11 @@ COMIC_SOURCE_CONFIG = {
         "label": comic_comick.PROVIDER_LABEL,
         "module": comic_comick,
         "headers": dict(comic_comick.COVER_HEADERS),
+    },
+    "shinigami": {
+        "label": comic_shinigami.PROVIDER_LABEL,
+        "module": comic_shinigami,
+        "headers": dict(comic_shinigami.IMAGE_HEADERS),
     },
 }
 

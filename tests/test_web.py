@@ -66,8 +66,8 @@ def test_config_lists_sites(client):
     assert 320 in cfg["audio_bitrates"]
     assert any(op["id"] == "pdf_to_docx" for op in cfg["convert_ops"])
     assert cfg["anime_provider"].startswith("Miruro")
-    assert cfg["comic_provider"] == "MangaDex + Comick"
-    assert [c["id"] for c in cfg["comic_sources"]] == ["mangadex", "comick"]
+    assert cfg["comic_provider"] == "MangaDex + Comick + Shinigami"
+    assert [c["id"] for c in cfg["comic_sources"]] == ["mangadex", "comick", "shinigami"]
 
 
 def test_probe_ok_and_error(client, monkeypatch):
@@ -502,6 +502,77 @@ def test_anime_home_endpoint_caches_and_falls_back_to_stale(client, monkeypatch)
     assert r.status_code == 200
     assert r.get_json()["stale"] is True
     assert len(calls) == 2
+
+
+def test_comic_multi_source_shinigami_proxy(client, monkeypatch):
+    from scrapix import comic as comic_mod
+    from scrapix import comic_shinigami
+    from scrapix import web as web_mod
+
+    item = {
+        "id": "caf1c938-7512-4850-9b60-9c15f9dca173",
+        "title": "The Beginning After The End",
+        "cover": "https://cdn.shinigami.gg/assets/cover/test.jpg",
+        "cover_small": "https://cdn.shinigami.gg/assets/cover/test.jpg",
+        "languages": ["id"],
+    }
+    monkeypatch.setattr(comic_shinigami, "search", lambda q, kind="": [item])
+    monkeypatch.setattr(comic_shinigami, "home", lambda: {
+        "provider": "Shinigami", "spotlight": [item],
+        "sections": [{"id": "trending", "title": "Lagi Ramai", "items": [item]}],
+    })
+    monkeypatch.setattr(comic_shinigami, "detail", lambda mid: item)
+    monkeypatch.setattr(comic_shinigami, "chapters", lambda mid, lang="": {
+        "manga_id": mid, "language": "id", "requested_language": lang or "id",
+        "languages": ["id"], "chapters": [
+            {"id": "ch-1", "chapter": "1", "title": "", "volume": "", "language": "id",
+             "pages": 0, "published_at": "2025-01-01", "external": False, "group": ""},
+        ],
+    })
+    monkeypatch.setattr(comic_shinigami, "chapter_pages", lambda cid: {
+        "chapter_id": cid,
+        "pages": ["https://cdn.shinigami.gg/chapter/page1.jpg"],
+        "headers": dict(comic_shinigami.IMAGE_HEADERS),
+    })
+
+    home = client.get("/api/comic/home?source=shinigami").get_json()
+    assert home["provider"] == "Shinigami"
+    assert home["spotlight"][0]["cover"].startswith("/api/comic/image/")
+    found = client.get("/api/comic/search?q=tbate&source=shinigami").get_json()["results"][0]
+    assert found["title"] == "The Beginning After The End"
+    chapters = client.get("/api/comic/chapters/x?lang=id&source=shinigami").get_json()
+    assert chapters["language"] == "id" and chapters["chapters"][0]["id"] == "ch-1"
+    page = client.get("/api/comic/chapter/ch-1?source=shinigami").get_json()["pages"][0]["url"]
+
+    class FakeImage:
+        status_code = 200
+        headers = {"Content-Type": "image/jpeg", "Content-Length": "4"}
+
+        def iter_content(self, chunk_size=65536):
+            yield b"img!"
+
+        def close(self):
+            pass
+
+    calls = []
+
+    def fake_get(url, headers=None, **kwargs):
+        calls.append((url, headers))
+        return FakeImage()
+
+    monkeypatch.setattr(web_mod.requests, "get", fake_get)
+    assert client.get(found["cover"]).data == b"img!"
+    assert calls[-1][0] == "https://cdn.shinigami.gg/assets/cover/test.jpg"
+    assert calls[-1][1]["Referer"] == "https://shinigami.id/"
+    assert client.get(page).data == b"img!"
+    assert calls[-1][0] == "https://cdn.shinigami.gg/chapter/page1.jpg"
+    assert calls[-1][1]["Origin"] == "https://shinigami.id"
+
+    monkeypatch.setattr(
+        comic_shinigami, "chapter_pages",
+        lambda cid: (_ for _ in ()).throw(comic_mod.ComicError("Shinigami tidak punya gambar untuk chapter ini.")),
+    )
+    assert client.get("/api/comic/chapter/ch-1?source=shinigami").status_code == 400
 
 
 def test_comic_multi_source_comick_proxy(client, monkeypatch):
