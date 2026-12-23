@@ -171,6 +171,17 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     `thumbnail` agar grouping & badge `Terdownload ✓` akurat. Provider Miruro =
     port ani-cli 5.2.4 di `src/scrapix/anime.py`;
     butuh internet dan tidak menjalankan kode update remote.
+12. Komik (manga/manhwa/manhua): `src/scrapix/comic.py` memakai MangaDex API
+    (`/api/comic/home`, `/search`, `/detail/<id>`, `/chapters/<id>?lang=id|en`,
+    `/chapter/<chapter_id>`). Cover dan halaman chapter diproksi lokal lewat token
+    `/api/comic/image/<token>` (Referer MangaDex, TTL 2 jam) supaya WebView bisa
+    memuat gambar. Beranda punya cache 10 menit + stale fallback, filter aman
+    `safe/suggestive`, chapter eksternal dilewati. UI **Komik**: chip Semua/Manga/
+    Manhwa/Manhua, beranda ala YouTube, detail + pilihan bahasa, reader overlay
+    (default scroll vertikal untuk manhwa, paged untuk manga; bisa diganti), progress
+    per chapter di localStorage `scrapix-comic-history-v1`, kartu Lanjut Baca, dan
+    riwayat komik per judul di pojok kanan atas. Butuh internet; belum bisa live-test
+    MangaDex dari sandbox (jaringan sandbox 503), jadi parser diuji via fixture.
 
 ## Catatan
 

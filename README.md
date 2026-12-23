@@ -56,6 +56,14 @@ The sidebar (desktop) / burger drawer (phone) opens:
   with `Lanjut 0:12`, `Ditonton ✓`, `Terdownload ✓` badges; unfinished entries
   resume on tap. Streaming uses bundled hls.js with sub/dub, quality selector, and
   subtitles (WebVTT/SRT/ASS); downloads become MP4 files in history.
+- **Komik** — one menu for **Manga / Manhwa / Manhua** via MangaDex API: spotlight
+  home with Lagi Ramai / Update Terbaru / Manhwa / Manga rails, kind chips, search
+  grid, detail with language selector (Indonesia/English) and chapter list, plus a
+  full-screen reader with vertical scroll (webtoon/manhwa default) or paged mode.
+  Progress is saved per chapter (`Lanjut hal X` / `Selesai ✓` in the Komik Riwayat
+  drawer and a Lanjut Baca card on home). Cover/page images are proxied through the
+  local server (`/api/comic/image/<token>`), home is cached 10 minutes with stale
+  fallback, and safe/suggestive content rating is used.
 - **Konverter** — local file conversion: image (JPG/PNG/WEBP, image→PDF), audio/video
   (MP3/M4A/WAV/FLAC, video→MP4/GIF), PDF (merge, split, rotate, PDF→TXT,
   best-effort PDF→DOCX) and DOCX→PDF (simple best-effort). No upload to outside servers.
@@ -139,6 +147,10 @@ Needs JDK 17, Android SDK platform 36, and Python 3.13 on the build machine. See
   Anime needs internet access and depends on a third-party provider that may change or
   be blocked; the app does not host any content. On Android, video fullscreen forces
   landscape and restores the previous orientation when exiting fullscreen.
+- Comics/manga/manhwa use the public MangaDex API (`src/scrapix/comic.py`) and only read
+  chapters hosted by MangaDex (external-link chapters are skipped). Content availability
+  and Indonesian translations depend on MangaDex; the API can rate-limit or change
+  without notice. Reading history and progress stay in localStorage.
 - Download only what you have the right to download.
 
 ## Tests
