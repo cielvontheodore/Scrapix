@@ -83,10 +83,13 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    atau **Gagal · tekan lagi**.
    Video fullscreen (HTML5 `<video>`, termasuk anime): `WebChromeClient.onShowCustomView`
    memindahkan view video ke overlay `fullscreenContainer` di `activity_main.xml`,
-   menyembunyikan status/nav bar, dan menahan layar tetap menyala. Keluar lewat tombol X
-   di pojok kanan atas atau tombol Back (`exitFullscreen()` → `onCustomViewHidden()`),
-   lalu system bar dipulihkan. Sebelumnya custom view tidak ditangani sehingga tombol
-   fullscreen di kontrol video WebView tidak berbuat apa-apa.
+   menyembunyikan status/nav bar, menahan layar tetap menyala, dan memaksa orientasi
+   `SCREEN_ORIENTATION_LANDSCAPE` (langsung horizontal walau auto-rotate off). Keluar
+   lewat tombol X di pojok kanan atas atau tombol Back (`exitFullscreen()` →
+   `onCustomViewHidden()`), lalu orientasi sebelumnya dipulihkan dan system bar
+   dikembalikan. `onConfigurationChanged` re-apply immersive mode saat rotasi.
+   Sebelumnya custom view tidak ditangani sehingga tombol fullscreen di kontrol video
+   WebView tidak berbuat apa-apa.
 5. `WebChromeClient.onShowFileChooser` membuka file picker Android supaya upload
    `cookies.txt` di UI tetap bisa. Cookies tersimpan di `files/.config/scrapix/cookies.txt`
    (0600), sama seperti versi desktop.
@@ -129,10 +132,27 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    membuka `#/pdf/read/<id>` langsung di reader (termasuk saat app sudah jalan lewat
    `onNewIntent`). Hardware Back mengikuti history WebView; tombol back di reader
    kembali ke daftar PDF.
-10. Anime: beranda ala YouTube dari `/api/anime/home` (parse data Miruro: spotlight,
+10. Riwayat per section: menu global "Riwayat" dihapus dari sidebar. Tombol pojok
+    kanan atas ada di Downloader (`#historyDownloaderBtn`), Konverter
+    (`#historyConvertBtn`), PDF Viewer (`#historyPdfBtn`), dan Anime
+    (`#animeDownloadHistoryBtn` di kiri + `#animeWatchHistoryBtn` di kanan). Satu
+    drawer `#historyDrawer` dengan backdrop; data dari `/api/history?scope=downloader|
+    convert|anime`, `/api/pdf/history`, dan watch history localStorage
+    `scrapix-anime-watch-history-v1` (maks 200 episode, migrasi dari key lama
+    `scrapix-anime-continue-v1`). Riwayat tontonan anime dikelompokkan per anime:
+    badge `Lanjut mm:ss` (dengan progress bar), `Ditonton ✓`, `Terdownload ✓` (match
+    `show_id` + `episode` dari history download); tap baris langsung resume episode.
+    Riwayat download anime dikelompokkan per anime + tanggal dengan tombol simpan file.
+    PDF menyimpan `last_viewed_at`/`last_page` (`POST /api/pdf/<id>/progress`,
+    `GET /api/pdf/history`); riwayat PDF menampilkan halaman terakhir dan tap item
+    resume ke halaman itu. History anime menyimpan `show_id`, `episode`, `show_title`,
+    `thumbnail` agar grouping & badge `Terdownload ✓` akurat.
+11. Anime: beranda ala YouTube dari `/api/anime/home` (parse data Miruro: spotlight,
     Lagi Ramai, Episode Terbaru, Segera Tayang; cache 10 menit + fallback data lama
     saat provider error), grid search, detail episode, dan **Lanjut Nonton**
-    (localStorage: show/episode/detik terakhir; tekan kartu untuk resume). Streaming
+    (watch history localStorage array `scrapix-anime-watch-history-v1`: show/episode/
+    detik/complete; kartu beranda ambil entry belum selesai terbaru; riwayat lengkap
+    + grouping per anime ada di tombol pojok kanan atas). Streaming
     memakai hls.js bundled (`src/scrapix/static/vendor/hls.min.js`, ikut
     di-cache service worker) lewat proxy HLS lokal bertoken `/api/anime/hls/<token>`
     (rewrite m3u8 + URI key/subtitle, teruskan `Range`, inject `Origin`/`Referer`
@@ -147,7 +167,9 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     TLS/HTTPS (tanpa OpenSSL/GnuTLS), jadi job download resolve stream → register token
     → FFmpeg membuka `http://127.0.0.1:<port>/api/anime/hls/<token>`, sementara server
     Python yang HTTPS ke provider. FFmpeg `-c copy` ke MP4 lalu masuk job/riwayat/
-    penyimpanan biasa. Provider Miruro = port ani-cli 5.2.4 di `src/scrapix/anime.py`;
+    penyimpanan biasa; history anime menyimpan `show_id`, `episode`, `show_title`,
+    `thumbnail` agar grouping & badge `Terdownload ✓` akurat. Provider Miruro =
+    port ani-cli 5.2.4 di `src/scrapix/anime.py`;
     butuh internet dan tidak menjalankan kode update remote.
 
 ## Catatan

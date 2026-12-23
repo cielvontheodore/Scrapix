@@ -51,7 +51,10 @@ The sidebar (desktop) / burger drawer (phone) opens:
   stale fallback when the provider is down) shows a spotlight carousel plus **Lagi
   Ramai**, **Episode Terbaru**, and **Segera Tayang** rails; cards open a detail view
   with episode grid, and **Lanjut Nonton** resumes the last episode/time from
-  localStorage. Streaming uses bundled hls.js with sub/dub, quality selector, and
+  localStorage. Top-right **Download** / **Riwayat** buttons open a drawer with
+  anime downloads grouped per anime + date, and watch history grouped per anime
+  with `Lanjut 0:12`, `Ditonton ✓`, `Terdownload ✓` badges; unfinished entries
+  resume on tap. Streaming uses bundled hls.js with sub/dub, quality selector, and
   subtitles (WebVTT/SRT/ASS); downloads become MP4 files in history.
 - **Konverter** — local file conversion: image (JPG/PNG/WEBP, image→PDF), audio/video
   (MP3/M4A/WAV/FLAC, video→MP4/GIF), PDF (merge, split, rotate, PDF→TXT,
@@ -59,10 +62,15 @@ The sidebar (desktop) / burger drawer (phone) opens:
 - **PDF Viewer** — local PDF library with first-page previews + file details
   (name, pages, size, date). Tap a preview for a fullscreen-style reader (bundled
   PDF.js): back/title/search/menu bar, page navigation, zoom, rotate and page text
-  search. Offline; files stay on-device. On the Android APK, Scrapix also appears
-  in **Open with / Share** for PDF files and opens them straight in the reader.
-- **Riwayat** — last 100 downloads/conversions, persisted at
-  `~/.config/scrapix/history.json`, with thumbnails + expandable file list.
+  search. Offline; files stay on-device; reader remembers the last page. Top-right
+  **Riwayat** shows recently viewed PDFs with `terakhir hal X` and resumes there.
+  On the Android APK, Scrapix also appears in **Open with / Share** for PDF files
+  and opens them straight in the reader.
+- **Riwayat per section** — no global history sidebar anymore: each section has a
+  top-right **Riwayat** button opening a slide-in drawer (Downloader downloads,
+  Converter conversions, PDF viewed history, Anime watch/download history).
+  Server history still persists the last 100 download/convert/anime entries at
+  `~/.config/scrapix/history.json` with thumbnails + expandable file list.
 - **Situs didukung** and **Cookies & panduan** (upload + tutorial for `cookies.txt`,
   plus in-app login on the Android APK).
 
@@ -129,7 +137,8 @@ Needs JDK 17, Android SDK platform 36, and Python 3.13 on the build machine. See
   port of ani-cli v5.2.4); no remote code or auto-update is executed, so if Miruro
   changes its page format, update that module and its tests.
   Anime needs internet access and depends on a third-party provider that may change or
-  be blocked; the app does not host any content.
+  be blocked; the app does not host any content. On Android, video fullscreen forces
+  landscape and restores the previous orientation when exiting fullscreen.
 - Download only what you have the right to download.
 
 ## Tests
