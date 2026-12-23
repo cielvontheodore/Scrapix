@@ -66,6 +66,7 @@ chaquopy {
             install 'pypdf'
             install 'pillow'
             install 'fpdf2'
+            install 'requests'
         }
     }
     sourceSets {
