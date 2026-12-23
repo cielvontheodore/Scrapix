@@ -61,20 +61,25 @@ The sidebar (desktop) / burger drawer (phone) opens:
   a large center overlay button (shown in both playing/paused states while chrome
   is visible), green-arrow SVG skip buttons, elapsed/total time, buffering spinner,
   fullscreen button, and auto-hiding top bar showing the anime title + episode on the
-  left (right side intentionally empty, no close X). Subtitle overlay sits lower
-  while controls are hidden and slides up above the controls when chrome shows.
-  Controls + title fade out after a configurable timeout (default 3s, 1–30s) while
+  left (right side intentionally empty, no close X). Subtitle position is
+  configurable with X/Y sliders (0–100) plus **Kiri / Kanan / Atas / Bawah**
+  presets and a 70–180% size slider; live preview `Contoh subtitle` appears while
+  adjusting, the same controls are available in the fullscreen **Aa** popover, and
+  the subtitle auto-lifts away from top/bottom chrome and returns to exact X/Y when
+  chrome hides. Controls + title fade out after a configurable timeout (default 3s,
+  1–30s) while
   playing, reappear on tap, and stay visible when paused. Hold the video ~420ms for
   temporary 2× speed (release restores previous rate); double tap/click left/right
   skips backward/forward by the configurable skip amount (default 10s, 2–60s),
   center toggles play/pause, with a green SVG-arrow indicator (no emoji). Rapid
   repeated double-taps on the same side accumulate: e.g. 3× double-tap = +30s, shown
-  as an updated total and reset when switching sides or pausing the burst. Both
-  settings live in the player card and persist in server reading prefs
-  (`anime_skip_seconds`, `anime_controls_timeout`). Fullscreen is an in-page fixed
-  overlay using the `ScrapixAndroid.setPlayerFullscreen` bridge on Android
-  (immersive + landscape, restore on exit) or the Fullscreen API on desktop; Back
-  exits fullscreen. The top-left title/episode fades together with the bottom
+  as an updated total and reset when switching sides or pausing the burst. Player
+  settings (skip, auto-hide, subtitle X/Y/size) live in the player card and persist
+  in server reading prefs (`anime_skip_seconds`, `anime_controls_timeout`,
+  `anime_subtitle_x`, `anime_subtitle_y`, `anime_subtitle_size`). Fullscreen is an
+  in-page fixed overlay using the `ScrapixAndroid.setPlayerFullscreen` bridge on
+  Android (immersive + landscape, restore on exit) or the Fullscreen API on desktop;
+  Back exits fullscreen. The top-left title/episode fades together with the bottom
   controls.
 - **Komik** — one menu for **Manga / Manhwa / Manhua** with three sources:
   **MangaDex** (`comic.py`), **Comick** (`comic_comick.py`), and **Shinigami**
@@ -126,6 +131,14 @@ The sidebar (desktop) / burger drawer (phone) opens:
   “Simpan ke Galeri” transfers can be cancelled too from the file row. Completed or
   failed jobs show an in-app toast; on the Android APK a system notification is posted
   when the app is in the background (Android 13+ asks notification permission once).
+- **Pindah menu = tab-like**: switching sections no longer resets state. Anime keeps
+  detail/search/player (position, subtitles, quality), pausing while away and
+  auto-resuming at the same second on return; Comic keeps detail/search and a
+  suspended reader overlay at the same chapter/page/scroll; PDF keeps the library and
+  the open document/page/zoom/rotation; Downloader/Converter keep their inputs/results;
+  per-view scroll positions are restored. On mobile, an edge swipe right from the left
+  edge opens the burger drawer and swipe left closes it (ignored while readers/fullscreen
+  are open or interactive controls were touched).
 - **Situs didukung** and **Cookies & panduan** (upload + tutorial for `cookies.txt`,
   plus in-app login on the Android APK).
 

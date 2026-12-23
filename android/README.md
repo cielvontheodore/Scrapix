@@ -181,8 +181,11 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     besar di tengah video (tampil saat play maupun pause selama chrome terlihat),
     tombol skip dengan arrow SVG hijau, waktu elapsed/total, spinner buffering,
     tombol fullscreen; top bar kiri menampilkan judul anime + `Episode N` dan kanan
-    sengaja kosong (tanpa tombol X). Subtitle lebih rendah saat chrome tersembunyi
-    dan naik halus di atas kontrol saat chrome muncul. Chrome
+    sengaja kosong (tanpa tombol X). Subtitle bisa diatur via slider X/Y (0–100) +
+    preset **Kiri / Kanan / Atas / Bawah** + ukuran 70–180%; panel **Aa** di kontrol
+    bawah tersedia juga di fullscreen, ada live preview `Contoh subtitle`. Saat
+    chrome sembunyi subtitle turun ke posisi X/Y; saat chrome muncul digeser aman
+    kalau bakal nabrak kontrol/top bar. Chrome
     (top bar + bottom controls) auto-hide setelah `anime_controls_timeout` (default
     3 dtk, 1–30 dtk), tap video toggle, tetap tampil saat pause. Tahan video ±420ms
     = 2× speed sementara (lepas restore kecepatan sebelumnya), double tap/klik kiri
@@ -192,7 +195,8 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     = +30 dtk, total ditampilkan dan reset kalau pindah sisi/jeda). Dua setting itu
     ada di kartu player dan tersimpan di reading store server-side
     (`PUT /api/reading/prefs`, mirror localStorage `scrapix-anime-skip-seconds-v1` /
-    `scrapix-anime-controls-timeout-v1`).
+    `scrapix-anime-controls-timeout-v1`; subtitle X/Y/size pakai
+    `anime_subtitle_x|y|size` + key lokal masing-masing).
     Fullscreen anime = overlay fixed in-page (bukan native `WebChromeClient` custom
     view) + `ScrapixAndroid.setPlayerFullscreen(true/false)` untuk immersive +
     landscape/restore; history.pushState/popstate untuk Back; desktop pakai
@@ -258,6 +262,15 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       file hanya untuk path tercatat di riwayat yang aman di dalam folder output dan
       tidak masih dipakai entry di scope lain; tombol destruktif pakai konfirmasi
       klik kedua.
+14. State per section dipertahankan ala tab saat pindah menu: anime player di-pause
+    sementara lalu auto-resume di detik yang sama (detail/search/quality/subtitle
+    tetap), comic reader di-suspend tanpa menghapus halaman/scroll, PDF reader
+    di-suspend tanpa destroy dokumen (halaman/zoom/rotasi tetap), downloader/converter
+    tetap, posisi scroll per view disimpan; overlay/route reader pakai history yang
+    disesuaikan supaya tombol Back tetap menutup reader. Di HP, swipe kanan dari tepi
+    kiri (<=26px, geser >=64px dominan horizontal) membuka burger drawer; swipe kiri
+    saat drawer terbuka menutupnya; diabaikan saat reader/fullscreen/drawer lain aktif
+    atau sentuhan mulai di kontrol interaktif.
 
 ## Catatan
 
