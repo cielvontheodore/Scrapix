@@ -31,7 +31,8 @@ filesystem oleh Chaquopy, jadi `web.STATIC` tetap jalan.
 Kebutuhan build:
 - JDK 17
 - Android SDK (platform 36, build-tools 36) + `ANDROID_HOME` (atau `local.properties`)
-- Python 3.14 (harus match dengan `chaquopy.defaultConfig.version = "3.14"`)
+- Python 3.13 (harus match dengan `chaquopy.defaultConfig.version = "3.13"`; Pillow
+  belum punya wheel Android untuk Python 3.14)
 - `curl`, `unzip`
 
 ```bash
@@ -43,7 +44,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 APK debug dibuat otomatis dengan debug keystore; bisa langsung di-sideload ke HP arm64 (Android 9+).
-Arsitektur yang didukung: **arm64-v8a saja** (FFmpeg prebuilt arm64, Python 3.14 64-bit).
+Arsitektur yang didukung: **arm64-v8a saja** (FFmpeg prebuilt arm64, Python 3.13 64-bit).
 FFmpeg diambil dari build static LGPL 9.0 (`hzw1199/Android-FFmpeg-Prebuilt`, NDK r28,
 16 KB page aligned); hanya butuh library sistem (`libm`, `libandroid`, `libcamera2ndk`,
 `libmediandk`, `libz`, `libdl`, `libc`) — tidak butuh `libc++_shared.so`.
@@ -98,6 +99,12 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
 7. Riwayat menyimpan `thumbnail` + entry lama tanpa thumbnail fallback ke file gambar
    pertama (`/api/history/<id>/files/0?inline=1`) atau icon jenis; daftar file ada di
    `<details>` agar ringkas.
+8. Clipboard: `ScrapixAndroid.copyText` / `pasteText` memakai `ClipboardManager`
+   (dipanggil dari tombol Copy/Paste di input link, fallback `navigator.clipboard`).
+9. Konverter: `/api/convert` (multipart + header `X-Scrapix-Request: 1`, maks 200 MB)
+   memakai `converter.py`; dependency Python `pypdf`, `Pillow`, `fpdf2` di-install
+   Chaquopy (butuh Python 3.13 karena belum ada wheel Pillow Android untuk 3.14).
+   PDF viewer memakai PDF.js offline di `src/scrapix/static/pdfjs` (di-cache service worker).
 
 ## Catatan
 
@@ -110,6 +117,10 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
   Kalau gagal, export `cookies.txt` dari browser desktop lalu upload / transfer ke HP.
 - Post TikTok foto + musik bisa dipilih jadi **Video dari Foto + Lagu**; hasilnya MP4
   H.264/AAC 1080×1920 dengan durasi mengikuti musik (foto dibagi rata / di-loop).
+- Konverter PDF↔DOCX best-effort: teks/basic formatting/gambar dasar; PDF hasil scan
+  gak bisa (OCR belum ada); layout Word kompleks bisa disederhanakan. PDF viewer jalan
+  offline pakai PDF.js. Video re-encode di Android pakai MPEG-4 (LGPL FFmpeg gak ada
+  libx264).
 - Belum dites di perangkat Android asli dari sandbox; build APK + isi APK sudah diverifikasi.
 - Google Play kemungkinan menolak downloader YouTube; distribusi via GitHub Releases / F-Droid.
 - Untuk emulator x86_64 perlu tambah ABI di `abiFilters` dan FFmpeg x86_64; default hanya arm64.

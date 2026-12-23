@@ -40,13 +40,20 @@ In Chrome, use the "Install app" button (or the browser menu) to add it to the h
 screen. The server only listens on `127.0.0.1` by default and has no login, so do not
 expose it with `--host 0.0.0.0` on a network you do not trust.
 
-Flow: paste link -> **Lanjut** -> preview (thumbnail/title) + only the content kinds the
-site supports -> quality -> download. TikTok photo posts detect as foto + musik: choose
-**Gambar / Foto** or **Video dari Foto + Lagu** (composed to MP4 with FFmpeg). The
-sidebar (desktop) / burger drawer (phone) opens **Riwayat** (last 100 downloads,
-persisted at `~/.config/scrapix/history.json`, with thumbnails + expandable file list),
-**Situs didukung**, and **Cookies & panduan** (upload + tutorial for `cookies.txt`, plus
-in-app login on the Android APK).
+Flow: paste link (with **Copy/Paste** buttons inside the input) -> **Lanjut** -> preview
+(thumbnail/title) + only the content kinds the site supports -> quality -> download.
+TikTok photo posts detect as foto + musik: choose **Gambar / Foto** or
+**Video dari Foto + Lagu** (composed to MP4 with FFmpeg).
+
+The sidebar (desktop) / burger drawer (phone) opens:
+- **Konverter** — local file conversion: image (JPG/PNG/WEBP, image→PDF), audio/video
+  (MP3/M4A/WAV/FLAC, video→MP4/GIF), PDF (merge, split, rotate, PDF→TXT,
+  best-effort PDF→DOCX) and DOCX→PDF (simple best-effort). No upload to outside servers.
+- **PDF Viewer** — bundled PDF.js reads local PDFs offline (pages, zoom, rotate).
+- **Riwayat** — last 100 downloads/conversions, persisted at
+  `~/.config/scrapix/history.json`, with thumbnails + expandable file list.
+- **Situs didukung** and **Cookies & panduan** (upload + tutorial for `cookies.txt`,
+  plus in-app login on the Android APK).
 
 ## Android (APK)
 
@@ -71,7 +78,7 @@ cd android
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Needs JDK 17, Android SDK platform 36, and Python 3.14 on the build machine. See
+Needs JDK 17, Android SDK platform 36, and Python 3.13 on the build machine. See
 [`android/README.md`](android/README.md) for details. Termux is not supported.
 
 ## Notes
@@ -87,6 +94,9 @@ Needs JDK 17, Android SDK platform 36, and Python 3.14 on the build machine. See
   (`~/.config/gallery-dl/config.json`) is still used when no Scrapix cookies
   file is active. The web UI shows which content types (video, audio, image)
   each supported site can fetch.
+- Conversions run locally through `converter.py` (`pypdf`, `Pillow`, `fpdf2` + FFmpeg).
+  PDF↔DOCX is best-effort (text/basic formatting/images; no OCR for scanned PDFs; no
+  complex Word layout fidelity). PDF viewer uses bundled PDF.js.
 - TikTok photo posts ("Photo Mode") can be saved as the original images or composed
   into an MP4 slideshow with the post's music (via FFmpeg; the app bundles a static LGPL
   FFmpeg on Android and falls back to MPEG-4 video when libx264 is unavailable; desktop
