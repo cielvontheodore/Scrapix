@@ -388,7 +388,11 @@ def test_comic_endpoints_cache_and_image_proxy(client, monkeypatch):
         if len(calls) == 1:
             return {
                 "provider": "MangaDex",
-                "spotlight": [{"id": "m1", "title": "Solo"}],
+                "spotlight": [{
+                    "id": "m1", "title": "Solo",
+                    "cover": "https://uploads.mangadex.org/covers/m1/file.jpg.512.jpg",
+                    "cover_small": "https://uploads.mangadex.org/covers/m1/file.jpg.256.jpg",
+                }],
                 "sections": [{"id": "manhwa", "title": "Manhwa", "items": []}],
             }
         raise comic_mod.ComicError("down")
@@ -396,16 +400,33 @@ def test_comic_endpoints_cache_and_image_proxy(client, monkeypatch):
     monkeypatch.setattr(comic_mod, "home", fake_home)
     r = client.get("/api/comic/home")
     assert r.status_code == 200 and r.get_json()["stale"] is False
+    cover_url = r.get_json()["spotlight"][0]["cover"]
+    assert cover_url.startswith("/api/comic/image/")
+    assert r.get_json()["spotlight"][0]["cover_small"].startswith("/api/comic/image/")
     assert client.get("/api/comic/home").status_code == 200 and len(calls) == 1
     r = client.get("/api/comic/home?refresh=1")
     assert r.get_json()["stale"] is True and len(calls) == 2
+    assert r.get_json()["spotlight"][0]["cover"].startswith("/api/comic/image/")
 
     monkeypatch.setattr(
         comic_mod, "search",
-        lambda q, kind="": [{"id": "m1", "title": "Solo", "kind": kind or "manga"}],
+        lambda q, kind="": [{
+            "id": "m1", "title": "Solo", "kind": kind or "manga",
+            "cover": "https://uploads.mangadex.org/covers/m1/file.jpg.512.jpg",
+        }],
     )
-    assert client.get("/api/comic/search?q=solo&kind=manhwa").get_json()["results"][0]["kind"] == "manhwa"
+    sr = client.get("/api/comic/search?q=solo&kind=manhwa").get_json()["results"][0]
+    assert sr["kind"] == "manhwa" and sr["cover"].startswith("/api/comic/image/")
     assert client.get("/api/comic/search?kind=bad").status_code == 400
+    monkeypatch.setattr(
+        comic_mod, "detail",
+        lambda mid: {
+            "id": mid, "title": "Solo",
+            "cover": "https://uploads.mangadex.org/covers/m1/file.jpg.512.jpg",
+        },
+    )
+    dr = client.get("/api/comic/detail/m1").get_json()["comic"]
+    assert dr["cover"].startswith("/api/comic/image/")
 
     monkeypatch.setattr(comic_mod, "chapters", lambda mid, lang="": {
         "manga_id": mid, "language": "en", "requested_language": "id",
@@ -447,6 +468,10 @@ def test_comic_endpoints_cache_and_image_proxy(client, monkeypatch):
     assert img.status_code == 200 and img.data == b"jpeg!"
     assert img.mimetype == "image/jpeg"
     assert image_calls[0][1]["Referer"] == "https://mangadex.org/"
+    cover_img = client.get(cover_url)
+    assert cover_img.status_code == 200 and cover_img.data == b"jpeg!"
+    assert image_calls[-1][0] == "https://uploads.mangadex.org/covers/m1/file.jpg.512.jpg"
+    assert image_calls[-1][1]["Referer"] == "https://mangadex.org/"
     assert client.get("/api/comic/image/unknown").status_code == 404
 
 

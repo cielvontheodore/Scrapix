@@ -852,6 +852,40 @@ def create_app(
             return 400
         return 502
 
+    def localize_comic_item(item: dict) -> dict:
+        result = dict(item)
+        headers = {"Referer": "https://mangadex.org/"}
+        for field in ("cover", "cover_small"):
+            url = result.get(field)
+            if isinstance(url, str) and url.startswith(("http://", "https://")):
+                try:
+                    token = register_comic_image(url, headers)
+                    result[field] = f"/api/comic/image/{token}"
+                except ValueError:
+                    result[field] = ""
+        return result
+
+    def localize_comic_home(data: dict) -> dict:
+        result = dict(data)
+        result["spotlight"] = [
+            localize_comic_item(item)
+            for item in data.get("spotlight") or []
+            if isinstance(item, dict)
+        ]
+        sections = []
+        for section in data.get("sections") or []:
+            if not isinstance(section, dict):
+                continue
+            copy = dict(section)
+            copy["items"] = [
+                localize_comic_item(item)
+                for item in section.get("items") or []
+                if isinstance(item, dict)
+            ]
+            sections.append(copy)
+        result["sections"] = sections
+        return result
+
     @app.get("/api/comic/home")
     def comic_home():
         force = request.args.get("refresh") == "1"
@@ -859,19 +893,19 @@ def create_app(
             with comic_home_lock:
                 cached = comic_home_cache["data"]
                 if cached and time.time() - comic_home_cache["at"] < 600:
-                    return jsonify(cached)
+                    return jsonify(localize_comic_home(cached))
         try:
             data = comic_mod.home()
         except comic_mod.ComicError as exc:
             with comic_home_lock:
                 cached = comic_home_cache["data"]
             if cached:
-                return jsonify({**cached, "stale": True})
+                return jsonify({**localize_comic_home(cached), "stale": True})
             return jsonify(error=_short(str(exc))), 502
         with comic_home_lock:
             comic_home_cache["data"] = data
             comic_home_cache["at"] = time.time()
-        return jsonify({**data, "stale": False})
+        return jsonify({**localize_comic_home(data), "stale": False})
 
     @app.get("/api/comic/search")
     def comic_search():
@@ -883,7 +917,9 @@ def create_app(
             results = comic_mod.search(query, kind)
         except comic_mod.ComicError as exc:
             return jsonify(error=_short(str(exc))), comic_error_status(exc)
-        return jsonify(results=results)
+        return jsonify(results=[
+            localize_comic_item(item) for item in results if isinstance(item, dict)
+        ])
 
     @app.get("/api/comic/detail/<manga_id>")
     def comic_detail(manga_id: str):
@@ -891,7 +927,7 @@ def create_app(
             data = comic_mod.detail(manga_id)
         except comic_mod.ComicError as exc:
             return jsonify(error=_short(str(exc))), comic_error_status(exc)
-        return jsonify(comic=data)
+        return jsonify(comic=localize_comic_item(data))
 
     @app.get("/api/comic/chapters/<manga_id>")
     def comic_chapters(manga_id: str):
