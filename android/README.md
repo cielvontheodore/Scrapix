@@ -185,7 +185,8 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     preset **Kiri / Kanan / Atas / Bawah** + ukuran 70–180%; panel **Aa** di kontrol
     bawah tersedia juga di fullscreen, ada live preview `Contoh subtitle`. Saat
     chrome sembunyi subtitle turun ke posisi X/Y; saat chrome muncul digeser aman
-    kalau bakal nabrak kontrol/top bar. Chrome
+    kalau bakal nabrak kontrol/top bar (reposisi instan, tanpa transisi left/top,
+    jadi cue 1 vs 2 baris nggak kelihatan meluncur). Chrome
     (top bar + bottom controls) auto-hide setelah `anime_controls_timeout` (default
     3 dtk, 1–30 dtk), tap video toggle, tetap tampil saat pause. Tahan video ±420ms
     = 2× speed sementara (lepas restore kecepatan sebelumnya), double tap/klik kiri

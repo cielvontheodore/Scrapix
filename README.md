@@ -66,7 +66,9 @@ The sidebar (desktop) / burger drawer (phone) opens:
   presets and a 70–180% size slider; live preview `Contoh subtitle` appears while
   adjusting, the same controls are available in the fullscreen **Aa** popover, and
   the subtitle auto-lifts away from top/bottom chrome and returns to exact X/Y when
-  chrome hides. Controls + title fade out after a configurable timeout (default 3s,
+  chrome hides. Subtitle changes/relayout are instant (no left/top transition), so
+  cues with different line counts don't slide or glide across the video. Controls +
+  title fade out after a configurable timeout (default 3s,
   1–30s) while
   playing, reappear on tap, and stay visible when paused. Hold the video ~420ms for
   temporary 2× speed (release restores previous rate); double tap/click left/right
