@@ -129,7 +129,11 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    membuka `#/pdf/read/<id>` langsung di reader (termasuk saat app sudah jalan lewat
    `onNewIntent`). Hardware Back mengikuti history WebView; tombol back di reader
    kembali ke daftar PDF.
-10. Anime: streaming memakai hls.js bundled (`src/scrapix/static/vendor/hls.min.js`, ikut
+10. Anime: beranda ala YouTube dari `/api/anime/home` (parse data Miruro: spotlight,
+    Lagi Ramai, Episode Terbaru, Segera Tayang; cache 10 menit + fallback data lama
+    saat provider error), grid search, detail episode, dan **Lanjut Nonton**
+    (localStorage: show/episode/detik terakhir; tekan kartu untuk resume). Streaming
+    memakai hls.js bundled (`src/scrapix/static/vendor/hls.min.js`, ikut
     di-cache service worker) lewat proxy HLS lokal bertoken `/api/anime/hls/<token>`
     (rewrite m3u8 + URI key/subtitle, teruskan `Range`, inject `Origin`/`Referer`
     provider, token berlaku 4 jam). Pilihan Sub/Dub dan kualitas. Subtitle WebVTT

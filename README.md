@@ -46,8 +46,12 @@ TikTok photo posts detect as foto + musik: choose **Gambar / Foto** or
 **Video dari Foto + Lagu** (composed to MP4 with FFmpeg).
 
 The sidebar (desktop) / burger drawer (phone) opens:
-- **Anime** — search, stream, and download anime episodes via Miruro (Python port
-  of ani-cli 5.2.4). Streaming uses bundled hls.js with sub/dub, quality selector, and
+- **Anime** — YouTube-style home feed + search, stream, and download anime episodes
+  via Miruro (Python port of ani-cli 5.2.4). Home (`/api/anime/home`, cached 10 min with
+  stale fallback when the provider is down) shows a spotlight carousel plus **Lagi
+  Ramai**, **Episode Terbaru**, and **Segera Tayang** rails; cards open a detail view
+  with episode grid, and **Lanjut Nonton** resumes the last episode/time from
+  localStorage. Streaming uses bundled hls.js with sub/dub, quality selector, and
   subtitles (WebVTT/SRT/ASS); downloads become MP4 files in history.
 - **Konverter** — local file conversion: image (JPG/PNG/WEBP, image→PDF), audio/video
   (MP3/M4A/WAV/FLAC, video→MP4/GIF), PDF (merge, split, rotate, PDF→TXT,
