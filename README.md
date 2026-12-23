@@ -63,7 +63,10 @@ The sidebar (desktop) / burger drawer (phone) opens:
   Manhwa / Manhua rails, kind chips, search grid, detail with language selector
   (Indonesia/English), chapter list, and a cross-source **"Cari di ..."** button
   cycling to the next source. Full-screen reader supports vertical scroll
-  (webtoon/manhwa default) or paged mode. Progress is saved per chapter + source
+  (webtoon/manhwa default) or paged mode; in vertical mode the top bar and bottom
+  controls auto-hide after 2 seconds and a short tap on the page toggles them
+  (scroll/drag doesn't toggle; paged mode keeps controls visible). Progress is saved
+  per chapter + source
   (`Lanjut hal X` / `Selesai ✓` in the Komik Riwayat drawer and a Lanjut Baca card
   on home). Cover/page images are proxied through the local server
   (`/api/comic/image/<token>`) with per-source Referer/Origin headers, home is

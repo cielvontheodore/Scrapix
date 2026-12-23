@@ -185,7 +185,10 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     (MangaDex → Comick → Shinigami), reader overlay (scroll vertikal default manhwa,
     paged manga), progress per chapter + sumber di localStorage
     `scrapix-comic-history-v1` (entry lama tanpa source dianggap MangaDex), kartu
-    Lanjut Baca, riwayat per judul di pojok kanan atas. Comick lama sering
+    Lanjut Baca, riwayat per judul di pojok kanan atas. Controls reader (top bar +
+    bottom pill) auto-hide setelah 2 detik di mode scroll vertikal; tap pendek di
+    halaman toggle show/hide (drag/scroll > 10px diabaikan), paged mode tetap selalu
+    nampilin controls, error state juga nggak auto-hide. Comick lama sering
     `get_images` kosong → pesan jelas + tombol pindah sumber. Shinigami punya
     chapter Indonesia lengkap (TBATE 258 chapter) + gambar CDN beneran; list chapter
     cursor-paginated (12/hal, cache 5 menit) dan halaman chapter via
