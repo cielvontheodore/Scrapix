@@ -22,6 +22,7 @@ from werkzeug.exceptions import HTTPException
 
 from . import __version__
 from . import anime as anime_mod
+from . import comic as comic_mod
 from . import converter as cv
 from . import downloader as dl
 from .pdf_store import MAX_PDF_BYTES, PdfStore, PdfStoreError
@@ -152,6 +153,32 @@ def create_app(
     hls_lock = threading.Lock()
     anime_home_cache: dict = {"data": None, "at": 0.0}
     anime_home_lock = threading.Lock()
+    comic_home_cache: dict = {"data": None, "at": 0.0}
+    comic_home_lock = threading.Lock()
+    comic_tokens: dict[str, dict] = {}
+    comic_token_lock = threading.Lock()
+
+    def register_comic_image(url: str, headers: dict | None = None) -> str:
+        if (
+            not isinstance(url, str)
+            or not url.lower().startswith(("http://", "https://"))
+            or len(url) > 4096
+        ):
+            raise ValueError("URL gambar komik tidak valid")
+        token = secrets.token_urlsafe(18)
+        now = time.time()
+        with comic_token_lock:
+            for key in [k for k, v in comic_tokens.items() if v["expires"] < now]:
+                comic_tokens.pop(key, None)
+            while len(comic_tokens) >= 10000:
+                oldest = min(comic_tokens, key=lambda k: comic_tokens[k]["expires"])
+                comic_tokens.pop(oldest, None)
+            comic_tokens[token] = {
+                "url": url,
+                "headers": dict(headers or {}),
+                "expires": now + 2 * 3600,
+            }
+        return token
 
     def register_hls(url: str, headers: dict | None, kind: str = "media") -> str:
         if (
@@ -339,6 +366,7 @@ def create_app(
             cookies=active_cookies() is not None,
             convert_ops=cv.public_operations(),
             anime_provider=anime_mod.PROVIDER_LABEL,
+            comic_provider=comic_mod.PROVIDER_LABEL,
         )
 
     @app.post("/api/cookies")
@@ -813,6 +841,120 @@ def create_app(
         if not 0 <= index < len(job.files) or not job.files[index].exists():
             abort(404, "File tidak ada")
         return send_file(job.files[index], as_attachment=True)
+
+    # ---- comics (MangaDex) ----
+    def comic_error_status(exc: Exception) -> int:
+        msg = str(exc).lower()
+        if any(
+            part in msg
+            for part in ("tidak valid", "tidak didukung", "belum ada chapter", "kosong")
+        ):
+            return 400
+        return 502
+
+    @app.get("/api/comic/home")
+    def comic_home():
+        force = request.args.get("refresh") == "1"
+        if not force:
+            with comic_home_lock:
+                cached = comic_home_cache["data"]
+                if cached and time.time() - comic_home_cache["at"] < 600:
+                    return jsonify(cached)
+        try:
+            data = comic_mod.home()
+        except comic_mod.ComicError as exc:
+            with comic_home_lock:
+                cached = comic_home_cache["data"]
+            if cached:
+                return jsonify({**cached, "stale": True})
+            return jsonify(error=_short(str(exc))), 502
+        with comic_home_lock:
+            comic_home_cache["data"] = data
+            comic_home_cache["at"] = time.time()
+        return jsonify({**data, "stale": False})
+
+    @app.get("/api/comic/search")
+    def comic_search():
+        query = (request.args.get("q") or "").strip()[:100]
+        kind = (request.args.get("kind") or "").strip().lower()
+        if kind and kind not in comic_mod.KINDS:
+            abort(400, "Kategori komik tidak valid")
+        try:
+            results = comic_mod.search(query, kind)
+        except comic_mod.ComicError as exc:
+            return jsonify(error=_short(str(exc))), comic_error_status(exc)
+        return jsonify(results=results)
+
+    @app.get("/api/comic/detail/<manga_id>")
+    def comic_detail(manga_id: str):
+        try:
+            data = comic_mod.detail(manga_id)
+        except comic_mod.ComicError as exc:
+            return jsonify(error=_short(str(exc))), comic_error_status(exc)
+        return jsonify(comic=data)
+
+    @app.get("/api/comic/chapters/<manga_id>")
+    def comic_chapters(manga_id: str):
+        lang = (request.args.get("lang") or "").strip().lower()
+        try:
+            data = comic_mod.chapters(manga_id, lang)
+        except comic_mod.ComicError as exc:
+            return jsonify(error=_short(str(exc))), comic_error_status(exc)
+        return jsonify(data)
+
+    @app.get("/api/comic/chapter/<chapter_id>")
+    def comic_chapter(chapter_id: str):
+        try:
+            data = comic_mod.chapter_pages(chapter_id)
+        except comic_mod.ComicError as exc:
+            return jsonify(error=_short(str(exc))), comic_error_status(exc)
+        pages = []
+        try:
+            for url in data.get("pages") or []:
+                token = register_comic_image(url, data.get("headers"))
+                pages.append({"url": f"/api/comic/image/{token}"})
+        except ValueError as exc:
+            return jsonify(error=str(exc)), 502
+        return jsonify(
+            chapter_id=data.get("chapter_id", chapter_id),
+            pages=pages,
+            total=len(pages),
+        )
+
+    @app.get("/api/comic/image/<token>")
+    def comic_image(token: str):
+        with comic_token_lock:
+            entry = comic_tokens.get(token)
+        if not entry or entry["expires"] < time.time():
+            abort(404, "Gambar tidak ditemukan atau sudah kedaluwarsa")
+        headers = {"User-Agent": comic_mod.UA}
+        headers.update(entry.get("headers") or {})
+        try:
+            upstream = requests.get(
+                entry["url"], headers=headers, stream=True, timeout=(10, 30)
+            )
+        except requests.RequestException as exc:
+            abort(502, f"CDN gambar error: {_short(str(exc))}")
+        if upstream.status_code >= 400:
+            code = upstream.status_code
+            upstream.close()
+            abort(502, f"CDN gambar HTTP {code}")
+
+        def generate():
+            try:
+                for chunk in upstream.iter_content(chunk_size=65536):
+                    if chunk:
+                        yield chunk
+            finally:
+                upstream.close()
+
+        resp = Response(generate(), status=upstream.status_code)
+        for header in ("Content-Type", "Content-Length"):
+            if header in upstream.headers:
+                resp.headers[header] = upstream.headers[header]
+        resp.headers.setdefault("Content-Type", "image/jpeg")
+        resp.headers["Cache-Control"] = "private, max-age=3600"
+        return resp
 
     # ---- local PDF library (used by PDF viewer + Android open-with) ----
     @app.get("/api/pdf/list")

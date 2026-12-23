@@ -66,6 +66,7 @@ def test_config_lists_sites(client):
     assert 320 in cfg["audio_bitrates"]
     assert any(op["id"] == "pdf_to_docx" for op in cfg["convert_ops"])
     assert cfg["anime_provider"].startswith("Miruro")
+    assert cfg["comic_provider"] == "MangaDex"
 
 
 def test_probe_ok_and_error(client, monkeypatch):
@@ -374,6 +375,79 @@ def test_convert_upload_and_validation(client, monkeypatch):
         "files": (io.BytesIO(png), "a.png"),
     }, headers={"X-Scrapix-Request": "1"}, content_type="multipart/form-data")
     assert r.status_code == 400
+
+
+def test_comic_endpoints_cache_and_image_proxy(client, monkeypatch):
+    from scrapix import comic as comic_mod
+    from scrapix import web as web_mod
+
+    calls = []
+
+    def fake_home():
+        calls.append(1)
+        if len(calls) == 1:
+            return {
+                "provider": "MangaDex",
+                "spotlight": [{"id": "m1", "title": "Solo"}],
+                "sections": [{"id": "manhwa", "title": "Manhwa", "items": []}],
+            }
+        raise comic_mod.ComicError("down")
+
+    monkeypatch.setattr(comic_mod, "home", fake_home)
+    r = client.get("/api/comic/home")
+    assert r.status_code == 200 and r.get_json()["stale"] is False
+    assert client.get("/api/comic/home").status_code == 200 and len(calls) == 1
+    r = client.get("/api/comic/home?refresh=1")
+    assert r.get_json()["stale"] is True and len(calls) == 2
+
+    monkeypatch.setattr(
+        comic_mod, "search",
+        lambda q, kind="": [{"id": "m1", "title": "Solo", "kind": kind or "manga"}],
+    )
+    assert client.get("/api/comic/search?q=solo&kind=manhwa").get_json()["results"][0]["kind"] == "manhwa"
+    assert client.get("/api/comic/search?kind=bad").status_code == 400
+
+    monkeypatch.setattr(comic_mod, "chapters", lambda mid, lang="": {
+        "manga_id": mid, "language": "en", "requested_language": "id",
+        "languages": ["en"], "chapters": [{"id": "c1", "chapter": "1"}],
+    })
+    assert client.get("/api/comic/chapters/m1?lang=id").get_json()["chapters"][0]["id"] == "c1"
+
+    monkeypatch.setattr(
+        comic_mod, "chapter_pages",
+        lambda cid: {
+            "chapter_id": cid,
+            "pages": ["https://node.test/data-saver/hash/p1.jpg"],
+            "headers": {"Referer": "https://mangadex.org/"},
+        },
+    )
+    r = client.get("/api/comic/chapter/c1")
+    assert r.status_code == 200
+    page_url = r.get_json()["pages"][0]["url"]
+    assert page_url.startswith("/api/comic/image/")
+
+    class FakeImage:
+        status_code = 200
+        headers = {"Content-Type": "image/jpeg", "Content-Length": "5"}
+
+        def iter_content(self, chunk_size=65536):
+            yield b"jpeg!"
+
+        def close(self):
+            pass
+
+    image_calls = []
+
+    def fake_get(url, headers=None, **kwargs):
+        image_calls.append((url, headers))
+        return FakeImage()
+
+    monkeypatch.setattr(web_mod.requests, "get", fake_get)
+    img = client.get(page_url)
+    assert img.status_code == 200 and img.data == b"jpeg!"
+    assert img.mimetype == "image/jpeg"
+    assert image_calls[0][1]["Referer"] == "https://mangadex.org/"
+    assert client.get("/api/comic/image/unknown").status_code == 404
 
 
 def test_anime_home_endpoint_caches_and_falls_back_to_stale(client, monkeypatch):
