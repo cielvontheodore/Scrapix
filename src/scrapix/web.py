@@ -234,12 +234,16 @@ def create_app(
             "abr": e.get("abr") if isinstance(e.get("abr"), int) else None,
             "thumbnail": str(e.get("thumbnail", "")),
             "created_at": int(e.get("created_at", 0) or 0),
+            "show_id": str(e.get("show_id", "")),
+            "episode": str(e.get("episode", "")),
+            "show_title": str(e.get("show_title", "")),
             "files": files,
         }
 
     def record_history(
         job: Job, url: str, kind: str, height: int | None, abr: int | None,
         title: str, site_key: str, site_label: str, thumbnail: str = "",
+        show_id: str = "", episode: str = "", show_title: str = "",
     ) -> None:
         if not job.files:
             return
@@ -271,6 +275,10 @@ def create_app(
             "created_at": int(time.time()),
             "files": files,
         }
+        if show_id:
+            entry["show_id"] = show_id[:80]
+            entry["episode"] = str(episode)[:20]
+            entry["show_title"] = (show_title or title)[:200]
         try:
             with history_lock:
                 entries = read_history()
@@ -549,7 +557,8 @@ def create_app(
 
     # ---- anime (ported from ani-cli 5.2.4 / Miruro) ----
     def run_anime_job(
-        job: Job, show: str, ep: str, mode: str, title: str, local_base: str
+        job: Job, show: str, ep: str, mode: str, title: str, local_base: str,
+        show_title: str = "", thumbnail: str = "",
     ) -> None:
         job.status = "running"
         try:
@@ -565,7 +574,11 @@ def create_app(
             local_stream["headers"] = {}
             path = anime_mod.download_episode(local_stream, outdir, title)
             job.files = [path]
-            record_history(job, "", "anime", None, None, title, "", "Anime", "")
+            record_history(
+                job, "", "anime", None, None, title, "", "Anime",
+                thumbnail=thumbnail, show_id=show, episode=ep,
+                show_title=show_title or title,
+            )
             job.status = "done"
         except anime_mod.AnimeError as e:
             job.status, job.message = "error", _short(str(e))
@@ -667,6 +680,19 @@ def create_app(
             mode = "sub"
         raw_title = data.get("title")
         title = raw_title.strip()[:150] if isinstance(raw_title, str) and raw_title.strip() else f"Anime E{ep}"
+        raw_show_title = data.get("show_title") or data.get("showTitle")
+        show_title = (
+            raw_show_title.strip()[:200]
+            if isinstance(raw_show_title, str) and raw_show_title.strip()
+            else title
+        )
+        raw_thumb = data.get("thumbnail")
+        thumbnail = (
+            raw_thumb.strip()[:2000]
+            if isinstance(raw_thumb, str)
+            and raw_thumb.strip().startswith(("http://", "https://"))
+            else ""
+        )
         local_base = request.host_url.rstrip("/")
         job = Job(id=uuid.uuid4().hex[:12])
         with lock:
@@ -676,7 +702,10 @@ def create_app(
                 if old is None:
                     break
                 del jobs[old]
-        pool.submit(run_anime_job, job, show, ep, mode, title, local_base)
+        pool.submit(
+            run_anime_job, job, show, ep, mode, title, local_base,
+            show_title, thumbnail,
+        )
         return jsonify(id=job.id), 202
 
     @app.get("/api/anime/hls/<token>")
@@ -838,6 +867,21 @@ def create_app(
         resp.headers["Cache-Control"] = "private, max-age=600"
         return resp
 
+    @app.get("/api/pdf/history")
+    def pdf_history():
+        return jsonify(files=pdf_library.history())
+
+    @app.post("/api/pdf/<entry_id>/progress")
+    def pdf_progress(entry_id: str):
+        data = request.get_json(silent=True) or {}
+        try:
+            entry = pdf_library.mark_viewed(entry_id, data.get("page"))
+        except PdfStoreError as exc:
+            abort(500, str(exc))
+        if entry is None:
+            abort(404, "PDF tidak ditemukan")
+        return jsonify(ok=True, file=entry)
+
     @app.get("/api/pdf/thumb/<entry_id>")
     def pdf_thumb_get(entry_id: str):
         path = pdf_library.thumb_path(entry_id)
@@ -871,7 +915,15 @@ def create_app(
     def history_list():
         with history_lock:
             entries = read_history()
-        return jsonify(history=[public_history_entry(e) for e in entries])
+        items = [public_history_entry(e) for e in entries]
+        scope = (request.args.get("scope") or "").strip().lower()
+        if scope == "anime":
+            items = [e for e in items if e["kind"] == "anime"]
+        elif scope == "convert":
+            items = [e for e in items if e["kind"] == "convert"]
+        elif scope == "downloader":
+            items = [e for e in items if e["kind"] not in ("convert", "anime")]
+        return jsonify(history=items)
 
     @app.delete("/api/history")
     def history_clear():

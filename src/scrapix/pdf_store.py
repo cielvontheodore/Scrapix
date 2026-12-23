@@ -29,6 +29,8 @@ def _public(entry: dict) -> dict:
         "added_at": int(entry.get("added_at", 0) or 0),
         "has_thumb": bool(entry.get("thumb_at")),
         "thumb_at": int(entry.get("thumb_at", 0) or 0),
+        "last_viewed_at": int(entry.get("last_viewed_at", 0) or 0),
+        "last_page": int(entry.get("last_page", 1) or 1),
     }
 
 
@@ -127,6 +129,8 @@ class PdfStore:
                 "pages": _page_count(data),
                 "added_at": int(time.time()),
                 "thumb_at": 0,
+                "last_viewed_at": 0,
+                "last_page": 1,
             }
             entries.insert(0, entry)
             try:
@@ -176,6 +180,43 @@ class PdfStore:
             entry["thumb_at"] = int(time.time() * 1000)
             self._write_index(entries)
             return _public(entry)
+
+    def mark_viewed(self, entry_id: str, page=None) -> dict | None:
+        if not _ID_RE.fullmatch(str(entry_id or "")):
+            return None
+        try:
+            page_number = int(page) if page is not None else None
+        except (ValueError, TypeError):
+            page_number = None
+        with self._lock:
+            entries = self._read_index()
+            entry = next((e for e in entries if e.get("id") == entry_id), None)
+            if entry is None:
+                return None
+            entry["last_viewed_at"] = int(time.time())
+            if page_number is not None and page_number > 0:
+                total = int(entry.get("pages", 0) or 0)
+                if total > 0:
+                    page_number = min(page_number, total)
+                entry["last_page"] = page_number
+            try:
+                self._write_index(entries)
+            except OSError:
+                raise PdfStoreError("Gagal menyimpan progres PDF")
+            return _public(entry)
+
+    def history(self) -> list[dict]:
+        with self._lock:
+            entries = self._read_index()
+        viewed = [
+            entry for entry in entries
+            if int(entry.get("last_viewed_at", 0) or 0) > 0
+        ]
+        viewed.sort(
+            key=lambda entry: int(entry.get("last_viewed_at", 0) or 0),
+            reverse=True,
+        )
+        return [_public(entry) for entry in viewed[:100]]
 
     def delete(self, entry_id: str) -> bool:
         if not _ID_RE.fullmatch(str(entry_id or "")):

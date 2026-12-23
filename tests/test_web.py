@@ -278,6 +278,9 @@ def test_history_records_serves_persists_and_clears(tmp_path, monkeypatch):
     assert entry["kind"] == "video" and entry["height"] == 720 and entry["abr"] == 128
     assert entry["thumbnail"] == "https://x.test/thumb.jpg"
     assert entry["files"] == [{"name": "clip.mp4", "size": 5, "mime": "video/mp4"}]
+    assert client.get("/api/history?scope=downloader").get_json()["history"][0]["id"] == entry["id"]
+    assert client.get("/api/history?scope=anime").get_json()["history"] == []
+    assert client.get("/api/history?scope=convert").get_json()["history"] == []
     assert history_store.stat().st_mode & 0o777 == 0o600
 
     f = client.get(f"/api/history/{entry['id']}/files/0")
@@ -355,6 +358,8 @@ def test_convert_upload_and_validation(client, monkeypatch):
     assert f.data[:2] == b"\xff\xd8"
     hist = client.get("/api/history").get_json()["history"]
     assert hist[0]["kind"] == "convert" and hist[0]["site_label"] == "Konverter"
+    assert [e["id"] for e in client.get("/api/history?scope=convert").get_json()["history"]] == [hist[0]["id"]]
+    assert client.get("/api/history?scope=downloader").get_json()["history"] == []
 
     # Wrong extension for the chosen op.
     r = client.post("/api/convert", data={
@@ -497,6 +502,7 @@ def test_anime_search_play_proxy_and_download(client, monkeypatch):
     monkeypatch.setattr(anime_mod, "download_episode", fake_download)
     r = post(client, "/api/anime/download", {
         "show": "abc123", "episode": "1", "mode": "sub", "title": "Naruto - E1",
+        "show_title": "Naruto", "thumbnail": "https://cdn.test/cover.jpg",
     })
     assert r.status_code == 202
     j = wait_done(client, r.get_json()["id"])
@@ -506,6 +512,10 @@ def test_anime_search_play_proxy_and_download(client, monkeypatch):
     assert seen_streams[0]["headers"] == {}
     hist = client.get("/api/history").get_json()["history"]
     assert hist[0]["kind"] == "anime" and hist[0]["site_label"] == "Anime"
+    assert hist[0]["show_id"] == "abc123" and hist[0]["episode"] == "1"
+    assert hist[0]["show_title"] == "Naruto" and hist[0]["thumbnail"] == "https://cdn.test/cover.jpg"
+    assert client.get("/api/history?scope=anime").get_json()["history"][0]["id"] == hist[0]["id"]
+    assert client.get("/api/history?scope=downloader").get_json()["history"] == []
 
 
 def test_anime_ass_subtitle_proxy_returns_vtt(client, monkeypatch):
@@ -589,6 +599,13 @@ def test_pdf_library_import_list_thumb_and_delete(client):
     thumb = client.get(f"/api/pdf/thumb/{entry_id}")
     assert thumb.status_code == 200 and thumb.data == jpeg
     assert thumb.mimetype == "image/jpeg"
+    assert client.get("/api/pdf/history").get_json()["files"] == []
+    progressed = post(client, f"/api/pdf/{entry_id}/progress", {"page": 1})
+    assert progressed.status_code == 200
+    saved = progressed.get_json()["file"]
+    assert saved["last_viewed_at"] > 0 and saved["last_page"] == 1
+    viewed = client.get("/api/pdf/history").get_json()["files"]
+    assert viewed[0]["id"] == entry_id and viewed[0]["last_page"] == 1
 
     bad = client.post(
         "/api/pdf/import",
