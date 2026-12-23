@@ -110,8 +110,13 @@ def search(query: str) -> list[dict]:
 
 
 def _number_list(raw: str) -> list[str]:
+    # SvelteKit serializes most episodes as object literals ({number:3}) but
+    # hoists the first two as assignments (a.number=1;b.number=2).
     values = sorted({
-        float(n) for n in re.findall(r"[,{;]number:([0-9]+(?:\.[0-9]+)?)", raw)
+        float(n) for n in re.findall(
+            r"(?:[,{;]\s*number\s*:|\.number\s*=)\s*([0-9]+(?:\.[0-9]+)?)",
+            raw,
+        )
     })
     out = []
     for v in values:

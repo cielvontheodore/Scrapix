@@ -97,3 +97,17 @@ def test_subtitle_as_vtt():
     assert anime.subtitle_as_vtt(vtt) == vtt
     assert anime.subtitle_as_vtt("<html>403 Forbidden</html>") == ""
     assert anime.subtitle_as_vtt("[Script Info]\nTitle: x") == ""
+
+
+def test_episodes_parsing_sveltekit_assignments(monkeypatch):
+    html = (
+        'x;__sveltekit.resolve(4, () => (function(a,b){'
+        'a.id="1";a.number=1;a.title="x";'
+        'b.id="2";b.number = 2;b.title="y";'
+        'return [{episodes:[a,b,{id:"3",number:3,title:"z"},'
+        '{id:"3.5",number:3.5,title:"sp"}]}]}))'
+    )
+    monkeypatch.setattr(
+        anime, "_request", lambda url, **kw: FakeResponse(html)
+    )
+    assert anime.episodes("abc123") == ["1", "2", "3", "3.5"]
