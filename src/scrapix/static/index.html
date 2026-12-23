@@ -1835,6 +1835,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
             <select id="comicSourceSelect">
               <option value="mangadex">MangaDex</option>
               <option value="comick">Comick</option>
+              <option value="shinigami">Shinigami</option>
             </select>
           </div>
           <div id="comicKindChips" class="comic-chips">
@@ -3852,24 +3853,31 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
   /* ---- comic events ---- */
   const COMIC_KIND_LABELS = { manga: "Manga", manhwa: "Manhwa", manhua: "Manhua" };
-  const COMIC_SOURCE_LABELS = { mangadex: "MangaDex", comick: "Comick" };
+  const COMIC_SOURCE_LABELS = { mangadex: "MangaDex", comick: "Comick", shinigami: "Shinigami" };
+  const COMIC_SOURCE_IDS = ["mangadex", "comick", "shinigami"];
 
-  function comicSourceQuery() {
-    return "source=" + encodeURIComponent(comicState.source || "mangadex");
+  function normalizeComicSource(source) {
+    return COMIC_SOURCE_IDS.includes(source) ? source : "mangadex";
   }
 
-  function otherComicSource() {
-    return comicState.source === "comick" ? "mangadex" : "comick";
+  function comicSourceQuery() {
+    return "source=" + encodeURIComponent(normalizeComicSource(comicState.source));
+  }
+
+  function nextComicSource(source = comicState.source) {
+    const current = normalizeComicSource(source);
+    const index = COMIC_SOURCE_IDS.indexOf(current);
+    return COMIC_SOURCE_IDS[(index + 1) % COMIC_SOURCE_IDS.length];
   }
 
   function prepareComicSource(source) {
-    const allowed = source === "comick" ? "comick" : "mangadex";
+    const allowed = normalizeComicSource(source);
     comicState.source = allowed;
     try { localStorage.setItem(COMIC_SOURCE_KEY, allowed); } catch {}
     const select = $("#comicSourceSelect");
     if (select) select.value = allowed;
     const otherBtn = $("#comicOtherSourceBtn");
-    if (otherBtn) otherBtn.textContent = "Cari di " + COMIC_SOURCE_LABELS[otherComicSource()];
+    if (otherBtn) otherBtn.textContent = "Cari di " + COMIC_SOURCE_LABELS[nextComicSource()];
   }
 
   function resetComicSourceUi(source) {
@@ -3904,7 +3912,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   }
 
   function changeComicSource(source) {
-    const next = source === "comick" ? "comick" : "mangadex";
+    const next = normalizeComicSource(source);
     if (next === comicState.source) return;
     resetComicSourceUi(next);
     const query = $("#comicQuery").value.trim();
@@ -3916,7 +3924,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     const detail = comicState.detail;
     const title = detail && detail.title ? detail.title : $("#comicQuery").value.trim();
     if (!title) return;
-    const other = otherComicSource();
+    const other = nextComicSource();
     if (comicState.readerOpen) closeComicReader();
     resetComicSourceUi(other);
     $("#comicQuery").value = title;
@@ -4051,7 +4059,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
   function continueComicEntry(entry) {
     closeHistory();
-    const source = entry.source === "comick" ? "comick" : "mangadex";
+    const source = normalizeComicSource(entry.source);
     if (source !== comicState.source) {
       resetComicSourceUi(source);
       $("#comicQuery").value = "";
@@ -4392,7 +4400,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
   function renderComicDetail(detail) {
     const otherBtn = $("#comicOtherSourceBtn");
-    if (otherBtn) otherBtn.textContent = "Cari di " + COMIC_SOURCE_LABELS[otherComicSource()];
+    if (otherBtn) otherBtn.textContent = "Cari di " + COMIC_SOURCE_LABELS[nextComicSource()];
     const cover = $("#comicDetailCover");
     const coverUrl = comicCover(detail, true);
     cover.onerror = () => { cover.hidden = true; };
@@ -4784,7 +4792,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       switchBtn.type = "button";
       switchBtn.className = "btn ghost";
       switchBtn.style.margin = "14px auto 0";
-      switchBtn.textContent = "Cari di " + COMIC_SOURCE_LABELS[otherComicSource()];
+      switchBtn.textContent = "Cari di " + COMIC_SOURCE_LABELS[nextComicSource()];
       switchBtn.onclick = () => comicSearchOtherSource();
       err.append(errText, switchBtn);
       body.replaceChildren(err);
@@ -4892,7 +4900,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       comicState.modePref = savedMode;
     }
     const savedSource = localStorage.getItem(COMIC_SOURCE_KEY);
-    if (savedSource === "mangadex" || savedSource === "comick") {
+    if (COMIC_SOURCE_IDS.includes(savedSource)) {
       comicState.source = savedSource;
     }
   } catch {}
@@ -5891,7 +5899,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     }
     const groups = new Map();
     for (const entry of entries) {
-      const source = entry.source === "comick" ? "comick" : "mangadex";
+      const source = normalizeComicSource(entry.source);
       const key = source + "::" + (entry.mangaId || entry.mangaTitle || "comic");
       if (!groups.has(key)) {
         groups.set(key, {
