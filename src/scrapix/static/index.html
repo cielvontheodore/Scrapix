@@ -1498,6 +1498,130 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   text-align: center;
 }
 
+/* ---------- job cancel / notifications ---------- */
+.job-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.job-cancel { padding: 7px 12px; font-size: 0.75rem; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 400;
+  max-width: min(92vw, 440px);
+  padding: 11px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
+  background: rgba(13, 18, 15, 0.97);
+  color: var(--fg);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+  overflow-wrap: anywhere;
+}
+.toast.error { border-color: rgba(248, 113, 113, 0.38); background: rgba(26, 14, 14, 0.97); color: #fecaca; }
+
+/* ---------- Android save row cancel ---------- */
+.file-save-wrap { display: flex; align-items: stretch; gap: 6px; margin-top: 8px; }
+.file-save-wrap .file { margin-top: 0; flex: 1; min-width: 0; }
+.file-cancel-btn {
+  flex: none;
+  width: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+  cursor: pointer;
+}
+.file-cancel-btn svg { width: 15px; height: 15px; }
+.file-cancel-btn:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------- storage page ---------- */
+.storage-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.storage-metric {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.storage-metric-label { font-size: 0.68rem; color: var(--muted); }
+.storage-metric-value { margin-top: 4px; font-size: 1rem; font-weight: 600; }
+.storage-sections { display: flex; flex-direction: column; gap: 12px; }
+.storage-card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.storage-card h2 { margin: 0; font-size: 0.9rem; font-weight: 600; }
+.storage-card-meta { margin: 4px 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--muted); white-space: pre-line; }
+.storage-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.storage-card-actions .btn { padding: 8px 11px; font-size: 0.75rem; }
+.storage-empty { padding: 20px 6px; text-align: center; font-size: 0.8rem; color: var(--muted); }
+
+/* ---------- comic chapter download + chapter label ---------- */
+.comic-chapter-row { display: flex; align-items: stretch; gap: 6px; }
+.comic-chapter-row .comic-chapter { flex: 1; width: auto; min-width: 0; }
+.comic-chapter-dl {
+  flex: none;
+  width: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.comic-chapter-dl:hover:not(:disabled) { color: #86efac; border-color: var(--accent-line); background: var(--accent-soft); }
+.comic-chapter-dl:disabled { opacity: 0.45; cursor: default; }
+.comic-chapter-dl svg { width: 17px; height: 17px; }
+.comic-reader-controls {
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 16px;
+}
+.comic-ctrl-row { display: flex; align-items: center; gap: 4px; }
+.comic-chapter-info {
+  max-width: min(78vw, 320px);
+  padding: 0 6px 2px;
+  font-size: 0.66rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #a1a1aa;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.comic-dl-bar {
+  position: absolute;
+  top: calc(62px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid #303036;
+  border-radius: 12px;
+  background: rgba(17, 17, 19, 0.97);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.comic-dl-bar[hidden] { display: none; }
+.comic-dl-bar-head { display: flex; align-items: center; gap: 8px; font-size: 0.76rem; font-weight: 600; }
+.comic-dl-bar-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comic-dl-bar .file { margin-top: 0; }
+.comic-dl-bar .job-cancel { margin-left: auto; }
+.comic-dl-bar progress { height: 5px; }
 @media (max-width: 1023px) {
   .app { display: block; }
   .sidebar {
@@ -1576,6 +1700,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       </a>
 
       <div class="nav-label nav-gap">Lainnya</div>
+      <a class="nav-item" href="#/storage" data-nav="storage">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
+        Penyimpanan
+      </a>
       <a class="nav-item" href="#/sites" data-nav="sites">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
         Situs didukung
@@ -1617,6 +1745,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       </header>
 
       <div id="error" class="err" role="alert" hidden></div>
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
       <div id="view-downloader">
         <section class="card" id="linkCard">
@@ -1711,6 +1840,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
             </div>
           </div>
           <progress id="bar" max="100"></progress>
+          <div class="job-actions"><button id="progCancel" class="btn ghost job-cancel" type="button" hidden>✕ Batalkan</button></div>
           <div id="files" class="file-list"></div>
         </section>
       </div>
@@ -1839,6 +1969,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
               <p class="hint" id="animeProgText">Memulai...</p>
             </div>
           </div>
+          <div class="job-actions"><button id="animeProgCancel" class="btn ghost job-cancel" type="button" hidden>✕ Batalkan</button></div>
           <div id="animeFiles" class="file-list"></div>
         </section>
       </div>
@@ -1948,6 +2079,19 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
           <div id="comicTags" class="comic-tags"></div>
           <div id="comicChapters" class="comic-chapter-list"></div>
         </section>
+
+        <section class="card" id="comicProgCard" hidden>
+          <div class="card-head">
+            <span class="step">↓</span>
+            <div>
+              <h2>Download PDF komik</h2>
+              <p class="hint" id="comicProgText">Memulai...</p>
+            </div>
+          </div>
+          <progress id="comicProgBar" max="100" hidden></progress>
+          <div class="job-actions"><button id="comicProgCancel" class="btn ghost job-cancel" type="button" hidden>✕ Batalkan</button></div>
+          <div id="comicFiles" class="file-list"></div>
+        </section>
       </div>
 
       <div id="view-convert" hidden>
@@ -1990,6 +2134,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
               <p class="hint" id="convertProgText">Memulai...</p>
             </div>
           </div>
+          <progress id="convertBar" max="100" hidden></progress>
+          <div class="job-actions"><button id="convertProgCancel" class="btn ghost job-cancel" type="button" hidden>✕ Batalkan</button></div>
           <div id="convertFiles" class="file-list"></div>
         </section>
       </div>
@@ -2036,6 +2182,25 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
           </div>
           <div id="historyList" class="history-list"></div>
         </section>
+      </div>
+
+      <div id="view-storage" hidden>
+        <section class="card">
+          <div class="card-head">
+            <span class="step">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
+            </span>
+            <div class="card-head-main">
+              <div>
+                <h2>Penyimpanan</h2>
+                <p class="hint" id="storageTotalHint">Menghitung pemakaian...</p>
+              </div>
+              <button id="storageRefreshBtn" class="section-tool-btn" type="button">Muat ulang</button>
+            </div>
+          </div>
+          <div id="storageSummary" class="storage-summary"></div>
+        </section>
+        <div id="storageSections" class="storage-sections"></div>
       </div>
 
       <div id="view-sites" hidden>
@@ -2125,19 +2290,33 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
     </button>
     <div id="comicReaderTitle" class="comic-reader-title">Komik</div>
+    <button id="comicDownloadBtn" class="pdf-icon-btn" type="button" aria-label="Unduh PDF chapter ini" title="Unduh PDF chapter ini">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>
+    </button>
     <select id="comicReaderMode" class="comic-mode-select" aria-label="Mode baca">
       <option value="auto">Auto</option>
       <option value="vertical">Scroll</option>
       <option value="paged">Paged</option>
     </select>
   </header>
+  <div id="comicReaderDl" class="comic-dl-bar" hidden>
+    <div class="comic-dl-bar-head">
+      <span id="comicReaderDlText" class="comic-dl-bar-text">Menyiapkan PDF...</span>
+      <button id="comicReaderDlCancel" class="btn ghost job-cancel" type="button" hidden>✕ Batalkan</button>
+    </div>
+    <progress id="comicReaderDlBar" max="100" hidden></progress>
+    <div id="comicReaderDlFiles" class="file-list"></div>
+  </div>
   <div id="comicReaderBody" class="comic-reader-body"></div>
   <div id="comicReaderControls" class="comic-reader-controls" hidden>
-    <button id="comicPrevChapter" class="comic-ctrl-btn" type="button">‹ Ch</button>
-    <button id="comicPrevPage" class="comic-ctrl-btn" type="button" aria-label="Halaman sebelumnya">‹</button>
-    <span id="comicPageInfo" class="comic-page-info">1 / 1</span>
-    <button id="comicNextPage" class="comic-ctrl-btn" type="button" aria-label="Halaman berikutnya">›</button>
-    <button id="comicNextChapter" class="comic-ctrl-btn" type="button">Ch ›</button>
+    <div class="comic-ctrl-row">
+      <button id="comicPrevChapter" class="comic-ctrl-btn" type="button">‹ Ch</button>
+      <button id="comicPrevPage" class="comic-ctrl-btn" type="button" aria-label="Halaman sebelumnya">‹</button>
+      <span id="comicPageInfo" class="comic-page-info">1 / 1</span>
+      <button id="comicNextPage" class="comic-ctrl-btn" type="button" aria-label="Halaman berikutnya">›</button>
+      <button id="comicNextChapter" class="comic-ctrl-btn" type="button">Ch ›</button>
+    </div>
+    <div id="comicChapterInfo" class="comic-chapter-info">Chapter</div>
   </div>
 </div>
 
@@ -2209,6 +2388,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     comic: ["Komik", "Baca manga, manhwa, dan manhua."],
     convert: ["Konverter", "Convert gambar, audio, video, PDF, dan DOCX secara lokal."],
     pdf: ["PDF Viewer", "Baca file PDF lokal tanpa upload."],
+    storage: ["Penyimpanan", "Kelola file, riwayat, dan cache lokal."],
     history: ["Riwayat", "Download dan konversi yang sudah selesai."],
     sites: ["Situs didukung", "Jenis konten yang bisa diambil dari tiap situs."],
     cookies: ["Cookies & panduan", "Atur cookies dan lihat cara mendapatkannya."],
@@ -2242,6 +2422,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     readerOpen: false, readerPushed: false, readerSeq: 0, currentChapterIndex: -1,
     currentChapter: null, pages: [], page: 1, mode: "paged", modePref: "auto",
     scrollHandler: null, chromeHidden: false, chromeTimer: 0, tapStart: null,
+    downloadBusy: false, downloadId: "", downloadLabel: "", downloadTarget: "",
   };
   const COMIC_CHROME_DELAY = 2000;
   const animeState = {
@@ -2251,14 +2432,26 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     subSeq: 0, subRAF: 0, lastSubText: "",
     home: null, homeLoading: false, heroItems: [], heroIndex: 0, heroTimer: 0,
     resumeTime: 0, returnView: "home", searchOpen: false, searchSeq: 0,
+    downloadLabel: "",
+  };
+  const READING_SYNC_DELAY = 500;
+  const readingSync = {
+    ready: false,
+    timers: { anime: 0, comic: 0, prefs: 0 },
+    dirty: { anime: false, comic: false, prefs: false },
   };
 
   window.__scrapixSaveResult = (id, ok, message) => {
     const pending = pendingSaves.get(id);
     if (!pending) return;
     pendingSaves.delete(id);
-    if (ok) pending.resolve(message || "Tersimpan");
-    else pending.reject(new Error(message || "Gagal menyimpan"));
+    if (ok) {
+      pending.resolve(message || "Tersimpan");
+    } else {
+      const err = new Error(message || "Gagal menyimpan");
+      err.cancelled = /^dibatalkan$/i.test(String(message || "").trim());
+      pending.reject(err);
+    }
   };
 
   async function api(path, body, method) {
@@ -2282,6 +2475,75 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     el.textContent = msg || "";
     el.hidden = !msg;
     if (msg) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  let toastTimer = 0;
+  function showToast(msg, opts = {}) {
+    const el = $("#toast");
+    if (!el) return;
+    const ok = opts.ok !== false;
+    el.textContent = msg;
+    el.classList.toggle("error", !ok);
+    el.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.hidden = true;
+      toastTimer = 0;
+    }, opts.duration || 4200);
+  }
+
+  function ensureNotifyPermission() {
+    const bridge = window.ScrapixAndroid;
+    if (bridge && typeof bridge.requestNotificationPermission === "function") {
+      try { bridge.requestNotificationPermission(); } catch {}
+    }
+  }
+
+  function notifyResult(title, message, ok = true) {
+    const visible = document.visibilityState !== "hidden";
+    if (visible) {
+      showToast(message ? title + " — " + message : title, { ok });
+    }
+    const bridge = window.ScrapixAndroid;
+    if (bridge && typeof bridge.notifyDone === "function") {
+      try { bridge.notifyDone(title, message || "", !!ok); } catch {}
+      return;
+    }
+    if (!visible && "Notification" in window && Notification.permission === "granted") {
+      try {
+        new Notification(title, { body: message || "", icon: "/icon-192.png" });
+      } catch {}
+    }
+  }
+
+  function updateJobCancel(btn, jobId, visible, job) {
+    if (!btn) return;
+    btn.hidden = !visible;
+    btn.dataset.jobId = jobId || "";
+    if (!visible) return;
+    const armed = btn.dataset.armed && btn.dataset.armed === jobId;
+    if ((job && job.cancelling) || armed) {
+      btn.disabled = true;
+      btn.textContent = "Membatalkan...";
+    } else {
+      btn.disabled = false;
+      btn.textContent = "✕ Batalkan";
+    }
+  }
+
+  async function cancelJobRequest(jobId, btn) {
+    if (!jobId) return;
+    btn.dataset.armed = jobId;
+    btn.disabled = true;
+    btn.textContent = "Membatalkan...";
+    try {
+      await api("/api/jobs/" + encodeURIComponent(jobId) + "/cancel", {}, "POST");
+    } catch (e) {
+      delete btn.dataset.armed;
+      btn.disabled = false;
+      btn.textContent = "✕ Batalkan";
+      showError(e.message || "Gagal membatalkan.");
+    }
   }
 
   function fillSelect(el, options) {
@@ -2499,7 +2761,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     return !!(window.ScrapixAndroid && typeof window.ScrapixAndroid.saveFile === "function");
   }
 
-  function saveViaAndroid(url, name, mime) {
+  function saveViaAndroid(url, name, mime, onStarted) {
     return new Promise((resolve, reject) => {
       if (!hasAndroidBridge()) {
         reject(new Error("Bridge Android tidak tersedia"));
@@ -2512,7 +2774,9 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         if (!queued) {
           pendingSaves.delete(id);
           reject(new Error("Gagal memulai penyimpanan"));
+          return;
         }
+        if (typeof onStarted === "function") onStarted(id);
       } catch (e) {
         pendingSaves.delete(id);
         reject(e);
@@ -2562,35 +2826,79 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     state.textContent = saveLabel(file);
     btn.append(icon, name, size, state);
 
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "file-cancel-btn";
+    cancelBtn.hidden = true;
+    cancelBtn.setAttribute("aria-label", "Batalkan menyimpan file");
+    cancelBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+    const wrap = document.createElement("div");
+    wrap.className = "file-save-wrap";
+    wrap.append(btn, cancelBtn);
+    let currentSaveId = "";
+
+    cancelBtn.onclick = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!currentSaveId) return;
+      cancelBtn.disabled = true;
+      state.textContent = "Membatalkan...";
+      try {
+        window.ScrapixAndroid.cancelSave(currentSaveId);
+      } catch {}
+    };
+
     const absoluteUrl = new URL(href, location.href).href;
     btn.onclick = async () => {
       if (btn.disabled) return;
       showError("");
       btn.disabled = true;
+      cancelBtn.hidden = true;
+      cancelBtn.disabled = false;
       btn.classList.remove("saved", "failed");
       btn.classList.add("pending");
       state.textContent = "Menyimpan...";
       try {
-        await saveViaAndroid(absoluteUrl, file.name || "file", file.mime || "");
+        await saveViaAndroid(absoluteUrl, file.name || "file", file.mime || "", (id) => {
+          currentSaveId = id;
+          cancelBtn.hidden = false;
+          cancelBtn.disabled = false;
+        });
         btn.classList.remove("pending", "failed");
         btn.classList.add("saved");
         state.textContent = "Tersimpan ✓";
+        currentSaveId = "";
+        cancelBtn.hidden = true;
       } catch (e) {
         btn.disabled = false;
         btn.classList.remove("pending");
-        btn.classList.add("failed");
-        state.textContent = "Gagal · tekan lagi";
-        showError(e.message || "Gagal menyimpan file.");
+        currentSaveId = "";
+        cancelBtn.hidden = true;
+        if (e && e.cancelled) {
+          btn.classList.remove("failed", "saved");
+          state.textContent = "Dibatalkan";
+        } else {
+          btn.classList.add("failed");
+          state.textContent = "Gagal · tekan lagi";
+          showError(e.message || "Gagal menyimpan file.");
+        }
       }
     };
-    return btn;
+    return wrap;
   }
 
   function renderJob(id, job) {
-    const bar = $("#bar"), txt = $("#progText");
-    if (job.status === "queued") txt.textContent = "Antre...";
+    const bar = $("#bar"), txt = $("#progText"), cancelBtn = $("#progCancel");
+    if (job.status === "queued") {
+      txt.textContent = "Antre...";
+      updateJobCancel(cancelBtn, id, true, job);
+    }
     if (job.status === "running") {
-      if (st.kind === "slideshow") {
+      updateJobCancel(cancelBtn, id, true, job);
+      if (job.cancelling) {
+        txt.textContent = "Membatalkan...";
+      } else if (st.kind === "slideshow") {
         txt.textContent = "Membuat video dari foto + lagu...";
       } else if (job.total) {
         bar.max = job.total;
@@ -2601,11 +2909,20 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         txt.textContent = "Mengunduh... " + fmtBytes(job.done);
       }
     }
+    if (job.status === "cancelled") {
+      bar.removeAttribute("value");
+      txt.textContent = "Dibatalkan.";
+      $("#files").replaceChildren();
+      updateJobCancel(cancelBtn, id, false, job);
+    }
     if (job.status === "error") {
+      updateJobCancel(cancelBtn, id, false, job);
       $("#progCard").hidden = true;
       showError(job.message || "Gagal.");
+      notifyResult("Download gagal", job.message || "Gagal.", false);
     }
     if (job.status === "done") {
+      updateJobCancel(cancelBtn, id, false, job);
       bar.max = 1;
       bar.value = 1;
       const files = Array.isArray(job.files) ? job.files : [];
@@ -2614,6 +2931,12 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       else txt.textContent = "Selesai! Klik file di bawah untuk mengunduh.";
       $("#files").replaceChildren(
         ...files.map((f, i) => makeFileRow("/api/jobs/" + id + "/files/" + i, f))
+      );
+      const names = files.map((f) => f.name).filter(Boolean);
+      notifyResult(
+        "Download selesai",
+        names.length ? names.slice(0, 2).join(", ") + (names.length > 2 ? " (+" + (names.length - 2) + ")" : "") : "File siap.",
+        true,
       );
     }
   }
@@ -2627,7 +2950,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         throw new Error("Server Scrapix tidak merespons. Masih jalan?");
       }
       renderJob(id, job);
-      if (job.status === "done" || job.status === "error") return;
+      if (job.status === "done" || job.status === "error" || job.status === "cancelled") return;
       await new Promise((r) => setTimeout(r, 700));
     }
   }
@@ -2635,9 +2958,14 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   async function startDownload(height, abr) {
     if (busy || !st.url || !st.kind) return;
     showError("");
+    ensureNotifyPermission();
     busy = true;
     $("#go").disabled = true;
     $("#check").disabled = true;
+    const cancelBtn = $("#progCancel");
+    delete cancelBtn.dataset.armed;
+    cancelBtn.dataset.jobId = "";
+    cancelBtn.hidden = true;
     $("#progCard").hidden = false;
     $("#files").replaceChildren();
     $("#progText").textContent = "Memulai...";
@@ -2649,6 +2977,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       const { id } = await api("/api/download", {
         url: st.url, kind: st.kind, height, abr, title, thumbnail,
       });
+      updateJobCancel(cancelBtn, id, true, null);
       await poll(id);
       if (!$("#view-history").hidden) loadHistory();
     } catch (e) {
@@ -2658,8 +2987,14 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       busy = false;
       $("#go").disabled = false;
       $("#check").disabled = false;
+      updateJobCancel(cancelBtn, "", false, null);
     }
   }
+
+  $("#progCancel").onclick = () => {
+    const btn = $("#progCancel");
+    cancelJobRequest(btn.dataset.jobId, btn);
+  };
 
   function qualityLabel(entry) {
     if (entry.kind === "image") return "Gambar";
@@ -2783,6 +3118,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   function viewName() {
     const h = (location.hash || "#/").toLowerCase();
     if (h.startsWith("#/history")) return "history";
+    if (h.startsWith("#/storage")) return "storage";
     if (h.startsWith("#/sites")) return "sites";
     if (h.startsWith("#/cookies")) return "cookies";
     if (h.startsWith("#/anime")) return "anime";
@@ -2809,7 +3145,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   function route() {
     const view = viewName();
     const pdfReadMatch = (location.hash || "").match(/^#\/pdf\/read\/([A-Za-z0-9_-]+)/i);
-    for (const name of ["downloader", "history", "sites", "cookies", "convert", "pdf", "anime", "comic"]) {
+    for (const name of ["downloader", "history", "storage", "sites", "cookies", "convert", "pdf", "anime", "comic"]) {
       $("#view-" + name).hidden = name !== view;
     }
     if (view !== "anime") {
@@ -2832,6 +3168,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     closeMenu();
     showError("");
     if (view === "history") loadHistory();
+    if (view === "storage") loadStorage();
     if (view === "pdf") {
       if (pdfReadMatch) {
         openPdfFromHash(decodeURIComponent(pdfReadMatch[1]));
@@ -3102,7 +3439,24 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     select.value = subs.length ? "0" : "-1";
   }
 
-  function readAnimeWatchHistory() {
+  function normalizeAnimeHistory(list) {
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((entry) => entry && typeof entry === "object" && entry.showId && entry.episode != null)
+      .map((entry) => ({
+        ...entry,
+        key: String(entry.key || (String(entry.showId) + "::" + String(entry.episode))),
+        showId: String(entry.showId),
+        episode: String(entry.episode),
+        time: Number(entry.time) || 0,
+        duration: Number(entry.duration) || 0,
+        completed: !!entry.completed,
+        updatedAt: Number(entry.updatedAt) || 0,
+      }))
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+
+  function readAnimeLocalRaw() {
     let list = [];
     try {
       const raw = localStorage.getItem(ANIME_HISTORY_KEY);
@@ -3134,19 +3488,11 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     } catch {
       list = [];
     }
-    return list
-      .filter((entry) => entry.showId && entry.episode != null)
-      .map((entry) => ({
-        ...entry,
-        key: String(entry.key || (String(entry.showId) + "::" + String(entry.episode))),
-        showId: String(entry.showId),
-        episode: String(entry.episode),
-        time: Number(entry.time) || 0,
-        duration: Number(entry.duration) || 0,
-        completed: !!entry.completed,
-        updatedAt: Number(entry.updatedAt) || 0,
-      }))
-      .sort((a, b) => b.updatedAt - a.updatedAt);
+    return normalizeAnimeHistory(list);
+  }
+
+  function readAnimeWatchHistory() {
+    return readAnimeLocalRaw();
   }
 
   function writeAnimeWatchHistory(list) {
@@ -3154,6 +3500,161 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       localStorage.setItem(ANIME_HISTORY_KEY, JSON.stringify((list || []).slice(0, 200)));
       localStorage.removeItem(ANIME_CONTINUE_KEY);
     } catch {}
+    scheduleReadingSync("anime");
+  }
+
+  function mergeHistoryLists(localList, remoteList, limit) {
+    const byKey = new Map();
+    for (const entry of [...(remoteList || []), ...(localList || [])]) {
+      if (!entry || !entry.key) continue;
+      const existing = byKey.get(entry.key);
+      if (!existing || (Number(entry.updatedAt) || 0) >= (Number(existing.updatedAt) || 0)) {
+        byKey.set(entry.key, entry);
+      }
+    }
+    return [...byKey.values()]
+      .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0))
+      .slice(0, limit);
+  }
+
+  function writeReadingLocal(key, list, limit) {
+    try {
+      localStorage.setItem(key, JSON.stringify((list || []).slice(0, limit)));
+    } catch {}
+  }
+
+  function readingSyncPayload(section) {
+    if (section === "anime") {
+      return { url: "/api/reading/anime", body: { history: readAnimeWatchHistory() } };
+    }
+    if (section === "comic") {
+      return { url: "/api/reading/comic", body: { history: readComicHistory() } };
+    }
+    return {
+      url: "/api/reading/prefs",
+      body: {
+        comic_source: normalizeComicSource(comicState.source),
+        comic_reader_mode: comicState.modePref,
+      },
+    };
+  }
+
+  async function flushReadingSync(section, keepalive = false) {
+    if (!readingSync.ready || !readingSync.dirty[section]) return;
+    readingSync.dirty[section] = false;
+    if (readingSync.timers[section]) {
+      clearTimeout(readingSync.timers[section]);
+      readingSync.timers[section] = 0;
+    }
+    const { url, body } = readingSyncPayload(section);
+    try {
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        keepalive,
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+    } catch {
+      readingSync.dirty[section] = true;
+    }
+  }
+
+  function scheduleReadingSync(section) {
+    if (!readingSync.ready) return;
+    readingSync.dirty[section] = true;
+    if (readingSync.timers[section]) clearTimeout(readingSync.timers[section]);
+    readingSync.timers[section] = setTimeout(() => {
+      readingSync.timers[section] = 0;
+      flushReadingSync(section);
+    }, READING_SYNC_DELAY);
+  }
+
+  function flushAllReadingSync(keepalive = false) {
+    for (const section of ["anime", "comic", "prefs"]) {
+      if (readingSync.dirty[section]) flushReadingSync(section, keepalive);
+    }
+  }
+
+  let readingLoadPromise = null;
+  async function loadReadingState() {
+    if (readingLoadPromise) return readingLoadPromise;
+    readingLoadPromise = (async () => {
+      let server;
+      try {
+        server = await api("/api/reading");
+      } catch {
+        return null;
+      }
+      if (!server || typeof server !== "object") return null;
+      const localAnime = readAnimeLocalRaw();
+      const localComic = readComicHistory();
+      const remoteAnime = normalizeAnimeHistory(server.anime_history);
+      const remoteComic = normalizeComicHistory(server.comic_history);
+      const mergedAnime = mergeHistoryLists(localAnime, remoteAnime, 200);
+      const mergedComic = mergeHistoryLists(localComic, remoteComic, 300);
+      writeReadingLocal(ANIME_HISTORY_KEY, mergedAnime, 200);
+      try { localStorage.removeItem(ANIME_CONTINUE_KEY); } catch {}
+      writeReadingLocal(COMIC_HISTORY_KEY, mergedComic, 300);
+
+      const prefs = server.prefs && typeof server.prefs === "object" ? server.prefs : {};
+      let savedSource = null;
+      let savedMode = null;
+      try {
+        savedSource = localStorage.getItem(COMIC_SOURCE_KEY);
+        savedMode = localStorage.getItem(COMIC_MODE_KEY);
+      } catch {}
+      let source = normalizeComicSource(prefs.comic_source || "mangadex");
+      if (source === "mangadex" && COMIC_SOURCE_IDS.includes(savedSource) && savedSource !== "mangadex") {
+        source = savedSource;
+      }
+      let mode = ["auto", "vertical", "paged"].includes(prefs.comic_reader_mode)
+        ? prefs.comic_reader_mode : "auto";
+      if (mode === "auto" && ["auto", "vertical", "paged"].includes(savedMode) && savedMode !== "auto") {
+        mode = savedMode;
+      }
+      const oldSource = comicState.source;
+      comicState.modePref = mode;
+      try { localStorage.setItem(COMIC_MODE_KEY, mode); } catch {}
+      const modeSelect = $("#comicReaderMode");
+      if (modeSelect) modeSelect.value = mode;
+      prepareComicSource(source);
+
+      readingSync.ready = true;
+      const remotePrefsSource = normalizeComicSource(prefs.comic_source || "mangadex");
+      const remotePrefsMode = ["auto", "vertical", "paged"].includes(prefs.comic_reader_mode)
+        ? prefs.comic_reader_mode : "auto";
+      if (JSON.stringify(mergedAnime) !== JSON.stringify(remoteAnime)) {
+        readingSync.dirty.anime = true;
+        flushReadingSync("anime");
+      }
+      if (JSON.stringify(mergedComic) !== JSON.stringify(remoteComic)) {
+        readingSync.dirty.comic = true;
+        flushReadingSync("comic");
+      }
+      if (source !== remotePrefsSource || mode !== remotePrefsMode) {
+        readingSync.dirty.prefs = true;
+        flushReadingSync("prefs");
+      }
+
+      try { renderAnimeContinue(); } catch {}
+      try {
+        renderComicContinue();
+        if (comicState.detail) renderComicChapters();
+      } catch {}
+      if (oldSource !== comicState.source) {
+        if (viewName() === "comic" && !comicState.detail &&
+            !comicState.searchOpen && !comicState.readerOpen) {
+          resetComicSourceUi(comicState.source);
+          showComicHome();
+        }
+      }
+      if ($("#historyDrawer").classList.contains("open")) {
+        try { renderHistoryDrawer(); } catch {}
+      }
+      return server;
+    })();
+    return readingLoadPromise;
   }
 
   function readAnimeContinue() {
@@ -3784,20 +4285,41 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   }
 
   function renderAnimeJob(id, job) {
-    const txt = $("#animeProgText");
-    if (job.status === "queued") txt.textContent = "Antre...";
-    if (job.status === "running") txt.textContent = "Mengunduh episode... (bisa beberapa menit)";
+    const txt = $("#animeProgText"), cancelBtn = $("#animeProgCancel");
+    if (job.status === "queued") {
+      txt.textContent = "Antre...";
+      updateJobCancel(cancelBtn, id, true, job);
+    }
+    if (job.status === "running") {
+      updateJobCancel(cancelBtn, id, true, job);
+      txt.textContent = job.cancelling
+        ? "Membatalkan..." : "Mengunduh episode... (bisa beberapa menit)";
+    }
+    if (job.status === "cancelled") {
+      txt.textContent = "Dibatalkan.";
+      $("#animeFiles").replaceChildren();
+      updateJobCancel(cancelBtn, id, false, job);
+    }
     if (job.status === "error") {
+      updateJobCancel(cancelBtn, id, false, job);
       $("#animeProgCard").hidden = true;
       showError(job.message || "Gagal mengunduh episode.");
+      notifyResult("Download anime gagal", job.message || "Gagal.", false);
     }
     if (job.status === "done") {
+      updateJobCancel(cancelBtn, id, false, job);
       const files = Array.isArray(job.files) ? job.files : [];
       if (!files.length) txt.textContent = "Selesai.";
       else if (hasAndroidBridge()) txt.textContent = "Selesai! Tekan file di bawah untuk menyimpan.";
       else txt.textContent = "Selesai! Klik file di bawah untuk mengunduh.";
       $("#animeFiles").replaceChildren(
         ...files.map((f, i) => makeFileRow("/api/jobs/" + id + "/files/" + i, f))
+      );
+      const names = files.map((f) => f.name).filter(Boolean);
+      notifyResult(
+        "Download anime selesai",
+        names.length ? names[0] : (animeState.downloadLabel || "Episode siap."),
+        true,
       );
     }
   }
@@ -3811,7 +4333,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         throw new Error("Server Scrapix tidak merespons. Masih jalan?");
       }
       renderAnimeJob(id, job);
-      if (job.status === "done" || job.status === "error") return;
+      if (job.status === "done" || job.status === "error" || job.status === "cancelled") return;
       await new Promise((r) => setTimeout(r, 700));
     }
   }
@@ -3844,10 +4366,16 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   $("#animeDownload").onclick = async () => {
     if (animeState.busy || !animeState.current || !animeState.episode) return;
     showError("");
+    ensureNotifyPermission();
     animeState.busy = true;
     const btn = $("#animeDownload");
     btn.disabled = true;
     const title = (animeState.current.title || "Anime") + " - E" + animeState.episode;
+    animeState.downloadLabel = title;
+    const cancelBtn = $("#animeProgCancel");
+    delete cancelBtn.dataset.armed;
+    cancelBtn.dataset.jobId = "";
+    cancelBtn.hidden = true;
     $("#animeProgCard").hidden = false;
     $("#animeFiles").replaceChildren();
     $("#animeProgText").textContent = "Menyiapkan download...";
@@ -3861,6 +4389,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         show_title: animeState.current.title || "Anime",
         thumbnail: animeState.current.cover || "",
       });
+      updateJobCancel(cancelBtn, id, true, null);
       await pollAnime(id);
       if (!$("#view-history").hidden) loadHistory();
     } catch (e) {
@@ -3869,7 +4398,12 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     } finally {
       animeState.busy = false;
       btn.disabled = false;
+      updateJobCancel(cancelBtn, "", false, null);
     }
+  };
+  $("#animeProgCancel").onclick = () => {
+    const btn = $("#animeProgCancel");
+    cancelJobRequest(btn.dataset.jobId, btn);
   };
 
   const animeVideoEl = $("#animeVideo");
@@ -3906,6 +4440,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     const allowed = normalizeComicSource(source);
     comicState.source = allowed;
     try { localStorage.setItem(COMIC_SOURCE_KEY, allowed); } catch {}
+    scheduleReadingSync("prefs");
     const select = $("#comicSourceSelect");
     if (select) select.value = allowed;
     const otherBtn = $("#comicOtherSourceBtn");
@@ -3998,22 +4533,26 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     return label;
   }
 
+  function normalizeComicHistory(list) {
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((entry) => entry && typeof entry === "object" && entry.mangaId && entry.chapterId)
+      .map((entry) => ({
+        ...entry,
+        key: String(entry.key || (String(entry.mangaId) + "::" + String(entry.chapterId))),
+        page: Math.max(1, Number(entry.page) || 1),
+        totalPages: Number(entry.totalPages) || 0,
+        completed: !!entry.completed,
+        updatedAt: Number(entry.updatedAt) || 0,
+      }))
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+
   function readComicHistory() {
     try {
       const raw = localStorage.getItem(COMIC_HISTORY_KEY);
       const list = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(list)) return [];
-      return list
-        .filter((entry) => entry && entry.mangaId && entry.chapterId)
-        .map((entry) => ({
-          ...entry,
-          key: String(entry.key || (String(entry.mangaId) + "::" + String(entry.chapterId))),
-          page: Math.max(1, Number(entry.page) || 1),
-          totalPages: Number(entry.totalPages) || 0,
-          completed: !!entry.completed,
-          updatedAt: Number(entry.updatedAt) || 0,
-        }))
-        .sort((a, b) => b.updatedAt - a.updatedAt);
+      return normalizeComicHistory(list);
     } catch {
       return [];
     }
@@ -4023,6 +4562,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     try {
       localStorage.setItem(COMIC_HISTORY_KEY, JSON.stringify((list || []).slice(0, 300)));
     } catch {}
+    scheduleReadingSync("comic");
   }
 
   function readComicContinue(source = comicState.source) {
@@ -4521,8 +5061,184 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       else state.textContent = "Baca";
       btn.append(num, copy, state);
       btn.onclick = () => openComicChapter(index, hist ? (hist.completed ? 1 : hist.page) : 1);
-      return btn;
+
+      const dl = document.createElement("button");
+      dl.type = "button";
+      dl.className = "comic-chapter-dl";
+      dl.setAttribute("aria-label", "Unduh PDF " + comicChapterLabel(chapter));
+      dl.title = "Unduh PDF chapter ini";
+      dl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>';
+      dl.onclick = (event) => {
+        event.stopPropagation();
+        startComicDownload(chapter, "detail");
+      };
+      const row = document.createElement("div");
+      row.className = "comic-chapter-row";
+      row.append(btn, dl);
+      return row;
     }));
+  }
+
+  function renderComicJob(id, job) {
+    const detailCancel = $("#comicProgCancel");
+    const readerCancel = $("#comicReaderDlCancel");
+    const readerBar = $("#comicReaderDl");
+    const detailText = $("#comicProgText");
+    const readerText = $("#comicReaderDlText");
+    const detailBar = $("#comicProgBar");
+    const readerBarEl = $("#comicReaderDlBar");
+    const setText = (text) => {
+      detailText.textContent = text;
+      readerText.textContent = text;
+    };
+    const setProgress = (jobState, text) => {
+      setText(text);
+      if (jobState && jobState.total) {
+        detailBar.hidden = false;
+        readerBarEl.hidden = false;
+        detailBar.max = jobState.total;
+        detailBar.value = jobState.done;
+        readerBarEl.max = jobState.total;
+        readerBarEl.value = jobState.done;
+      } else {
+        detailBar.hidden = true;
+        readerBarEl.hidden = true;
+        detailBar.removeAttribute("value");
+        readerBarEl.removeAttribute("value");
+      }
+    };
+    if (job.status === "queued") {
+      setProgress(null, "Antre...");
+      updateJobCancel(detailCancel, id, true, job);
+      updateJobCancel(readerCancel, id, true, job);
+    }
+    if (job.status === "running") {
+      updateJobCancel(detailCancel, id, true, job);
+      updateJobCancel(readerCancel, id, true, job);
+      if (job.cancelling) {
+        setText("Membatalkan...");
+      } else if (job.total) {
+        const text = "Mengunduh halaman " + job.done + " / " + job.total + "...";
+        setProgress(job, text);
+      } else {
+        setProgress(null, "Menyiapkan PDF...");
+      }
+    }
+    if (job.status === "cancelled") {
+      setProgress(null, "Dibatalkan.");
+      $("#comicFiles").replaceChildren();
+      $("#comicReaderDlFiles").replaceChildren();
+      readerBar.hidden = true;
+      updateJobCancel(detailCancel, id, false, job);
+      updateJobCancel(readerCancel, id, false, job);
+    }
+    if (job.status === "error") {
+      updateJobCancel(detailCancel, id, false, job);
+      updateJobCancel(readerCancel, id, false, job);
+      detailBar.hidden = true;
+      readerBarEl.hidden = true;
+      readerBar.hidden = true;
+      $("#comicProgCard").hidden = true;
+      showError(job.message || "Gagal mengunduh komik.");
+      notifyResult("Download komik gagal", job.message || "Gagal.", false);
+    }
+    if (job.status === "done") {
+      updateJobCancel(detailCancel, id, false, job);
+      updateJobCancel(readerCancel, id, false, job);
+      detailBar.hidden = true;
+      readerBarEl.hidden = true;
+      const files = Array.isArray(job.files) ? job.files : [];
+      if (!files.length) setText("Selesai.");
+      else if (hasAndroidBridge()) setText("PDF siap! Tekan file di bawah untuk menyimpan.");
+      else setText("PDF siap! Klik file di bawah untuk mengunduh.");
+      const renderRows = (container) => container.replaceChildren(
+        ...files.map((f, i) => makeFileRow("/api/jobs/" + id + "/files/" + i, f))
+      );
+      renderRows($("#comicFiles"));
+      renderRows($("#comicReaderDlFiles"));
+      if (comicState.readerOpen && !$("#comicReader").hidden) {
+        readerBar.hidden = false;
+      } else {
+        readerBar.hidden = true;
+      }
+      const names = files.map((f) => f.name).filter(Boolean);
+      notifyResult(
+        "PDF komik siap",
+        names.length ? names[0] : (comicState.downloadLabel || "PDF siap."),
+        true,
+      );
+    }
+  }
+
+  async function pollComicJob(id) {
+    for (;;) {
+      let job;
+      try {
+        job = await api("/api/jobs/" + id);
+      } catch (e) {
+        throw new Error("Server Scrapix tidak merespons. Masih jalan?");
+      }
+      renderComicJob(id, job);
+      if (job.status === "done" || job.status === "error" || job.status === "cancelled") return;
+      await new Promise((r) => setTimeout(r, 700));
+    }
+  }
+
+  async function startComicDownload(chapter, target = "detail") {
+    const detail = comicState.detail;
+    if (!detail || !chapter) return;
+    if (comicState.downloadBusy) {
+      showToast("Masih ada download komik berjalan.", { ok: false, duration: 2600 });
+      return;
+    }
+    showError("");
+    ensureNotifyPermission();
+    const title = (detail.title || "Komik") + " - " + comicChapterLabel(chapter);
+    comicState.downloadBusy = true;
+    comicState.downloadLabel = title;
+    comicState.downloadTarget = target;
+    const detailCancel = $("#comicProgCancel");
+    const readerCancel = $("#comicReaderDlCancel");
+    delete detailCancel.dataset.armed;
+    delete readerCancel.dataset.armed;
+    detailCancel.dataset.jobId = "";
+    readerCancel.dataset.jobId = "";
+    detailCancel.hidden = true;
+    readerCancel.hidden = true;
+    $("#comicProgCard").hidden = false;
+    $("#comicFiles").replaceChildren();
+    $("#comicProgText").textContent = "Menyiapkan PDF...";
+    $("#comicProgBar").hidden = true;
+    $("#comicReaderDlFiles").replaceChildren();
+    $("#comicReaderDlText").textContent = "Menyiapkan PDF...";
+    $("#comicReaderDlBar").hidden = true;
+    $("#comicReaderDl").hidden = target !== "reader";
+    if (target === "detail" && viewName() === "comic" && !comicState.readerOpen) {
+      $("#comicProgCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    try {
+      const { id } = await api("/api/comic/download", {
+        source: comicState.source,
+        chapter_id: chapter.id,
+        title,
+        thumbnail: comicCover(detail, true),
+      });
+      comicState.downloadId = id;
+      updateJobCancel(detailCancel, id, true, null);
+      updateJobCancel(readerCancel, id, true, null);
+      await pollComicJob(id);
+      if (!$("#view-history").hidden) loadHistory();
+    } catch (e) {
+      showError(e.message);
+      $("#comicProgCard").hidden = true;
+      $("#comicReaderDl").hidden = true;
+      notifyResult("Download komik gagal", e.message || "Gagal.", false);
+    } finally {
+      comicState.downloadBusy = false;
+      comicState.downloadId = "";
+      updateJobCancel(detailCancel, "", false, null);
+      updateJobCancel(readerCancel, "", false, null);
+    }
   }
 
   async function loadComicChapters(mangaId, lang) {
@@ -4703,6 +5419,13 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     const total = comicState.pages.length;
     const page = comicState.page || 1;
     $("#comicPageInfo").textContent = (total ? page : 0) + " / " + total;
+    const chapterInfo = $("#comicChapterInfo");
+    if (chapterInfo) {
+      const chapter = comicState.currentChapter;
+      chapterInfo.textContent = chapter
+        ? comicChapterLabel(chapter) + " · Hal " + (total ? page : 0) + " / " + total
+        : "Chapter";
+    }
     $("#comicPrevPage").disabled = page <= 1;
     $("#comicNextPage").disabled = page >= total;
     const index = comicState.currentChapterIndex;
@@ -4835,6 +5558,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     reader.hidden = false;
     document.body.classList.add("comic-reader-open");
     $("#comicReaderControls").hidden = true;
+    if (!comicState.downloadBusy) $("#comicReaderDl").hidden = true;
     $("#comicReaderMode").value = comicState.modePref;
     showComicChrome(false);
     updateComicReaderTitle();
@@ -4957,10 +5681,23 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       openComicChapter(comicState.currentChapterIndex + 1, 1);
     }
   };
+  $("#comicDownloadBtn").onclick = () => {
+    if (!comicState.currentChapter) return;
+    startComicDownload(comicState.currentChapter, "reader");
+  };
+  $("#comicProgCancel").onclick = () => {
+    const btn = $("#comicProgCancel");
+    cancelJobRequest(btn.dataset.jobId, btn);
+  };
+  $("#comicReaderDlCancel").onclick = () => {
+    const btn = $("#comicReaderDlCancel");
+    cancelJobRequest(btn.dataset.jobId, btn);
+  };
   $("#comicReaderMode").onchange = () => {
     const value = $("#comicReaderMode").value;
     comicState.modePref = value === "vertical" || value === "paged" ? value : "auto";
     try { localStorage.setItem(COMIC_MODE_KEY, comicState.modePref); } catch {}
+    scheduleReadingSync("prefs");
     if (!comicState.readerOpen) return;
     comicState.mode = comicEffectiveMode(comicState.detail);
     renderComicReader();
@@ -5084,14 +5821,31 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   $("#convertOp").addEventListener("change", updateConvertNote);
 
   function renderConvertJob(id, job) {
-    const txt = $("#convertProgText");
-    if (job.status === "queued") txt.textContent = "Antre...";
-    if (job.status === "running") txt.textContent = "Memproses konversi...";
+    const txt = $("#convertProgText"), cancelBtn = $("#convertProgCancel");
+    if (job.status === "queued") {
+      txt.textContent = "Antre...";
+      updateJobCancel(cancelBtn, id, true, job);
+    }
+    if (job.status === "running") {
+      updateJobCancel(cancelBtn, id, true, job);
+      txt.textContent = job.cancelling ? "Membatalkan..." : "Memproses konversi...";
+    }
+    if (job.status === "cancelled") {
+      txt.textContent = "Dibatalkan.";
+      $("#convertFiles").replaceChildren();
+      $("#convertBar").hidden = true;
+      updateJobCancel(cancelBtn, id, false, job);
+    }
     if (job.status === "error") {
+      updateJobCancel(cancelBtn, id, false, job);
+      $("#convertBar").hidden = true;
       $("#convertProgCard").hidden = true;
       showError(job.message || "Konversi gagal.");
+      notifyResult("Konversi gagal", job.message || "Gagal.", false);
     }
     if (job.status === "done") {
+      updateJobCancel(cancelBtn, id, false, job);
+      $("#convertBar").hidden = true;
       const files = Array.isArray(job.files) ? job.files : [];
       if (!files.length) {
         txt.textContent = "Selesai.";
@@ -5102,6 +5856,12 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       }
       $("#convertFiles").replaceChildren(
         ...files.map((f, i) => makeFileRow("/api/jobs/" + id + "/files/" + i, f))
+      );
+      const names = files.map((f) => f.name).filter(Boolean);
+      notifyResult(
+        "Konversi selesai",
+        names.length ? names.slice(0, 2).join(", ") : "File siap.",
+        true,
       );
     }
   }
@@ -5115,7 +5875,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         throw new Error("Server Scrapix tidak merespons. Masih jalan?");
       }
       renderConvertJob(id, job);
-      if (job.status === "done" || job.status === "error") return;
+      if (job.status === "done" || job.status === "error" || job.status === "cancelled") return;
       await new Promise((r) => setTimeout(r, 700));
     }
   }
@@ -5125,10 +5885,17 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     const opId = $("#convertOp").value;
     if (!opId) return;
     showError("");
+    ensureNotifyPermission();
     convertBusy = true;
     $("#convertGo").disabled = true;
+    const cancelBtn = $("#convertProgCancel");
+    delete cancelBtn.dataset.armed;
+    cancelBtn.dataset.jobId = "";
+    cancelBtn.hidden = true;
     $("#convertProgCard").hidden = false;
     $("#convertFiles").replaceChildren();
+    $("#convertBar").hidden = false;
+    $("#convertBar").removeAttribute("value");
     $("#convertProgText").textContent = "Mengunggah file...";
     $("#convertProgCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
     try {
@@ -5142,6 +5909,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Error " + res.status);
+      updateJobCancel(cancelBtn, data.id, true, null);
       $("#convertProgText").textContent = "Memproses...";
       await pollConvert(data.id);
       if (!$("#view-history").hidden) loadHistory();
@@ -5151,7 +5919,13 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     } finally {
       convertBusy = false;
       $("#convertGo").disabled = false;
+      $("#convertBar").hidden = true;
+      updateJobCancel(cancelBtn, "", false, null);
     }
+  };
+  $("#convertProgCancel").onclick = () => {
+    const btn = $("#convertProgCancel");
+    cancelJobRequest(btn.dataset.jobId, btn);
   };
 
   /* ---- PDF viewer events ---- */
@@ -5894,6 +6668,46 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     body.replaceChildren(wrap);
   }
 
+  function renderComicDownloadHistory(downloads) {
+    const body = $("#historyDrawerBody");
+    if (!downloads.length) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = "Belum ada download komik.";
+      body.replaceChildren(empty);
+      return;
+    }
+    const wrap = document.createElement("div");
+    for (const entry of downloads) {
+      const card = document.createElement("div");
+      card.className = "history-anime-group";
+      const head = document.createElement("div");
+      head.className = "history-anime-head";
+      historyGroupCover(head, entry.thumbnail || "");
+      const copy = document.createElement("div");
+      copy.className = "history-anime-title";
+      const title = document.createElement("h3");
+      title.textContent = entry.title || "Komik";
+      const meta = document.createElement("p");
+      meta.textContent = "PDF · " + formatDate(entry.created_at);
+      copy.append(title, meta);
+      head.append(copy);
+      card.append(head);
+      const files = Array.isArray(entry.files) ? entry.files : [];
+      const row = document.createElement("div");
+      row.className = "history-download-entry";
+      files.forEach((file, index) => {
+        row.append(makeFileRow(
+          "/api/history/" + encodeURIComponent(entry.id) + "/files/" + index,
+          file,
+        ));
+      });
+      card.append(row);
+      wrap.append(card);
+    }
+    body.replaceChildren(wrap);
+  }
+
   function renderAnimeWatchHistory(downloads) {
     const body = $("#historyDrawerBody");
     const entries = readAnimeWatchHistory();
@@ -6095,19 +6909,30 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     body.replaceChildren(wrap);
   }
 
+  function configureHistoryTabs(mode) {
+    const tabs = $("#historyTabs");
+    const withTabs = mode === "anime" || mode === "comic";
+    tabs.hidden = !withTabs;
+    if (!withTabs) return;
+    const watchBtn = tabs.querySelector('[data-history-tab="watch"]');
+    const downloadBtn = tabs.querySelector('[data-history-tab="download"]');
+    if (watchBtn) watchBtn.textContent = mode === "comic" ? "Dibaca" : "Ditonton";
+    if (downloadBtn) downloadBtn.textContent = mode === "comic" ? "Diunduh" : "Download";
+    tabs.querySelectorAll("[data-history-tab]").forEach((btn) => {
+      btn.classList.toggle("on", btn.dataset.historyTab === historyState.tab);
+    });
+  }
+
   function renderHistoryDrawer() {
     const mode = historyState.mode;
     if (!mode) return;
-    const tabs = $("#historyTabs");
-    tabs.hidden = mode !== "anime";
+    configureHistoryTabs(mode);
     if (mode === "comic") {
-      renderComicHistory();
+      if (historyState.tab === "download") renderComicDownloadHistory(historyState.downloads);
+      else renderComicHistory();
       return;
     }
     if (mode === "anime") {
-      tabs.querySelectorAll("[data-history-tab]").forEach((btn) => {
-        btn.classList.toggle("on", btn.dataset.historyTab === historyState.tab);
-      });
       if (historyState.tab === "download") renderAnimeDownloadHistory(historyState.downloads);
       else renderAnimeWatchHistory(historyState.downloads);
     }
@@ -6116,7 +6941,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   async function openHistory(mode, tab = "watch") {
     const seq = ++historyState.seq;
     historyState.mode = mode;
-    historyState.tab = mode === "anime" && tab === "download" ? "download" : "watch";
+    const supportsTabs = mode === "anime" || mode === "comic";
+    historyState.tab = supportsTabs && tab === "download" ? "download" : "watch";
     historyState.downloads = [];
     const titles = {
       downloader: "Riwayat Download",
@@ -6126,12 +6952,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       comic: "Riwayat Komik",
     };
     $("#historyDrawerTitle").textContent = titles[mode] || "Riwayat";
-    $("#historyTabs").hidden = mode !== "anime";
-    if (mode === "anime") {
-      $("#historyTabs").querySelectorAll("[data-history-tab]").forEach((btn) => {
-        btn.classList.toggle("on", btn.dataset.historyTab === historyState.tab);
-      });
-    }
+    configureHistoryTabs(mode);
     const loading = document.createElement("div");
     loading.className = "history-loading";
     loading.textContent = "Memuat riwayat...";
@@ -6141,7 +6962,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     $("#historyDrawer").setAttribute("aria-hidden", "false");
     document.body.classList.add("history-open");
     try {
-      if (mode === "comic") {
+      if (mode === "comic" && historyState.tab !== "download") {
         renderComicHistory();
         return;
       }
@@ -6151,6 +6972,11 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         renderPdfHistory(Array.isArray(data.files) ? data.files : []);
       } else if (mode === "anime") {
         const data = await api("/api/history?scope=anime");
+        if (seq !== historyState.seq) return;
+        historyState.downloads = Array.isArray(data.history) ? data.history : [];
+        renderHistoryDrawer();
+      } else if (mode === "comic") {
+        const data = await api("/api/history?scope=comic");
         if (seq !== historyState.seq) return;
         historyState.downloads = Array.isArray(data.history) ? data.history : [];
         renderHistoryDrawer();
@@ -6191,8 +7017,31 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   $("#historyBackdrop").onclick = closeHistory;
   $("#historyTabs").addEventListener("click", (event) => {
     const btn = event.target.closest("[data-history-tab]");
-    if (!btn || historyState.mode !== "anime") return;
+    if (!btn || (historyState.mode !== "anime" && historyState.mode !== "comic")) return;
     historyState.tab = btn.dataset.historyTab === "download" ? "download" : "watch";
+    if (historyState.mode === "comic" && historyState.tab === "download") {
+      const mode = historyState.mode;
+      const seq = ++historyState.seq;
+      const loading = document.createElement("div");
+      loading.className = "history-loading";
+      loading.textContent = "Memuat riwayat...";
+      $("#historyDrawerBody").replaceChildren(loading);
+      configureHistoryTabs(mode);
+      api("/api/history?scope=comic")
+        .then((data) => {
+          if (seq !== historyState.seq) return;
+          historyState.downloads = Array.isArray(data.history) ? data.history : [];
+          renderHistoryDrawer();
+        })
+        .catch((e) => {
+          if (seq !== historyState.seq) return;
+          const err = document.createElement("div");
+          err.className = "history-empty";
+          err.textContent = "Gagal memuat riwayat: " + e.message;
+          $("#historyDrawerBody").replaceChildren(err);
+        });
+      return;
+    }
     renderHistoryDrawer();
   });
   document.addEventListener("keydown", (event) => {
@@ -6276,6 +7125,326 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     }
   };
 
+  /* ---- storage manager ---- */
+  let storageSeq = 0;
+
+  function androidCacheBytes() {
+    const bridge = window.ScrapixAndroid;
+    if (!bridge || typeof bridge.getCacheBytes !== "function") return null;
+    try {
+      const value = Number(bridge.getCacheBytes());
+      return Number.isFinite(value) && value >= 0 ? value : 0;
+    } catch {
+      return null;
+    }
+  }
+
+  function storageMetric(label, value) {
+    const wrap = document.createElement("div");
+    wrap.className = "storage-metric";
+    const l = document.createElement("div");
+    l.className = "storage-metric-label";
+    l.textContent = label;
+    const v = document.createElement("div");
+    v.className = "storage-metric-value";
+    v.textContent = value;
+    wrap.append(l, v);
+    return wrap;
+  }
+
+  function wireStorageAction(btn, action, confirmedLabel) {
+    const original = btn.textContent;
+    let armed = false;
+    let timer = 0;
+    btn.onclick = async () => {
+      if (btn.disabled) return;
+      if (!armed) {
+        armed = true;
+        btn.classList.add("confirm");
+        btn.textContent = confirmedLabel;
+        timer = setTimeout(() => {
+          armed = false;
+          btn.classList.remove("confirm");
+          btn.textContent = original;
+        }, 3500);
+        return;
+      }
+      clearTimeout(timer);
+      armed = false;
+      btn.disabled = true;
+      btn.textContent = "Memproses...";
+      try {
+        await action();
+      } catch (e) {
+        showError(e.message || "Gagal.");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("confirm");
+        btn.textContent = original;
+      }
+    };
+  }
+
+  function storageCard(title, meta, actions) {
+    const card = document.createElement("section");
+    card.className = "storage-card";
+    const h = document.createElement("h2");
+    h.textContent = title;
+    const p = document.createElement("p");
+    p.className = "storage-card-meta";
+    p.textContent = meta;
+    card.append(h, p);
+    if (actions && actions.length) {
+      const row = document.createElement("div");
+      row.className = "storage-card-actions";
+      for (const action of actions) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn ghost" + (action.danger ? " confirm" : "");
+        btn.textContent = action.label;
+        wireStorageAction(btn, action.action, action.confirmed || "Yakin? Klik lagi");
+        row.append(btn);
+      }
+      card.append(row);
+    }
+    return card;
+  }
+
+  function renderStorage(data) {
+    const cache = androidCacheBytes();
+    const total = Number(data.total_bytes) || 0;
+    const totalWithCache = total + (cache == null ? 0 : cache);
+    $("#storageTotalHint").textContent =
+      "Total data Scrapix: " + fmtBytes(totalWithCache) +
+      (cache == null ? "" : " (termasuk cache " + fmtBytes(cache) + ")");
+
+    const history = data.history || {};
+    const reading = data.reading || {};
+    const pdf = data.pdf || {};
+    const outdir = data.outdir || {};
+    const meta = data.meta || {};
+    const summary = $("#storageSummary");
+    summary.replaceChildren(
+      storageMetric("File di folder download", fmtBytes(outdir.bytes || 0) + " · " + (outdir.count || 0) + " file"),
+      storageMetric("PDF library", fmtBytes(pdf.bytes || 0) + " · " + (pdf.count || 0) + " PDF"),
+      storageMetric("Riwayat baca", ((reading.anime || 0) + (reading.comic || 0)) + " entri"),
+      cache == null
+        ? storageMetric("Cache aplikasi", "Khusus APK Android")
+        : storageMetric("Cache aplikasi", fmtBytes(cache)),
+      storageMetric("Metadata", fmtBytes((meta.history_bytes || 0) + (meta.reading_bytes || 0) + (meta.cookies_bytes || 0))),
+    );
+
+    const sections = [];
+    const dl = history.downloader || { count: 0, bytes: 0 };
+    sections.push(storageCard(
+      "Downloader",
+      dl.count + " riwayat · " + fmtBytes(dl.bytes) + " file\n" +
+        "Hapus riwayat saja tidak menghapus file di folder download.",
+      [
+        {
+          label: "Hapus riwayat saja",
+          confirmed: "Yakin hapus riwayat?",
+          action: () => storageDeleteHistory("downloader", false, "Riwayat downloader"),
+        },
+        {
+          label: "Hapus file + riwayat",
+          danger: true,
+          confirmed: "Yakin hapus file?",
+          action: () => storageDeleteHistory("downloader", true, "Download"),
+        },
+      ],
+    ));
+
+    const cv = history.convert || { count: 0, bytes: 0 };
+    sections.push(storageCard(
+      "Konverter",
+      cv.count + " riwayat · " + fmtBytes(cv.bytes) + " file hasil konversi",
+      [
+        {
+          label: "Hapus riwayat saja",
+          confirmed: "Yakin hapus riwayat?",
+          action: () => storageDeleteHistory("convert", false, "Riwayat konversi"),
+        },
+        {
+          label: "Hapus file + riwayat",
+          danger: true,
+          confirmed: "Yakin hapus file?",
+          action: () => storageDeleteHistory("convert", true, "Hasil konversi"),
+        },
+      ],
+    ));
+
+    const an = history.anime || { count: 0, bytes: 0 };
+    sections.push(storageCard(
+      "Anime",
+      "Download: " + an.count + " episode · " + fmtBytes(an.bytes) + "\n" +
+        "Riwayat tontonan: " + (reading.anime || 0) + " episode",
+      [
+        {
+          label: "Hapus file + riwayat download",
+          danger: true,
+          confirmed: "Yakin hapus file?",
+          action: () => storageDeleteHistory("anime", true, "Download anime"),
+        },
+        {
+          label: "Hapus riwayat download saja",
+          confirmed: "Yakin hapus riwayat?",
+          action: () => storageDeleteHistory("anime", false, "Riwayat download anime"),
+        },
+        {
+          label: "Hapus riwayat tontonan",
+          danger: true,
+          confirmed: "Yakin hapus riwayat?",
+          action: () => storageClearReading("anime"),
+        },
+      ],
+    ));
+
+    const cm = history.comic || { count: 0, bytes: 0 };
+    sections.push(storageCard(
+      "Komik",
+      "Download PDF: " + cm.count + " chapter · " + fmtBytes(cm.bytes) + "\n" +
+        "Riwayat baca: " + (reading.comic || 0) + " chapter",
+      [
+        {
+          label: "Hapus file + riwayat download",
+          danger: true,
+          confirmed: "Yakin hapus file?",
+          action: () => storageDeleteHistory("comic", true, "Download komik"),
+        },
+        {
+          label: "Hapus riwayat download saja",
+          confirmed: "Yakin hapus riwayat?",
+          action: () => storageDeleteHistory("comic", false, "Riwayat download komik"),
+        },
+        {
+          label: "Hapus riwayat baca",
+          danger: true,
+          confirmed: "Yakin hapus riwayat?",
+          action: () => storageClearReading("comic"),
+        },
+      ],
+    ));
+
+    const inboxLine = pdf.inbox_count
+      ? "\nSisa inbox: " + pdf.inbox_count + " file · " + fmtBytes(pdf.inbox_bytes || 0)
+      : "";
+    sections.push(storageCard(
+      "PDF library",
+      (pdf.count || 0) + " PDF · " + fmtBytes(pdf.bytes || 0) + inboxLine,
+      [
+        {
+          label: "Hapus semua PDF + inbox",
+          danger: true,
+          confirmed: "Yakin hapus semua PDF?",
+          action: () => storageClearPdf(),
+        },
+      ],
+    ));
+
+    if (cache != null) {
+      sections.push(storageCard(
+        "Cache aplikasi",
+        "Cache WebView: " + fmtBytes(cache) + "\n" +
+          "Membersihkan cache tidak menghapus riwayat, progres baca, PDF, atau file download.",
+        [
+          {
+            label: "Bersihkan cache",
+            confirmed: "Yakin bersihkan cache?",
+            action: () => storageClearCache(),
+          },
+        ],
+      ));
+    }
+    $("#storageSections").replaceChildren(...sections);
+  }
+
+  async function loadStorage() {
+    const seq = ++storageSeq;
+    $("#storageTotalHint").textContent = "Menghitung pemakaian...";
+    $("#storageSummary").replaceChildren();
+    $("#storageSections").replaceChildren();
+    try {
+      const data = await api("/api/storage");
+      if (seq !== storageSeq) return;
+      renderStorage(data);
+    } catch (e) {
+      if (seq !== storageSeq) return;
+      $("#storageTotalHint").textContent = "Gagal memuat penyimpanan.";
+      const err = document.createElement("div");
+      err.className = "storage-empty";
+      err.textContent = e.message || "Gagal memuat penyimpanan.";
+      $("#storageSections").replaceChildren(err);
+    }
+  }
+
+  async function refreshAfterStorageChange() {
+    await loadStorage();
+    renderAnimeContinue();
+    renderComicContinue();
+    if (comicState.detail) renderComicChapters();
+    if (viewName() === "history") loadHistory();
+  }
+
+  async function storageDeleteHistory(scope, deleteFiles, label) {
+    const params = new URLSearchParams();
+    params.set("scope", scope);
+    if (deleteFiles) params.set("delete_files", "1");
+    const res = await api("/api/history?" + params.toString(), null, "DELETE");
+    const bits = [];
+    if (res.removed) bits.push(res.removed + " riwayat dihapus");
+    if (deleteFiles && res.deleted_files) {
+      bits.push(res.deleted_files + " file dihapus (" + fmtBytes(res.freed || 0) + ")");
+    }
+    showToast(bits.length ? label + ": " + bits.join(", ") : label + ": tidak ada data.");
+    await refreshAfterStorageChange();
+  }
+
+  async function storageClearReading(kind) {
+    await api("/api/reading/" + kind, null, "DELETE");
+    try {
+      if (kind === "anime") {
+        localStorage.setItem(ANIME_HISTORY_KEY, "[]");
+        localStorage.removeItem(ANIME_CONTINUE_KEY);
+      } else {
+        localStorage.setItem(COMIC_HISTORY_KEY, "[]");
+      }
+    } catch {}
+    readingSync.dirty[kind] = false;
+    if (readingSync.timers[kind]) {
+      clearTimeout(readingSync.timers[kind]);
+      readingSync.timers[kind] = 0;
+    }
+    if (kind === "anime") renderAnimeContinue();
+    else {
+      renderComicContinue();
+      if (comicState.detail) renderComicChapters();
+    }
+    if ($("#historyDrawer").classList.contains("open")) renderHistoryDrawer();
+    showToast(kind === "anime" ? "Riwayat tontonan dihapus." : "Riwayat baca komik dihapus.");
+    await refreshAfterStorageChange();
+  }
+
+  async function storageClearPdf() {
+    const res = await api("/api/pdf", null, "DELETE");
+    showToast("PDF dihapus" + (res.freed ? " (" + fmtBytes(res.freed) + ")" : "") + ".");
+    if (viewName() === "pdf") {
+      closePdfReader();
+      loadPdfLibrary();
+    }
+    await loadStorage();
+  }
+
+  async function storageClearCache() {
+    const bridge = window.ScrapixAndroid;
+    if (!bridge || typeof bridge.clearCache !== "function") return;
+    try { bridge.clearCache(); } catch {}
+    showToast("Cache aplikasi dibersihkan.");
+    await loadStorage();
+  }
+
+  $("#storageRefreshBtn").onclick = () => loadStorage();
+
   /* ---- menu / routing ---- */
   $("#menuBtn").onclick = () => {
     if ($("#sidebar").classList.contains("open")) closeMenu();
@@ -6305,7 +7474,14 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushAllReadingSync(true);
+  });
+  window.addEventListener("pagehide", () => flushAllReadingSync(true));
+  window.addEventListener("beforeunload", () => flushAllReadingSync(true));
+
   setupLoginUi();
+  loadReadingState();
   route();
 
   api("/api/config")

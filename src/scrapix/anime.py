@@ -8,6 +8,7 @@ from urllib.parse import quote, urljoin
 
 import requests
 
+from .cancel import JobCancelled, check_cancel, run_process
 from .downloader import ffmpeg_path
 
 PROVIDER_LABEL = "Miruro (port ani-cli 5.2.4)"
@@ -650,7 +651,8 @@ def _unique_path(dest_dir: Path, filename: str) -> Path:
     return target
 
 
-def download_episode(stream: dict, outdir: Path, title: str) -> Path:
+def download_episode(stream: dict, outdir: Path, title: str, cancel=None) -> Path:
+    check_cancel(cancel)
     ffmpeg = ffmpeg_path()
     if not ffmpeg:
         raise AnimeError("Download anime butuh ffmpeg.")
@@ -681,11 +683,18 @@ def download_episode(stream: dict, outdir: Path, title: str) -> Path:
         except OSError:
             pass
         try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+            proc = run_process(cmd, cancel=cancel, timeout=1800)
+        except JobCancelled:
+            try:
+                target.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise
         except (OSError, subprocess.SubprocessError) as exc:
             last_error = str(exc)
             break
         if proc.returncode == 0 and target.is_file() and target.stat().st_size > 0:
+            check_cancel(cancel)
             return target
         detail = (proc.stderr or "").strip().splitlines()
         last_error = detail[-1] if detail else f"kode {proc.returncode}"

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import mimetypes
 import os
@@ -24,10 +25,13 @@ from . import __version__
 from . import anime as anime_mod
 from . import comic as comic_mod
 from . import comic_comick
+from . import comic_download
 from . import comic_shinigami
 from . import converter as cv
 from . import downloader as dl
+from .cancel import JobCancelled
 from .pdf_store import MAX_PDF_BYTES, PdfStore, PdfStoreError
+from .reading_store import ReadingStore, ReadingStoreError
 from .sites import SITES, detect_site
 
 STATIC = Path(__file__).parent / "static"
@@ -66,19 +70,35 @@ def _mime_for(path: Path) -> str:
 @dataclass
 class Job:
     id: str
-    status: str = "queued"  # queued | running | done | error
+    status: str = "queued"  # queued | running | done | cancelled | error
     done: int = 0
     total: int | None = None
     message: str = ""
     files: list[Path] = field(default_factory=list)
+    cancel_event: threading.Event = field(default_factory=threading.Event)
+    lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def is_cancelled(self) -> bool:
+        return self.cancel_event.is_set()
+
+    def request_cancel(self) -> None:
+        self.cancel_event.set()
+        with self.lock:
+            if self.status == "queued":
+                self.status = "cancelled"
+                self.message = "Dibatalkan"
 
     def public(self) -> dict:
+        with self.lock:
+            status = self.status
+            message = self.message
         return {
             "id": self.id,
-            "status": self.status,
+            "status": status,
             "done": self.done,
             "total": self.total,
-            "message": self.message,
+            "message": message,
+            "cancelling": self.is_cancelled() and status == "running",
             "files": [
                 {
                     "name": p.name,
@@ -89,10 +109,80 @@ class Job:
             ],
         }
 
+    def finish(self, status: str, message: str = "") -> None:
+        with self.lock:
+            self.status = status
+            self.message = message
+
+
+def _accepts_cancel(fn) -> bool:
+    try:
+        return "cancel" in inspect.signature(fn).parameters
+    except (TypeError, ValueError):
+        return False
+
+
+def _with_cancel(fn, *args, cancel=None, **kwargs):
+    if cancel is not None and _accepts_cancel(fn):
+        kwargs["cancel"] = cancel
+    return fn(*args, **kwargs)
+
 
 def _short(msg: str) -> str:
     msg = msg.replace("ERROR: ", "", 1).strip()
     return msg if len(msg) <= 300 else msg[:297] + "..."
+
+
+def _history_matches_scope(entry: dict, scope: str) -> bool:
+    kind = str(entry.get("kind", ""))
+    if scope in ("", "all"):
+        return True
+    if scope == "downloader":
+        return kind not in ("convert", "anime", "comic")
+    if scope in ("convert", "anime", "comic"):
+        return kind == scope
+    return False
+
+
+def _file_bytes(path: Path) -> int:
+    try:
+        return path.stat().st_size if path.is_file() else 0
+    except OSError:
+        return 0
+
+
+def _dir_stats(root: Path) -> tuple[int, int]:
+    """Return (bytes, file_count) under root, ignoring missing paths/errors."""
+    total = 0
+    count = 0
+    try:
+        if not root.is_dir():
+            return 0, 0
+        for path in root.rglob("*"):
+            try:
+                if path.is_file():
+                    total += path.stat().st_size
+                    count += 1
+            except OSError:
+                continue
+    except OSError:
+        pass
+    return total, count
+
+
+def _safe_outdir_file(outdir: Path, rel) -> Path | None:
+    if not isinstance(rel, str) or not rel:
+        return None
+    try:
+        base = outdir.resolve()
+        target = (base / rel).resolve()
+        target.relative_to(base)
+    except (ValueError, OSError):
+        return None
+    try:
+        return target if target.is_file() else None
+    except OSError:
+        return None
 
 
 def _int_or_none(value, lo: int, hi: int) -> int | None:
@@ -105,6 +195,48 @@ def _int_or_none(value, lo: int, hi: int) -> int | None:
     if not lo <= n <= hi:
         abort(400, "Nilai kualitas di luar batas")
     return n
+
+
+def _commit_stage(stage: Path, outdir: Path) -> list[Path]:
+    moved: list[Path] = []
+    if not stage.is_dir():
+        return moved
+    outdir.mkdir(parents=True, exist_ok=True)
+    for src in sorted(p for p in stage.rglob("*") if p.is_file()):
+        rel = src.relative_to(stage)
+        dest = outdir / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if dest.exists():
+            stem, suffix = dest.stem, dest.suffix
+            n = 1
+            while True:
+                candidate = dest.with_name(f"{stem} ({n}){suffix}")
+                if not candidate.exists():
+                    dest = candidate
+                    break
+                n += 1
+        shutil.move(str(src), str(dest))
+        moved.append(dest)
+    shutil.rmtree(stage, ignore_errors=True)
+    return moved
+
+
+def _drop_stage(stage: Path) -> None:
+    try:
+        if stage.is_dir():
+            shutil.rmtree(stage, ignore_errors=True)
+    except OSError:
+        pass
+
+
+def _begin_job(job: Job) -> bool:
+    with job.lock:
+        if job.cancel_event.is_set():
+            job.status = "cancelled"
+            job.message = "Dibatalkan"
+            return False
+        job.status = "running"
+        return True
 
 
 def _snapshot(root: Path) -> set[Path]:
@@ -160,6 +292,7 @@ def create_app(
     cookies: str | Path | None = None,
     cookie_store: str | Path | None = None,
     history_store: str | Path | None = None,
+    reading_store: str | Path | None = None,
     pdf_store: str | Path | None = None,
     pdf_inbox: str | Path | None = None,
 ) -> Flask:
@@ -223,6 +356,12 @@ def create_app(
         return token
     cookie_store_path = Path(cookie_store).expanduser() if cookie_store else DEFAULT_COOKIE_STORE
     history_path = Path(history_store).expanduser() if history_store else DEFAULT_HISTORY_STORE
+    reading_path = (
+        Path(reading_store).expanduser()
+        if reading_store
+        else history_path.parent / "reading.json"
+    )
+    reading = ReadingStore(reading_path)
     if pdf_store is None:
         if history_store is not None:
             pdf_store_path = Path(history_store).expanduser().parent / "pdfs"
@@ -342,7 +481,7 @@ def create_app(
             abort(403, "Host tidak diizinkan")
         # JSON-only non-GET: a web page on another site cannot send this cross-origin.
         # Local uploads are multipart but require a custom header (CORS preflight).
-        if request.method in ("POST", "DELETE") and not request.is_json:
+        if request.method in ("POST", "PUT", "DELETE") and not request.is_json:
             upload = (
                 request.headers.get("X-Scrapix-Request") == "1"
                 and request.mimetype == "multipart/form-data"
@@ -393,6 +532,50 @@ def create_app(
                 for source, config in COMIC_SOURCE_CONFIG.items()
             ],
         )
+
+    # ---- reading history/prefs (server-side so it survives WebView origin changes) ----
+    @app.get("/api/reading")
+    def reading_state():
+        return jsonify(reading.snapshot())
+
+    @app.put("/api/reading/anime")
+    def reading_put_anime():
+        data = request.get_json(silent=True)
+        history = data.get("history") if isinstance(data, dict) else None
+        try:
+            saved = reading.set_anime_history(history)
+        except ReadingStoreError as exc:
+            abort(400, str(exc))
+        return jsonify(ok=True, history=saved)
+
+    @app.put("/api/reading/comic")
+    def reading_put_comic():
+        data = request.get_json(silent=True)
+        history = data.get("history") if isinstance(data, dict) else None
+        try:
+            saved = reading.set_comic_history(history)
+        except ReadingStoreError as exc:
+            abort(400, str(exc))
+        return jsonify(ok=True, history=saved)
+
+    @app.put("/api/reading/prefs")
+    def reading_put_prefs():
+        data = request.get_json(silent=True)
+        try:
+            prefs = reading.update_prefs(data)
+        except ReadingStoreError as exc:
+            abort(400, str(exc))
+        return jsonify(ok=True, prefs=prefs)
+
+    @app.delete("/api/reading/anime")
+    def reading_clear_anime():
+        removed = reading.clear_anime_history()
+        return jsonify(ok=True, removed=removed)
+
+    @app.delete("/api/reading/comic")
+    def reading_clear_comic():
+        removed = reading.clear_comic_history()
+        return jsonify(ok=True, removed=removed)
 
     @app.post("/api/cookies")
     def upload_cookies():
@@ -464,51 +647,75 @@ def create_app(
             photo_count=info.photo_count,
         )
 
+    def _job_stage(job_id: str) -> Path:
+        return outdir / f".scrapix-job-{job_id}"
+
     def run_job(
         job: Job, url: str, kind: str, height: int | None, abr: int | None,
         title: str = "", thumbnail: str = "",
     ) -> None:
-        job.status = "running"
+        if not _begin_job(job):
+            return
         cookie = active_cookies()
         site = detect_site(url)
         site_key = site.key if site else ""
         site_label = site.label if site else "Situs"
+        stage = _job_stage(job.id)
+        cancel = job.is_cancelled
 
         def on_progress(done: int, total: int | None) -> None:
             job.done, job.total = done, total
 
         try:
+            stage.mkdir(parents=True, exist_ok=True)
+            if cancel():
+                raise JobCancelled()
             if kind == "slideshow":
-                path = dl.download_slideshow(url, outdir, cookies=cookie)
-                job.files = [path] if path else []
+                _with_cancel(
+                    dl.download_slideshow, url, stage, cookies=cookie, cancel=cancel
+                )
             elif kind == "image":
-                # Hold the same lock as gallery-dl so two image jobs don't mix
-                # their folder diff or stomp on gallery-dl's global config.
+                # Hold the same lock as gallery-dl so two image jobs don't stomp
+                # on gallery-dl's global config.
                 with dl.GALLERY_LOCK:
-                    before = _snapshot(outdir)
-                    code = dl.download_images(url, outdir, cookies=cookie)
-                    new = sorted(_snapshot(outdir) - before)
+                    code = _with_cancel(
+                        dl.download_images, url, stage, cookies=cookie, cancel=cancel
+                    )
+                    if cancel():
+                        raise JobCancelled()
+                    new = sorted(p for p in stage.rglob("*") if p.is_file())
                 if not new:
                     prefix = f"gallery-dl gagal (kode {code}). " if code != 0 else ""
                     raise dl.DownloadFailed(
                         f"{prefix}Tidak ada gambar yang terunduh. Konten ini mungkin butuh "
                         "login/cookies, atau link ini bukan post gambar."
                     )
-                job.files = new
             else:
-                path = dl.download_media(
-                    url, outdir, kind=kind, height=height, abr=abr,
-                    on_progress=on_progress, cookies=cookie,
+                _with_cancel(
+                    dl.download_media,
+                    url, stage, kind=kind, height=height, abr=abr,
+                    on_progress=on_progress, cookies=cookie, cancel=cancel,
                 )
-                job.files = [path] if path else []
+            if cancel():
+                raise JobCancelled()
+            files = _commit_stage(stage, outdir)
+            job.files = files
             record_history(
                 job, url, kind, height, abr, title, site_key, site_label, thumbnail
             )
-            job.status = "done"
+            job.finish("done")
+        except JobCancelled:
+            _drop_stage(stage)
+            job.files = []
+            job.finish("cancelled", "Dibatalkan")
         except dl.DownloadFailed as e:
-            job.status, job.message = "error", _short(str(e))
+            _drop_stage(stage)
+            job.files = []
+            job.finish("error", _short(str(e)))
         except Exception as e:  # keep the server alive whatever happens
-            job.status, job.message = "error", f"Error tak terduga: {e}"
+            _drop_stage(stage)
+            job.files = []
+            job.finish("error", f"Error tak terduga: {e}")
 
     @app.post("/api/download")
     def start():
@@ -532,7 +739,7 @@ def create_app(
         with lock:
             jobs[job.id] = job
             while len(jobs) > MAX_JOBS:  # drop the oldest finished job
-                old = next((k for k, j in jobs.items() if j.status in ("done", "error")), None)
+                old = next((k for k, j in jobs.items() if j.status in ("done", "error", "cancelled")), None)
                 if old is None:
                     break
                 del jobs[old]
@@ -542,18 +749,40 @@ def create_app(
     def run_convert_job(
         job: Job, op_id: str, files: list[Path], workdir: Path, title: str
     ) -> None:
-        job.status = "running"
+        if not _begin_job(job):
+            shutil.rmtree(workdir, ignore_errors=True)
+            return
+        stage = _job_stage(job.id)
+        cancel = job.is_cancelled
         try:
-            outputs = cv.convert(op_id, files, outdir)
+            stage.mkdir(parents=True, exist_ok=True)
+            if cancel():
+                raise JobCancelled()
+            outputs = _with_cancel(
+                cv.convert, op_id, files, stage, cancel=cancel
+            )
+            if cancel():
+                raise JobCancelled()
             if not outputs:
                 raise cv.ConversionError("Tidak ada file hasil konversi.")
-            job.files = outputs
+            moved = _commit_stage(stage, outdir)
+            if not moved:
+                raise cv.ConversionError("Tidak ada file hasil konversi.")
+            job.files = moved
             record_history(job, "", "convert", None, None, title, "", "Konverter", "")
-            job.status = "done"
+            job.finish("done")
+        except JobCancelled:
+            _drop_stage(stage)
+            job.files = []
+            job.finish("cancelled", "Dibatalkan")
         except cv.ConversionError as e:
-            job.status, job.message = "error", _short(str(e))
+            _drop_stage(stage)
+            job.files = []
+            job.finish("error", _short(str(e)))
         except Exception as e:
-            job.status, job.message = "error", _short(f"Error tak terduga: {e}")
+            _drop_stage(stage)
+            job.files = []
+            job.finish("error", _short(f"Error tak terduga: {e}"))
         finally:
             shutil.rmtree(workdir, ignore_errors=True)
 
@@ -601,7 +830,7 @@ def create_app(
         with lock:
             jobs[job.id] = job
             while len(jobs) > MAX_JOBS:
-                old = next((k for k, j in jobs.items() if j.status in ("done", "error")), None)
+                old = next((k for k, j in jobs.items() if j.status in ("done", "error", "cancelled")), None)
                 if old is None:
                     break
                 del jobs[old]
@@ -613,9 +842,16 @@ def create_app(
         job: Job, show: str, ep: str, mode: str, title: str, local_base: str,
         show_title: str = "", thumbnail: str = "",
     ) -> None:
-        job.status = "running"
+        if not _begin_job(job):
+            return
+        stage = _job_stage(job.id)
+        cancel = job.is_cancelled
         try:
+            if cancel():
+                raise JobCancelled()
             stream = anime_mod.resolve_stream(show, ep, mode)
+            if cancel():
+                raise JobCancelled()
             try:
                 token = register_hls(stream["url"], stream.get("headers"))
             except ValueError as e:
@@ -625,18 +861,80 @@ def create_app(
             local_stream = dict(stream)
             local_stream["url"] = f"{local_base}/api/anime/hls/{token}"
             local_stream["headers"] = {}
-            path = anime_mod.download_episode(local_stream, outdir, title)
-            job.files = [path]
+            stage.mkdir(parents=True, exist_ok=True)
+            _with_cancel(
+                anime_mod.download_episode, local_stream, stage, title, cancel=cancel
+            )
+            if cancel():
+                raise JobCancelled()
+            moved = _commit_stage(stage, outdir)
+            if not moved:
+                raise anime_mod.AnimeError("Tidak ada file episode yang dihasilkan.")
+            job.files = moved
             record_history(
                 job, "", "anime", None, None, title, "", "Anime",
                 thumbnail=thumbnail, show_id=show, episode=ep,
                 show_title=show_title or title,
             )
-            job.status = "done"
+            job.finish("done")
+        except JobCancelled:
+            _drop_stage(stage)
+            job.files = []
+            job.finish("cancelled", "Dibatalkan")
         except anime_mod.AnimeError as e:
-            job.status, job.message = "error", _short(str(e))
+            _drop_stage(stage)
+            job.files = []
+            job.finish("error", _short(str(e)))
         except Exception as e:
-            job.status, job.message = "error", _short(f"Error tak terduga: {e}")
+            _drop_stage(stage)
+            job.files = []
+            job.finish("error", _short(f"Error tak terduga: {e}"))
+
+    def run_comic_job(
+        job: Job, source: str, chapter_id: str, title: str, thumbnail: str = ""
+    ) -> None:
+        if not _begin_job(job):
+            return
+        stage = _job_stage(job.id)
+        cancel = job.is_cancelled
+        config = COMIC_SOURCE_CONFIG.get(source)
+
+        def on_progress(done: int, total: int | None) -> None:
+            job.done, job.total = done, total
+
+        try:
+            if config is None:
+                raise comic_mod.ComicError("Sumber komik tidak valid.")
+            stage.mkdir(parents=True, exist_ok=True)
+            filename = comic_download.safe_pdf_name(title)
+            _with_cancel(
+                comic_download.download_chapter_pdf,
+                config["module"], chapter_id, stage, filename,
+                cancel=cancel, on_progress=on_progress,
+            )
+            if cancel():
+                raise JobCancelled()
+            moved = _commit_stage(stage, outdir)
+            if not moved:
+                raise comic_mod.ComicError("PDF komik tidak dihasilkan.")
+            job.files = moved
+            record_history(
+                job, "", "comic", None, None, title, source, "Komik",
+                thumbnail=thumbnail,
+            )
+            job.finish("done")
+        except JobCancelled:
+            _drop_stage(stage)
+            job.files = []
+            job.finish("cancelled", "Dibatalkan")
+        except (comic_mod.ComicError, comic_download.ComicDownloadError) as e:
+            _drop_stage(stage)
+            job.files = []
+            job.finish("error", _short(str(e)))
+        except Exception as e:
+            _drop_stage(stage)
+            job.files = []
+            job.finish("error", _short(f"Error tak terduga: {e}"))
 
     @app.get("/api/anime/search")
     def anime_search():
@@ -751,7 +1049,7 @@ def create_app(
         with lock:
             jobs[job.id] = job
             while len(jobs) > MAX_JOBS:
-                old = next((k for k, j in jobs.items() if j.status in ("done", "error")), None)
+                old = next((k for k, j in jobs.items() if j.status in ("done", "error", "cancelled")), None)
                 if old is None:
                     break
                 del jobs[old]
@@ -859,6 +1157,12 @@ def create_app(
     @app.get("/api/jobs/<job_id>")
     def job_status(job_id: str):
         return jsonify(get_job(job_id).public())
+
+    @app.post("/api/jobs/<job_id>/cancel")
+    def job_cancel(job_id: str):
+        job = get_job(job_id)
+        job.request_cancel()
+        return jsonify(job.public()), 202
 
     @app.get("/api/jobs/<job_id>/files/<int:index>")
     def job_file(job_id: str, index: int):
@@ -1003,6 +1307,38 @@ def create_app(
             total=len(pages),
         )
 
+    @app.post("/api/comic/download")
+    def comic_download_start():
+        data = request.get_json(silent=True) or {}
+        source = str(data.get("source") or "mangadex").strip().lower()
+        if source not in COMIC_SOURCE_CONFIG:
+            abort(400, "Sumber komik tidak valid")
+        chapter_id = str(data.get("chapter_id") or "").strip()
+        if not chapter_id or len(chapter_id) > 200:
+            abort(400, "Pilih chapter dulu")
+        raw_title = data.get("title")
+        title = raw_title.strip()[:180] if isinstance(raw_title, str) and raw_title.strip() else "Komik"
+        raw_thumb = data.get("thumbnail")
+        thumbnail = (
+            raw_thumb.strip()[:2000]
+            if isinstance(raw_thumb, str)
+            and raw_thumb.strip().startswith(("http://", "https://"))
+            else ""
+        )
+        job = Job(id=uuid.uuid4().hex[:12])
+        with lock:
+            jobs[job.id] = job
+            while len(jobs) > MAX_JOBS:
+                old = next(
+                    (k for k, j in jobs.items() if j.status in ("done", "error", "cancelled")),
+                    None,
+                )
+                if old is None:
+                    break
+                del jobs[old]
+        pool.submit(run_comic_job, job, source, chapter_id, title, thumbnail)
+        return jsonify(id=job.id), 202
+
     @app.get("/api/comic/image/<token>")
     def comic_image(token: str):
         with comic_token_lock:
@@ -1128,6 +1464,16 @@ def create_app(
             abort(404, "PDF tidak ditemukan")
         return jsonify(ok=True, file=entry)
 
+    @app.delete("/api/pdf")
+    def pdf_clear_all():
+        before = _dir_stats(pdf_store_path)[0] + _dir_stats(pdf_inbox_path)[0]
+        try:
+            removed = pdf_library.clear_all()
+        except OSError:
+            abort(500, "Gagal menghapus PDF")
+        after = _dir_stats(pdf_store_path)[0] + _dir_stats(pdf_inbox_path)[0]
+        return jsonify(ok=True, removed=removed, freed=max(0, before - after))
+
     @app.delete("/api/pdf/<entry_id>")
     def pdf_delete(entry_id: str):
         if not pdf_library.delete(entry_id):
@@ -1139,24 +1485,81 @@ def create_app(
     def history_list():
         with history_lock:
             entries = read_history()
-        items = [public_history_entry(e) for e in entries]
         scope = (request.args.get("scope") or "").strip().lower()
-        if scope == "anime":
-            items = [e for e in items if e["kind"] == "anime"]
-        elif scope == "convert":
-            items = [e for e in items if e["kind"] == "convert"]
-        elif scope == "downloader":
-            items = [e for e in items if e["kind"] not in ("convert", "anime")]
+        items = [
+            public_history_entry(e)
+            for e in entries
+            if _history_matches_scope(e, scope)
+        ]
         return jsonify(history=items)
+
+    def delete_history_scope(scope: str, delete_files: bool) -> dict:
+        with history_lock:
+            entries = read_history()
+            removed = [e for e in entries if _history_matches_scope(e, scope)]
+            kept = [e for e in entries if not _history_matches_scope(e, scope)]
+            if not removed:
+                return {"removed": 0, "deleted_files": 0, "freed": 0}
+            try:
+                write_history(kept)
+            except OSError:
+                abort(500, "Gagal menghapus riwayat")
+            deleted = 0
+            freed = 0
+            if delete_files:
+                base = outdir.resolve()
+                candidate_paths: set[Path] = set()
+                for entry in removed:
+                    for item in entry.get("files") or []:
+                        if not isinstance(item, dict):
+                            continue
+                        path = _safe_outdir_file(outdir, item.get("path"))
+                        if path is not None:
+                            candidate_paths.add(path)
+                kept_paths: set[Path] = set()
+                for entry in kept:
+                    for item in entry.get("files") or []:
+                        if not isinstance(item, dict):
+                            continue
+                        path = _safe_outdir_file(outdir, item.get("path"))
+                        if path is not None:
+                            kept_paths.add(path)
+                dirs: set[Path] = set()
+                for path in sorted(candidate_paths, key=lambda p: len(p.parts), reverse=True):
+                    if path in kept_paths:
+                        continue
+                    try:
+                        size = path.stat().st_size
+                        path.unlink()
+                        deleted += 1
+                        freed += size
+                        parent = path.parent
+                        while parent != base and parent != parent.parent:
+                            dirs.add(parent)
+                            parent = parent.parent
+                    except OSError:
+                        continue
+                for directory in sorted(dirs, key=lambda p: len(p.parts), reverse=True):
+                    try:
+                        directory.rmdir()
+                    except OSError:
+                        pass
+            return {
+                "removed": len(removed),
+                "deleted_files": deleted,
+                "freed": freed,
+            }
 
     @app.delete("/api/history")
     def history_clear():
-        try:
-            with history_lock:
-                write_history([])
-        except OSError:
-            abort(500, "Gagal menghapus riwayat")
-        return jsonify(ok=True)
+        scope = (request.args.get("scope") or "").strip().lower()
+        if scope not in ("", "all", "downloader", "convert", "anime", "comic"):
+            abort(400, "Scope riwayat tidak valid")
+        delete_files = (request.args.get("delete_files") or "").strip().lower() in (
+            "1", "true", "yes",
+        )
+        result = delete_history_scope(scope or "all", delete_files)
+        return jsonify(ok=True, **result)
 
     @app.delete("/api/history/<entry_id>")
     def history_delete(entry_id: str):
@@ -1194,6 +1597,67 @@ def create_app(
             abort(404, "File tidak ada")
         inline = request.args.get("inline") == "1"
         return send_file(target, as_attachment=not inline)
+
+    # ---- storage manager ----
+    @app.get("/api/storage")
+    def storage_summary():
+        with history_lock:
+            entries = read_history()
+        history_stats: dict[str, dict] = {}
+        for scope in ("downloader", "convert", "anime", "comic"):
+            matched = [e for e in entries if _history_matches_scope(e, scope)]
+            paths: dict[Path, int] = {}
+            for entry in matched:
+                for item in entry.get("files") or []:
+                    if not isinstance(item, dict):
+                        continue
+                    path = _safe_outdir_file(outdir, item.get("path"))
+                    if path is not None and path not in paths:
+                        try:
+                            paths[path] = path.stat().st_size
+                        except OSError:
+                            pass
+            history_stats[scope] = {
+                "count": len(matched),
+                "bytes": sum(paths.values()),
+            }
+        reading_snap = reading.snapshot()
+        outdir_bytes, outdir_files = _dir_stats(outdir)
+        pdf_bytes, pdf_files = _dir_stats(pdf_store_path)
+        inbox_bytes, inbox_files = _dir_stats(pdf_inbox_path)
+        history_file_bytes = _file_bytes(history_path)
+        reading_file_bytes = _file_bytes(reading_path)
+        cookies_path = active_cookies()
+        cookies_bytes = _file_bytes(cookies_path) if cookies_path else 0
+        total = (
+            outdir_bytes
+            + pdf_bytes
+            + inbox_bytes
+            + history_file_bytes
+            + reading_file_bytes
+            + cookies_bytes
+        )
+        return jsonify(
+            history=history_stats,
+            reading={
+                "anime": len(reading_snap.get("anime_history") or []),
+                "comic": len(reading_snap.get("comic_history") or []),
+                "prefs": reading_snap.get("prefs") or {},
+            },
+            pdf={
+                "count": len(pdf_library.list()),
+                "bytes": pdf_bytes,
+                "inbox_count": inbox_files,
+                "inbox_bytes": inbox_bytes,
+            },
+            outdir={"count": outdir_files, "bytes": outdir_bytes},
+            meta={
+                "history_bytes": history_file_bytes,
+                "reading_bytes": reading_file_bytes,
+                "cookies_bytes": cookies_bytes,
+            },
+            total_bytes=total,
+        )
 
     return app
 

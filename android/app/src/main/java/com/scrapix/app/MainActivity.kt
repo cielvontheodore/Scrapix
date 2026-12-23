@@ -2,6 +2,10 @@ package com.scrapix.app
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -45,13 +49,17 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.net.HttpURLConnection
+import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.URL
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 @Suppress("DEPRECATION")
 class MainActivity : Activity() {
@@ -61,14 +69,19 @@ class MainActivity : Activity() {
         private const val REQ_STORAGE = 1001
         private const val REQ_FILE_CHOOSER = 1002
         private const val REQ_LOGIN = 1003
+        private const val REQ_NOTIFICATIONS = 1004
+        private const val CHANNEL_DOWNLOADS = "scrapix_downloads"
     }
 
-    private data class PendingDownload(
+    private class PendingDownload(
         val url: String,
         val filename: String,
         val mimetype: String?,
         val callbackId: String = "",
-    )
+    ) {
+        val cancelled = AtomicBoolean(false)
+        @Volatile var connection: HttpURLConnection? = null
+    }
 
     private data class SaveDestination(val collection: Uri, val relative: String)
 
@@ -86,6 +99,79 @@ class MainActivity : Activity() {
                 ),
                 notify = false,
             )
+        }
+
+        @JavascriptInterface
+        fun cancelSave(callbackId: String?): Boolean {
+            val id = callbackId ?: return false
+            val active = activeSaves[id]
+            if (active != null) {
+                active.cancelled.set(true)
+                runCatching { active.connection?.disconnect() }
+                return true
+            }
+            var found = false
+            runOnUiThread {
+                val queued = pendingDownloads.firstOrNull { it.callbackId == id }
+                if (queued != null && pendingDownloads.remove(queued)) {
+                    queued.cancelled.set(true)
+                    notifySaveResult(id, false, "Dibatalkan")
+                    found = true
+                }
+            }
+            return found
+        }
+
+        @JavascriptInterface
+        fun requestNotificationPermission(): Boolean {
+            if (Build.VERSION.SDK_INT < 33) return false
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED) return false
+            val prefs = getSharedPreferences("scrapix", MODE_PRIVATE)
+            if (prefs.getBoolean("notif_asked", false)) return false
+            prefs.edit().putBoolean("notif_asked", true).apply()
+            runOnUiThread {
+                requestPermissions(
+                    arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                    REQ_NOTIFICATIONS,
+                )
+            }
+            return true
+        }
+
+        @JavascriptInterface
+        fun notifyDone(title: String?, message: String?, ok: Boolean) {
+            if (appVisible) return
+            postDownloadNotification(
+                (title ?: "Scrapix").take(100),
+                (message ?: "").take(500),
+                ok,
+            )
+        }
+
+        @JavascriptInterface
+        fun getCacheBytes(): Long {
+            val appData = File(applicationInfo.dataDir, "app_webview/Default")
+            return directoryBytes(cacheDir) +
+                directoryBytes(File(appData, "HTTP Cache")) +
+                directoryBytes(File(appData, "Code Cache"))
+        }
+
+        @JavascriptInterface
+        fun clearCache(): Boolean {
+            return try {
+                runOnUiThread {
+                    if (::webView.isInitialized) webView.clearCache(true)
+                    deleteDirectoryContents(cacheDir)
+                    val appData = File(applicationInfo.dataDir, "app_webview/Default")
+                    deleteDirectoryContents(File(appData, "HTTP Cache"))
+                    deleteDirectoryContents(File(appData, "Code Cache"))
+                }
+                true
+            } catch (t: Throwable) {
+                Log.e(TAG, "Gagal membersihkan cache", t)
+                false
+            }
         }
 
         @JavascriptInterface
@@ -158,7 +244,21 @@ class MainActivity : Activity() {
         }
     }
 
-    private val port: Int = ServerSocket(0).use { it.localPort }
+    private fun pickServerPort(): Int {
+        for (candidate in 47820..47839) {
+            try {
+                ServerSocket().use { socket ->
+                    socket.bind(InetSocketAddress("127.0.0.1", candidate))
+                    return candidate
+                }
+            } catch (_: Exception) {
+                // Try next preferred port.
+            }
+        }
+        return ServerSocket(0).use { it.localPort }
+    }
+
+    private val port: Int = pickServerPort()
     private val baseUrl: String = "http://127.0.0.1:$port"
 
     private lateinit var webView: WebView
@@ -172,6 +272,9 @@ class MainActivity : Activity() {
     @Volatile
     private var latestSubtitle: String = ""
     private val pendingDownloads = ArrayDeque<PendingDownload>()
+    private val activeSaves = ConcurrentHashMap<String, PendingDownload>()
+    @Volatile
+    private var appVisible = false
     private var storageRequestInFlight = false
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val downloadExecutor = Executors.newFixedThreadPool(2)
@@ -254,47 +357,137 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun directoryBytes(dir: File?): Long {
+        if (dir == null || !dir.exists()) return 0L
+        var total = 0L
+        try {
+            dir.walkTopDown().forEach { file ->
+                if (file.isFile) total += file.length()
+            }
+        } catch (_: Throwable) {
+        }
+        return total
+    }
+
+    private fun deleteDirectoryContents(dir: File?) {
+        if (dir == null || !dir.exists()) return
+        try {
+            dir.listFiles()?.forEach { child ->
+                runCatching { child.deleteRecursively() }
+            }
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun postDownloadNotification(title: String, message: String, ok: Boolean) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED) return
+        try {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val channel = NotificationChannel(
+                CHANNEL_DOWNLOADS,
+                "Download selesai",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                description = "Notifikasi saat download atau konversi selesai"
+            }
+            manager.createNotificationChannel(channel)
+            val intent = Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val pending = PendingIntent.getActivity(
+                this,
+                0,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val builder = Notification.Builder(this, CHANNEL_DOWNLOADS)
+                .setSmallIcon(R.drawable.ic_stat_scrapix)
+                .setContentTitle(title.ifEmpty { "Scrapix" })
+                .setContentText(message.ifEmpty { if (ok) "Selesai." else "Gagal." })
+                .setStyle(Notification.BigTextStyle().bigText(message.ifEmpty { title }))
+                .setContentIntent(pending)
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+            val id = ((title + message).hashCode() and 0x7fffffff)
+            manager.notify(id, builder.build())
+        } catch (t: Throwable) {
+            Log.e(TAG, "Gagal menampilkan notifikasi", t)
+        }
+    }
+
+    private fun copyWithCancel(input: InputStream, output: OutputStream, download: PendingDownload) {
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            if (download.cancelled.get()) throw IOException("Dibatalkan")
+            val read = input.read(buffer)
+            if (read < 0) break
+            output.write(buffer, 0, read)
+        }
+    }
+
     private fun enqueueDownload(download: PendingDownload, notify: Boolean): Boolean {
+        if (download.callbackId.isNotEmpty()) {
+            activeSaves[download.callbackId] = download
+        }
         return try {
             downloadExecutor.execute {
                 try {
+                    if (download.cancelled.get()) throw IOException("Dibatalkan")
                     val savedPath = saveDownloadFile(download)
                     Log.d(TAG, "Saved ${download.filename} to $savedPath")
                     notifySaveResult(download.callbackId, true, savedPath)
                     if (notify) toast("Tersimpan di $savedPath")
                 } catch (t: Throwable) {
-                    Log.e(TAG, "Gagal menyimpan ${download.filename}", t)
-                    val message = t.message ?: t.javaClass.simpleName
-                    notifySaveResult(download.callbackId, false, message)
-                    toast("Gagal menyimpan ${download.filename}: $message")
+                    val cancelled = download.cancelled.get() ||
+                        t.message.equals("Dibatalkan", ignoreCase = true)
+                    if (cancelled) {
+                        Log.d(TAG, "Save dibatalkan: ${download.filename}")
+                        notifySaveResult(download.callbackId, false, "Dibatalkan")
+                    } else {
+                        Log.e(TAG, "Gagal menyimpan ${download.filename}", t)
+                        val message = t.message ?: t.javaClass.simpleName
+                        notifySaveResult(download.callbackId, false, message)
+                        toast("Gagal menyimpan ${download.filename}: $message")
+                    }
+                } finally {
+                    if (download.callbackId.isNotEmpty()) {
+                        activeSaves.remove(download.callbackId)
+                    }
                 }
             }
             true
         } catch (t: Throwable) {
+            if (download.callbackId.isNotEmpty()) activeSaves.remove(download.callbackId)
             Log.e(TAG, "Download gagal diproses", t)
             false
         }
     }
 
     private fun saveDownloadFile(download: PendingDownload): String {
+        if (download.cancelled.get()) throw IOException("Dibatalkan")
         val conn = (URL(download.url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15000
             readTimeout = 60000
             requestMethod = "GET"
         }
+        download.connection = conn
         try {
             val code = conn.responseCode
+            if (download.cancelled.get()) throw IOException("Dibatalkan")
             if (code != HttpURLConnection.HTTP_OK) throw IOException("HTTP $code")
             val mime = download.mimetype?.takeIf { it.isNotBlank() }
                 ?: guessMime(download.filename)
             conn.inputStream.use { input ->
                 return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    saveViaMediaStore(download.filename, mime, input)
+                    saveViaMediaStore(download.filename, mime, input, download)
                 } else {
-                    saveLegacy(download.filename, mime, input)
+                    saveLegacy(download.filename, mime, input, download)
                 }
             }
         } finally {
+            download.connection = null
             conn.disconnect()
         }
     }
@@ -325,7 +518,12 @@ class MainActivity : Activity() {
         else -> Environment.DIRECTORY_DOWNLOADS
     }
 
-    private fun saveViaMediaStore(filename: String, mime: String, input: InputStream): String {
+    private fun saveViaMediaStore(
+        filename: String,
+        mime: String,
+        input: InputStream,
+        download: PendingDownload,
+    ): String {
         val dest = saveDestination(mime)
         var name = filename
         var n = 1
@@ -344,7 +542,8 @@ class MainActivity : Activity() {
         try {
             val out = contentResolver.openOutputStream(uri)
                 ?: throw IOException("OutputStream gagal")
-            out.use { input.copyTo(it) }
+            out.use { copyWithCancel(input, it, download) }
+            if (download.cancelled.get()) throw IOException("Dibatalkan")
             val done = ContentValues().apply {
                 put(MediaStore.MediaColumns.IS_PENDING, 0)
             }
@@ -377,7 +576,12 @@ class MainActivity : Activity() {
     }
 
     @Suppress("DEPRECATION")
-    private fun saveLegacy(filename: String, mime: String, input: InputStream): String {
+    private fun saveLegacy(
+        filename: String,
+        mime: String,
+        input: InputStream,
+        download: PendingDownload,
+    ): String {
         val folderName = legacyDirectory(mime)
         val dir = File(
             Environment.getExternalStoragePublicDirectory(folderName),
@@ -392,7 +596,15 @@ class MainActivity : Activity() {
             target = File(dir, numberedName(filename, n))
             n++
         }
-        FileOutputStream(target).use { input.copyTo(it) }
+        try {
+            FileOutputStream(target).use { output ->
+                copyWithCancel(input, output, download)
+            }
+            if (download.cancelled.get()) throw IOException("Dibatalkan")
+        } catch (t: Throwable) {
+            runCatching { target.delete() }
+            throw t
+        }
         MediaScannerConnection.scanFile(
             applicationContext,
             arrayOf(target.absolutePath),
@@ -815,6 +1027,8 @@ class MainActivity : Activity() {
                     Toast.LENGTH_LONG,
                 ).show()
             }
+        } else if (requestCode == REQ_NOTIFICATIONS) {
+            // User answered the notification permission prompt; in-app toasts remain available.
         }
     }
 
@@ -866,12 +1080,14 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        appVisible = false
         webView.onPause()
         super.onPause()
     }
 
     override fun onResume() {
         super.onResume()
+        appVisible = true
         webView.onResume()
     }
 

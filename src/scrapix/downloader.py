@@ -14,7 +14,9 @@ from typing import Callable
 from urllib.parse import urlparse
 
 import yt_dlp
-from yt_dlp.utils import DownloadError
+from yt_dlp.utils import DownloadCancelled, DownloadError
+
+from .cancel import JobCancelled, check_cancel, run_process
 
 AUDIO_BITRATES = (320, 192, 128)
 VIDEO_AUDIO_BITRATES = (192, 128)
@@ -252,8 +254,10 @@ def download_media(
     abr: int | None = None,
     on_progress: ProgressFn | None = None,
     cookies: str | Path | None = None,
+    cancel=None,
 ) -> Path | None:
     """Download video (kind="video") or MP3 audio (kind="audio")."""
+    check_cancel(cancel)
     cookie = _cookie_path(cookies)
     outdir.mkdir(parents=True, exist_ok=True)
     ffmpeg_bin = ffmpeg_path()
@@ -267,6 +271,8 @@ def download_media(
     work = Path(tempfile.mkdtemp(prefix=".scrapix-", dir=outdir)) if kind == "audio" else outdir
 
     def hook(d: dict) -> None:
+        if cancel is not None and cancel():
+            raise DownloadCancelled("Dibatalkan")
         if on_progress and d.get("status") == "downloading":
             total = d.get("total_bytes") or d.get("total_bytes_estimate")
             on_progress(d.get("downloaded_bytes") or 0, total)
@@ -297,8 +303,14 @@ def download_media(
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(url, download=True)
+        except DownloadCancelled as e:
+            raise JobCancelled() from e
         except DownloadError as e:
+            if cancel is not None and cancel():
+                raise JobCancelled() from e
             raise DownloadFailed(str(e)) from e
+        if cancel is not None and cancel():
+            raise JobCancelled()
 
         done = (info or {}).get("requested_downloads") or []
         path = Path(done[0]["filepath"]) if done and done[0].get("filepath") else None
@@ -321,19 +333,42 @@ def _move_unique(src: Path, dest_dir: Path) -> Path:
     return target
 
 
+class _CancellableDownloadJob:
+    """Build a gallery-dl DownloadJob that stops between files when cancelled."""
+
+    @staticmethod
+    def build(url: str, cancel):
+        from gallery_dl import exception, job
+
+        class _Job(job.DownloadJob):
+            def handle_url(self, item_url, kwdict):
+                if cancel is not None and cancel():
+                    raise exception.StopExtraction("Dibatalkan")
+                return super().handle_url(item_url, kwdict)
+
+        return _Job(url)
+
+
 def download_images(
     url: str,
     outdir: Path,
     cookies: str | Path | None = None,
+    cancel=None,
 ) -> int:
     """Download pictures with gallery-dl. Returns its status code (0 = ok)."""
-    from gallery_dl import job
-
+    check_cancel(cancel)
     cookie = _cookie_path(cookies)
     outdir.mkdir(parents=True, exist_ok=True)
     with GALLERY_LOCK:
         _gallery_config(cookie, outdir)
-        return job.DownloadJob(url).run()
+        if cancel is None:
+            from gallery_dl import job
+            dl_job = job.DownloadJob(url)
+        else:
+            dl_job = _CancellableDownloadJob.build(url, cancel)
+        code = dl_job.run()
+        check_cancel(cancel)
+        return code
 
 
 _IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
@@ -384,8 +419,10 @@ def download_slideshow(
     url: str,
     outdir: Path,
     cookies: str | Path | None = None,
+    cancel=None,
 ) -> Path:
     """Compose a TikTok photo post + music into an MP4 slideshow."""
+    check_cancel(cancel)
     ffmpeg = ffmpeg_path()
     if not ffmpeg:
         raise DownloadFailed("Video dari foto butuh ffmpeg.")
@@ -397,7 +434,11 @@ def download_slideshow(
     outdir.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix=".scrapix-slides-", dir=outdir))
     try:
-        code = download_images(url, work, cookies=cookies)
+        if cancel is None:
+            code = download_images(url, work, cookies=cookies)
+        else:
+            code = download_images(url, work, cookies=cookies, cancel=cancel)
+        check_cancel(cancel)
         images: list[Path] = []
         audios: list[Path] = []
         for path in sorted(work.rglob("*")):
@@ -461,7 +502,9 @@ def download_slideshow(
                 + ["-movflags", "+faststart", str(out_tmp)]
             )
             try:
-                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+                proc = run_process(cmd, cancel=cancel, timeout=180)
+            except JobCancelled:
+                raise
             except (OSError, subprocess.SubprocessError) as exc:
                 last_error = str(exc)
                 break
@@ -473,6 +516,7 @@ def download_slideshow(
             raise DownloadFailed(f"Gagal membuat video slideshow: {last_error[:300]}")
         if not out_tmp.is_file():
             raise DownloadFailed(f"Gagal membuat video slideshow: {last_error[:300]}")
+        check_cancel(cancel)
         target = _unique_path(outdir, f"{_safe_filename(photo.title)}.mp4")
         shutil.move(str(out_tmp), str(target))
         return target

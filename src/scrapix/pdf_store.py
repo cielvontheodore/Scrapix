@@ -237,6 +237,36 @@ class PdfStore:
                 pass
         return True
 
+    def clear_all(self) -> int:
+        with self._lock:
+            entries = self._read_index()
+            for entry in entries:
+                entry_id = entry.get("id")
+                if not isinstance(entry_id, str) or not _ID_RE.fullmatch(entry_id):
+                    continue
+                for path in (
+                    self.files_dir / f"{entry_id}.pdf",
+                    self.thumbs_dir / f"{entry_id}.jpg",
+                ):
+                    try:
+                        path.unlink()
+                    except OSError:
+                        pass
+            self._write_index([])
+        left = 0
+        if self.inbox.is_dir():
+            try:
+                for path in list(self.inbox.iterdir()):
+                    if path.is_file():
+                        try:
+                            path.unlink()
+                            left += 1
+                        except OSError:
+                            pass
+            except OSError:
+                pass
+        return len(entries)
+
     def sync_inbox(self) -> tuple[list[dict], list[str]]:
         imported: list[dict] = []
         errors: list[str] = []

@@ -8,6 +8,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape as xml_escape
 
+from .cancel import JobCancelled, check_cancel, run_process
 from .downloader import ffmpeg_path
 
 IMAGE_EXTS = ("jpg", "jpeg", "png", "webp", "bmp", "gif")
@@ -145,9 +146,10 @@ def _flatten_image(im):
     return im
 
 
-def _convert_image(op_id: str, files: list[Path], outdir: Path) -> list[Path]:
+def _convert_image(op_id: str, files: list[Path], outdir: Path, cancel=None) -> list[Path]:
     from PIL import Image
 
+    check_cancel(cancel)
     src = files[0]
     suffix = op_id.split("_", 1)[1]
     target = _unique_path(outdir, f"{_stem(src)}.{suffix}")
@@ -162,26 +164,41 @@ def _convert_image(op_id: str, files: list[Path], outdir: Path) -> list[Path]:
             else:
                 out = im.convert("RGBA") if im.mode in ("P", "LA", "RGBA") else im.convert("RGB")
                 out.save(target, format="WEBP", quality=90, method=4)
+    except JobCancelled:
+        try:
+            target.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
     except Exception as exc:
         raise ConversionError(f"Gagal konversi gambar: {exc}") from exc
+    check_cancel(cancel)
     return [target]
 
 
-def _images_to_pdf(files: list[Path], outdir: Path) -> list[Path]:
+def _images_to_pdf(files: list[Path], outdir: Path, cancel=None) -> list[Path]:
     from PIL import Image
 
     images = []
     try:
         for path in files:
+            check_cancel(cancel)
             im = Image.open(path)
             im.load()
             images.append(_flatten_image(im))
         target = _unique_path(outdir, f"{_stem(files[0])}.pdf")
+        check_cancel(cancel)
         images[0].save(
             target, format="PDF", resolution=150.0,
             save_all=len(images) > 1, append_images=images[1:],
         )
         return [target]
+    except JobCancelled:
+        try:
+            target.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
     except Exception as exc:
         raise ConversionError(f"Gagal membuat PDF dari gambar: {exc}") from exc
     finally:
@@ -192,15 +209,19 @@ def _images_to_pdf(files: list[Path], outdir: Path) -> list[Path]:
                 pass
 
 
-def _run_ffmpeg(args: list[str]) -> None:
+def _run_ffmpeg(args: list[str], cancel=None) -> None:
     ffmpeg = ffmpeg_path()
     if not ffmpeg:
         raise ConversionError("FFmpeg tidak tersedia (desktop: install ffmpeg di PATH).")
+    check_cancel(cancel)
     try:
-        proc = subprocess.run(
+        proc = run_process(
             [ffmpeg, "-y", "-hide_banner", "-loglevel", "error", *args],
-            capture_output=True, text=True, timeout=300,
+            cancel=cancel,
+            timeout=300,
         )
+    except JobCancelled:
+        raise
     except (OSError, subprocess.SubprocessError) as exc:
         raise ConversionError(f"FFmpeg gagal dijalankan: {exc}") from exc
     if proc.returncode != 0:
@@ -209,7 +230,7 @@ def _run_ffmpeg(args: list[str]) -> None:
         raise ConversionError(f"FFmpeg gagal: {message[:260]}")
 
 
-def _ffmpeg_convert(op_id: str, src: Path, outdir: Path) -> list[Path]:
+def _ffmpeg_convert(op_id: str, src: Path, outdir: Path, cancel=None) -> list[Path]:
     suffix = op_id.split("_", 1)[1]
     target = _unique_path(outdir, f"{_stem(src)}.{suffix}")
     if op_id == "audio_mp3":
@@ -235,7 +256,15 @@ def _ffmpeg_convert(op_id: str, src: Path, outdir: Path) -> list[Path]:
         ]
     else:
         raise ConversionError("Operasi media tidak dikenal.")
-    _run_ffmpeg(args)
+    try:
+        _run_ffmpeg(args, cancel=cancel)
+        check_cancel(cancel)
+    except JobCancelled:
+        try:
+            target.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
     if not target.is_file():
         raise ConversionError("FFmpeg selesai tetapi file hasil tidak ditemukan.")
     return [target]
@@ -253,13 +282,15 @@ def _pdf_reader(path: Path):
     return reader
 
 
-def _pdf_merge(files: list[Path], outdir: Path) -> list[Path]:
+def _pdf_merge(files: list[Path], outdir: Path, cancel=None) -> list[Path]:
     from pypdf import PdfWriter
 
     writer = PdfWriter()
     for path in files:
+        check_cancel(cancel)
         reader = _pdf_reader(path)
         for page in reader.pages:
+            check_cancel(cancel)
             writer.add_page(page)
     target = _unique_path(outdir, "merge.pdf")
     try:
@@ -272,13 +303,14 @@ def _pdf_merge(files: list[Path], outdir: Path) -> list[Path]:
     return [target]
 
 
-def _pdf_split(files: list[Path], outdir: Path) -> list[Path]:
+def _pdf_split(files: list[Path], outdir: Path, cancel=None) -> list[Path]:
     from pypdf import PdfWriter
 
     src = files[0]
     reader = _pdf_reader(src)
     outputs: list[Path] = []
     for idx, page in enumerate(reader.pages, 1):
+        check_cancel(cancel)
         writer = PdfWriter()
         writer.add_page(page)
         target = _unique_path(outdir, f"{_stem(src)}-hal-{idx}.pdf")
@@ -293,9 +325,10 @@ def _pdf_split(files: list[Path], outdir: Path) -> list[Path]:
     return outputs
 
 
-def _pdf_rotate(files: list[Path], outdir: Path) -> list[Path]:
+def _pdf_rotate(files: list[Path], outdir: Path, cancel=None) -> list[Path]:
     from pypdf import PdfWriter
 
+    check_cancel(cancel)
     src = files[0]
     reader = _pdf_reader(src)
     writer = PdfWriter()
@@ -313,10 +346,11 @@ def _pdf_rotate(files: list[Path], outdir: Path) -> list[Path]:
     return [target]
 
 
-def _pdf_texts(files: list[Path]) -> list[str]:
+def _pdf_texts(files: list[Path], cancel=None) -> list[str]:
     reader = _pdf_reader(files[0])
     texts: list[str] = []
     for page in reader.pages:
+        check_cancel(cancel)
         try:
             text = page.extract_text() or ""
         except Exception:
@@ -329,8 +363,8 @@ def _pdf_texts(files: list[Path]) -> list[str]:
     return texts
 
 
-def _pdf_to_txt(files: list[Path], outdir: Path) -> list[Path]:
-    texts = _pdf_texts(files)
+def _pdf_to_txt(files: list[Path], outdir: Path, cancel=None) -> list[Path]:
+    texts = _pdf_texts(files, cancel=cancel)
     target = _unique_path(outdir, f"{_stem(files[0])}.txt")
     target.write_text(
         "\n\n".join(f"--- Halaman {i} ---\n{text}" for i, text in enumerate(texts, 1)) + "\n",
@@ -342,8 +376,8 @@ def _pdf_to_txt(files: list[Path], outdir: Path) -> list[Path]:
 _DOC_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 
 
-def _pdf_to_docx(files: list[Path], outdir: Path) -> list[Path]:
-    texts = _pdf_texts(files)
+def _pdf_to_docx(files: list[Path], outdir: Path, cancel=None) -> list[Path]:
+    texts = _pdf_texts(files, cancel=cancel)
     paragraphs: list[str] = []
     for page_idx, text in enumerate(texts, 1):
         for line in text.splitlines():
@@ -516,7 +550,7 @@ def _docx_blocks(docx_path: Path) -> tuple[list[dict], dict[str, bytes]]:
     return blocks, media
 
 
-def _docx_to_pdf(files: list[Path], outdir: Path) -> list[Path]:
+def _docx_to_pdf(files: list[Path], outdir: Path, cancel=None) -> list[Path]:
     try:
         from fpdf import FPDF
     except Exception as exc:
@@ -556,7 +590,8 @@ def _docx_to_pdf(files: list[Path], outdir: Path) -> list[Path]:
     return [target]
 
 
-def convert(op_id: str, files: list[Path], outdir: Path) -> list[Path]:
+def convert(op_id: str, files: list[Path], outdir: Path, cancel=None) -> list[Path]:
+    check_cancel(cancel)
     op = _OPS.get(op_id)
     if op is None:
         raise ConversionError("Operasi konversi tidak dikenal.")
@@ -575,24 +610,28 @@ def convert(op_id: str, files: list[Path], outdir: Path) -> list[Path]:
     outdir.mkdir(parents=True, exist_ok=True)
     try:
         if op_id in ("image_jpg", "image_png", "image_webp"):
-            return _convert_image(op_id, files, outdir)
-        if op_id == "image_pdf":
-            return _images_to_pdf(files, outdir)
-        if op_id.startswith(("audio_", "video_")):
-            return _ffmpeg_convert(op_id, files[0], outdir)
-        if op_id == "pdf_merge":
-            return _pdf_merge(files, outdir)
-        if op_id == "pdf_split":
-            return _pdf_split(files, outdir)
-        if op_id == "pdf_rotate":
-            return _pdf_rotate(files, outdir)
-        if op_id == "pdf_to_txt":
-            return _pdf_to_txt(files, outdir)
-        if op_id == "pdf_to_docx":
-            return _pdf_to_docx(files, outdir)
-        if op_id == "docx_to_pdf":
-            return _docx_to_pdf(files, outdir)
-    except ConversionError:
+            result = _convert_image(op_id, files, outdir, cancel=cancel)
+        elif op_id == "image_pdf":
+            result = _images_to_pdf(files, outdir, cancel=cancel)
+        elif op_id.startswith(("audio_", "video_")):
+            result = _ffmpeg_convert(op_id, files[0], outdir, cancel=cancel)
+        elif op_id == "pdf_merge":
+            result = _pdf_merge(files, outdir, cancel=cancel)
+        elif op_id == "pdf_split":
+            result = _pdf_split(files, outdir, cancel=cancel)
+        elif op_id == "pdf_rotate":
+            result = _pdf_rotate(files, outdir, cancel=cancel)
+        elif op_id == "pdf_to_txt":
+            result = _pdf_to_txt(files, outdir, cancel=cancel)
+        elif op_id == "pdf_to_docx":
+            result = _pdf_to_docx(files, outdir, cancel=cancel)
+        elif op_id == "docx_to_pdf":
+            result = _docx_to_pdf(files, outdir, cancel=cancel)
+        else:
+            raise ConversionError("Operasi konversi tidak dikenal.")
+        check_cancel(cancel)
+        return result
+    except (ConversionError, JobCancelled):
         raise
     except Exception as exc:
         raise ConversionError(f"Gagal konversi: {exc}") from exc
