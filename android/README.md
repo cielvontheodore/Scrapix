@@ -15,7 +15,7 @@ android/
     └── src/main/
         ├── AndroidManifest.xml
         ├── java/com/scrapix/app/
-        │   ├── MainActivity.kt               # WebView, bridge, saver, history callbacks
+        │   ├── MainActivity.kt               # WebView, bridge, saver, fullscreen, callbacks
         │   └── LoginActivity.kt              # in-app WebView login -> cookies.txt
         ├── python/main_server.py             # Flask loopback via werkzeug make_server
         ├── res/...                           # layout, theme gelap, icon adaptive
@@ -81,6 +81,12 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    JS memanggil `window.ScrapixAndroid.saveFile(url, name, mime, callbackId)` saat tombol
    file ditekan, lalu `window.__scrapixSaveResult` mengubah label jadi **Tersimpan ✓**
    atau **Gagal · tekan lagi**.
+   Video fullscreen (HTML5 `<video>`, termasuk anime): `WebChromeClient.onShowCustomView`
+   memindahkan view video ke overlay `fullscreenContainer` di `activity_main.xml`,
+   menyembunyikan status/nav bar, dan menahan layar tetap menyala. Keluar lewat tombol X
+   di pojok kanan atas atau tombol Back (`exitFullscreen()` → `onCustomViewHidden()`),
+   lalu system bar dipulihkan. Sebelumnya custom view tidak ditangani sehingga tombol
+   fullscreen di kontrol video WebView tidak berbuat apa-apa.
 5. `WebChromeClient.onShowFileChooser` membuka file picker Android supaya upload
    `cookies.txt` di UI tetap bisa. Cookies tersimpan di `files/.config/scrapix/cookies.txt`
    (0600), sama seperti versi desktop.
