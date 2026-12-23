@@ -61,8 +61,11 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
 
 ## Cara kerja
 
-1. `MainActivity` memilih port loopback bebas, lalu thread background memanggil
-   `main_server.run(port, filesDir/downloads, nativeLibraryDir/libffmpeg.so)` lewat Chaquopy.
+1. `MainActivity` memilih port loopback dari rentang tetap `47820..47839` (fallback port
+   acak kalau semua terpakai; `ServerSocket` bind ke `127.0.0.1`), lalu thread background
+   memanggil `main_server.run(port, filesDir/downloads, nativeLibraryDir/libffmpeg.so)`
+   lewat Chaquopy. Port tetap menjaga origin WebView `http://127.0.0.1:<port>` stabil;
+   data baca utama tetap server-side (`reading.json`) sehingga aman walau port berubah.
 2. `main_server.py` set `SCRAPIX_FFMPEG` (dibaca `downloader.py`), lalu menjalankan Flask di
    `127.0.0.1:port` dengan `allowed_hosts` ketat (`127.0.0.1:port`, `localhost:port`).
 3. Kotlin polling `GET /api/config` sampai siap (maks 30 detik), lalu WebView load
@@ -80,7 +83,13 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    (penyebab toast "Gagal menyimpan" sebelumnya).
    JS memanggil `window.ScrapixAndroid.saveFile(url, name, mime, callbackId)` saat tombol
    file ditekan, lalu `window.__scrapixSaveResult` mengubah label jadi **Tersimpan ✓**
-   atau **Gagal · tekan lagi**.
+   atau **Gagal · tekan lagi**. Selama menyimpan muncul tombol ✕ di samping file yang
+   memanggil `ScrapixAndroid.cancelSave(callbackId)`: koneksi diputus, flag `cancelled`
+   dicek di loop copy, file/MediaStore parsial dihapus, dan label menjadi **Dibatalkan**.
+   `ScrapixAndroid.notifyDone(title, message, ok)` menampilkan notifikasi sistem (channel
+   `scrapix_downloads`) saat app di background; `requestNotificationPermission()` meminta
+   izin `POST_NOTIFICATIONS` (Android 13+) sekali; `getCacheBytes()` / `clearCache()`
+   untuk halaman Penyimpanan (hanya cache HTTP/Code WebView, bukan localStorage).
    Video fullscreen (HTML5 `<video>`, termasuk anime): `WebChromeClient.onShowCustomView`
    memindahkan view video ke overlay `fullscreenContainer` di `activity_main.xml`,
    menyembunyikan status/nav bar, menahan layar tetap menyala, dan memaksa orientasi
@@ -134,12 +143,18 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    kembali ke daftar PDF.
 10. Riwayat per section: menu global "Riwayat" dihapus dari sidebar. Tombol pojok
     kanan atas ada di Downloader (`#historyDownloaderBtn`), Konverter
-    (`#historyConvertBtn`), PDF Viewer (`#historyPdfBtn`), dan Anime
-    (`#animeDownloadHistoryBtn` di kiri + `#animeWatchHistoryBtn` di kanan). Satu
+    (`#historyConvertBtn`), PDF Viewer (`#historyPdfBtn`), Anime
+    (`#animeDownloadHistoryBtn` di kiri + `#animeWatchHistoryBtn` di kanan), dan Komik
+    (`#historyComicBtn` dengan tab Dibaca/Diunduh). Satu
     drawer `#historyDrawer` dengan backdrop; data dari `/api/history?scope=downloader|
-    convert|anime`, `/api/pdf/history`, dan watch history localStorage
-    `scrapix-anime-watch-history-v1` (maks 200 episode, migrasi dari key lama
-    `scrapix-anime-continue-v1`). Riwayat tontonan anime dikelompokkan per anime:
+    convert|anime|comic`, `/api/pdf/history`, dan reading store server-side
+    `~/.config/scrapix/reading.json` (`GET/PUT /api/reading`, `/api/reading/anime|comic|
+    prefs`, `DELETE` untuk clear) dengan mirror localStorage
+    `scrapix-anime-watch-history-v1` (maks 200 episode, migrasi key lama
+    `scrapix-anime-continue-v1`) dan `scrapix-comic-history-v1` (maks 300 chapter).
+    Saat boot, data server di-merge dengan localStorage lokal lalu disimpan balik;
+    perubahan ditulis debounce 500ms + flush `visibilitychange/pagehide` keepalive.
+    Server juga menyimpan preferensi `comic_source`/`comic_reader_mode`. Riwayat tontonan anime dikelompokkan per anime:
     badge `Lanjut mm:ss` (dengan progress bar), `Ditonton ✓`, `Terdownload ✓` (match
     `show_id` + `episode` dari history download); tap baris langsung resume episode.
     Riwayat download anime dikelompokkan per anime + tanggal dengan tombol simpan file.
@@ -150,9 +165,9 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
 11. Anime: beranda ala YouTube dari `/api/anime/home` (parse data Miruro: spotlight,
     Lagi Ramai, Episode Terbaru, Segera Tayang; cache 10 menit + fallback data lama
     saat provider error), grid search, detail episode, dan **Lanjut Nonton**
-    (watch history localStorage array `scrapix-anime-watch-history-v1`: show/episode/
-    detik/complete; kartu beranda ambil entry belum selesai terbaru; riwayat lengkap
-    + grouping per anime ada di tombol pojok kanan atas). Streaming
+    (watch history server-side + mirror localStorage `scrapix-anime-watch-history-v1`:
+    show/episode/detik/complete; kartu beranda ambil entry belum selesai terbaru;
+    riwayat lengkap + grouping per anime ada di tombol pojok kanan atas). Streaming
     memakai hls.js bundled (`src/scrapix/static/vendor/hls.min.js`, ikut
     di-cache service worker) lewat proxy HLS lokal bertoken `/api/anime/hls/<token>`
     (rewrite m3u8 + URI key/subtitle, teruskan `Range`, inject `Origin`/`Referer`
@@ -183,18 +198,41 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     jam). UI **Komik**: dropdown sumber + chip Semua/Manga/Manhwa/Manhua, beranda,
     detail + pilihan bahasa, tombol **Cari di ...** cycling ke sumber berikutnya
     (MangaDex → Comick → Shinigami), reader overlay (scroll vertikal default manhwa,
-    paged manga), progress per chapter + sumber di localStorage
-    `scrapix-comic-history-v1` (entry lama tanpa source dianggap MangaDex), kartu
-    Lanjut Baca, riwayat per judul di pojok kanan atas. Controls reader (top bar +
-    bottom pill) auto-hide setelah 2 detik di mode scroll vertikal; tap pendek di
-    halaman toggle show/hide (drag/scroll > 10px diabaikan), paged mode tetap selalu
-    nampilin controls, error state juga nggak auto-hide. Comick lama sering
+    paged manga), progress per chapter + sumber di reading store server-side + mirror
+    localStorage `scrapix-comic-history-v1` (entry lama tanpa source dianggap
+    MangaDex), kartu Lanjut Baca, riwayat per judul di pojok kanan atas. Controls
+    reader (top bar + bottom pill berisi label chapter `Ch. X · Hal Y/Z`) auto-hide
+    setelah 2 detik di mode scroll vertikal; tap pendek di halaman toggle show/hide
+    (drag/scroll > 10px diabaikan), paged mode tetap selalu nampilin controls, error
+    state juga nggak auto-hide. Tombol unduh di daftar chapter / toolbar reader
+    memanggil `POST /api/comic/download`: `comic_download.py` mengunduh gambar lewat
+    provider aktif (header per sumber), menyusunnya jadi PDF per chapter di folder
+    download, progress halaman + tombol batal, tercatat sebagai history `kind=comic`
+    (`scope=comic`, tab Diunduh). Comick lama sering
     `get_images` kosong → pesan jelas + tombol pindah sumber. Shinigami punya
     chapter Indonesia lengkap (TBATE 258 chapter) + gambar CDN beneran; list chapter
     cursor-paginated (12/hal, cache 5 menit) dan halaman chapter via
     `/v1/chapter/detail/{id}`. Live-tested dari sandbox: UI Shinigami search TBATE →
     detail → 258 chapter → Ch.1 42 gambar tampil; Comick search/detail/chapter
     list/cover live; MangaDex diuji via fixture karena jaringan sandbox 503.
+13. Pembatalan, notifikasi, dan penyimpanan:
+    - `Job` punya `cancel_event` + status `queued|running|done|cancelled|error`;
+      `POST /api/jobs/<id>/cancel` (JSON `{}`). Worker mengecek flag secara kooperatif
+      (`src/scrapix/cancel.py`: yt-dlp progress hook, gallery-dl `handle_url`, FFmpeg
+      `Popen` + terminate via `run_process`, loop konversi/PDF komik). File kerja
+      ditulis ke staging `.scrapix-job-<id>` lalu di-commit unik ke folder output saat
+      sukses; cancel/error menghapus staging sehingga nggak ada file parsial/entry
+      riwayat. Job queued langsung `cancelled` dan dilewati saat giliran worker.
+    - UI: tombol **✕ Batalkan** di kartu progres Downloader/Konverter/Anime/Komik
+      (detail + bar reader); poll berhenti di status `cancelled`. Toast in-app
+      `#toast` muncul saat job selesai/gagal dan dibatalkan tidak memicu notifikasi.
+    - Halaman **Penyimpanan** (`#/storage`): `GET /api/storage` (ukuran/count per
+      scope history, reading store, PDF library + inbox, folder download, metadata),
+      `DELETE /api/history?scope=...&delete_files=1|0`, `DELETE /api/reading/anime|
+      comic`, `DELETE /api/pdf` (semua PDF + inbox), cache via bridge Android. Hapus
+      file hanya untuk path tercatat di riwayat yang aman di dalam folder output dan
+      tidak masih dipakai entry di scope lain; tombol destruktif pakai konfirmasi
+      klik kedua.
 
 ## Catatan
 

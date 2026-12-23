@@ -51,7 +51,7 @@ The sidebar (desktop) / burger drawer (phone) opens:
   stale fallback when the provider is down) shows a spotlight carousel plus **Lagi
   Ramai**, **Episode Terbaru**, and **Segera Tayang** rails; cards open a detail view
   with episode grid, and **Lanjut Nonton** resumes the last episode/time from
-  localStorage. Top-right **Download** / **Riwayat** buttons open a drawer with
+  server-side reading history (mirrored to localStorage). Top-right **Download** / **Riwayat** buttons open a drawer with
   anime downloads grouped per anime + date, and watch history grouped per anime
   with `Lanjut 0:12`, `Ditonton ✓`, `Terdownload ✓` badges; unfinished entries
   resume on tap. Streaming uses bundled hls.js with sub/dub, quality selector, and
@@ -64,10 +64,13 @@ The sidebar (desktop) / burger drawer (phone) opens:
   (Indonesia/English), chapter list, and a cross-source **"Cari di ..."** button
   cycling to the next source. Full-screen reader supports vertical scroll
   (webtoon/manhwa default) or paged mode; in vertical mode the top bar and bottom
-  controls auto-hide after 2 seconds and a short tap on the page toggles them
-  (scroll/drag doesn't toggle; paged mode keeps controls visible). Progress is saved
-  per chapter + source
-  (`Lanjut hal X` / `Selesai ✓` in the Komik Riwayat drawer and a Lanjut Baca card
+  controls (with a `Ch. 12 · Hal 3/20` chapter indicator) auto-hide after 2 seconds
+  and a short tap on the page toggles them (scroll/drag doesn't toggle; paged mode
+  keeps controls visible). Each chapter can be downloaded as a PDF from the chapter
+  list or reader toolbar (with progress + cancel), saved through the normal file/save
+  flow, and listed under the Komik **Diunduh** history tab. Progress is saved per
+  chapter + source (server-side reading history + localStorage mirror;
+  `Lanjut hal X` / `Selesai ✓` in the Komik Riwayat drawer and a Lanjut Baca card
   on home). Cover/page images are proxied through the local server
   (`/api/comic/image/<token>`) with per-source Referer/Origin headers, home is
   cached 10 minutes per source with stale fallback, and safe/suggestive content
@@ -86,9 +89,23 @@ The sidebar (desktop) / burger drawer (phone) opens:
   and opens them straight in the reader.
 - **Riwayat per section** — no global history sidebar anymore: each section has a
   top-right **Riwayat** button opening a slide-in drawer (Downloader downloads,
-  Converter conversions, PDF viewed history, Anime watch/download history).
-  Server history still persists the last 100 download/convert/anime entries at
-  `~/.config/scrapix/history.json` with thumbnails + expandable file list.
+  Converter conversions, PDF viewed history, Anime watch/download history, Komik
+  reading/download history). Server history persists the last 100
+  download/convert/anime/comic entries at `~/.config/scrapix/history.json` with
+  thumbnails + expandable file list. Reading history + comic source/mode prefs are
+  stored server-side at `~/.config/scrapix/reading.json` (localStorage is only a
+  cache/migration source), so they survive Android WebView origin/port changes.
+- **Penyimpanan** (burger menu) — storage manager showing sizes/counts for downloader,
+  converter, anime, comic PDFs, PDF library + inbox, Android WebView cache, reading
+  history, and metadata. Scoped cleanup actions: clear history only or delete files +
+  history per section, clear watch/reading history, delete all PDFs, or clear the
+  Android cache without touching downloads/PDFs/history.
+- **Cancel & notifications** — every download/convert job (downloader, converter,
+  anime, comic PDF) shows a **✕ Batalkan** button while queued/running; cancel is
+  cooperative, removes partial/temp files, and does not add history entries. Android
+  “Simpan ke Galeri” transfers can be cancelled too from the file row. Completed or
+  failed jobs show an in-app toast; on the Android APK a system notification is posted
+  when the app is in the background (Android 13+ asks notification permission once).
 - **Situs didukung** and **Cookies & panduan** (upload + tutorial for `cookies.txt`,
   plus in-app login on the Android APK).
 
@@ -165,8 +182,10 @@ Needs JDK 17, Android SDK platform 36, and Python 3.13 on the build machine. See
   metadata; Shinigami has Indonesian chapters and real CDN images for titles such as
   TBATE/One Piece (cursor pagination, cached chapter lists). Images/cover URLs are
   proxied with per-source headers; all providers are unofficial/third-party beyond
-  MangaDex and can rate-limit, change, or be unavailable. Reading history/progress
-  stay in localStorage.
+  MangaDex and can rate-limit, change, or be unavailable. Reading history/progress and
+  comic source/mode preferences are persisted server-side (`reading.json`) with a
+  localStorage mirror; comic downloads assemble chapter images into a local PDF per
+  chapter through `comic_download.py`.
 - Download only what you have the right to download.
 
 ## Tests
