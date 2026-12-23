@@ -371,6 +371,34 @@ def test_convert_upload_and_validation(client, monkeypatch):
     assert r.status_code == 400
 
 
+def test_anime_home_endpoint_caches_and_falls_back_to_stale(client, monkeypatch):
+    from scrapix import anime as anime_mod
+
+    calls = []
+
+    def fake_home():
+        calls.append(1)
+        if len(calls) == 1:
+            return {
+                "provider": "Miruro test",
+                "spotlight": [{"id": "a", "title": "A"}],
+                "sections": [{"id": "trending", "title": "Lagi Ramai", "items": []}],
+            }
+        raise anime_mod.AnimeError("provider down")
+
+    monkeypatch.setattr(anime_mod, "home", fake_home)
+    r = client.get("/api/anime/home")
+    assert r.status_code == 200
+    data = r.get_json()
+    assert data["stale"] is False and data["sections"][0]["id"] == "trending"
+    assert client.get("/api/anime/home").status_code == 200
+    assert len(calls) == 1
+    r = client.get("/api/anime/home?refresh=1")
+    assert r.status_code == 200
+    assert r.get_json()["stale"] is True
+    assert len(calls) == 2
+
+
 def test_anime_search_play_proxy_and_download(client, monkeypatch):
     from scrapix import anime as anime_mod
     from scrapix import web as web_mod

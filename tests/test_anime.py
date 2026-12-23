@@ -150,3 +150,41 @@ def test_parse_subtitles_prefers_indonesian_and_english():
         "English (Only Song & Signs)",
         "Arabic",
     ]
+
+
+HOME_HTML = (
+    '<script>resolve(1, () => (function(a,b){'
+    'b.romaji="Latest Show";b.english="Latest Show EN";b.native=null;'
+    'return [{sub:[{animeId:"latest1",title:b,coverUrl:"https://x.test/l1.jpg",'
+    'format:"TV",seasonYear:2026,episode:5,episodeCount:12,track:"sub",airingAt:1},'
+    '{animeId:"latest2",title:{romaji:"Romaji 2",english:"Second Latest"},'
+    'coverUrl:"https://x.test/l2.jpg",format:"ONA",seasonYear:2025,episode:1,'
+    'episodeCount:1,track:"sub",airingAt:2}]}]})</script>'
+    '<script>resolve(2, () => [{airing:['
+    '{id:"air1",title:{romaji:"Air One",english:"Airing One"},'
+    'cover_url:"https://x.test/a1.jpg",format:"TV",episode_count:24,'
+    'season_year:2026,average_score:87,status:"RELEASING",description:"Desc one"},'
+    '{id:"air2",title:{romaji:"Air Two",native:"Air Two JP"},'
+    'cover_url:"https://x.test/a2.jpg",format:"MOVIE",episode_count:null,'
+    'season_year:2025,status:"FINISHED",description:null}],'
+    'upcoming:[{id:"up1",title:{romaji:"Up One",english:"Upcoming One"},'
+    'cover_url:"https://x.test/u1.jpg",format:"TV",episode_count:12,'
+    'season_year:2027,status:"NOT_YET_RELEASED",description:"Soon"}]}]})</script>'
+)
+
+
+def test_parse_home_sections_and_latest_titles():
+    data = anime._parse_home(HOME_HTML)
+    assert data["provider"].startswith("Miruro")
+    assert [s["id"] for s in data["sections"]] == ["trending", "latest", "upcoming"]
+    trending = data["sections"][0]["items"]
+    assert trending[0]["title"] == "Airing One"
+    assert trending[0]["score"] == 87.0
+    assert trending[0]["episodes_count"] == 24
+    assert trending[1]["title"] == "Air Two"
+    latest = data["sections"][1]["items"]
+    assert latest[0]["title"] == "Latest Show EN"
+    assert latest[0]["episode"] == 5 and latest[0]["episodes_count"] == 12
+    assert latest[1]["title"] == "Second Latest"
+    upcoming = data["sections"][2]["items"]
+    assert upcoming[0]["title"] == "Upcoming One" and upcoming[0]["year"] == 2027

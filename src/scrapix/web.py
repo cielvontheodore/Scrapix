@@ -150,6 +150,8 @@ def create_app(
     pool = ThreadPoolExecutor(max_workers=2)
     hls_tokens: dict[str, dict] = {}
     hls_lock = threading.Lock()
+    anime_home_cache: dict = {"data": None, "at": 0.0}
+    anime_home_lock = threading.Lock()
 
     def register_hls(url: str, headers: dict | None, kind: str = "media") -> str:
         if (
@@ -580,6 +582,27 @@ def create_app(
         except anime_mod.AnimeError as e:
             return jsonify(error=_short(str(e))), 502
         return jsonify(results=results)
+
+    @app.get("/api/anime/home")
+    def anime_home():
+        force = request.args.get("refresh") == "1"
+        if not force:
+            with anime_home_lock:
+                cached = anime_home_cache["data"]
+                if cached and time.time() - anime_home_cache["at"] < 600:
+                    return jsonify(cached)
+        try:
+            data = anime_mod.home()
+        except anime_mod.AnimeError as e:
+            with anime_home_lock:
+                cached = anime_home_cache["data"]
+            if cached:
+                return jsonify({**cached, "stale": True})
+            return jsonify(error=_short(str(e))), 502
+        with anime_home_lock:
+            anime_home_cache["data"] = data
+            anime_home_cache["at"] = time.time()
+        return jsonify({**data, "stale": False})
 
     @app.get("/api/anime/episodes")
     def anime_episodes():

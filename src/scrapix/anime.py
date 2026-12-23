@@ -48,6 +48,9 @@ def _request(url: str, *, params=None, headers=None, timeout: int = 20):
         raise AnimeError(f"Koneksi ke provider anime gagal: {exc}") from exc
     if resp.status_code >= 400:
         raise AnimeError(f"Provider anime error HTTP {resp.status_code}")
+    # Miruro serves UTF-8 HTML without a charset in some responses; requests
+    # would otherwise fall back to Latin-1 and garble titles/labels.
+    resp.encoding = "utf-8"
     if "<title>Just a moment" in resp.text[:2000]:
         raise AnimeError("Provider anime diblokir Cloudflare. Coba lagi nanti / update provider.")
     return resp
@@ -107,6 +110,229 @@ def search(query: str) -> list[dict]:
     if not results:
         raise AnimeError("Anime tidak ditemukan.")
     return results
+
+
+def _js_matching_array(text: str, open_idx: int) -> tuple[str, int]:
+    if open_idx < 0 or open_idx >= len(text) or text[open_idx] != "[":
+        return "", -1
+    depth = 0
+    in_string = False
+    escaped = False
+    for idx in range(open_idx, len(text)):
+        char = text[idx]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char == "[":
+            depth += 1
+        elif char == "]":
+            depth -= 1
+            if depth == 0:
+                return text[open_idx + 1:idx], idx
+    return "", -1
+
+
+def _js_title_map(prefix: str) -> dict[str, dict[str, str]]:
+    titles: dict[str, dict[str, str]] = {}
+    for var, field, raw_value in re.findall(
+        r'([A-Za-z_$][\w$]*)\.(romaji|english|native)\s*=\s*'
+        r'("(?:\\.|[^"])*"|null);',
+        prefix,
+    ):
+        titles.setdefault(var, {})[field] = (
+            _js_string(raw_value[1:-1]) if raw_value.startswith('"') else ""
+        )
+    return titles
+
+
+def _pick_title(fields: dict[str, str]) -> str:
+    return (
+        (fields.get("english") or "").strip()
+        or (fields.get("romaji") or "").strip()
+        or (fields.get("native") or "").strip()
+        or "Untitled"
+    )
+
+
+def _title_from_expr(expr: str, title_map: dict[str, dict[str, str]]) -> str:
+    if expr.startswith("{"):
+        fields = {}
+        for field in ("english", "romaji", "native"):
+            match = re.search(field + r':"((?:\\.|[^"])*)"', expr)
+            if match:
+                fields[field] = _js_string(match.group(1))
+        return _pick_title(fields)
+    if expr in title_map:
+        return _pick_title(title_map[expr])
+    return "Untitled"
+
+
+def _opt_number(raw: str | None, cast=float):
+    if raw is None:
+        return None
+    value = raw.strip()
+    if value in ("null", ""):
+        return None
+    try:
+        return cast(float(value))
+    except (ValueError, TypeError):
+        return None
+
+
+def _split_id_objects(body: str):
+    chunks = body.split("},{id:\"")
+    for idx, chunk in enumerate(chunks):
+        if idx == 0:
+            start = chunk.find('{id:"')
+            if start < 0:
+                continue
+            item = chunk[start:]
+        else:
+            item = '{id:"' + chunk
+        yield item
+
+
+def _split_anime_id_objects(body: str):
+    chunks = body.split("},{animeId:\"")
+    for idx, chunk in enumerate(chunks):
+        if idx == 0:
+            start = chunk.find('{animeId:"')
+            if start < 0:
+                continue
+            item = chunk[start:]
+        else:
+            item = '{animeId:"' + chunk
+        yield item
+
+
+def _parse_home_media_items(body: str) -> list[dict]:
+    items: list[dict] = []
+    seen: set[str] = set()
+    for item in _split_id_objects(body):
+        id_match = re.match(r'^\{id:"([^"]+)"', item)
+        if not id_match:
+            continue
+        item_id = id_match.group(1)
+        if item_id in seen:
+            continue
+        title_match = re.search(r'title:(\{[^{}]*\}|[A-Za-z_$][\w$]*)', item)
+        title = _title_from_expr(title_match.group(1), {}) if title_match else "Untitled"
+        cover_match = re.search(r'cover_url:"((?:\\.|[^"])*)"', item)
+        cover = _js_string(cover_match.group(1)) if cover_match else ""
+        if not cover:
+            cover_match = re.search(r'coverUrl:"((?:\\.|[^"])*)"', item)
+            cover = _js_string(cover_match.group(1)) if cover_match else ""
+        format_match = re.search(r'format:"([^"]+)"', item)
+        year_match = re.search(r'season_year:(\d{4})', item) or re.search(
+            r'seasonYear:(\d{4})', item
+        )
+        eps_match = re.search(r'episode_count:(\d+)', item) or re.search(
+            r'episodeCount:(\d+)', item
+        )
+        score_match = re.search(r'average_score:([0-9.]+)', item)
+        desc_match = re.search(r'description:"((?:\\.|[^"])*)"', item)
+        status_match = re.search(r'status:"([^"]+)"', item)
+        description = _js_string(desc_match.group(1)) if desc_match else ""
+        items.append({
+            "id": item_id,
+            "title": title,
+            "cover": cover,
+            "year": int(year_match.group(1)) if year_match else None,
+            "format": format_match.group(1) if format_match else "",
+            "episodes_count": int(eps_match.group(1)) if eps_match else None,
+            "score": _opt_number(score_match.group(1) if score_match else None, float),
+            "status": status_match.group(1) if status_match else "",
+            "description": re.sub(r"\s+", " ", description).strip()[:700],
+            "episode": None,
+        })
+        seen.add(item_id)
+    return items
+
+
+def _parse_latest_episodes(raw: str) -> list[dict]:
+    marker = raw.find("return [{sub:[")
+    if marker < 0:
+        return []
+    open_idx = raw.find("[", raw.find("sub:[", marker))
+    body, _ = _js_matching_array(raw, open_idx)
+    if not body:
+        return []
+    prefix_start = raw.rfind("resolve(1,", 0, marker)
+    prefix = raw[max(0, prefix_start):marker]
+    title_map = _js_title_map(prefix)
+    items: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    for item in _split_anime_id_objects(body):
+        id_match = re.match(r'^\{animeId:"([^"]+)"', item)
+        if not id_match:
+            continue
+        item_id = id_match.group(1)
+        title_match = re.search(r'title:(\{[^{}]*\}|[A-Za-z_$][\w$]*)', item)
+        title = _title_from_expr(title_match.group(1), title_map) if title_match else "Untitled"
+        cover_match = re.search(r'coverUrl:"((?:\\.|[^"])*)"', item)
+        cover = _js_string(cover_match.group(1)) if cover_match else ""
+        format_match = re.search(r'format:"([^"]+)"', item)
+        year_match = re.search(r'seasonYear:(\d{4})', item)
+        eps_match = re.search(r'episodeCount:(\d+)', item)
+        ep_match = re.search(r'[,{]episode:(\d+)', item)
+        ep = int(ep_match.group(1)) if ep_match else None
+        if ep is not None and (item_id, str(ep)) in seen:
+            continue
+        seen.add((item_id, str(ep)))
+        items.append({
+            "id": item_id,
+            "title": title,
+            "cover": cover,
+            "year": int(year_match.group(1)) if year_match else None,
+            "format": format_match.group(1) if format_match else "",
+            "episodes_count": int(eps_match.group(1)) if eps_match else None,
+            "episode": ep,
+            "score": None,
+            "status": "",
+            "description": "",
+        })
+    return items
+
+
+def _parse_home(raw: str) -> dict:
+    airing_body, _ = "", -1
+    airing_idx = raw.find("{airing:[")
+    if airing_idx >= 0:
+        open_idx = raw.find("[", airing_idx)
+        airing_body, _ = _js_matching_array(raw, open_idx)
+    upcoming_body, _ = "", -1
+    upcoming_idx = raw.find(",upcoming:[")
+    if upcoming_idx >= 0:
+        open_idx = raw.find("[", upcoming_idx)
+        upcoming_body, _ = _js_matching_array(raw, open_idx)
+    airing = _parse_home_media_items(airing_body)
+    upcoming = _parse_home_media_items(upcoming_body)
+    latest = _parse_latest_episodes(raw)
+    if not (airing or upcoming or latest):
+        raise AnimeError("Format beranda provider berubah.")
+    sections = []
+    if airing:
+        sections.append({"id": "trending", "title": "Lagi Ramai", "items": airing[:12]})
+    if latest:
+        sections.append({"id": "latest", "title": "Episode Terbaru", "items": latest[:24]})
+    if upcoming:
+        sections.append({"id": "upcoming", "title": "Segera Tayang", "items": upcoming[:12]})
+    return {
+        "provider": PROVIDER_LABEL,
+        "spotlight": airing[:5],
+        "sections": sections,
+    }
+
+
+def home() -> dict:
+    resp = _request(f"{BASE}/")
+    return _parse_home(resp.text)
 
 
 def _number_list(raw: str) -> list[str]:
