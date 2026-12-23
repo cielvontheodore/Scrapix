@@ -468,6 +468,59 @@ def test_anime_search_play_proxy_and_download(client, monkeypatch):
     assert hist[0]["kind"] == "anime" and hist[0]["site_label"] == "Anime"
 
 
+def test_anime_ass_subtitle_proxy_returns_vtt(client, monkeypatch):
+    from scrapix import anime as anime_mod
+    from scrapix import web as web_mod
+
+    monkeypatch.setattr(
+        anime_mod, "resolve_stream",
+        lambda show, ep, mode="sub": {
+            "url": "https://cdn.test/master.m3u8",
+            "headers": {"Referer": "https://cdn.test/"},
+            "track": "ssub",
+            "server": "srv1",
+            "subtitles": [{
+                "language": "en",
+                "label": "English",
+                "url": "https://cdn.test/sub.ass",
+            }],
+        },
+    )
+    play = post(client, "/api/anime/play", {
+        "show": "abc123", "episode": "1", "mode": "sub",
+    }).get_json()
+    assert play["subtitles"][0]["label"] == "English"
+
+    ass = (
+        "[Script Info]\nScriptType: v4.00+\n[Events]\n"
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+        "Dialogue: 0,0:00:14.97,0:00:17.54,Default,,0,0,0,,Hello, world\\Nline two\n"
+    ).encode("utf-8")
+
+    class FakeAss:
+        status_code = 200
+        headers = {"Content-Type": "application/octet-stream"}
+        content = ass
+
+        def close(self):
+            pass
+
+    headers_seen = []
+
+    def fake_get(url, headers=None, **kwargs):
+        headers_seen.append(headers)
+        return FakeAss()
+
+    monkeypatch.setattr(web_mod.requests, "get", fake_get)
+    r = client.get(play["subtitles"][0]["url"])
+    assert r.status_code == 200
+    assert r.headers["Content-Type"].startswith("text/vtt")
+    body = r.get_data(as_text=True)
+    assert body.startswith("WEBVTT\n\n")
+    assert "00:00:14.970 --> 00:00:17.540\nHello, world\nline two" in body
+    assert headers_seen[0]["Referer"] == "https://cdn.test/"
+
+
 def test_history_file_rejects_path_escape(tmp_path):
     import json
 

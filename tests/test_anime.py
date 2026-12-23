@@ -111,3 +111,42 @@ def test_episodes_parsing_sveltekit_assignments(monkeypatch):
         anime, "_request", lambda url, **kw: FakeResponse(html)
     )
     assert anime.episodes("abc123") == ["1", "2", "3", "3.5"]
+
+
+ASS_SAMPLE = """[Script Info]
+Title: Test
+ScriptType: v4.00+
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:14.97,0:00:17.54,Default,,0,0,0,,{\\i1}Hello, world{\\i0}\\Nsecond line
+Comment: 0,0:00:18.00,0:00:19.00,Default,,0,0,0,,ignored
+Dialogue: 0,0:00:20.5,0:00:22.05,Default,,0,0,0,,A\\hB & <ok>
+"""
+
+
+def test_subtitle_as_vtt_converts_ass():
+    vtt = anime.subtitle_as_vtt(ASS_SAMPLE)
+    assert vtt.startswith("WEBVTT\n\n")
+    assert "00:00:14.970 --> 00:00:17.540\nHello, world\nsecond line" in vtt
+    assert "00:00:20.500 --> 00:00:22.050\nA B &amp; &lt;ok&gt;" in vtt
+    assert "ignored" not in vtt
+    assert "\\i1" not in vtt
+
+
+def test_parse_subtitles_prefers_indonesian_and_english():
+    html = (
+        'subtitles:['
+        '{language:"ar",label:"Arabic",file:"https://cdn.test/ar.ass",format:"vtt",default:false},'
+        '{language:"en",label:"English (Only Song & Signs)",file:"https://cdn.test/signs.vtt",format:"vtt",default:false},'
+        '{language:"en",label:"English",file:"https://cdn.test/en.vtt",format:"vtt",default:false},'
+        '{language:"id",label:"Indonesian",file:"https://cdn.test/id.vtt",format:"vtt",default:false}'
+        '],downloads:[]'
+    )
+    subs = anime._parse_subtitles(html)
+    assert [s["label"] for s in subs] == [
+        "Indonesian",
+        "English",
+        "English (Only Song & Signs)",
+        "Arabic",
+    ]

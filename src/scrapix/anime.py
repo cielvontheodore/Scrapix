@@ -136,6 +136,22 @@ def episodes(show: str) -> list[str]:
     return eps
 
 
+def _subtitle_rank(sub: dict) -> tuple[int, int]:
+    label = str(sub.get("label") or "").lower()
+    language = str(sub.get("language") or "").lower()
+    haystack = f"{language} {label}"
+    if "indonesia" in haystack or language in ("id", "ind"):
+        language_rank = 0
+    elif "english" in haystack or language in ("en", "eng"):
+        language_rank = 1
+    else:
+        language_rank = 2
+    variant_rank = 1 if any(
+        word in label for word in ("sign", "song", "forced", "only")
+    ) else 0
+    return language_rank, variant_rank
+
+
 def _parse_subtitles(text: str) -> list[dict]:
     marker = "subtitles:["
     at = text.find(marker)
@@ -179,9 +195,9 @@ def _parse_subtitles(text: str) -> list[dict]:
             "label": title,
             "url": url,
         })
-        if len(out) >= 8:
+        if len(out) >= 60:
             break
-    return out
+    return sorted(out, key=_subtitle_rank)
 
 
 def _parse_tracks(raw: str) -> dict[str, list[dict]]:
@@ -284,21 +300,109 @@ def resolve_stream(show: str, episode: str, mode: str = "sub") -> dict:
     raise AnimeError(f"Semua mirror stream gagal diakses ({last_error}).")
 
 
+def _ass_time_ms(raw: str) -> int | None:
+    match = re.fullmatch(r"\s*(\d{1,3}):(\d{2}):(\d{2})[.:](\d{1,2})\s*", raw or "")
+    if not match:
+        return None
+    hours, minutes, seconds, fraction = match.groups()
+    millis = int(fraction.ljust(3, "0")[:3])
+    return (((int(hours) * 60 + int(minutes)) * 60 + int(seconds)) * 1000 + millis)
+
+
+def _vtt_timestamp(ms: int) -> str:
+    ms = max(0, int(round(ms)))
+    hours, ms = divmod(ms, 3600000)
+    minutes, ms = divmod(ms, 60000)
+    seconds, millis = divmod(ms, 1000)
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d}.{millis:03d}"
+
+
+def _ass_clean_text(raw: str) -> str:
+    out: list[str] = []
+    drawing = False
+    pos = 0
+    for match in re.finditer(r"\{([^}]*)\}", raw):
+        chunk = raw[pos:match.start()]
+        if not drawing:
+            out.append(chunk)
+        tags = match.group(1)
+        for draw in re.finditer(r"\\p(\d+)", tags):
+            drawing = int(draw.group(1)) > 0
+        pos = match.end()
+    tail = raw[pos:]
+    if not drawing:
+        out.append(tail)
+    text = "".join(out)
+    text = text.replace("\\N", "\n").replace("\\n", "\n").replace("\\h", " ")
+    text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return text.strip()
+
+
+def _ass_to_vtt(text: str) -> str:
+    section = ""
+    fields: list[str] = []
+    cues: list[tuple[int, int, str]] = []
+    default_fields = [
+        "layer", "start", "end", "style", "name",
+        "marginl", "marginr", "marginv", "effect", "text",
+    ]
+    for line in text.split("\n"):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith("[") and stripped.endswith("]"):
+            section = stripped.lower()
+            continue
+        if section != "[events]":
+            continue
+        lower = stripped.lower()
+        if lower.startswith("format:"):
+            fields = [part.strip().lower() for part in stripped.split(":", 1)[1].split(",")]
+            continue
+        if not lower.startswith("dialogue:"):
+            continue
+        columns = fields or default_fields
+        if "start" not in columns or "end" not in columns or "text" not in columns:
+            columns = default_fields
+        payload = stripped.split(":", 1)[1].lstrip()
+        parts = payload.split(",", len(columns) - 1)
+        if len(parts) < len(columns):
+            continue
+        row = dict(zip(columns, parts))
+        start = _ass_time_ms(row.get("start", ""))
+        end = _ass_time_ms(row.get("end", ""))
+        cue_text = _ass_clean_text(row.get("text", ""))
+        if start is None or end is None or end <= start or not cue_text:
+            continue
+        cues.append((start, end, cue_text))
+    if not cues:
+        return ""
+    cues.sort(key=lambda cue: cue[0])
+    blocks = ["WEBVTT", ""]
+    for start, end, cue_text in cues:
+        blocks.append(f"{_vtt_timestamp(start)} --> {_vtt_timestamp(end)}")
+        blocks.append(cue_text)
+        blocks.append("")
+    return "\n".join(blocks) + "\n"
+
+
 def subtitle_as_vtt(raw: str) -> str:
-    """Normalize provider subtitle text (WebVTT or SRT) to WebVTT."""
+    """Normalize provider subtitle text (WebVTT, SRT or ASS/SSA) to WebVTT."""
     text = (raw or "").lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n").strip()
     if not text:
         return ""
     if text.startswith("WEBVTT"):
         return text + "\n"
-    if "[Script Info]" in text[:200]:
+    lower = text.lower()
+    if "[events]" in lower and "dialogue:" in lower:
+        return _ass_to_vtt(text)
+    if "[script info]" in lower[:300]:
         return ""
     srt_time = (
-        r"^(\d{2}:\d{2}:\d{2}),(\d{3})"
-        r"(\s+-->\s+)"
-        r"(\d{2}:\d{2}:\d{2}),(\d{3})"
+        r"^(\d{1,3}:\d{2}:\d{2})[,.](\d{3})"
+        r"(\s+-->\s+\d{1,3}:\d{2}:\d{2})[,.](\d{3})"
     )
-    converted, count = re.subn(srt_time, r"\1.\2\3\4.\5", text, flags=re.M)
+    converted, count = re.subn(srt_time, r"\1.\2\3.\4", text, flags=re.M)
     if count == 0:
         return ""
     return "WEBVTT\n\n" + converted + "\n"

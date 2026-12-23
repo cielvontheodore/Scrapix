@@ -605,7 +605,7 @@ def create_app(
                 "label": str(sub.get("label") or "Subtitle")[:80],
                 "language": str(sub.get("language") or "en")[:16],
             })
-            if len(subtitles) >= 8:
+            if len(subtitles) >= 20:
                 break
         return jsonify(
             url=f"/api/anime/hls/{token}",
