@@ -992,6 +992,136 @@ button.file:disabled { cursor: default; }
   color: #86efac;
 }
 
+/* ---------- comics ---------- */
+.comic-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.comic-chip {
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.comic-chip:hover { border-color: var(--border-strong); color: var(--fg); }
+.comic-chip.on { background: var(--accent-soft); border-color: var(--accent-line); color: #86efac; }
+.comic-detail-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 8px; }
+.comic-lang-field { margin: 0; min-width: 150px; }
+.comic-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.comic-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+.comic-chapter-list { display: flex; flex-direction: column; gap: 6px; max-height: 440px; overflow: auto; padding-right: 4px; }
+.comic-chapter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.comic-chapter:hover { border-color: var(--border-strong); background: var(--surface-3); }
+.comic-chapter.read { opacity: 0.68; }
+.comic-chapter.current { border-color: var(--accent-line); }
+.comic-chapter-num { flex: none; min-width: 62px; font-size: 0.8rem; font-weight: 700; color: #86efac; }
+.comic-chapter-copy { flex: 1; min-width: 0; }
+.comic-chapter-title { font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.comic-chapter-meta { margin-top: 2px; font-size: 0.68rem; color: var(--muted); line-height: 1.35; }
+.comic-chapter-state { flex: none; font-size: 0.66rem; color: var(--muted); white-space: nowrap; }
+body.comic-reader-open { overflow: hidden; }
+.comic-reader { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: #070708; color: #f4f4f5; }
+.comic-reader[hidden] { display: none; }
+.comic-reader-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 54px;
+  padding: 4px 6px;
+  padding-top: calc(4px + env(safe-area-inset-top, 0px));
+  background: #101012;
+  border-bottom: 1px solid #232326;
+}
+.comic-reader-title {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.comic-mode-select {
+  flex: none;
+  width: auto;
+  margin: 0;
+  padding: 7px 28px 7px 10px;
+  border: 1px solid #303036;
+  border-radius: 8px;
+  background-color: #1d1d21;
+  color: #fff;
+  font-size: 0.72rem;
+}
+.comic-reader-body { position: relative; flex: 1; min-height: 0; overflow: auto; background: #070708; overscroll-behavior: contain; }
+.comic-reader-body.paged { display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 8px; }
+.comic-reader-body.vertical { padding: 0 0 86px; }
+.comic-page-img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #111; }
+.comic-reader-body.paged .comic-page-img { max-height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+.comic-reader-body.vertical .comic-page-img { width: 100%; min-height: 120px; }
+.comic-reader-loading { padding: 48px 16px; text-align: center; font-size: 0.85rem; color: var(--muted); }
+.comic-reader-error { padding: 36px 20px; text-align: center; font-size: 0.85rem; line-height: 1.5; color: var(--danger); }
+.comic-reader-controls {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 16px);
+  padding: 6px 8px;
+  border: 1px solid #303036;
+  border-radius: 999px;
+  background: rgba(22, 22, 26, 0.95);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.comic-reader-controls[hidden] { display: none; }
+.comic-ctrl-btn {
+  height: 36px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #f4f4f5;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.comic-ctrl-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+.comic-ctrl-btn:disabled { opacity: 0.35; cursor: default; }
+.comic-page-info { min-width: 62px; text-align: center; font-size: 0.75rem; color: #d4d4d8; font-variant-numeric: tabular-nums; }
+
 /* ---------- converter / pdf ---------- */
 .convert-pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .convert-summary { font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
@@ -1397,6 +1527,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/><path d="M8 2v3M16 2v3"/></svg>
         Anime
       </a>
+      <a class="nav-item" href="#/comic" data-nav="comic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5Z"/></svg>
+        Komik
+      </a>
       <a class="nav-item" href="#/convert" data-nav="convert">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/></svg>
         Konverter
@@ -1674,6 +1808,104 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         </section>
       </div>
 
+      <div id="view-comic" hidden>
+        <section class="card anime-search-card" id="comicSearchCard">
+          <div class="anime-search-head">
+            <div>
+              <h2>Komik</h2>
+              <p class="hint" id="comicProviderHint">Manga, manhwa, manhua via MangaDex.</p>
+            </div>
+            <div class="anime-top-actions">
+              <button id="historyComicBtn" class="section-tool-btn" type="button" title="Riwayat baca komik">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                <span>Riwayat</span>
+              </button>
+            </div>
+          </div>
+          <div class="anime-search-row">
+            <input id="comicQuery" type="search" placeholder="Cari judul manga / manhwa..." autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button id="comicSearchBtn" class="btn" type="button">Cari</button>
+          </div>
+          <div id="comicKindChips" class="comic-chips">
+            <button type="button" class="comic-chip on" data-comic-kind="">Semua</button>
+            <button type="button" class="comic-chip" data-comic-kind="manga">Manga</button>
+            <button type="button" class="comic-chip" data-comic-kind="manhwa">Manhwa</button>
+            <button type="button" class="comic-chip" data-comic-kind="manhua">Manhua</button>
+          </div>
+          <div id="comicSearchSummary" class="anime-search-summary" hidden>
+            <span id="comicSearchSummaryText"></span>
+            <button id="comicBackHome" class="anime-text-btn" type="button">Kembali ke beranda</button>
+          </div>
+          <div id="comicResults" class="anime-results"></div>
+        </section>
+
+        <div id="comicHome" class="anime-home" hidden>
+          <div class="anime-home-head">
+            <div>
+              <h2>Beranda Komik</h2>
+              <p class="hint">Manga, manhwa, dan manhua pilihan.</p>
+            </div>
+            <button id="comicRefresh" class="anime-text-btn" type="button">Muat ulang</button>
+          </div>
+
+          <div class="card anime-continue" id="comicContinueCard" hidden>
+            <div class="anime-continue-info">
+              <img id="comicContinueCover" class="anime-continue-cover" alt="" referrerpolicy="no-referrer" hidden>
+              <div class="anime-continue-copy">
+                <span class="anime-eyebrow">Lanjut Baca</span>
+                <h3 id="comicContinueTitle"></h3>
+                <p id="comicContinueMeta"></p>
+              </div>
+            </div>
+            <button id="comicContinueBtn" class="btn" type="button">Lanjut</button>
+          </div>
+
+          <div id="comicHero" class="anime-hero" hidden>
+            <div id="comicHeroBackdrop" class="anime-hero-backdrop"></div>
+            <div class="anime-hero-inner">
+              <img id="comicHeroCover" class="anime-hero-cover" alt="" referrerpolicy="no-referrer">
+              <div class="anime-hero-copy">
+                <span class="anime-eyebrow">Spotlight</span>
+                <h3 id="comicHeroTitle"></h3>
+                <p id="comicHeroMeta" class="anime-hero-meta"></p>
+                <p id="comicHeroDesc" class="anime-hero-desc"></p>
+                <div class="anime-hero-actions">
+                  <button id="comicHeroOpen" class="btn" type="button">Lihat Chapter</button>
+                  <div id="comicHeroDots" class="anime-hero-dots"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="comicHomeStatus" class="anime-home-status" hidden>
+            <span id="comicHomeStatusText"></span>
+            <button id="comicHomeRetry" class="btn ghost" type="button" hidden>Coba lagi</button>
+          </div>
+          <div id="comicHomeSections"></div>
+        </div>
+
+        <section class="card anime-show-card" id="comicDetailCard" hidden>
+          <button id="comicShowBack" class="anime-text-btn" type="button">← Kembali</button>
+          <div class="anime-show-head">
+            <img id="comicDetailCover" class="anime-detail-cover" alt="" referrerpolicy="no-referrer" hidden>
+            <div class="anime-show-copy">
+              <h2 id="comicDetailTitle">Komik</h2>
+              <p id="comicDetailMeta" class="anime-detail-meta" hidden></p>
+              <div class="comic-detail-actions">
+                <div class="field comic-lang-field" id="comicLangField" hidden>
+                  <label for="comicLang">Bahasa chapter</label>
+                  <select id="comicLang"></select>
+                </div>
+              </div>
+              <p class="hint" id="comicChapterHint"></p>
+            </div>
+          </div>
+          <p id="comicDetailDesc" class="anime-detail-desc" hidden></p>
+          <div id="comicTags" class="comic-tags"></div>
+          <div id="comicChapters" class="comic-chapter-list"></div>
+        </section>
+      </div>
+
       <div id="view-convert" hidden>
         <section class="card">
           <div class="card-head">
@@ -1843,6 +2075,28 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   <div id="historyDrawerBody" class="history-drawer-body"></div>
 </aside>
 
+<div id="comicReader" class="comic-reader" hidden>
+  <header class="comic-reader-bar">
+    <button id="comicReaderBack" class="pdf-icon-btn" type="button" aria-label="Kembali ke detail komik">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+    </button>
+    <div id="comicReaderTitle" class="comic-reader-title">Komik</div>
+    <select id="comicReaderMode" class="comic-mode-select" aria-label="Mode baca">
+      <option value="auto">Auto</option>
+      <option value="vertical">Scroll</option>
+      <option value="paged">Paged</option>
+    </select>
+  </header>
+  <div id="comicReaderBody" class="comic-reader-body"></div>
+  <div id="comicReaderControls" class="comic-reader-controls" hidden>
+    <button id="comicPrevChapter" class="comic-ctrl-btn" type="button">‹ Ch</button>
+    <button id="comicPrevPage" class="comic-ctrl-btn" type="button" aria-label="Halaman sebelumnya">‹</button>
+    <span id="comicPageInfo" class="comic-page-info">1 / 1</span>
+    <button id="comicNextPage" class="comic-ctrl-btn" type="button" aria-label="Halaman berikutnya">›</button>
+    <button id="comicNextChapter" class="comic-ctrl-btn" type="button">Ch ›</button>
+  </div>
+</div>
+
 <div id="pdfReader" class="pdf-reader" hidden>
   <header class="pdf-reader-bar">
     <button id="pdfBack" class="pdf-icon-btn" type="button" aria-label="Kembali ke daftar PDF">
@@ -1908,6 +2162,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   const VIEW_META = {
     downloader: ["Downloader", "Video, audio, dan gambar dari situs sosial populer."],
     anime: ["Anime", "Cari, streaming, dan download episode anime."],
+    comic: ["Komik", "Baca manga, manhwa, dan manhua."],
     convert: ["Konverter", "Convert gambar, audio, video, PDF, dan DOCX secara lokal."],
     pdf: ["PDF Viewer", "Baca file PDF lokal tanpa upload."],
     history: ["Riwayat", "Download dan konversi yang sudah selesai."],
@@ -1932,7 +2187,17 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   let pdfjsPromise = null;
   const ANIME_CONTINUE_KEY = "scrapix-anime-continue-v1";
   const ANIME_HISTORY_KEY = "scrapix-anime-watch-history-v1";
+  const COMIC_HISTORY_KEY = "scrapix-comic-history-v1";
+  const COMIC_MODE_KEY = "scrapix-comic-reader-mode-v1";
   const historyState = { mode: "", tab: "watch", seq: 0, downloads: [] };
+  const comicState = {
+    kind: "", home: null, homeLoading: false, results: [], searchOpen: false,
+    searchBusy: false, searchSeq: 0, detail: null, chapters: [], language: "",
+    chapterSeq: 0, returnView: "home", heroItems: [], heroIndex: 0, heroTimer: 0,
+    readerOpen: false, readerPushed: false, readerSeq: 0, currentChapterIndex: -1,
+    currentChapter: null, pages: [], page: 1, mode: "paged", modePref: "auto",
+    scrollHandler: null,
+  };
   const animeState = {
     results: [], current: null, episodes: [], episode: null,
     mode: "sub", busy: false, hls: null,
@@ -2475,6 +2740,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (h.startsWith("#/sites")) return "sites";
     if (h.startsWith("#/cookies")) return "cookies";
     if (h.startsWith("#/anime")) return "anime";
+    if (h.startsWith("#/comic")) return "comic";
     if (h.startsWith("#/convert")) return "convert";
     if (h.startsWith("#/pdf")) return "pdf";
     return "downloader";
@@ -2497,12 +2763,16 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   function route() {
     const view = viewName();
     const pdfReadMatch = (location.hash || "").match(/^#\/pdf\/read\/([A-Za-z0-9_-]+)/i);
-    for (const name of ["downloader", "history", "sites", "cookies", "convert", "pdf", "anime"]) {
+    for (const name of ["downloader", "history", "sites", "cookies", "convert", "pdf", "anime", "comic"]) {
       $("#view-" + name).hidden = name !== view;
     }
     if (view !== "anime") {
       stopAnimePlayer();
       stopAnimeHero();
+    }
+    if (view !== "comic") {
+      stopComicHero();
+      if (!$("#comicReader").hidden) closeComicReader(true);
     }
     const meta = VIEW_META[view];
     $("#pageTitle").textContent = meta[0];
@@ -2532,6 +2802,14 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         renderAnimeContinue();
         if (animeState.home) startAnimeHeroRotation();
         else if (!animeState.homeLoading) loadAnimeHome();
+      }
+    }
+    if (view === "comic") {
+      if (!comicState.detail && !comicState.searchOpen) {
+        $("#comicHome").hidden = false;
+        renderComicContinue();
+        if (comicState.home) startComicHeroRotation();
+        else if (!comicState.homeLoading) loadComicHome();
       }
     }
     window.scrollTo(0, 0);
@@ -3559,6 +3837,943 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   animeVideoEl.addEventListener("pause", () => saveAnimeProgress());
   animeVideoEl.addEventListener("ended", () => saveAnimeProgress());
 
+  /* ---- comic events ---- */
+  const COMIC_KIND_LABELS = { manga: "Manga", manhwa: "Manhwa", manhua: "Manhua" };
+
+  function comicCover(item, large = false) {
+    if (!item) return "";
+    return (large ? (item.cover || item.cover_small) : (item.cover_small || item.cover)) || "";
+  }
+
+  function comicStatusText(status) {
+    return {
+      ongoing: "Ongoing",
+      completed: "Selesai",
+      hiatus: "Hiatus",
+      cancelled: "Dibatalkan",
+    }[String(status || "").toLowerCase()] || "";
+  }
+
+  function comicMetaText(item) {
+    const bits = [];
+    if (item.kind_label) bits.push(item.kind_label);
+    if (item.year) bits.push(String(item.year));
+    const status = comicStatusText(item.status);
+    if (status) bits.push(status);
+    if (item.last_chapter) bits.push("Ch. " + item.last_chapter);
+    return bits.join(" · ") || "Komik";
+  }
+
+  function comicChapterLabel(chapter) {
+    const ch = String((chapter && chapter.chapter) || "").trim();
+    const vol = String((chapter && chapter.volume) || "").trim();
+    const fallback = (chapter && (chapter.chapterTitle || chapter.title)) || "Chapter";
+    let label = ch ? "Ch. " + ch : fallback;
+    if (vol) label = "Vol. " + vol + " · " + label;
+    return label;
+  }
+
+  function readComicHistory() {
+    try {
+      const raw = localStorage.getItem(COMIC_HISTORY_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(list)) return [];
+      return list
+        .filter((entry) => entry && entry.mangaId && entry.chapterId)
+        .map((entry) => ({
+          ...entry,
+          key: String(entry.key || (String(entry.mangaId) + "::" + String(entry.chapterId))),
+          page: Math.max(1, Number(entry.page) || 1),
+          totalPages: Number(entry.totalPages) || 0,
+          completed: !!entry.completed,
+          updatedAt: Number(entry.updatedAt) || 0,
+        }))
+        .sort((a, b) => b.updatedAt - a.updatedAt);
+    } catch {
+      return [];
+    }
+  }
+
+  function writeComicHistory(list) {
+    try {
+      localStorage.setItem(COMIC_HISTORY_KEY, JSON.stringify((list || []).slice(0, 300)));
+    } catch {}
+  }
+
+  function readComicContinue() {
+    return readComicHistory().find((entry) => !entry.completed && entry.page >= 1) || null;
+  }
+
+  function saveComicProgress() {
+    const detail = comicState.detail;
+    const chapter = comicState.currentChapter;
+    if (!detail || !chapter || !comicState.pages.length) return;
+    const total = comicState.pages.length;
+    const page = Math.max(1, Math.min(total, comicState.page || 1));
+    const completed = page >= total;
+    const key = String(detail.id) + "::" + String(chapter.id);
+    const list = readComicHistory();
+    const index = list.findIndex((entry) => entry.key === key);
+    const entry = {
+      key,
+      mangaId: String(detail.id),
+      mangaTitle: detail.title || "Komik",
+      cover: comicCover(detail, true),
+      kind: detail.kind || "manga",
+      language: chapter.language || comicState.language || "en",
+      chapterId: String(chapter.id),
+      chapter: String(chapter.chapter || ""),
+      volume: String(chapter.volume || ""),
+      chapterTitle: chapter.title || "",
+      page,
+      totalPages: total,
+      completed,
+      updatedAt: Date.now(),
+    };
+    if (index >= 0) list.splice(index, 1);
+    list.unshift(entry);
+    writeComicHistory(list);
+  }
+
+  function renderComicContinue() {
+    const card = $("#comicContinueCard");
+    if (!card) return;
+    const saved = readComicContinue();
+    if (!saved) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+    $("#comicContinueTitle").textContent = saved.mangaTitle || "Komik";
+    const bits = [comicChapterLabel(saved)];
+    bits.push("hal " + saved.page + (saved.totalPages ? " / " + saved.totalPages : ""));
+    $("#comicContinueMeta").textContent = bits.join(" · ");
+    const cover = $("#comicContinueCover");
+    if (saved.cover) {
+      cover.src = saved.cover;
+      cover.hidden = false;
+    } else {
+      cover.removeAttribute("src");
+      cover.hidden = true;
+    }
+  }
+
+  function continueComicEntry(entry) {
+    closeHistory();
+    comicState.returnView = "home";
+    selectComic({
+      id: entry.mangaId,
+      title: entry.mangaTitle || "Komik",
+      cover: entry.cover || "",
+      kind: entry.kind || "manga",
+      languages: [],
+    }, {
+      autoChapterId: entry.chapterId,
+      resumePage: entry.completed ? 1 : entry.page,
+      language: entry.language,
+    });
+  }
+
+  function continueComic() {
+    const saved = readComicContinue();
+    if (saved) continueComicEntry(saved);
+  }
+
+  function stopComicHero() {
+    if (comicState.heroTimer) clearInterval(comicState.heroTimer);
+    comicState.heroTimer = 0;
+  }
+
+  function renderComicHeroSlide() {
+    const item = comicState.heroItems[comicState.heroIndex];
+    if (!item) return;
+    const coverUrl = comicCover(item, true);
+    const backdrop = $("#comicHeroBackdrop");
+    backdrop.style.backgroundImage = coverUrl
+      ? 'url("' + String(coverUrl).replace(/"/g, "%22") + '")'
+      : "";
+    const cover = $("#comicHeroCover");
+    if (coverUrl) {
+      cover.src = coverUrl;
+      cover.hidden = false;
+    } else {
+      cover.removeAttribute("src");
+      cover.hidden = true;
+    }
+    $("#comicHeroTitle").textContent = item.title || "Komik";
+    $("#comicHeroMeta").textContent = comicMetaText(item);
+    const desc = $("#comicHeroDesc");
+    if (item.description) {
+      desc.textContent = item.description;
+      desc.hidden = false;
+    } else {
+      desc.textContent = "";
+      desc.hidden = true;
+    }
+    $("#comicHeroOpen").onclick = () => openComicItem(item);
+    const dots = $("#comicHeroDots");
+    if (comicState.heroItems.length > 1) {
+      dots.replaceChildren(...comicState.heroItems.map((hero, index) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "anime-hero-dot" + (index === comicState.heroIndex ? " on" : "");
+        dot.setAttribute("aria-label", "Spotlight " + (index + 1));
+        dot.onclick = () => {
+          comicState.heroIndex = index;
+          renderComicHeroSlide();
+          startComicHeroRotation();
+        };
+        return dot;
+      }));
+    } else {
+      dots.replaceChildren();
+    }
+  }
+
+  function renderComicHero(items) {
+    comicState.heroItems = Array.isArray(items) ? items.filter((item) => item && item.id) : [];
+    if (!comicState.heroItems.length) {
+      $("#comicHero").hidden = true;
+      return;
+    }
+    comicState.heroIndex = 0;
+    $("#comicHero").hidden = false;
+    renderComicHeroSlide();
+  }
+
+  function startComicHeroRotation() {
+    stopComicHero();
+    if (comicState.heroItems.length <= 1) return;
+    if ($("#view-comic").hidden || $("#comicHome").hidden) return;
+    comicState.heroTimer = setInterval(() => {
+      if ($("#view-comic").hidden || $("#comicHome").hidden) {
+        stopComicHero();
+        return;
+      }
+      comicState.heroIndex = (comicState.heroIndex + 1) % comicState.heroItems.length;
+      renderComicHeroSlide();
+    }, 8000);
+  }
+
+  function makeComicCard(item) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "anime-card";
+    const poster = document.createElement("div");
+    poster.className = "anime-poster";
+    const coverUrl = comicCover(item);
+    if (coverUrl) {
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+      img.alt = "";
+      img.onerror = () => {
+        img.remove();
+        if (!poster.querySelector(".anime-poster-empty")) {
+          const placeholder = document.createElement("span");
+          placeholder.className = "anime-poster-empty";
+          placeholder.textContent = "Komik";
+          poster.append(placeholder);
+        }
+      };
+      img.src = coverUrl;
+      poster.append(img);
+    } else {
+      const placeholder = document.createElement("span");
+      placeholder.className = "anime-poster-empty";
+      placeholder.textContent = "Komik";
+      poster.append(placeholder);
+    }
+    const badge = document.createElement("span");
+    badge.className = "anime-card-badge";
+    badge.textContent = item.kind_label || "Komik";
+    poster.append(badge);
+    const title = document.createElement("div");
+    title.className = "anime-card-title";
+    title.textContent = item.title || "Komik";
+    const meta = document.createElement("div");
+    meta.className = "anime-card-meta";
+    meta.textContent = comicMetaText(item);
+    btn.append(poster, title, meta);
+    btn.onclick = () => openComicItem(item);
+    return btn;
+  }
+
+  function renderComicHomeSections(sections) {
+    const wrap = $("#comicHomeSections");
+    const usable = (Array.isArray(sections) ? sections : []).filter(
+      (section) => section && Array.isArray(section.items) && section.items.some((item) => item && item.id)
+    );
+    if (!usable.length) {
+      const empty = document.createElement("div");
+      empty.className = "anime-rail";
+      empty.textContent = "Belum ada rekomendasi komik.";
+      wrap.replaceChildren(empty);
+      return;
+    }
+    wrap.replaceChildren(...usable.map((section) => {
+      const rail = document.createElement("section");
+      rail.className = "anime-rail";
+      const head = document.createElement("div");
+      head.className = "anime-rail-head";
+      const title = document.createElement("h3");
+      title.textContent = section.title || "Komik";
+      const count = document.createElement("span");
+      count.className = "anime-rail-count";
+      count.textContent = section.items.length + " judul";
+      head.append(title, count);
+      const scroll = document.createElement("div");
+      scroll.className = "anime-rail-scroll";
+      scroll.append(...section.items.slice(0, 30).map(makeComicCard));
+      rail.append(head, scroll);
+      return rail;
+    }));
+  }
+
+  async function loadComicHome(force = false) {
+    if (comicState.homeLoading) return;
+    comicState.homeLoading = true;
+    $("#comicHome").hidden = false;
+    $("#comicHomeStatus").hidden = false;
+    $("#comicHomeRetry").hidden = true;
+    $("#comicHomeStatusText").textContent = "Memuat beranda komik...";
+    if (force) {
+      $("#comicHomeSections").replaceChildren();
+      $("#comicHero").hidden = true;
+    }
+    try {
+      const data = await api("/api/comic/home" + (force ? "?refresh=1" : ""));
+      comicState.home = data;
+      $("#comicHomeStatus").hidden = true;
+      renderComicHero(Array.isArray(data.spotlight) ? data.spotlight : []);
+      renderComicHomeSections(data.sections);
+      renderComicContinue();
+      if (!$("#comicHome").hidden && !$("#view-comic").hidden) startComicHeroRotation();
+    } catch (e) {
+      $("#comicHomeStatus").hidden = false;
+      $("#comicHomeStatusText").textContent = "Gagal memuat beranda komik: " + e.message;
+      $("#comicHomeRetry").hidden = false;
+    } finally {
+      comicState.homeLoading = false;
+    }
+  }
+
+  function showComicHome() {
+    stopComicHero();
+    $("#comicResults").replaceChildren();
+    $("#comicSearchSummary").hidden = true;
+    $("#comicHome").hidden = false;
+    renderComicContinue();
+    if (comicState.home) startComicHeroRotation();
+    else if (!comicState.homeLoading) loadComicHome();
+  }
+
+  function updateComicKindChips() {
+    $("#comicKindChips").querySelectorAll("[data-comic-kind]").forEach((chip) => {
+      chip.classList.toggle("on", (chip.dataset.comicKind || "") === comicState.kind);
+    });
+  }
+
+  function resetComicSearch() {
+    comicState.searchSeq++;
+    comicState.searchOpen = false;
+    comicState.results = [];
+    comicState.kind = "";
+    $("#comicQuery").value = "";
+    $("#comicResults").replaceChildren();
+    $("#comicSearchSummary").hidden = true;
+    updateComicKindChips();
+    if (comicState.searchBusy) {
+      comicState.searchBusy = false;
+      const btn = $("#comicSearchBtn");
+      btn.disabled = false;
+      btn.textContent = "Cari";
+    }
+    if (!comicState.detail) showComicHome();
+  }
+
+  function renderComicResults() {
+    const list = $("#comicResults");
+    list.replaceChildren(...comicState.results.slice(0, 60).map((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "anime-result";
+      const coverUrl = comicCover(item);
+      if (coverUrl) {
+        const img = document.createElement("img");
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.alt = "";
+        img.onerror = () => img.remove();
+        img.src = coverUrl;
+        btn.append(img);
+      }
+      const text = document.createElement("div");
+      const title = document.createElement("div");
+      title.className = "ar-title";
+      title.textContent = item.title || "Komik";
+      const meta = document.createElement("div");
+      meta.className = "ar-meta";
+      meta.textContent = comicMetaText(item);
+      text.append(title, meta);
+      btn.append(text);
+      btn.onclick = () => openComicItem(item);
+      return btn;
+    }));
+  }
+
+  function comicSearchSummaryText() {
+    const query = $("#comicQuery").value.trim();
+    const kindLabel = COMIC_KIND_LABELS[comicState.kind] || "";
+    if (query) {
+      return comicState.results.length + ' hasil untuk "' + query + '"' + (kindLabel ? " · " + kindLabel : "");
+    }
+    return comicState.results.length + " komik " + kindLabel;
+  }
+
+  function showComicSearchResults() {
+    stopComicHero();
+    $("#comicHome").hidden = true;
+    $("#comicSearchSummary").hidden = false;
+    $("#comicSearchSummaryText").textContent = comicSearchSummaryText();
+    renderComicResults();
+  }
+
+  async function comicSearch() {
+    if (comicState.searchBusy) return;
+    const query = $("#comicQuery").value.trim();
+    const kind = comicState.kind;
+    if (!query && !kind) {
+      resetComicSearch();
+      return;
+    }
+    showError("");
+    stopComicHero();
+    if (comicState.readerOpen) closeComicReader(true);
+    const seq = ++comicState.searchSeq;
+    comicState.detail = null;
+    comicState.chapters = [];
+    $("#comicDetailCard").hidden = true;
+    $("#comicHome").hidden = true;
+    $("#comicSearchSummary").hidden = false;
+    $("#comicSearchSummaryText").textContent = "Mencari...";
+    $("#comicResults").replaceChildren();
+    comicState.searchBusy = true;
+    const btn = $("#comicSearchBtn");
+    btn.disabled = true;
+    btn.textContent = "Mencari...";
+    try {
+      const params = new URLSearchParams();
+      if (query) params.set("q", query);
+      if (kind) params.set("kind", kind);
+      const data = await api("/api/comic/search?" + params.toString());
+      if (seq !== comicState.searchSeq) return;
+      comicState.results = Array.isArray(data.results) ? data.results : [];
+      comicState.searchOpen = true;
+      $("#comicSearchSummaryText").textContent = comicSearchSummaryText();
+      renderComicResults();
+      if (!comicState.results.length) showError("Komik tidak ditemukan.");
+    } catch (e) {
+      if (seq !== comicState.searchSeq) return;
+      comicState.searchOpen = true;
+      comicState.results = [];
+      $("#comicSearchSummaryText").textContent = "Pencarian gagal";
+      showError(e.message);
+    } finally {
+      if (seq === comicState.searchSeq) {
+        comicState.searchBusy = false;
+        btn.disabled = false;
+        btn.textContent = "Cari";
+      }
+    }
+  }
+
+  function renderComicDetail(detail) {
+    const cover = $("#comicDetailCover");
+    const coverUrl = comicCover(detail, true);
+    if (coverUrl) {
+      cover.src = coverUrl;
+      cover.hidden = false;
+    } else {
+      cover.removeAttribute("src");
+      cover.hidden = true;
+    }
+    $("#comicDetailTitle").textContent = detail.title || "Komik";
+    const meta = $("#comicDetailMeta");
+    const bits = [];
+    if (detail.kind_label) bits.push(detail.kind_label);
+    if (detail.year) bits.push(String(detail.year));
+    const status = comicStatusText(detail.status);
+    if (status) bits.push(status);
+    if (Array.isArray(detail.authors) && detail.authors.length) bits.push(detail.authors.join(", "));
+    meta.textContent = bits.join(" · ");
+    meta.hidden = !meta.textContent;
+    const desc = $("#comicDetailDesc");
+    if (detail.description) {
+      desc.textContent = detail.description;
+      desc.hidden = false;
+    } else {
+      desc.textContent = "";
+      desc.hidden = true;
+    }
+    const tags = $("#comicTags");
+    const tagList = Array.isArray(detail.tags) ? detail.tags.slice(0, 12) : [];
+    tags.replaceChildren(...tagList.map((tag) => {
+      const span = document.createElement("span");
+      span.className = "comic-tag";
+      span.textContent = tag;
+      return span;
+    }));
+    tags.hidden = !tagList.length;
+  }
+
+  function renderComicChapters() {
+    const wrap = $("#comicChapters");
+    const detail = comicState.detail;
+    if (!detail) return;
+    const history = readComicHistory();
+    const currentId = comicState.currentChapter ? comicState.currentChapter.id : "";
+    if (!comicState.chapters.length) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = "Belum ada chapter untuk bahasa ini.";
+      wrap.replaceChildren(empty);
+      return;
+    }
+    wrap.replaceChildren(...comicState.chapters.map((chapter, index) => {
+      const hist = history.find(
+        (entry) => entry.mangaId === detail.id && entry.chapterId === chapter.id
+      );
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "comic-chapter" + (hist ? " read" : "") + (chapter.id === currentId ? " current" : "");
+      const num = document.createElement("span");
+      num.className = "comic-chapter-num";
+      num.textContent = chapter.chapter ? "Ch. " + chapter.chapter : (chapter.title || "Oneshot");
+      const copy = document.createElement("span");
+      copy.className = "comic-chapter-copy";
+      const title = document.createElement("span");
+      title.className = "comic-chapter-title";
+      title.textContent = chapter.title || ("Chapter " + (chapter.chapter || ""));
+      const meta = document.createElement("span");
+      meta.className = "comic-chapter-meta";
+      const bits = [];
+      if (chapter.volume) bits.push("Vol. " + chapter.volume);
+      if (chapter.group) bits.push(chapter.group);
+      if (chapter.pages) bits.push(chapter.pages + " hal");
+      if (chapter.published_at) {
+        const date = new Date(chapter.published_at);
+        if (!Number.isNaN(date.getTime())) {
+          bits.push(date.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }));
+        }
+      }
+      meta.textContent = bits.join(" · ") || "Chapter";
+      copy.append(title, meta);
+      const state = document.createElement("span");
+      state.className = "comic-chapter-state";
+      if (hist && hist.completed) state.textContent = "Selesai ✓";
+      else if (hist && hist.page > 0) state.textContent = "Hal " + hist.page;
+      else state.textContent = "Baca";
+      btn.append(num, copy, state);
+      btn.onclick = () => openComicChapter(index, hist ? (hist.completed ? 1 : hist.page) : 1);
+      return btn;
+    }));
+  }
+
+  async function loadComicChapters(mangaId, lang) {
+    const seq = ++comicState.chapterSeq;
+    $("#comicChapterHint").textContent = "Memuat daftar chapter...";
+    $("#comicChapters").replaceChildren();
+    try {
+      const data = await api(
+        "/api/comic/chapters/" + encodeURIComponent(mangaId) +
+        "?lang=" + encodeURIComponent(lang || "")
+      );
+      if (seq !== comicState.chapterSeq) return { chapters: [], language: lang };
+      comicState.chapters = Array.isArray(data.chapters) ? data.chapters : [];
+      comicState.language = data.language || lang || "en";
+      const languages = Array.isArray(data.languages) && data.languages.length
+        ? data.languages
+        : [comicState.language];
+      const select = $("#comicLang");
+      const optionValues = [...select.options].map((option) => option.value);
+      if (!optionValues.length) {
+        fillSelect(select, languages.map((code) => [code, code === "id" ? "Indonesia" : "English"]));
+      }
+      if ([...select.options].some((option) => option.value === comicState.language)) {
+        select.value = comicState.language;
+      }
+      const label = comicState.language === "id" ? "Indonesia" : "English";
+      const fallback = data.requested_language && data.requested_language !== data.language
+        ? " · " + (data.requested_language === "id" ? "Indonesia" : "English") + " belum tersedia, pakai " + label
+        : "";
+      $("#comicChapterHint").textContent =
+        comicState.chapters.length + " chapter · " + label + fallback;
+      renderComicChapters();
+      return { chapters: comicState.chapters, language: comicState.language };
+    } catch (e) {
+      if (seq === comicState.chapterSeq) {
+        comicState.chapters = [];
+        $("#comicChapterHint").textContent = "Gagal memuat chapter.";
+        showError(e.message);
+      }
+      return { chapters: [], language: lang };
+    }
+  }
+
+  function openComicItem(item, options = {}) {
+    comicState.returnView = comicState.searchOpen ? "search" : "home";
+    selectComic(item, options);
+  }
+
+  async function selectComic(item, options = {}) {
+    if (!item || !item.id) return;
+    showError("");
+    stopComicHero();
+    $("#comicHome").hidden = true;
+    $("#comicResults").replaceChildren();
+    $("#comicSearchSummary").hidden = true;
+    comicState.detail = item;
+    comicState.chapters = [];
+    comicState.currentChapter = null;
+    comicState.currentChapterIndex = -1;
+    comicState.language = options.language || "";
+    $("#comicDetailCard").hidden = false;
+    renderComicDetail(item);
+    $("#comicChapters").replaceChildren();
+    $("#comicChapterHint").textContent = "Memuat info komik...";
+    $("#comicLangField").hidden = true;
+    try {
+      let detail = item;
+      if (!Array.isArray(detail.languages) || !detail.languages.length) {
+        const data = await api("/api/comic/detail/" + encodeURIComponent(item.id));
+        detail = data.comic;
+      }
+      comicState.detail = detail;
+      renderComicDetail(detail);
+      const languages = Array.isArray(detail.languages) && detail.languages.length
+        ? detail.languages
+        : ["en"];
+      const select = $("#comicLang");
+      fillSelect(select, languages.map((code) => [code, code === "id" ? "Indonesia" : "English"]));
+      const preferred = options.language && languages.includes(options.language)
+        ? options.language
+        : (languages.includes("id") ? "id" : languages[0]);
+      select.value = preferred;
+      $("#comicLangField").hidden = false;
+      $("#comicDetailCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const loaded = await loadComicChapters(detail.id, preferred);
+      if (options.autoChapterId) {
+        const index = loaded.chapters.findIndex((chapter) => chapter.id === options.autoChapterId);
+        if (index >= 0) {
+          await openComicChapter(index, options.resumePage || 1);
+        }
+      }
+    } catch (e) {
+      showError(e.message);
+      $("#comicChapterHint").textContent = "Gagal memuat komik.";
+    }
+  }
+
+  function closeComicDetail() {
+    closeComicReader(true);
+    comicState.detail = null;
+    comicState.chapters = [];
+    comicState.currentChapter = null;
+    comicState.currentChapterIndex = -1;
+    comicState.chapterSeq++;
+    $("#comicDetailCard").hidden = true;
+    if (comicState.returnView === "search" && comicState.searchOpen) {
+      showComicSearchResults();
+    } else {
+      showComicHome();
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function comicEffectiveMode(detail) {
+    if (comicState.modePref === "vertical" || comicState.modePref === "paged") {
+      return comicState.modePref;
+    }
+    return detail && detail.kind === "manhwa" ? "vertical" : "paged";
+  }
+
+  function updateComicReaderTitle() {
+    const detail = comicState.detail;
+    const chapter = comicState.currentChapter;
+    if (!detail || !chapter) return;
+    $("#comicReaderTitle").textContent =
+      (detail.title || "Komik") + " — " + comicChapterLabel(chapter);
+  }
+
+  function updateComicReaderControls() {
+    const total = comicState.pages.length;
+    const page = comicState.page || 1;
+    $("#comicPageInfo").textContent = (total ? page : 0) + " / " + total;
+    $("#comicPrevPage").disabled = page <= 1;
+    $("#comicNextPage").disabled = page >= total;
+    const index = comicState.currentChapterIndex;
+    $("#comicPrevChapter").disabled = index <= 0;
+    $("#comicNextChapter").disabled = index < 0 || index >= comicState.chapters.length - 1;
+  }
+
+  function preloadComicPage(index) {
+    if (index < 0 || index >= comicState.pages.length) return;
+    const img = new Image();
+    img.src = comicState.pages[index].url;
+  }
+
+  function renderComicReader() {
+    const body = $("#comicReaderBody");
+    if (comicState.scrollHandler) {
+      body.removeEventListener("scroll", comicState.scrollHandler);
+      comicState.scrollHandler = null;
+    }
+    body.className = "comic-reader-body " + comicState.mode;
+    body.replaceChildren();
+    const pages = comicState.pages;
+    if (!pages.length) return;
+    comicState.page = Math.min(pages.length, Math.max(1, comicState.page || 1));
+    if (comicState.mode === "paged") {
+      const img = document.createElement("img");
+      img.className = "comic-page-img";
+      img.alt = "Halaman " + comicState.page;
+      img.src = pages[comicState.page - 1].url;
+      img.onerror = () => {
+        img.alt = "Gagal memuat halaman " + comicState.page;
+      };
+      img.onclick = (event) => {
+        const rect = img.getBoundingClientRect();
+        if (event.clientX < rect.left + rect.width / 2) comicGoToPage(comicState.page - 1);
+        else comicGoToPage(comicState.page + 1);
+      };
+      body.append(img);
+      preloadComicPage(comicState.page);
+    } else {
+      const fragment = document.createDocumentFragment();
+      pages.forEach((page, index) => {
+        const img = document.createElement("img");
+        img.className = "comic-page-img";
+        img.alt = "Halaman " + (index + 1);
+        img.loading = index <= comicState.page ? "eager" : "lazy";
+        img.decoding = "async";
+        img.dataset.page = String(index + 1);
+        img.src = page.url;
+        img.onerror = () => {
+          img.alt = "Gagal memuat halaman " + (index + 1);
+        };
+        fragment.append(img);
+      });
+      body.append(fragment);
+      const target = body.querySelector('[data-page="' + comicState.page + '"]');
+      if (target) {
+        const jump = () => {
+          body.scrollTop = Math.max(0, target.offsetTop);
+        };
+        if (target.complete) requestAnimationFrame(jump);
+        else target.addEventListener("load", () => requestAnimationFrame(jump), { once: true });
+        requestAnimationFrame(jump);
+      }
+      let raf = 0;
+      const onScroll = () => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          if (comicState.mode !== "vertical" || !comicState.readerOpen) return;
+          const imgs = [...body.querySelectorAll(".comic-page-img")];
+          if (!imgs.length) return;
+          const marker = body.scrollTop + body.clientHeight * 0.35;
+          let current = 1;
+          for (let i = 0; i < imgs.length; i++) {
+            if (imgs[i].offsetTop <= marker) current = i + 1;
+            else break;
+          }
+          if (body.scrollTop + body.clientHeight >= body.scrollHeight - 8) {
+            current = imgs.length;
+          }
+          if (current !== comicState.page) {
+            comicState.page = current;
+            updateComicReaderControls();
+            saveComicProgress();
+          }
+        });
+      };
+      comicState.scrollHandler = onScroll;
+      body.addEventListener("scroll", onScroll, { passive: true });
+    }
+    updateComicReaderControls();
+  }
+
+  function comicGoToPage(pageNumber) {
+    const total = comicState.pages.length;
+    if (!total) return;
+    const next = Math.max(1, Math.min(total, pageNumber));
+    if (next === comicState.page) return;
+    comicState.page = next;
+    if (comicState.mode === "paged") {
+      renderComicReader();
+    } else {
+      const body = $("#comicReaderBody");
+      const target = body.querySelector('[data-page="' + next + '"]');
+      if (target) body.scrollTop = Math.max(0, target.offsetTop);
+      updateComicReaderControls();
+    }
+    saveComicProgress();
+  }
+
+  async function openComicChapter(index, resumePage = 1) {
+    const detail = comicState.detail;
+    const chapters = comicState.chapters;
+    if (!detail || !chapters[index]) return;
+    if (comicState.readerOpen) saveComicProgress();
+    const chapter = chapters[index];
+    comicState.currentChapterIndex = index;
+    comicState.currentChapter = chapter;
+    const seq = ++comicState.readerSeq;
+    const reader = $("#comicReader");
+    const body = $("#comicReaderBody");
+    const wasOpen = comicState.readerOpen;
+    comicState.readerOpen = true;
+    if (!wasOpen) {
+      history.pushState({ comicReader: true }, "", location.href);
+      comicState.readerPushed = true;
+    }
+    reader.hidden = false;
+    document.body.classList.add("comic-reader-open");
+    $("#comicReaderControls").hidden = true;
+    $("#comicReaderMode").value = comicState.modePref;
+    updateComicReaderTitle();
+    comicState.pages = [];
+    comicState.page = Math.max(1, Number(resumePage) || 1);
+    comicState.mode = comicEffectiveMode(detail);
+    body.className = "comic-reader-body";
+    const loading = document.createElement("div");
+    loading.className = "comic-reader-loading";
+    loading.textContent = "Memuat halaman...";
+    body.replaceChildren(loading);
+    try {
+      const data = await api("/api/comic/chapter/" + encodeURIComponent(chapter.id));
+      if (seq !== comicState.readerSeq) return;
+      const pages = Array.isArray(data.pages) ? data.pages.filter((page) => page && page.url) : [];
+      if (!pages.length) throw new Error("Chapter tidak punya halaman.");
+      comicState.pages = pages;
+      comicState.page = Math.min(pages.length, Math.max(1, Number(resumePage) || 1));
+      comicState.mode = comicEffectiveMode(detail);
+      $("#comicReaderControls").hidden = false;
+      renderComicReader();
+      saveComicProgress();
+      renderComicChapters();
+    } catch (e) {
+      if (seq !== comicState.readerSeq) return;
+      comicState.pages = [];
+      body.className = "comic-reader-body";
+      const err = document.createElement("div");
+      err.className = "comic-reader-error";
+      err.textContent = "Gagal memuat chapter: " + (e.message || e);
+      body.replaceChildren(err);
+      $("#comicReaderControls").hidden = true;
+    }
+  }
+
+  function closeComicReader(fromPop = false) {
+    const reader = $("#comicReader");
+    if (!reader || reader.hidden) return;
+    saveComicProgress();
+    comicState.readerSeq++;
+    reader.hidden = true;
+    document.body.classList.remove("comic-reader-open");
+    $("#comicReaderControls").hidden = true;
+    const body = $("#comicReaderBody");
+    if (comicState.scrollHandler) {
+      body.removeEventListener("scroll", comicState.scrollHandler);
+      comicState.scrollHandler = null;
+    }
+    body.replaceChildren();
+    body.className = "comic-reader-body";
+    comicState.readerOpen = false;
+    comicState.pages = [];
+    comicState.page = 1;
+    if (!fromPop && comicState.readerPushed) {
+      comicState.readerPushed = false;
+      history.back();
+    } else if (fromPop) {
+      comicState.readerPushed = false;
+    }
+    if (comicState.detail) renderComicChapters();
+    renderComicContinue();
+  }
+
+  $("#comicSearchBtn").onclick = comicSearch;
+  $("#comicQuery").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      comicSearch();
+    }
+  });
+  $("#comicQuery").addEventListener("input", () => {
+    if (!$("#comicQuery").value.trim() && comicState.searchOpen) {
+      if (comicState.kind) comicSearch();
+      else resetComicSearch();
+    }
+  });
+  $("#comicKindChips").addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-comic-kind]");
+    if (!chip) return;
+    comicState.kind = chip.dataset.comicKind || "";
+    updateComicKindChips();
+    if ($("#comicQuery").value.trim() || comicState.kind) comicSearch();
+    else resetComicSearch();
+  });
+  $("#comicBackHome").onclick = resetComicSearch;
+  $("#comicShowBack").onclick = closeComicDetail;
+  $("#comicRefresh").onclick = () => loadComicHome(true);
+  $("#comicHomeRetry").onclick = () => loadComicHome(true);
+  $("#comicContinueBtn").onclick = continueComic;
+  $("#comicLang").onchange = () => {
+    if (!comicState.detail) return;
+    loadComicChapters(comicState.detail.id, $("#comicLang").value);
+  };
+  $("#comicReaderBack").onclick = () => closeComicReader();
+  $("#comicPrevPage").onclick = () => comicGoToPage(comicState.page - 1);
+  $("#comicNextPage").onclick = () => comicGoToPage(comicState.page + 1);
+  $("#comicPrevChapter").onclick = () => {
+    if (comicState.currentChapterIndex > 0) openComicChapter(comicState.currentChapterIndex - 1, 1);
+  };
+  $("#comicNextChapter").onclick = () => {
+    if (comicState.currentChapterIndex < comicState.chapters.length - 1) {
+      openComicChapter(comicState.currentChapterIndex + 1, 1);
+    }
+  };
+  $("#comicReaderMode").onchange = () => {
+    const value = $("#comicReaderMode").value;
+    comicState.modePref = value === "vertical" || value === "paged" ? value : "auto";
+    try { localStorage.setItem(COMIC_MODE_KEY, comicState.modePref); } catch {}
+    if (!comicState.readerOpen) return;
+    comicState.mode = comicEffectiveMode(comicState.detail);
+    renderComicReader();
+  };
+  window.addEventListener("popstate", () => {
+    if (comicState.readerOpen) closeComicReader(true);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!comicState.readerOpen) return;
+    if (event.key === "Escape") {
+      closeComicReader();
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      comicGoToPage(comicState.page - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      comicGoToPage(comicState.page + 1);
+    }
+  });
+  try {
+    const savedMode = localStorage.getItem(COMIC_MODE_KEY);
+    if (savedMode === "auto" || savedMode === "vertical" || savedMode === "paged") {
+      comicState.modePref = savedMode;
+    }
+  } catch {}
+
   /* ---- converter events ---- */
   function fileExt(name) {
     const i = (name || "").lastIndexOf(".");
@@ -4540,11 +5755,109 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     body.replaceChildren(wrap);
   }
 
+  function renderComicHistory() {
+    const body = $("#historyDrawerBody");
+    const entries = readComicHistory();
+    if (!entries.length) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = "Belum ada riwayat baca komik.";
+      body.replaceChildren(empty);
+      return;
+    }
+    const groups = new Map();
+    for (const entry of entries) {
+      const key = entry.mangaId || entry.mangaTitle || "comic";
+      if (!groups.has(key)) {
+        groups.set(key, {
+          mangaTitle: entry.mangaTitle || "Komik",
+          cover: entry.cover || "",
+          entries: [],
+        });
+      }
+      const group = groups.get(key);
+      if (!group.cover && entry.cover) group.cover = entry.cover;
+      group.entries.push(entry);
+    }
+    const wrap = document.createElement("div");
+    for (const group of groups.values()) {
+      const card = document.createElement("div");
+      card.className = "history-anime-group";
+      const head = document.createElement("div");
+      head.className = "history-anime-head";
+      historyGroupCover(head, group.cover);
+      const copy = document.createElement("div");
+      copy.className = "history-anime-title";
+      const title = document.createElement("h3");
+      title.textContent = group.mangaTitle;
+      const meta = document.createElement("p");
+      meta.textContent = group.entries.length + " chapter";
+      copy.append(title, meta);
+      head.append(copy);
+      card.append(head);
+      for (const entry of group.entries) {
+        const row = document.createElement("div");
+        row.className = "watch-row";
+        const main = document.createElement("button");
+        main.type = "button";
+        main.className = "watch-row-main";
+        const title = document.createElement("div");
+        title.className = "watch-row-title";
+        title.textContent = comicChapterLabel(entry);
+        const meta = document.createElement("div");
+        meta.className = "watch-row-meta";
+        meta.textContent = formatDate(Math.floor((entry.updatedAt || 0) / 1000));
+        const badges = document.createElement("div");
+        badges.className = "watch-badges";
+        if (entry.completed) {
+          const done = document.createElement("span");
+          done.className = "watch-badge done";
+          done.textContent = "Selesai ✓";
+          badges.append(done);
+        } else {
+          const resume = document.createElement("span");
+          resume.className = "watch-badge resume";
+          resume.textContent = "Lanjut hal " + entry.page + (entry.totalPages ? " / " + entry.totalPages : "");
+          badges.append(resume);
+        }
+        main.append(title, meta, badges);
+        if (!entry.completed && entry.totalPages > 1) {
+          const bar = document.createElement("div");
+          bar.className = "watch-progress";
+          const fill = document.createElement("span");
+          fill.style.width = Math.min(100, Math.max(2, (entry.page / entry.totalPages) * 100)) + "%";
+          bar.append(fill);
+          main.append(bar);
+        }
+        main.onclick = () => continueComicEntry(entry);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "watch-delete";
+        del.setAttribute("aria-label", "Hapus riwayat baca");
+        del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>';
+        del.onclick = (event) => {
+          event.stopPropagation();
+          writeComicHistory(readComicHistory().filter((item) => item.key !== entry.key));
+          renderComicHistory();
+          renderComicContinue();
+        };
+        row.append(main, del);
+        card.append(row);
+      }
+      wrap.append(card);
+    }
+    body.replaceChildren(wrap);
+  }
+
   function renderHistoryDrawer() {
     const mode = historyState.mode;
     if (!mode) return;
     const tabs = $("#historyTabs");
     tabs.hidden = mode !== "anime";
+    if (mode === "comic") {
+      renderComicHistory();
+      return;
+    }
     if (mode === "anime") {
       tabs.querySelectorAll("[data-history-tab]").forEach((btn) => {
         btn.classList.toggle("on", btn.dataset.historyTab === historyState.tab);
@@ -4564,6 +5877,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       convert: "Riwayat Konversi",
       pdf: "Riwayat PDF",
       anime: "Riwayat Anime",
+      comic: "Riwayat Komik",
     };
     $("#historyDrawerTitle").textContent = titles[mode] || "Riwayat";
     $("#historyTabs").hidden = mode !== "anime";
@@ -4581,6 +5895,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     $("#historyDrawer").setAttribute("aria-hidden", "false");
     document.body.classList.add("history-open");
     try {
+      if (mode === "comic") {
+        renderComicHistory();
+        return;
+      }
       if (mode === "pdf") {
         const data = await api("/api/pdf/history");
         if (seq !== historyState.seq) return;
@@ -4622,6 +5940,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   $("#historyPdfBtn").onclick = () => openHistory("pdf");
   $("#animeDownloadHistoryBtn").onclick = () => openHistory("anime", "download");
   $("#animeWatchHistoryBtn").onclick = () => openHistory("anime", "watch");
+  $("#historyComicBtn").onclick = () => openHistory("comic");
   $("#historyDrawerClose").onclick = closeHistory;
   $("#historyBackdrop").onclick = closeHistory;
   $("#historyTabs").addEventListener("click", (event) => {
@@ -4750,6 +6069,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       renderSupport(cfg);
       renderCookieStatus(!!cfg.cookies);
       if (cfg.anime_provider) $("#animeProviderHint").textContent = "Streaming & download via " + cfg.anime_provider + ".";
+      if (cfg.comic_provider) $("#comicProviderHint").textContent = "Manga, manhwa, manhua via " + cfg.comic_provider + ".";
       if (convertFiles.length) renderConvertOps();
       setServerStatus(true);
     })
