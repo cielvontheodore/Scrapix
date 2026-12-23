@@ -430,32 +430,49 @@ def download_slideshow(
         concat.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
         out_tmp = work / "slideshow.mp4"
-        cmd = [
+        base_cmd = [
             ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
             "-f", "concat", "-safe", "0", "-i", str(concat),
         ]
         if audio is not None:
-            cmd += ["-i", str(audio)]
-        cmd += [
+            base_cmd += ["-i", str(audio)]
+        base_cmd += [
             "-vf",
             "scale=1080:1920:force_original_aspect_ratio=decrease,"
             "pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps=30",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-            "-pix_fmt", "yuv420p",
         ]
         if audio is not None:
-            cmd += ["-c:a", "aac", "-b:a", "192k", "-shortest"]
+            audio_args = ["-c:a", "aac", "-b:a", "192k", "-shortest"]
         else:
-            cmd += ["-t", f"{total:.3f}"]
-        cmd += ["-movflags", "+faststart", str(out_tmp)]
-        try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
-        except (OSError, subprocess.SubprocessError) as exc:
-            raise DownloadFailed(f"ffmpeg gagal dijalankan: {exc}") from exc
-        if proc.returncode != 0 or not out_tmp.is_file():
+            audio_args = ["-t", f"{total:.3f}"]
+
+        last_error = "unknown error"
+        for video_args in (
+            ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23"],
+            ["-c:v", "mpeg4", "-q:v", "3"],
+        ):
+            try:
+                out_tmp.unlink(missing_ok=True)
+            except OSError:
+                pass
+            cmd = (
+                base_cmd + video_args
+                + ["-pix_fmt", "yuv420p"] + audio_args
+                + ["-movflags", "+faststart", str(out_tmp)]
+            )
+            try:
+                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+            except (OSError, subprocess.SubprocessError) as exc:
+                last_error = str(exc)
+                break
+            if proc.returncode == 0 and out_tmp.is_file():
+                break
             detail = (proc.stderr or "").strip().splitlines()
-            message = detail[-1] if detail else f"kode {proc.returncode}"
-            raise DownloadFailed(f"Gagal membuat video slideshow: {message[:300]}")
+            last_error = detail[-1] if detail else f"kode {proc.returncode}"
+        else:
+            raise DownloadFailed(f"Gagal membuat video slideshow: {last_error[:300]}")
+        if not out_tmp.is_file():
+            raise DownloadFailed(f"Gagal membuat video slideshow: {last_error[:300]}")
         target = _unique_path(outdir, f"{_safe_filename(photo.title)}.mp4")
         shutil.move(str(out_tmp), str(target))
         return target

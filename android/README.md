@@ -36,7 +36,7 @@ Kebutuhan build:
 
 ```bash
 cd android
-./scripts/fetch-ffmpeg.sh          # download FFmpegBin 9.1 android arm64 -> jniLibs
+./scripts/fetch-ffmpeg.sh          # download static FFmpeg 9.0 android arm64 -> jniLibs
 ./gradlew assembleDebug            # APK: app/build/outputs/apk/debug/app-debug.apk
 ./gradlew assembleRelease          # unsigned release (butuh signing config sendiri)
 adb install -r app/build/outputs/apk/debug/app-debug.apk
@@ -44,6 +44,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 APK debug dibuat otomatis dengan debug keystore; bisa langsung di-sideload ke HP arm64 (Android 9+).
 Arsitektur yang didukung: **arm64-v8a saja** (FFmpeg prebuilt arm64, Python 3.14 64-bit).
+FFmpeg diambil dari build static LGPL 9.0 (`hzw1199/Android-FFmpeg-Prebuilt`, NDK r28,
+16 KB page aligned); hanya butuh library sistem (`libm`, `libandroid`, `libcamera2ndk`,
+`libmediandk`, `libz`, `libdl`, `libc`) — tidak butuh `libc++_shared.so`.
 
 ## Ambil APK dari GitHub Actions
 
@@ -87,7 +90,10 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    lokal. Hasil dikirim balik ke JS lewat `window.__scrapixLoginResult`.
 6. FFmpeg: `libffmpeg.so` diekstrak ke `nativeLibraryDir` (executable), dipakai yt-dlp lewat
    `ffmpeg_location` dan dipakai `downloader.download_slideshow` untuk compose foto + musik
-   TikTok jadi MP4. Karena dijalankan dari native lib dir, aturan W^X Android 10+ tidak kena.
+   TikTok jadi MP4. Build LGPL 9.0 ini tidak punya encoder `libx264`/GPL, jadi slideshow
+   mencoba `libx264` dulu lalu fallback otomatis ke `mpeg4` (`-c:v mpeg4`) + AAC; MP3
+   extraction tetap jalan (libmp3lame ada). Karena dijalankan dari native lib dir, aturan
+   W^X Android 10+ tidak kena.
    Probe foto TikTok memakai metadata gallery-dl (`probe_photo`, DataJob, tanpa download).
 7. Riwayat menyimpan `thumbnail` + entry lama tanpa thumbnail fallback ke file gambar
    pertama (`/api/history/<id>/files/0?inline=1`) atau icon jenis; daftar file ada di

@@ -88,8 +88,9 @@ Needs JDK 17, Android SDK platform 36, and Python 3.14 on the build machine. See
   file is active. The web UI shows which content types (video, audio, image)
   each supported site can fetch.
 - TikTok photo posts ("Photo Mode") can be saved as the original images or composed
-  into an MP4 slideshow with the post's music (via FFmpeg; the app bundles FFmpeg on
-  Android, desktop needs `ffmpeg` on PATH).
+  into an MP4 slideshow with the post's music (via FFmpeg; the app bundles a static LGPL
+  FFmpeg on Android and falls back to MPEG-4 video when libx264 is unavailable; desktop
+  needs `ffmpeg` on PATH).
 - Download only what you have the right to download.
 
 ## Tests
