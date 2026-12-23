@@ -56,20 +56,21 @@ The sidebar (desktop) / burger drawer (phone) opens:
   with `Lanjut 0:12`, `Ditonton ✓`, `Terdownload ✓` badges; unfinished entries
   resume on tap. Streaming uses bundled hls.js with sub/dub, quality selector, and
   subtitles (WebVTT/SRT/ASS); downloads become MP4 files in history.
-- **Komik** — one menu for **Manga / Manhwa / Manhua** with two sources:
-  **MangaDex** (`comic.py`) and **Comick** (`comic_comick.py`), selectable in the
-  source dropdown; default MangaDex for stable hosted pages, Comick for broader
-  chapter metadata. Spotlight home with Lagi Ramai / Update Terbaru / Manhwa /
-  Manhua rails, kind chips, search grid, detail with language selector
-  (Indonesia/English), chapter list, and a cross-source **"Cari di ..."** button.
-  Full-screen reader supports vertical scroll (webtoon/manhwa default) or paged
-  mode. Progress is saved per chapter + source (`Lanjut hal X` / `Selesai ✓` in the
-  Komik Riwayat drawer and a Lanjut Baca card on home). Cover/page images are
-  proxied through the local server (`/api/comic/image/<token>`) with per-source
-  Referer/Origin headers, home is cached 10 minutes per source with stale fallback,
-  and safe/suggestive content rating is used. If a Comick chapter has no uploaded
-  images (common for older chapters), the reader shows a clear notice + button to
-  search the same title on MangaDex.
+- **Komik** — one menu for **Manga / Manhwa / Manhua** with three sources:
+  **MangaDex** (`comic.py`), **Comick** (`comic_comick.py`), and **Shinigami**
+  (`comic_shinigami.py`, Indonesian translations), selectable in the source
+  dropdown; default MangaDex. Spotlight home with Lagi Ramai / Update Terbaru /
+  Manhwa / Manhua rails, kind chips, search grid, detail with language selector
+  (Indonesia/English), chapter list, and a cross-source **"Cari di ..."** button
+  cycling to the next source. Full-screen reader supports vertical scroll
+  (webtoon/manhwa default) or paged mode. Progress is saved per chapter + source
+  (`Lanjut hal X` / `Selesai ✓` in the Komik Riwayat drawer and a Lanjut Baca card
+  on home). Cover/page images are proxied through the local server
+  (`/api/comic/image/<token>`) with per-source Referer/Origin headers, home is
+  cached 10 minutes per source with stale fallback, and safe/suggestive content
+  rating is used. Shinigami is the complete fallback for titles like TBATE
+  (258 chapters, Indonesian, real CDN images); if Comick has no uploaded images for
+  an old chapter the reader shows a clear notice + button to try the next source.
 - **Konverter** — local file conversion: image (JPG/PNG/WEBP, image→PDF), audio/video
   (MP3/M4A/WAV/FLAC, video→MP4/GIF), PDF (merge, split, rotate, PDF→TXT,
   best-effort PDF→DOCX) and DOCX→PDF (simple best-effort). No upload to outside servers.
@@ -153,13 +154,15 @@ Needs JDK 17, Android SDK platform 36, and Python 3.13 on the build machine. See
   Anime needs internet access and depends on a third-party provider that may change or
   be blocked; the app does not host any content. On Android, video fullscreen forces
   landscape and restores the previous orientation when exiting fullscreen.
-- Comics/manga/manhwa use two third-party sources: MangaDex official API (`comic.py`)
-  and Comick (`comic_comick.py`, `api.comick.dev`). MangaDex has stable hosted pages
-  but licensed titles (e.g. Sono Bisque Doll, ORV) may have missing chapters. Comick
-  has broader chapter lists/Indonesian translations, but many older chapters currently
-  return empty image metadata (`get_images`), so the app shows a clear message and a
-  shortcut to try MangaDex. Images/cover URLs are proxied with per-source headers;
-  both providers can rate-limit, change, or be unavailable. Reading history/progress
+- Comics/manga/manhwa use three third-party sources: MangaDex official API
+  (`comic.py`), Comick (`comic_comick.py`, `api.comick.dev`), and Shinigami
+  (`comic_shinigami.py`, internal JSON API `api.shinigami.io` also used by Tachiyomi/
+  Kotatsu extensions). MangaDex has stable hosted pages but licensed titles may miss
+  chapters; Comick has broad metadata but many older chapters return empty image
+  metadata; Shinigami has Indonesian chapters and real CDN images for titles such as
+  TBATE/One Piece (cursor pagination, cached chapter lists). Images/cover URLs are
+  proxied with per-source headers; all providers are unofficial/third-party beyond
+  MangaDex and can rate-limit, change, or be unavailable. Reading history/progress
   stay in localStorage.
 - Download only what you have the right to download.
 

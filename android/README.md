@@ -171,22 +171,27 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     `thumbnail` agar grouping & badge `Terdownload ✓` akurat. Provider Miruro =
     port ani-cli 5.2.4 di `src/scrapix/anime.py`;
     butuh internet dan tidak menjalankan kode update remote.
-12. Komik (manga/manhwa/manhua): dua sumber, `src/scrapix/comic.py` (MangaDex) dan
-    `src/scrapix/comic_comick.py` (Comick `api.comick.dev`), dipilih lewat dropdown
-    **Sumber** (`?source=mangadex|comick`; default MangaDex). Endpoint `/api/comic/
+12. Komik (manga/manhwa/manhua): tiga sumber — `src/scrapix/comic.py` (MangaDex),
+    `src/scrapix/comic_comick.py` (Comick `api.comick.dev`), dan
+    `src/scrapix/comic_shinigami.py` (Shinigami `api.shinigami.io`, JSON API internal
+    yang juga dipakai ekstensi Tachiyomi/Kotatsu). Dropdown **Sumber**
+    (`?source=mangadex|comick|shinigami`; default MangaDex). Endpoint `/api/comic/
     home`, `/search`, `/detail/<id>`, `/chapters/<id>?lang=id|en`, `/chapter/<id>`
     menerima `source`; cache home per sumber + stale fallback. Cover/halaman
     diproksi lokal `/api/comic/image/<token>` dengan header per sumber (MangaDex
-    Referer `mangadex.org`; Comick Referer/Origin `comick.dev` + UA browser, TTL 2
+    `mangadex.org`; Comick `comick.dev`; Shinigami `shinigami.id` + UA mobile, TTL 2
     jam). UI **Komik**: dropdown sumber + chip Semua/Manga/Manhwa/Manhua, beranda,
-    detail + pilihan bahasa, tombol **Cari di MangaDex/Comick** untuk judul yang
-    nggak lengkap, reader overlay (scroll vertikal default manhwa, paged manga),
-    progress per chapter + sumber di localStorage `scrapix-comic-history-v1` (migrasi
-    entry lama tanpa source dianggap MangaDex), kartu Lanjut Baca, riwayat per judul
-    di pojok kanan atas. Comick lama sering `get_images` kosong; reader nampilin
-    pesan jelas + tombol pindah sumber, bukan error diam-diam. Comick live-tested
-    dari sandbox (search/detail/chapter list/cover/gambar chapter baru); MangaDex
-    diuji via fixture karena jaringan sandbox 503.
+    detail + pilihan bahasa, tombol **Cari di ...** cycling ke sumber berikutnya
+    (MangaDex → Comick → Shinigami), reader overlay (scroll vertikal default manhwa,
+    paged manga), progress per chapter + sumber di localStorage
+    `scrapix-comic-history-v1` (entry lama tanpa source dianggap MangaDex), kartu
+    Lanjut Baca, riwayat per judul di pojok kanan atas. Comick lama sering
+    `get_images` kosong → pesan jelas + tombol pindah sumber. Shinigami punya
+    chapter Indonesia lengkap (TBATE 258 chapter) + gambar CDN beneran; list chapter
+    cursor-paginated (12/hal, cache 5 menit) dan halaman chapter via
+    `/v1/chapter/detail/{id}`. Live-tested dari sandbox: UI Shinigami search TBATE →
+    detail → 258 chapter → Ch.1 42 gambar tampil; Comick search/detail/chapter
+    list/cover live; MangaDex diuji via fixture karena jaringan sandbox 503.
 
 ## Catatan
 
