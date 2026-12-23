@@ -588,7 +588,39 @@ button.file:disabled { cursor: default; }
   border-radius: var(--radius-sm);
 }
 .history-head { display: flex; align-items: flex-start; gap: 10px; }
-.history-head .file-icon { margin-top: 1px; }
+.history-thumb {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.history-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.history-thumb .file-icon { background: transparent; width: 28px; height: 28px; }
+.history-details { margin-top: 9px; }
+.history-details summary {
+  list-style: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.75rem;
+  padding: 4px 0;
+  user-select: none;
+}
+.history-details summary::-webkit-details-marker { display: none; }
+.history-details summary::before { content: "▸ "; }
+.history-details[open] summary::before { content: "▾ "; }
+.history-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .history-copy { min-width: 0; flex: 1; }
 .history-title {
   font-size: 0.875rem;
@@ -602,7 +634,7 @@ button.file:disabled { cursor: default; }
   line-height: 1.4;
   color: var(--muted);
 }
-.history-files { margin-top: 9px; display: flex; flex-direction: column; gap: 6px; }
+.history-files { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
 .history-files .file { margin-top: 0; padding: 8px 10px; font-size: 0.75rem; }
 .history-files .file-icon { width: 24px; height: 24px; border-radius: 6px; }
 .history-files .file-icon svg { width: 13px; height: 13px; }
@@ -617,6 +649,19 @@ button.file:disabled { cursor: default; }
 /* ---------- cookies / guide ---------- */
 .cookie-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .cookie-note { margin-top: 10px; }
+.login-actions {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.login-label {
+  margin-bottom: 8px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.login-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.login-grid .btn.ghost { padding: 9px 13px; }
 
 .guide {
   margin-top: 18px;
@@ -910,6 +955,15 @@ button.file:disabled { cursor: default; }
               <span class="pill off" id="cookieBadge">Tanpa cookies</span>
             </div>
           </div>
+          <div class="login-actions" id="loginActions" hidden>
+            <div class="login-label">Login langsung di HP — cookies disimpan otomatis setelah login selesai:</div>
+            <div class="login-grid">
+              <button class="btn ghost" type="button" data-login="tiktok">Login TikTok</button>
+              <button class="btn ghost" type="button" data-login="instagram">Login Instagram</button>
+              <button class="btn ghost" type="button" data-login="x">Login X</button>
+              <button class="btn ghost" type="button" data-login="facebook">Login Facebook</button>
+            </div>
+          </div>
           <input type="file" id="cookieFile" class="visually-hidden" accept=".txt,text/plain" tabindex="-1">
           <div class="cookie-actions">
             <button id="cookiePick" class="btn ghost" type="button">Pilih cookies.txt</button>
@@ -918,14 +972,14 @@ button.file:disabled { cursor: default; }
           <p class="hint cookie-note">Disimpan lokal di folder config Scrapix dengan izin 0600.</p>
 
           <div class="guide">
-            <h3>Cara mendapatkan cookies.txt</h3>
+            <h3>Cara mendapatkan cookies</h3>
             <ol>
-              <li>Pasang extension cookies.txt exporter di Chrome/Firefox, misalnya <strong>Get cookies.txt LOCALLY</strong>.</li>
+              <li><strong>Di HP:</strong> tekan salah satu tombol Login di atas, masuk ke akun situsnya, lalu tekan <strong>Simpan cookies</strong> (butuh update APK terbaru).</li>
+              <li><strong>Dari desktop:</strong> pasang extension cookies.txt exporter di Chrome/Firefox, misalnya <strong>Get cookies.txt LOCALLY</strong>.</li>
               <li>Login ke situs yang mau diunduh (Instagram, X, Facebook, atau TikTok) di browser itu.</li>
-              <li>Export cookies situs tersebut sebagai file format <code>Netscape</code> bernama <code>cookies.txt</code>.</li>
-              <li>Di sini, tekan <strong>Pilih cookies.txt</strong> lalu pilih file tadi. Badge berubah jadi <strong>Cookies aktif</strong>.</li>
+              <li>Export cookies situs tersebut sebagai file format <code>Netscape</code> bernama <code>cookies.txt</code>, pindahkan ke HP, lalu tekan <strong>Pilih cookies.txt</strong> di sini.</li>
             </ol>
-            <p class="guide-note">Isi cookies.txt sama dengan sesi login kamu — jangan dibagi atau di-commit. Di desktop, bisa juga lewat CLI: <code>scrapix -c ~/cookies.txt</code>.</p>
+            <p class="guide-note">Isi cookies.txt sama dengan sesi login kamu — jangan dibagi atau di-commit. Di desktop, bisa juga lewat CLI: <code>scrapix -c ~/cookies.txt</code>. Login Google OAuth/2FA kadang ditolak WebView; kalau gagal, pakai cara export desktop.</p>
           </div>
         </section>
       </div>
@@ -938,12 +992,18 @@ button.file:disabled { cursor: default; }
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
-  const KIND = { video: "Video Penuh", audio: "Audio (MP3)", image: "Gambar / Foto" };
+  const KIND = {
+    video: "Video Penuh",
+    audio: "Audio (MP3)",
+    image: "Gambar / Foto",
+    slideshow: "Video dari Foto + Lagu",
+  };
   const TAG_LABEL = { video: "Video", audio: "Audio (MP3)", image: "Gambar" };
   const KIND_ICON = {
     video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>',
     audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
     image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg>',
+    slideshow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>',
   };
   const FILE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>';
   const VIEW_META = {
@@ -1097,7 +1157,15 @@ button.file:disabled { cursor: default; }
       return;
     }
     $("#previewTitle").textContent = info.title || "Untitled";
-    $("#previewMeta").textContent = (info.uploader || "-") + " · " + fmtDuration(info.duration);
+    if (info.photo_count) {
+      const bits = [];
+      if (info.uploader) bits.push(info.uploader);
+      bits.push(info.photo_count + " foto");
+      bits.push(fmtDuration(info.duration) + " musik");
+      $("#previewMeta").textContent = bits.join(" · ");
+    } else {
+      $("#previewMeta").textContent = (info.uploader || "-") + " · " + fmtDuration(info.duration);
+    }
     setPreviewImage(info.thumbnail || "");
   }
 
@@ -1149,7 +1217,7 @@ button.file:disabled { cursor: default; }
     $("#qualCard").hidden = true;
     $("#progCard").hidden = true;
     renderKinds();
-    if (kind === "image") {
+    if (kind === "image" || kind === "slideshow") {
       startDownload(null, null);
       return;
     }
@@ -1179,7 +1247,7 @@ button.file:disabled { cursor: default; }
       if (st.url !== url) return;
       st.info = info;
       renderPreview(info, site);
-      st.kinds = [...site.kinds];
+      st.kinds = info.photo_count ? ["image", "slideshow"] : [...site.kinds];
       showKinds();
     } catch (e) {
       if (st.url !== url) return;
@@ -1289,7 +1357,9 @@ button.file:disabled { cursor: default; }
     const bar = $("#bar"), txt = $("#progText");
     if (job.status === "queued") txt.textContent = "Antre...";
     if (job.status === "running") {
-      if (job.total) {
+      if (st.kind === "slideshow") {
+        txt.textContent = "Membuat video dari foto + lagu...";
+      } else if (job.total) {
         bar.max = job.total;
         bar.value = job.done;
         txt.textContent = "Mengunduh... " + fmtBytes(job.done) + " / " + fmtBytes(job.total);
@@ -1342,7 +1412,10 @@ button.file:disabled { cursor: default; }
     $("#progCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
     try {
       const title = st.info && st.info.title ? st.info.title : "";
-      const { id } = await api("/api/download", { url: st.url, kind: st.kind, height, abr, title });
+      const thumbnail = st.info && st.info.thumbnail ? st.info.thumbnail : "";
+      const { id } = await api("/api/download", {
+        url: st.url, kind: st.kind, height, abr, title, thumbnail,
+      });
       await poll(id);
       if (!$("#view-history").hidden) loadHistory();
     } catch (e) {
@@ -1357,6 +1430,7 @@ button.file:disabled { cursor: default; }
 
   function qualityLabel(entry) {
     if (entry.kind === "image") return "Gambar";
+    if (entry.kind === "slideshow") return "Video dari Foto + Lagu";
     const parts = [];
     if (entry.kind === "video" && entry.height) parts.push(entry.height + "p");
     if (entry.abr) parts.push(entry.abr + " kbps");
@@ -1403,10 +1477,28 @@ button.file:disabled { cursor: default; }
 
       const head = document.createElement("div");
       head.className = "history-head";
+      const thumb = document.createElement("div");
+      thumb.className = "history-thumb";
       const icon = document.createElement("span");
       icon.className = "file-icon";
       icon.innerHTML = KIND_ICON[entry.kind] || FILE_ICON;
       icon.setAttribute("aria-hidden", "true");
+      thumb.append(icon);
+
+      const files = Array.isArray(entry.files) ? entry.files : [];
+      let thumbUrl = entry.thumbnail || "";
+      if (!thumbUrl && entry.kind === "image" && files.length) {
+        thumbUrl = "/api/history/" + encodeURIComponent(entry.id) + "/files/0?inline=1";
+      }
+      if (thumbUrl && /^(https?:\/\/|\/)/.test(thumbUrl)) {
+        const img = document.createElement("img");
+        img.alt = "";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.onerror = () => img.remove();
+        img.src = thumbUrl;
+        thumb.append(img);
+      }
 
       const copy = document.createElement("div");
       copy.className = "history-copy";
@@ -1421,11 +1513,14 @@ button.file:disabled { cursor: default; }
         formatDate(entry.created_at),
       ].filter(Boolean).join(" · ");
       copy.append(title, meta);
-      head.append(icon, copy);
+      head.append(thumb, copy);
       item.append(head);
 
-      const files = Array.isArray(entry.files) ? entry.files : [];
       if (files.length) {
+        const details = document.createElement("details");
+        details.className = "history-details";
+        const summary = document.createElement("summary");
+        summary.textContent = "Lihat file (" + files.length + ")";
         const wrap = document.createElement("div");
         wrap.className = "history-files";
         files.forEach((f, i) => {
@@ -1434,7 +1529,8 @@ button.file:disabled { cursor: default; }
             f,
           ));
         });
-        item.append(wrap);
+        details.append(summary, wrap);
+        item.append(details);
       }
       return item;
     }));
@@ -1551,6 +1647,37 @@ button.file:disabled { cursor: default; }
     }
   };
 
+  function setupLoginUi() {
+    const bridge = window.ScrapixAndroid;
+    if (!bridge || typeof bridge.openLogin !== "function") return;
+    $("#loginActions").hidden = false;
+  }
+
+  document.querySelectorAll("[data-login]").forEach((btn) => {
+    btn.onclick = () => {
+      showError("");
+      try {
+        if (!window.ScrapixAndroid || typeof window.ScrapixAndroid.openLogin !== "function") {
+          showError("Login in-app cuma tersedia di APK Android.");
+          return;
+        }
+        const ok = window.ScrapixAndroid.openLogin(btn.dataset.login);
+        if (!ok) showError("Gagal membuka halaman login.");
+      } catch (e) {
+        showError(e.message || "Gagal membuka halaman login.");
+      }
+    };
+  });
+
+  window.__scrapixLoginResult = (ok, message) => {
+    if (ok) {
+      showError("");
+      renderCookieStatus(true);
+    } else {
+      showError(message || "Login tidak berhasil.");
+    }
+  };
+
   /* ---- menu / routing ---- */
   $("#menuBtn").onclick = () => {
     if ($("#sidebar").classList.contains("open")) closeMenu();
@@ -1580,6 +1707,7 @@ button.file:disabled { cursor: default; }
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 
+  setupLoginUi();
   route();
 
   api("/api/config")
