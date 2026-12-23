@@ -66,7 +66,8 @@ def test_config_lists_sites(client):
     assert 320 in cfg["audio_bitrates"]
     assert any(op["id"] == "pdf_to_docx" for op in cfg["convert_ops"])
     assert cfg["anime_provider"].startswith("Miruro")
-    assert cfg["comic_provider"] == "MangaDex"
+    assert cfg["comic_provider"] == "MangaDex + Comick"
+    assert [c["id"] for c in cfg["comic_sources"]] == ["mangadex", "comick"]
 
 
 def test_probe_ok_and_error(client, monkeypatch):
@@ -501,6 +502,76 @@ def test_anime_home_endpoint_caches_and_falls_back_to_stale(client, monkeypatch)
     assert r.status_code == 200
     assert r.get_json()["stale"] is True
     assert len(calls) == 2
+
+
+def test_comic_multi_source_comick_proxy(client, monkeypatch):
+    from scrapix import comic as comic_mod
+    from scrapix import comic_comick
+    from scrapix import web as web_mod
+
+    item = {
+        "id": "xu2nKanZ",
+        "title": "Sono Bisque Doll",
+        "cover": "https://meo.comick.pictures/YgYxzR.jpg",
+        "cover_small": "https://meo.comick.pictures/YgYxzR.jpg",
+    }
+    monkeypatch.setattr(comic_comick, "search", lambda q, kind="": [item])
+    monkeypatch.setattr(comic_comick, "detail", lambda mid: item)
+    monkeypatch.setattr(comic_comick, "chapters", lambda mid, lang="": {
+        "manga_id": mid, "language": "en", "requested_language": "en",
+        "languages": ["en", "id"], "chapters": [
+            {"id": "ch1", "chapter": "1", "title": "Awal", "volume": "", "language": "en",
+             "pages": 0, "published_at": "2025-01-01", "external": False, "group": "Grup"},
+        ],
+    })
+    monkeypatch.setattr(comic_comick, "chapter_pages", lambda cid: {
+        "chapter_id": cid,
+        "pages": ["https://meo.comick.pictures/page1.jpg"],
+        "headers": dict(comic_comick.COVER_HEADERS),
+    })
+
+    r = client.get("/api/comic/search?q=sono&source=comick")
+    assert r.status_code == 200
+    found = r.get_json()["results"][0]
+    assert found["title"] == "Sono Bisque Doll"
+    assert found["cover"].startswith("/api/comic/image/")
+    detail = client.get("/api/comic/detail/xu2nKanZ?source=comick").get_json()["comic"]
+    assert detail["cover"].startswith("/api/comic/image/")
+    chapters = client.get("/api/comic/chapters/xu2nKanZ?lang=en&source=comick").get_json()
+    assert chapters["chapters"][0]["id"] == "ch1"
+    page = client.get("/api/comic/chapter/ch1?source=comick").get_json()["pages"][0]["url"]
+    assert page.startswith("/api/comic/image/")
+    assert client.get("/api/comic/search?source=nope").status_code == 400
+
+    # Comick error from provider must map cleanly (no image pages).
+    def empty_pages(cid):
+        raise comic_mod.ComicError("Comick tidak punya gambar untuk chapter ini.")
+    monkeypatch.setattr(comic_comick, "chapter_pages", empty_pages)
+    r = client.get("/api/comic/chapter/ch1?source=comick")
+    assert r.status_code == 400 and "tidak punya gambar" in r.get_json()["error"]
+
+    class FakeImage:
+        status_code = 200
+        headers = {"Content-Type": "image/jpeg", "Content-Length": "4"}
+
+        def iter_content(self, chunk_size=65536):
+            yield b"img!"
+
+        def close(self):
+            pass
+
+    calls = []
+
+    def fake_get(url, headers=None, **kwargs):
+        calls.append((url, headers))
+        return FakeImage()
+
+    monkeypatch.setattr(web_mod.requests, "get", fake_get)
+    img = client.get(found["cover"])
+    assert img.status_code == 200 and img.data == b"img!"
+    assert calls[0][0] == "https://meo.comick.pictures/YgYxzR.jpg"
+    assert calls[0][1]["Referer"] == "https://comick.dev/"
+    assert calls[0][1]["User-Agent"].startswith("Mozilla/")
 
 
 def test_anime_search_play_proxy_and_download(client, monkeypatch):

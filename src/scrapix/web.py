@@ -23,6 +23,7 @@ from werkzeug.exceptions import HTTPException
 from . import __version__
 from . import anime as anime_mod
 from . import comic as comic_mod
+from . import comic_comick
 from . import converter as cv
 from . import downloader as dl
 from .pdf_store import MAX_PDF_BYTES, PdfStore, PdfStoreError
@@ -38,6 +39,18 @@ DEFAULT_HISTORY_STORE = Path.home() / ".config" / "scrapix" / "history.json"
 DEFAULT_PDF_STORE = Path.home() / ".config" / "scrapix" / "pdfs"
 MAX_HISTORY = 100
 MAX_PDF_IMPORT_FILES = 50
+COMIC_SOURCE_CONFIG = {
+    "mangadex": {
+        "label": comic_mod.PROVIDER_LABEL,
+        "module": comic_mod,
+        "headers": {"Referer": "https://mangadex.org/"},
+    },
+    "comick": {
+        "label": comic_comick.PROVIDER_LABEL,
+        "module": comic_comick,
+        "headers": dict(comic_comick.COVER_HEADERS),
+    },
+}
 
 
 def _mime_for(path: Path) -> str:
@@ -153,7 +166,7 @@ def create_app(
     hls_lock = threading.Lock()
     anime_home_cache: dict = {"data": None, "at": 0.0}
     anime_home_lock = threading.Lock()
-    comic_home_cache: dict = {"data": None, "at": 0.0}
+    comic_home_cache: dict[str, dict] = {}
     comic_home_lock = threading.Lock()
     comic_tokens: dict[str, dict] = {}
     comic_token_lock = threading.Lock()
@@ -366,7 +379,13 @@ def create_app(
             cookies=active_cookies() is not None,
             convert_ops=cv.public_operations(),
             anime_provider=anime_mod.PROVIDER_LABEL,
-            comic_provider=comic_mod.PROVIDER_LABEL,
+            comic_provider=" + ".join(
+                config["label"] for config in COMIC_SOURCE_CONFIG.values()
+            ),
+            comic_sources=[
+                {"id": source, "label": config["label"]}
+                for source, config in COMIC_SOURCE_CONFIG.items()
+            ],
         )
 
     @app.post("/api/cookies")
@@ -842,19 +861,31 @@ def create_app(
             abort(404, "File tidak ada")
         return send_file(job.files[index], as_attachment=True)
 
-    # ---- comics (MangaDex) ----
+    # ---- comics (MangaDex + Comick) ----
+    def comic_provider():
+        source = (request.args.get("source") or "mangadex").strip().lower()
+        config = COMIC_SOURCE_CONFIG.get(source)
+        if config is None:
+            abort(400, "Sumber komik tidak valid")
+        return source, config
+
     def comic_error_status(exc: Exception) -> int:
         msg = str(exc).lower()
+        if "tidak ditemukan" in msg:
+            return 404
         if any(
             part in msg
-            for part in ("tidak valid", "tidak didukung", "belum ada chapter", "kosong")
+            for part in (
+                "tidak valid", "tidak didukung", "belum ada chapter",
+                "kosong", "tidak punya gambar",
+            )
         ):
             return 400
         return 502
 
-    def localize_comic_item(item: dict) -> dict:
+    def localize_comic_item(item: dict, source: str) -> dict:
         result = dict(item)
-        headers = {"Referer": "https://mangadex.org/"}
+        headers = dict(COMIC_SOURCE_CONFIG[source]["headers"])
         for field in ("cover", "cover_small"):
             url = result.get(field)
             if isinstance(url, str) and url.startswith(("http://", "https://")):
@@ -865,10 +896,10 @@ def create_app(
                     result[field] = ""
         return result
 
-    def localize_comic_home(data: dict) -> dict:
+    def localize_comic_home(data: dict, source: str) -> dict:
         result = dict(data)
         result["spotlight"] = [
-            localize_comic_item(item)
+            localize_comic_item(item, source)
             for item in data.get("spotlight") or []
             if isinstance(item, dict)
         ]
@@ -878,70 +909,79 @@ def create_app(
                 continue
             copy = dict(section)
             copy["items"] = [
-                localize_comic_item(item)
+                localize_comic_item(item, source)
                 for item in section.get("items") or []
                 if isinstance(item, dict)
             ]
             sections.append(copy)
         result["sections"] = sections
+        result["source"] = source
         return result
 
     @app.get("/api/comic/home")
     def comic_home():
+        source, config = comic_provider()
+        provider = config["module"]
         force = request.args.get("refresh") == "1"
         if not force:
             with comic_home_lock:
-                cached = comic_home_cache["data"]
-                if cached and time.time() - comic_home_cache["at"] < 600:
-                    return jsonify(localize_comic_home(cached))
+                cached = comic_home_cache.get(source)
+                if cached and time.time() - cached["at"] < 600:
+                    return jsonify(localize_comic_home(cached["data"], source))
         try:
-            data = comic_mod.home()
+            data = provider.home()
         except comic_mod.ComicError as exc:
             with comic_home_lock:
-                cached = comic_home_cache["data"]
+                cached = comic_home_cache.get(source)
             if cached:
-                return jsonify({**localize_comic_home(cached), "stale": True})
+                return jsonify({**localize_comic_home(cached["data"], source), "stale": True})
             return jsonify(error=_short(str(exc))), 502
         with comic_home_lock:
-            comic_home_cache["data"] = data
-            comic_home_cache["at"] = time.time()
-        return jsonify({**localize_comic_home(data), "stale": False})
+            comic_home_cache[source] = {"data": data, "at": time.time()}
+        return jsonify({**localize_comic_home(data, source), "stale": False})
 
     @app.get("/api/comic/search")
     def comic_search():
+        source, config = comic_provider()
+        provider = config["module"]
         query = (request.args.get("q") or "").strip()[:100]
         kind = (request.args.get("kind") or "").strip().lower()
-        if kind and kind not in comic_mod.KINDS:
+        if kind and kind not in config["module"].KINDS:
             abort(400, "Kategori komik tidak valid")
         try:
-            results = comic_mod.search(query, kind)
+            results = provider.search(query, kind)
         except comic_mod.ComicError as exc:
             return jsonify(error=_short(str(exc))), comic_error_status(exc)
         return jsonify(results=[
-            localize_comic_item(item) for item in results if isinstance(item, dict)
+            localize_comic_item(item, source)
+            for item in results
+            if isinstance(item, dict)
         ])
 
     @app.get("/api/comic/detail/<manga_id>")
     def comic_detail(manga_id: str):
+        source, config = comic_provider()
         try:
-            data = comic_mod.detail(manga_id)
+            data = config["module"].detail(manga_id)
         except comic_mod.ComicError as exc:
             return jsonify(error=_short(str(exc))), comic_error_status(exc)
-        return jsonify(comic=localize_comic_item(data))
+        return jsonify(comic=localize_comic_item(data, source))
 
     @app.get("/api/comic/chapters/<manga_id>")
     def comic_chapters(manga_id: str):
+        source, config = comic_provider()
         lang = (request.args.get("lang") or "").strip().lower()
         try:
-            data = comic_mod.chapters(manga_id, lang)
+            data = config["module"].chapters(manga_id, lang)
         except comic_mod.ComicError as exc:
             return jsonify(error=_short(str(exc))), comic_error_status(exc)
         return jsonify(data)
 
     @app.get("/api/comic/chapter/<chapter_id>")
     def comic_chapter(chapter_id: str):
+        source, config = comic_provider()
         try:
-            data = comic_mod.chapter_pages(chapter_id)
+            data = config["module"].chapter_pages(chapter_id)
         except comic_mod.ComicError as exc:
             return jsonify(error=_short(str(exc))), comic_error_status(exc)
         pages = []
