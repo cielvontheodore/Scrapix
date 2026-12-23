@@ -109,11 +109,16 @@ Needs JDK 17, Android SDK platform 36, and Python 3.13 on the build machine. See
   playlists/segments/keys are fetched server-side with the provider's `Origin`/`Referer`,
   m3u8 URLs are rewritten to `/api/anime/hls/<token>`, tokens expire after 4 hours, and
   `Range` requests are forwarded. Subtitles are proxied and normalized to WebVTT (SRT
-  converted on the fly). Episode downloads run through FFmpeg (`-c copy`, MP4, with an
-  encoder fallback if stream copy fails) into the normal job/history/save flow. The
-  provider is Miruro (`src/scrapix/anime.py`, port of ani-cli v5.2.4); no remote code
-  or auto-update is executed, so if Miruro changes its page format, update that module
-  and its tests.
+  converted on the fly). Desktop/PWA use native `<track>` subtitles + CC; on Android
+  WebView (which does not render `<track>` in its native video player) the UI parses
+  WebVTT cues itself, shows a Subtitle selector, and mirrors the active cue into the
+  native fullscreen overlay via `ScrapixAndroid.setFullscreenSubtitle`. Episode
+  downloads go through the same local HLS proxy: the bundled Android FFmpeg has no
+  TLS/HTTPS protocol, so Python `requests` fetches the provider stream and FFmpeg only
+  reads local HTTP (`-c copy`, MP4, with an encoder fallback if stream copy fails) into
+  the normal job/history/save flow. The provider is Miruro (`src/scrapix/anime.py`,
+  port of ani-cli v5.2.4); no remote code or auto-update is executed, so if Miruro
+  changes its page format, update that module and its tests.
   Anime needs internet access and depends on a third-party provider that may change or
   be blocked; the app does not host any content.
 - Download only what you have the right to download.

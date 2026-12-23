@@ -114,10 +114,18 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
 10. Anime: streaming memakai hls.js bundled (`src/scrapix/static/vendor/hls.min.js`, ikut
     di-cache service worker) lewat proxy HLS lokal bertoken `/api/anime/hls/<token>`
     (rewrite m3u8 + URI key/subtitle, teruskan `Range`, inject `Origin`/`Referer`
-    provider, token berlaku 4 jam). Pilihan Sub/Dub, kualitas, dan subtitle `<track>`
-    (WebVTT; SRT dinormalisasi di proxy). Download episode memakai FFmpeg `-c copy` ke
-    MP4 lalu masuk job/riwayat/penyimpanan biasa. Provider Miruro = port ani-cli 5.2.4
-    di `src/scrapix/anime.py`; butuh internet dan tidak menjalankan kode update remote.
+    provider, token berlaku 4 jam). Pilihan Sub/Dub dan kualitas. Subtitle WebVTT
+    (SRT dinormalisasi di proxy): di desktop/PWA pakai `<track>` native, tapi native
+    video player WebView Android tidak merender `<track>`, jadi UI fetch VTT dari
+    proxy, parse cue di JS, render overlay DOM di atas video, dan sediakan dropdown
+    Subtitle (Off / English / Signs). Teks cue aktif juga dikirim ke
+    `ScrapixAndroid.setFullscreenSubtitle` untuk `TextView` overlay di fullscreen.
+    Download episode juga lewat proxy HLS lokal: FFmpeg Android ini tidak punya
+    TLS/HTTPS (tanpa OpenSSL/GnuTLS), jadi job download resolve stream → register token
+    → FFmpeg membuka `http://127.0.0.1:<port>/api/anime/hls/<token>`, sementara server
+    Python yang HTTPS ke provider. FFmpeg `-c copy` ke MP4 lalu masuk job/riwayat/
+    penyimpanan biasa. Provider Miruro = port ani-cli 5.2.4 di `src/scrapix/anime.py`;
+    butuh internet dan tidak menjalankan kode update remote.
 
 ## Catatan
 
@@ -135,8 +143,10 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
   offline pakai PDF.js. Video re-encode di Android pakai MPEG-4 (LGPL FFmpeg gak ada
   libx264).
 - Anime butuh internet dan bergantung ke provider pihak ketiga (Miruro); kalau format
-  halaman/provider berubah, update `src/scrapix/anime.py` + test. Streaming belum dites
-  di perangkat Android asli, tapi jalur HLS+subtitle sudah dites di browser lokal.
+  halaman/provider berubah, update `src/scrapix/anime.py` + test. Streaming, subtitle
+  overlay, fullscreen subtitle, dan download via proxy lokal belum dites di perangkat
+  Android asli; jalur HLS + parser subtitle + bridge (mock) + build APK sudah dites di
+  sandbox.
 - Belum dites di perangkat Android asli dari sandbox; build APK + isi APK sudah diverifikasi.
 - Google Play kemungkinan menolak downloader YouTube; distribusi via GitHub Releases / F-Droid.
 - Untuk emulator x86_64 perlu tambah ABI di `abiFilters` dan FFmpeg x86_64; default hanya arm64.
