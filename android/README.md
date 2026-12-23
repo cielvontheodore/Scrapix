@@ -90,6 +90,10 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    `scrapix_downloads`) saat app di background; `requestNotificationPermission()` meminta
    izin `POST_NOTIFICATIONS` (Android 13+) sekali; `getCacheBytes()` / `clearCache()`
    untuk halaman Penyimpanan (hanya cache HTTP/Code WebView, bukan localStorage).
+   `ScrapixAndroid.setPlayerFullscreen(active)` untuk fullscreen anime custom in-page:
+   menyembunyikan system bar + `FLAG_KEEP_SCREEN_ON`, memaksa landscape, dan restore
+   orientasi sebelumnya saat keluar; Back Android memakai history WebView/popstate
+   untuk keluar fullscreen (tanpa tombol X di kanan atas).
    Video fullscreen (HTML5 `<video>`, termasuk anime): `WebChromeClient.onShowCustomView`
    memindahkan view video ke overlay `fullscreenContainer` di `activity_main.xml`,
    menyembunyikan status/nav bar, menahan layar tetap menyala, dan memaksa orientasi
@@ -171,7 +175,22 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     memakai hls.js bundled (`src/scrapix/static/vendor/hls.min.js`, ikut
     di-cache service worker) lewat proxy HLS lokal bertoken `/api/anime/hls/<token>`
     (rewrite m3u8 + URI key/subtitle, teruskan `Range`, inject `Origin`/`Referer`
-    provider, token berlaku 4 jam). Pilihan Sub/Dub dan kualitas. Subtitle WebVTT
+    provider, token berlaku 4 jam). Pilihan Sub/Dub dan kualitas. Player custom
+    (tanpa `<video controls>` native): overlay gelap-emerald dengan seek bar hijau
+    (played/buffer/thumb + drag seek), tombol play/pause, skip ±N detik, waktu
+    elapsed/total, spinner buffering, tombol fullscreen; top bar kiri menampilkan
+    judul anime + `Episode N` dan kanan sengaja kosong (tanpa tombol X). Chrome
+    (top bar + bottom controls) auto-hide setelah `anime_controls_timeout` (default
+    3 dtk, 1–30 dtk), tap video toggle, tetap tampil saat pause. Tahan video ±420ms
+    = 2× speed sementara (lepas restore kecepatan sebelumnya), double tap/klik kiri
+    35% = mundur, kanan 35% = maju sebesar `anime_skip_seconds` (default 10 dtk,
+    2–60 dtk), tengah = play/pause. Dua setting itu ada di kartu player dan
+    tersimpan di reading store server-side (`PUT /api/reading/prefs`, mirror
+    localStorage `scrapix-anime-skip-seconds-v1` / `scrapix-anime-controls-timeout-v1`).
+    Fullscreen anime = overlay fixed in-page (bukan native `WebChromeClient` custom
+    view) + `ScrapixAndroid.setPlayerFullscreen(true/false)` untuk immersive +
+    landscape/restore; history.pushState/popstate untuk Back; desktop pakai
+    Fullscreen API wrapper. Subtitle WebVTT
     (SRT + ASS/SSA dinormalisasi di proxy; track Indonesian/English diurutkan duluan,
     maks 20 pilihan): di desktop/PWA pakai `<track>` native, tapi native
     video player WebView Android tidak merender `<track>`, jadi UI fetch VTT dari

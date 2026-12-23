@@ -56,6 +56,20 @@ The sidebar (desktop) / burger drawer (phone) opens:
   with `Lanjut 0:12`, `Ditonton ✓`, `Terdownload ✓` badges; unfinished entries
   resume on tap. Streaming uses bundled hls.js with sub/dub, quality selector, and
   subtitles (WebVTT/SRT/ASS); downloads become MP4 files in history.
+  Custom anime player (no native `<video controls>`): emerald overlay with green
+  seek bar (played/buffer/thumb, draggable), play/pause, skip buttons, elapsed/total
+  time, buffering spinner, fullscreen button, and auto-hiding top bar showing the
+  anime title + episode on the left (right side intentionally empty, no close X).
+  Controls + title fade out after a configurable timeout (default 3s, 1–30s) while
+  playing, reappear on tap, and stay visible when paused. Hold the video ~420ms for
+  temporary 2× speed (release restores previous rate); double tap/click left/right
+  skips backward/forward by the configurable skip amount (default 10s, 2–60s), center
+  toggles play/pause, with visual skip feedback. Both settings live in the player
+  card and persist in server reading prefs (`anime_skip_seconds`,
+  `anime_controls_timeout`). Fullscreen is an in-page fixed overlay using the
+  `ScrapixAndroid.setPlayerFullscreen` bridge on Android (immersive + landscape,
+  restore on exit) or the Fullscreen API on desktop; Back exits fullscreen. The
+  top-left title/episode fades together with the bottom controls.
 - **Komik** — one menu for **Manga / Manhwa / Manhua** with three sources:
   **MangaDex** (`comic.py`), **Comick** (`comic_comick.py`), and **Shinigami**
   (`comic_shinigami.py`, Indonesian translations), selectable in the source
@@ -172,8 +186,9 @@ Needs JDK 17, Android SDK platform 36, and Python 3.13 on the build machine. See
   port of ani-cli v5.2.4); no remote code or auto-update is executed, so if Miruro
   changes its page format, update that module and its tests.
   Anime needs internet access and depends on a third-party provider that may change or
-  be blocked; the app does not host any content. On Android, video fullscreen forces
-  landscape and restores the previous orientation when exiting fullscreen.
+  be blocked; the app does not host any content. On Android, fullscreen overlays are
+  immersive + forced landscape and restore the previous orientation when exiting;
+  custom anime fullscreen uses the in-page overlay + bridge (no native close X).
 - Comics/manga/manhwa use three third-party sources: MangaDex official API
   (`comic.py`), Comick (`comic_comick.py`, `api.comick.dev`), and Shinigami
   (`comic_shinigami.py`, internal JSON API `api.shinigami.io` also used by Tachiyomi/
