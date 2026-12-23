@@ -2127,7 +2127,14 @@ button.file:disabled { cursor: default; }
       let raw = animeState.subCache.get(sub.url);
       if (raw == null) {
         const res = await fetch(sub.url);
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) {
+          let detail = "HTTP " + res.status;
+          try {
+            const data = await res.json();
+            if (data && data.error) detail = data.error;
+          } catch {}
+          throw new Error(detail);
+        }
         raw = await res.text();
       }
       if (seq !== animeState.subSeq) return;
@@ -2283,7 +2290,7 @@ button.file:disabled { cursor: default; }
     const quality = $("#animeQuality");
     video.querySelectorAll("track").forEach((track) => track.remove());
     animeState.subtitles = Array.isArray(subtitles)
-      ? subtitles.slice(0, 8).filter((sub) => sub && sub.url)
+      ? subtitles.slice(0, 20).filter((sub) => sub && sub.url)
       : [];
     animeState.subCache.clear();
     animeState.subCues = [];
