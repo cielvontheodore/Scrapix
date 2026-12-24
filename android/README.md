@@ -216,35 +216,37 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     `thumbnail` agar grouping & badge `Terdownload ✓` akurat. Provider Miruro =
     port ani-cli 5.2.4 di `src/scrapix/anime.py`;
     butuh internet dan tidak menjalankan kode update remote.
-12. Komik (manga/manhwa/manhua): tiga sumber — `src/scrapix/comic.py` (MangaDex),
-    `src/scrapix/comic_comick.py` (Comick `api.comick.dev`), dan
-    `src/scrapix/comic_shinigami.py` (Shinigami `api.shinigami.io`, JSON API internal
-    yang juga dipakai ekstensi Tachiyomi/Kotatsu). Dropdown **Sumber**
-    (`?source=mangadex|comick|shinigami`; default MangaDex). Endpoint `/api/comic/
-    home`, `/search`, `/detail/<id>`, `/chapters/<id>?lang=id|en`, `/chapter/<id>`
-    menerima `source`; cache home per sumber + stale fallback. Cover/halaman
-    diproksi lokal `/api/comic/image/<token>` dengan header per sumber (MangaDex
-    `mangadex.org`; Comick `comick.dev`; Shinigami `shinigami.id` + UA mobile, TTL 2
-    jam). UI **Komik**: dropdown sumber + chip Semua/Manga/Manhwa/Manhua, beranda,
-    detail + pilihan bahasa, tombol **Cari di ...** cycling ke sumber berikutnya
-    (MangaDex → Comick → Shinigami), reader overlay (scroll vertikal default manhwa,
-    paged manga), progress per chapter + sumber di reading store server-side + mirror
-    localStorage `scrapix-comic-history-v1` (entry lama tanpa source dianggap
-    MangaDex), kartu Lanjut Baca, riwayat per judul di pojok kanan atas. Controls
-    reader (top bar + bottom pill berisi label chapter `Ch. X · Hal Y/Z`) auto-hide
-    setelah 2 detik di mode scroll vertikal; tap pendek di halaman toggle show/hide
-    (drag/scroll > 10px diabaikan), paged mode tetap selalu nampilin controls, error
-    state juga nggak auto-hide. Tombol unduh di daftar chapter / toolbar reader
-    memanggil `POST /api/comic/download`: `comic_download.py` mengunduh gambar lewat
-    provider aktif (header per sumber), menyusunnya jadi PDF per chapter di folder
-    download, progress halaman + tombol batal, tercatat sebagai history `kind=comic`
-    (`scope=comic`, tab Diunduh). Comick lama sering
-    `get_images` kosong → pesan jelas + tombol pindah sumber. Shinigami punya
-    chapter Indonesia lengkap (TBATE 258 chapter) + gambar CDN beneran; list chapter
-    cursor-paginated (12/hal, cache 5 menit) dan halaman chapter via
-    `/v1/chapter/detail/{id}`. Live-tested dari sandbox: UI Shinigami search TBATE →
-    detail → 258 chapter → Ch.1 42 gambar tampil; Comick search/detail/chapter
-    list/cover live; MangaDex diuji via fixture karena jaringan sandbox 503.
+12. Komik (manga/manhwa/manhua): tiga sumber — `src/scrapix/comic_shinigami.py`
+    (Shinigami `api.shinigami.io`, JSON API internal yang juga dipakai ekstensi
+    Tachiyomi/Kotatsu), `src/scrapix/comic_komikindo.py` (KomikIndo `komikindo.sh`,
+    scraping HTML listing/detail/reader), dan `src/scrapix/comic_komikcast.py`
+    (KomikCast/VoraToon, RSC `initialData` dari mirror `voratoon.com` karena API
+    publiknya mengembalikan payload terenkripsi; chapter ID `slug::index`). Dropdown
+    **Sumber** (`?source=shinigami|komikindo|komikcast`; default Shinigami).
+    Endpoint `/api/comic/home`, `/search`, `/detail/<id>`, `/chapters/<id>?lang=id`,
+    `/chapter/<id>` menerima `source`; cache home per sumber + stale fallback.
+    Cover/halaman diproksi lokal `/api/comic/image/<token>` dengan header per sumber
+    (Shinigami `shinigami.id` + UA mobile, TTL 2 jam; KomikIndo `komikindo.sh`;
+    KomikCast mirror aktif `voratoon.com`). UI **Komik**: dropdown sumber + chip
+    Semua/Manga/Manhwa/Manhua, beranda, detail, tombol **Cari di ...** cycling ke
+    sumber berikutnya (Shinigami → KomikIndo → KomikCast), reader overlay (scroll
+    vertikal default manhwa, paged manga), progress per chapter + sumber di reading
+    store server-side + mirror localStorage `scrapix-comic-history-v1` (preferensi
+    lama `mangadex`/`comick` jatuh ke Shinigami, riwayat sumber lama dibuang), kartu
+    Lanjut Baca, riwayat per judul di pojok kanan atas. Controls reader (top bar +
+    bottom pill berisi label chapter `Ch. X · Hal Y/Z`) auto-hide setelah 2 detik di
+    mode scroll vertikal; tap pendek di halaman toggle show/hide (drag/scroll > 10px
+    diabaikan), paged mode tetap selalu nampilin controls, error state juga nggak
+    auto-hide. Tombol unduh di daftar chapter / toolbar reader memanggil
+    `POST /api/comic/download`: `comic_download.py` mengunduh gambar lewat provider
+    aktif (header per sumber), menyusunnya jadi PDF per chapter di folder download,
+    progress halaman + tombol batal, tercatat sebagai history `kind=comic`
+    (`scope=comic`, tab Diunduh). Shinigami punya chapter Indonesia lengkap (TBATE
+    258 chapter) + gambar CDN beneran; list chapter cursor-paginated (12/hal, cache
+    5 menit) dan halaman chapter via `/v1/chapter/detail/{id}`. Live-tested dari
+    sandbox: KomikIndo search/detail/chapter/pages via `komikindo.sh`; KomikCast
+    search/detail/chapter/pages via RSC `14.voratoon.com`; gambar kedua provider
+    mengembalikan HTTP 200.
 13. Pembatalan, notifikasi, dan penyimpanan:
     - `Job` punya `cancel_event` + status `queued|running|done|cancelled|error`;
       `POST /api/jobs/<id>/cancel` (JSON `{}`). Worker mengecek flag secara kooperatif

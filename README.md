@@ -84,11 +84,11 @@ The sidebar (desktop) / burger drawer (phone) opens:
   Back exits fullscreen. The top-left title/episode fades together with the bottom
   controls.
 - **Komik** — one menu for **Manga / Manhwa / Manhua** with three sources:
-  **MangaDex** (`comic.py`), **Comick** (`comic_comick.py`), and **Shinigami**
-  (`comic_shinigami.py`, Indonesian translations), selectable in the source
-  dropdown; default MangaDex. Spotlight home with Lagi Ramai / Update Terbaru /
-  Manhwa / Manhua rails, kind chips, search grid, detail with language selector
-  (Indonesia/English), chapter list, and a cross-source **"Cari di ..."** button
+  **Shinigami** (`comic_shinigami.py`, Indonesian translations), **KomikIndo**
+  (`comic_komikindo.py`), and **KomikCast** / VoraToon (`comic_komikcast.py`),
+  selectable in the source dropdown; default Shinigami. Spotlight home with Lagi
+  Ramai / Update Terbaru / Manhwa / Manhua rails, kind chips, search grid, detail
+  with language selector, chapter list, and a cross-source **"Cari di ..."** button
   cycling to the next source. Full-screen reader supports vertical scroll
   (webtoon/manhwa default) or paged mode; in vertical mode the top bar and bottom
   controls (with a `Ch. 12 · Hal 3/20` chapter indicator) auto-hide after 2 seconds
@@ -101,9 +101,12 @@ The sidebar (desktop) / burger drawer (phone) opens:
   on home). Cover/page images are proxied through the local server
   (`/api/comic/image/<token>`) with per-source Referer/Origin headers, home is
   cached 10 minutes per source with stale fallback, and safe/suggestive content
-  rating is used. Shinigami is the complete fallback for titles like TBATE
-  (258 chapters, Indonesian, real CDN images); if Comick has no uploaded images for
-  an old chapter the reader shows a clear notice + button to try the next source.
+  rating is used. Shinigami remains the primary source for Indonesian chapters;
+  KomikIndo uses the `komikindo.sh` HTML listing/detail/reader pages, while
+  KomikCast reads VoraToon's RSC page payload (`v3.voratoon.com` redirects to the
+  active mirror) because its public API returns encrypted payloads. If a source
+  has no images for a chapter the reader shows a clear notice + button to try the
+  next source; old MangaDex/Comick history entries are dropped during migration.
 - **Konverter** — local file conversion: image (JPG/PNG/WEBP, image→PDF), audio/video
   (MP3/M4A/WAV/FLAC, video→MP4/GIF), PDF (merge, split, rotate, PDF→TXT,
   best-effort PDF→DOCX) and DOCX→PDF (simple best-effort). No upload to outside servers.
@@ -210,18 +213,20 @@ Needs JDK 17, Android SDK platform 36, and Python 3.13 on the build machine. See
   be blocked; the app does not host any content. On Android, fullscreen overlays are
   immersive + forced landscape and restore the previous orientation when exiting;
   custom anime fullscreen uses the in-page overlay + bridge (no native close X).
-- Comics/manga/manhwa use three third-party sources: MangaDex official API
-  (`comic.py`), Comick (`comic_comick.py`, `api.comick.dev`), and Shinigami
+- Comics/manga/manhwa use three third-party sources: Shinigami
   (`comic_shinigami.py`, internal JSON API `api.shinigami.io` also used by Tachiyomi/
-  Kotatsu extensions). MangaDex has stable hosted pages but licensed titles may miss
-  chapters; Comick has broad metadata but many older chapters return empty image
-  metadata; Shinigami has Indonesian chapters and real CDN images for titles such as
-  TBATE/One Piece (cursor pagination, cached chapter lists). Images/cover URLs are
-  proxied with per-source headers; all providers are unofficial/third-party beyond
-  MangaDex and can rate-limit, change, or be unavailable. Reading history/progress and
-  comic source/mode preferences are persisted server-side (`reading.json`) with a
-  localStorage mirror; comic downloads assemble chapter images into a local PDF per
-  chapter through `comic_download.py`.
+  Kotatsu extensions), KomikIndo (`comic_komikindo.py`, `komikindo.sh` HTML pages), and
+  KomikCast/VoraToon (`comic_komikcast.py`, RSC pages on rotating `voratoon.com`
+  mirrors). Shinigami has Indonesian chapters and real CDN images (cursor pagination,
+  cached chapter lists); KomikIndo provides Indonesian Manga/Manhwa/Manhua listings
+  and chapters; KomikCast uses `slug::index` chapter IDs and reads image lists from
+  VoraToon's RSC `initialData` payload instead of its encrypted API. Images/cover URLs
+  are proxied with per-source headers; all providers are unofficial/third-party and
+  can rate-limit, rotate domains, change, or be unavailable. Reading history/progress
+  and comic source/mode preferences are persisted server-side (`reading.json`) with a
+  localStorage mirror; old `mangadex`/`comick` preferences fall back to Shinigami and
+  their history entries are filtered out. Comic downloads assemble chapter images into
+  a local PDF per chapter through `comic_download.py`.
 - Download only what you have the right to download.
 
 ## Tests
