@@ -31,6 +31,7 @@ def _public(entry: dict) -> dict:
         "thumb_at": int(entry.get("thumb_at", 0) or 0),
         "last_viewed_at": int(entry.get("last_viewed_at", 0) or 0),
         "last_page": int(entry.get("last_page", 1) or 1),
+        "has_edits": bool(entry.get("has_edits", False)),
     }
 
 
@@ -79,6 +80,7 @@ class PdfStore:
         self.inbox = Path(inbox)
         self.files_dir = self.root / "files"
         self.thumbs_dir = self.root / "thumbs"
+        self.annotations_dir = self.root / "annotations"
         self.index_path = self.root / "index.json"
         self._lock = threading.RLock()
 
@@ -95,17 +97,45 @@ class PdfStore:
         payload = json.dumps(entries, ensure_ascii=False, indent=2).encode("utf-8")
         _write_bytes(self.index_path, payload)
 
+    def _sidecar_has_edits(self, entry_id: str) -> bool:
+        if not _ID_RE.fullmatch(str(entry_id or "")):
+            return False
+        path = self.annotations_dir / f"{entry_id}.json"
+        if not path.is_file():
+            return False
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return False
+        if not isinstance(data, dict):
+            return False
+        if data.get("annotations") or data.get("page_rotations"):
+            return True
+        order = data.get("page_order")
+        if isinstance(order, list) and order and order != list(range(1, len(order) + 1)):
+            return True
+        return False
+
     def list(self) -> list[dict]:
         with self._lock:
             entries = self._read_index()
-        return [_public(entry) for entry in entries]
+        items = []
+        for entry in entries:
+            item = _public(entry)
+            item["has_edits"] = self._sidecar_has_edits(entry.get("id", ""))
+            items.append(item)
+        return items
 
     def get(self, entry_id: str) -> dict | None:
         if not _ID_RE.fullmatch(str(entry_id or "")):
             return None
         with self._lock:
             entry = next((e for e in self._read_index() if e.get("id") == entry_id), None)
-        return _public(entry) if entry else None
+        if not entry:
+            return None
+        item = _public(entry)
+        item["has_edits"] = self._sidecar_has_edits(entry_id)
+        return item
 
     def import_bytes(self, name: str, data: bytes) -> dict:
         if not isinstance(data, (bytes, bytearray)):
@@ -218,6 +248,87 @@ class PdfStore:
         )
         return [_public(entry) for entry in viewed[:100]]
 
+    def sidecar_path(self, entry_id: str) -> Path | None:
+        if not _ID_RE.fullmatch(str(entry_id or "")):
+            return None
+        if self.get(entry_id) is None:
+            return None
+        return self.annotations_dir / f"{entry_id}.json"
+
+    def load_sidecar(self, entry_id: str) -> dict:
+        if not _ID_RE.fullmatch(str(entry_id or "")):
+            return {"version": 1, "annotations": {}, "page_order": None, "page_rotations": {}}
+        path = self.annotations_dir / f"{entry_id}.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = None
+        if not isinstance(data, dict):
+            return {"version": 1, "annotations": {}, "page_order": None, "page_rotations": {}}
+        return data
+
+    def save_sidecar(self, entry_id: str, data: dict) -> dict:
+        if self.get(entry_id) is None:
+            raise PdfStoreError("PDF tidak ditemukan")
+        if not isinstance(data, dict):
+            raise PdfStoreError("Data edit PDF tidak valid")
+        path = self.annotations_dir / f"{entry_id}.json"
+        try:
+            payload = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        except (TypeError, ValueError) as exc:
+            raise PdfStoreError("Data edit PDF tidak valid") from exc
+        if len(payload) > 2 * 1024 * 1024:
+            raise PdfStoreError("Data edit PDF terlalu besar")
+        try:
+            _write_bytes(path, payload)
+        except OSError as exc:
+            raise PdfStoreError("Gagal menyimpan data edit PDF") from exc
+        return data
+
+    def clear_sidecar(self, entry_id: str) -> None:
+        if not _ID_RE.fullmatch(str(entry_id or "")):
+            return
+        try:
+            (self.annotations_dir / f"{entry_id}.json").unlink()
+        except OSError:
+            pass
+
+    def replace_bytes(self, entry_id: str, data: bytes, name: str | None = None) -> dict | None:
+        if not _ID_RE.fullmatch(str(entry_id or "")) or not isinstance(data, (bytes, bytearray)):
+            return None
+        data = bytes(data)
+        if not data or len(data) > MAX_PDF_BYTES:
+            raise PdfStoreError("File PDF hasil edit terlalu besar (maks 200 MB)")
+        if b"%PDF-" not in data[:1024]:
+            raise PdfStoreError("Hasil edit bukan PDF yang valid")
+        with self._lock:
+            entries = self._read_index()
+            entry = next((e for e in entries if e.get("id") == entry_id), None)
+            if entry is None:
+                return None
+            target = self.files_dir / f"{entry_id}.pdf"
+            try:
+                _write_bytes(target, data)
+            except OSError:
+                raise PdfStoreError("Gagal menyimpan PDF hasil edit") from None
+            entry["size"] = len(data)
+            entry["pages"] = _page_count(data)
+            if name:
+                entry["name"] = _clean_name(name)
+            entry["thumb_at"] = 0
+            try:
+                self._write_index(entries)
+            except OSError:
+                raise PdfStoreError("Gagal menyimpan daftar PDF") from None
+        try:
+            (self.thumbs_dir / f"{entry_id}.jpg").unlink()
+        except OSError:
+            pass
+        self.clear_sidecar(entry_id)
+        item = _public(entry)
+        item["has_edits"] = False
+        return item
+
     def delete(self, entry_id: str) -> bool:
         if not _ID_RE.fullmatch(str(entry_id or "")):
             return False
@@ -230,6 +341,7 @@ class PdfStore:
         for path in (
             self.files_dir / f"{entry_id}.pdf",
             self.thumbs_dir / f"{entry_id}.jpg",
+            self.annotations_dir / f"{entry_id}.json",
         ):
             try:
                 path.unlink()
@@ -247,6 +359,7 @@ class PdfStore:
                 for path in (
                     self.files_dir / f"{entry_id}.pdf",
                     self.thumbs_dir / f"{entry_id}.jpg",
+                    self.annotations_dir / f"{entry_id}.json",
                 ):
                     try:
                         path.unlink()

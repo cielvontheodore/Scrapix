@@ -941,3 +941,154 @@ def test_history_file_rejects_path_escape(tmp_path):
 def test_history_and_cookie_delete_require_json(client):
     assert client.delete("/api/history").status_code == 415
     assert client.delete("/api/history/nope").status_code == 415
+
+
+def test_pdf_annotations_save_copy_and_overwrite(client):
+    from fpdf import FPDF
+
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=12)
+    pdf.cell(0, 10, "Original")
+    pdf.add_page()
+    pdf.cell(0, 10, "Second")
+    raw = bytes(pdf.output())
+    r = client.post(
+        "/api/pdf/import",
+        data={"files": (io.BytesIO(raw), "Edit Test.pdf")},
+        headers={"X-Scrapix-Request": "1"},
+        content_type="multipart/form-data",
+    )
+    entry_id = r.get_json()["files"][0]["id"]
+    sidecar = {
+        "annotations": {
+            "1": [
+                {"type": "highlight", "color": "#facc15", "width": 0.04, "points": [[0.1, 0.2], [0.5, 0.3]]},
+                {"type": "text", "text": "Catatan", "x": 0.2, "y": 0.7, "size": 0.04, "color": "#111827"},
+            ]
+        },
+        "page_order": [2, 1, 1],
+        "page_rotations": {"1": 90},
+    }
+    r = client.put(f"/api/pdf/{entry_id}/annotations", json={"sidecar": sidecar})
+    assert r.status_code == 200 and r.get_json()["has_edits"] is True
+    assert r.get_json()["sidecar"]["page_order"] == [2, 1, 1]
+    listed = client.get("/api/pdf/list").get_json()["files"]
+    assert listed[0]["id"] == entry_id and listed[0]["has_edits"] is True
+    got = client.get(f"/api/pdf/{entry_id}/annotations").get_json()
+    assert got["sidecar"]["annotations"]["1"][0]["type"] == "highlight"
+
+    r = client.put(f"/api/pdf/{entry_id}/annotations", json={"sidecar": {"page_order": [99]}})
+    assert r.status_code == 400
+
+    r = post(client, f"/api/pdf/{entry_id}/save", {"mode": "copy"})
+    assert r.status_code == 200
+    copy_entry = r.get_json()["file"]
+    assert copy_entry["name"] == "Edit Test (edit).pdf"
+    assert copy_entry["pages"] == 3 and copy_entry["has_edits"] is False
+    copy_data = client.get(f"/api/pdf/file/{copy_entry['id']}").data
+    from pypdf import PdfReader
+
+    out = PdfReader(io.BytesIO(copy_data))
+    assert len(out.pages) == 3
+    assert out.pages[0].rotation == 0 and out.pages[1].rotation == 90 and out.pages[2].rotation == 90
+    assert "Catatan" in out.pages[1].extract_text()
+    # Original sidecar stays editable after copy.
+    assert client.get(f"/api/pdf/{entry_id}/annotations").get_json()["has_edits"] is True
+
+    r = post(client, f"/api/pdf/{entry_id}/save", {"mode": "overwrite"})
+    assert r.status_code == 200
+    assert r.get_json()["file"]["pages"] == 3
+    assert client.get(f"/api/pdf/{entry_id}/annotations").get_json()["has_edits"] is False
+    assert client.delete(f"/api/pdf/{entry_id}/annotations", json={}).status_code == 200
+
+
+def _docx_fixture_bytes():
+    import zipfile
+
+    buf = io.BytesIO()
+    document = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+        '<w:p><w:r><w:t>Halo DOCX</w:t></w:r></w:p>'
+        '<w:p><w:r><w:t>Paragraf kedua</w:t></w:r></w:p>'
+        '</w:body></w:document>'
+    )
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(
+            "[Content_Types].xml",
+            '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Default Extension="xml" ContentType="application/xml"/>'
+            '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+            '</Types>',
+        )
+        zf.writestr(
+            "_rels/.rels",
+            '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
+            '</Relationships>',
+        )
+        zf.writestr(
+            "word/_rels/document.xml.rels",
+            '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>',
+        )
+        zf.writestr("word/document.xml", document)
+    return buf.getvalue()
+
+
+def test_docx_library_editor_save_and_storage(client):
+    docx = _docx_fixture_bytes()
+    # Multipart import requires the custom local header.
+    r = client.post(
+        "/api/docx/import",
+        data={"files": (io.BytesIO(docx), "Laporan.docx")},
+        headers={"X-Scrapix-Request": "1"},
+        content_type="multipart/form-data",
+    )
+    assert r.status_code == 200
+    entry = r.get_json()["files"][0]
+    assert entry["name"] == "Laporan.docx" and entry["paragraphs"] == 2
+    assert client.get("/api/docx/list").get_json()["files"][0]["id"] == entry["id"]
+    file_resp = client.get(f"/api/docx/file/{entry['id']}")
+    assert file_resp.status_code == 200 and file_resp.data == docx
+    assert "wordprocessingml" in file_resp.mimetype
+
+    doc = client.get(f"/api/docx/document/{entry['id']}").get_json()
+    blocks = doc["blocks"]
+    assert blocks[0]["runs"][0]["text"] == "Halo DOCX"
+    blocks[0]["runs"][0]["text"] = "Halo Baru"
+    blocks.append({
+        "type": "paragraph", "style": "h2", "align": "center", "list": "bullet",
+        "runs": [{"text": "Tambahan", "bold": True, "italic": False, "underline": False, "size": 14, "color": "#ef4444"}],
+    })
+    r = post(client, f"/api/docx/{entry['id']}/save", {"mode": "copy", "blocks": blocks})
+    assert r.status_code == 200
+    copy_entry = r.get_json()["file"]
+    assert copy_entry["name"] == "Laporan (edit).docx"
+    copy_doc = client.get(f"/api/docx/document/{copy_entry['id']}").get_json()
+    assert copy_doc["blocks"][0]["runs"][0]["text"] == "Halo Baru"
+    assert copy_doc["blocks"][-1]["style"] == "h2" and copy_doc["blocks"][-1]["list"] == "bullet"
+
+    # Save copy leaves original untouched; overwrite updates it.
+    assert client.get(f"/api/docx/document/{entry['id']}").get_json()["blocks"][0]["runs"][0]["text"] == "Halo DOCX"
+    r = post(client, f"/api/docx/{entry['id']}/save", {"mode": "overwrite", "blocks": blocks})
+    assert r.status_code == 200
+    updated = client.get(f"/api/docx/document/{entry['id']}").get_json()["blocks"]
+    assert updated[0]["runs"][0]["text"] == "Halo Baru"
+    assert post(client, f"/api/docx/{entry['id']}/save", {"mode": "copy", "blocks": {"bad": True}}).status_code == 400
+
+    storage = client.get("/api/storage").get_json()
+    assert storage["docx"]["count"] == 2 and storage["docx"]["bytes"] > 0
+    assert client.delete(f"/api/docx/{copy_entry['id']}", json={}).status_code == 200
+    assert client.delete("/api/docx", json={}).status_code == 200
+    assert client.get("/api/docx/list").get_json()["files"] == []
+
+
+def test_document_editor_markup(client):
+    html = client.get("/").get_data(as_text=True)
+    assert 'id="docTabDocx"' in html
+    assert 'id="pdfEditBar"' in html
+    assert 'id="pdfPagesPanel"' in html
+    assert 'id="docxViewer"' in html
+    assert 'id="docxToolbar"' in html

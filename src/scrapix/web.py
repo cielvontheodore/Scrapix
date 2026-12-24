@@ -29,8 +29,11 @@ from . import comic_komikcast
 from . import comic_komikindo
 from . import comic_shinigami
 from . import converter as cv
+from . import docx_edit
 from . import downloader as dl
+from . import pdf_edit
 from .cancel import JobCancelled
+from .docx_store import DocxStore, DocxStoreError
 from .pdf_store import MAX_PDF_BYTES, PdfStore, PdfStoreError
 from .reading_store import ReadingStore, ReadingStoreError
 from .sites import SITES, detect_site
@@ -296,6 +299,7 @@ def create_app(
     reading_store: str | Path | None = None,
     pdf_store: str | Path | None = None,
     pdf_inbox: str | Path | None = None,
+    docx_store: str | Path | None = None,
 ) -> Flask:
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES + 1024 * 1024
@@ -375,6 +379,12 @@ def create_app(
     else:
         pdf_inbox_path = Path(pdf_inbox).expanduser()
     pdf_library = PdfStore(pdf_store_path, pdf_inbox_path)
+    docx_store_path = (
+        Path(docx_store).expanduser()
+        if docx_store is not None
+        else pdf_store_path.parent / "docx"
+    )
+    docx_library = DocxStore(docx_store_path)
     history_lock = threading.Lock()
     cli_cookies = Path(cookies).expanduser() if cookies else None
     cookie_lock = threading.Lock()
@@ -486,7 +496,7 @@ def create_app(
             upload = (
                 request.headers.get("X-Scrapix-Request") == "1"
                 and request.mimetype == "multipart/form-data"
-                and request.path in ("/api/convert", "/api/pdf/import")
+                and request.path in ("/api/convert", "/api/pdf/import", "/api/docx/import")
             )
             if not upload:
                 abort(415, "Harus JSON")
@@ -1465,6 +1475,80 @@ def create_app(
             abort(404, "PDF tidak ditemukan")
         return jsonify(ok=True, file=entry)
 
+    @app.get("/api/pdf/<entry_id>/annotations")
+    def pdf_annotations_get(entry_id: str):
+        entry = pdf_library.get(entry_id)
+        if entry is None:
+            abort(404, "PDF tidak ditemukan")
+        sidecar = pdf_library.load_sidecar(entry_id)
+        try:
+            normalized = pdf_edit.normalize_sidecar(sidecar, page_count=entry["pages"] or None)
+        except pdf_edit.PdfEditError:
+            normalized = pdf_edit.empty_sidecar()
+        return jsonify(ok=True, sidecar=normalized, has_edits=pdf_edit.sidecar_has_edits(normalized))
+
+    @app.put("/api/pdf/<entry_id>/annotations")
+    def pdf_annotations_put(entry_id: str):
+        entry = pdf_library.get(entry_id)
+        if entry is None:
+            abort(404, "PDF tidak ditemukan")
+        data = request.get_json(silent=True) or {}
+        try:
+            normalized = pdf_edit.normalize_sidecar(
+                data.get("sidecar", data), page_count=entry["pages"] or None
+            )
+            pdf_library.save_sidecar(entry_id, normalized)
+        except pdf_edit.PdfEditError as exc:
+            abort(400, str(exc))
+        except PdfStoreError as exc:
+            abort(400, str(exc))
+        return jsonify(ok=True, sidecar=normalized, has_edits=pdf_edit.sidecar_has_edits(normalized))
+
+    @app.delete("/api/pdf/<entry_id>/annotations")
+    def pdf_annotations_delete(entry_id: str):
+        if pdf_library.get(entry_id) is None:
+            abort(404, "PDF tidak ditemukan")
+        pdf_library.clear_sidecar(entry_id)
+        return jsonify(ok=True, sidecar=pdf_edit.empty_sidecar(), has_edits=False)
+
+    @app.post("/api/pdf/<entry_id>/save")
+    def pdf_save_edit(entry_id: str):
+        entry = pdf_library.get(entry_id)
+        path = pdf_library.file_path(entry_id)
+        if entry is None or path is None:
+            abort(404, "PDF tidak ditemukan")
+        data = request.get_json(silent=True) or {}
+        mode = str(data.get("mode") or "copy").strip().lower()
+        if mode not in ("copy", "overwrite"):
+            abort(400, "Mode simpan tidak valid")
+        sidecar = data.get("sidecar", pdf_library.load_sidecar(entry_id))
+        try:
+            normalized = pdf_edit.normalize_sidecar(sidecar, page_count=entry["pages"] or None)
+            output = pdf_edit.flatten_pdf(path.read_bytes(), normalized)
+        except pdf_edit.PdfEditError as exc:
+            abort(400, str(exc))
+        except OSError:
+            abort(500, "Gagal membaca PDF")
+        if mode == "overwrite":
+            try:
+                updated = pdf_library.replace_bytes(entry_id, output)
+            except PdfStoreError as exc:
+                abort(400, str(exc))
+            if updated is None:
+                abort(404, "PDF tidak ditemukan")
+            return jsonify(ok=True, mode=mode, file=updated)
+        raw_name = data.get("name")
+        name = (
+            str(raw_name).strip()[:180]
+            if isinstance(raw_name, str) and raw_name.strip()
+            else (Path(entry["name"]).stem + " (edit).pdf")
+        )
+        try:
+            created = pdf_library.import_bytes(name, output)
+        except PdfStoreError as exc:
+            abort(400, str(exc))
+        return jsonify(ok=True, mode=mode, file=created)
+
     @app.delete("/api/pdf")
     def pdf_clear_all():
         before = _dir_stats(pdf_store_path)[0] + _dir_stats(pdf_inbox_path)[0]
@@ -1479,6 +1563,115 @@ def create_app(
     def pdf_delete(entry_id: str):
         if not pdf_library.delete(entry_id):
             abort(404, "PDF tidak ditemukan")
+        return jsonify(ok=True)
+
+    # ---- local DOCX library + editor ----
+    @app.get("/api/docx/list")
+    def docx_list():
+        return jsonify(files=docx_library.list())
+
+    @app.post("/api/docx/import")
+    def docx_import():
+        uploads = request.files.getlist("files")
+        if not uploads:
+            uploads = request.files.getlist("file")
+        if not uploads:
+            abort(400, "Pilih file DOCX dulu")
+        imported: list[dict] = []
+        errors: list[str] = []
+        for upload in uploads[:MAX_PDF_IMPORT_FILES]:
+            filename = upload.filename or "document.docx"
+            data = upload.stream.read(MAX_PDF_BYTES + 1)
+            try:
+                imported.append(docx_library.import_bytes(filename, data))
+            except DocxStoreError as exc:
+                errors.append(f"{filename}: {exc}")
+            except OSError:
+                errors.append(f"{filename}: gagal menyimpan file")
+        if not imported:
+            abort(400, errors[0] if errors else "Tidak ada DOCX yang diimpor")
+        return jsonify(files=imported, errors=errors)
+
+    @app.get("/api/docx/file/<entry_id>")
+    def docx_file(entry_id: str):
+        path = docx_library.file_path(entry_id)
+        if path is None:
+            abort(404, "DOCX tidak ditemukan")
+        entry = docx_library.get(entry_id) or {}
+        resp = send_file(
+            path,
+            mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            as_attachment=False,
+            download_name=entry.get("name", "document.docx"),
+            conditional=True,
+        )
+        resp.headers["Cache-Control"] = "private, max-age=600"
+        return resp
+
+    @app.get("/api/docx/document/<entry_id>")
+    def docx_document(entry_id: str):
+        entry = docx_library.get(entry_id)
+        path = docx_library.file_path(entry_id)
+        if entry is None or path is None:
+            abort(404, "DOCX tidak ditemukan")
+        try:
+            blocks = docx_edit.read_blocks(path.read_bytes())
+        except docx_edit.DocxEditError as exc:
+            abort(400, str(exc))
+        except OSError:
+            abort(500, "Gagal membaca DOCX")
+        return jsonify(file=entry, blocks=blocks)
+
+    @app.post("/api/docx/<entry_id>/save")
+    def docx_save(entry_id: str):
+        entry = docx_library.get(entry_id)
+        path = docx_library.file_path(entry_id)
+        if entry is None or path is None:
+            abort(404, "DOCX tidak ditemukan")
+        data = request.get_json(silent=True) or {}
+        mode = str(data.get("mode") or "copy").strip().lower()
+        if mode not in ("copy", "overwrite"):
+            abort(400, "Mode simpan tidak valid")
+        try:
+            output = docx_edit.rebuild_docx(path.read_bytes(), data.get("blocks"))
+        except docx_edit.DocxEditError as exc:
+            abort(400, str(exc))
+        except OSError:
+            abort(500, "Gagal membaca DOCX")
+        if mode == "overwrite":
+            try:
+                updated = docx_library.replace_bytes(entry_id, output)
+            except DocxStoreError as exc:
+                abort(400, str(exc))
+            if updated is None:
+                abort(404, "DOCX tidak ditemukan")
+            return jsonify(ok=True, mode=mode, file=updated)
+        raw_name = data.get("name")
+        name = (
+            str(raw_name).strip()[:180]
+            if isinstance(raw_name, str) and raw_name.strip()
+            else (Path(entry["name"]).stem + " (edit).docx")
+        )
+        try:
+            created = docx_library.import_bytes(name, output)
+        except DocxStoreError as exc:
+            abort(400, str(exc))
+        return jsonify(ok=True, mode=mode, file=created)
+
+    @app.delete("/api/docx")
+    def docx_clear_all():
+        before = _dir_stats(docx_store_path)[0]
+        try:
+            removed = docx_library.clear_all()
+        except OSError:
+            abort(500, "Gagal menghapus DOCX")
+        after = _dir_stats(docx_store_path)[0]
+        return jsonify(ok=True, removed=removed, freed=max(0, before - after))
+
+    @app.delete("/api/docx/<entry_id>")
+    def docx_delete(entry_id: str):
+        if not docx_library.delete(entry_id):
+            abort(404, "DOCX tidak ditemukan")
         return jsonify(ok=True)
 
     # ---- history (persisted in ~/.config/scrapix/history.json) ----
@@ -1626,6 +1819,7 @@ def create_app(
         outdir_bytes, outdir_files = _dir_stats(outdir)
         pdf_bytes, pdf_files = _dir_stats(pdf_store_path)
         inbox_bytes, inbox_files = _dir_stats(pdf_inbox_path)
+        docx_bytes, docx_files = _dir_stats(docx_store_path)
         history_file_bytes = _file_bytes(history_path)
         reading_file_bytes = _file_bytes(reading_path)
         cookies_path = active_cookies()
@@ -1634,6 +1828,7 @@ def create_app(
             outdir_bytes
             + pdf_bytes
             + inbox_bytes
+            + docx_bytes
             + history_file_bytes
             + reading_file_bytes
             + cookies_bytes
@@ -1650,6 +1845,10 @@ def create_app(
                 "bytes": pdf_bytes,
                 "inbox_count": inbox_files,
                 "inbox_bytes": inbox_bytes,
+            },
+            docx={
+                "count": len(docx_library.list()),
+                "bytes": docx_bytes,
             },
             outdir={"count": outdir_files, "bytes": outdir_bytes},
             meta={
