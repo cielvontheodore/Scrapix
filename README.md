@@ -201,6 +201,11 @@ The sidebar (desktop) / burger drawer (phone) opens:
     Info/Info penyimpanan/menu titik tiga terbuka instan, serta tap area luar kartu
     preview menutup preview. Menu titik tiga juga menyediakan **Cari duplikat** dan
     **File besar (≥ 10 MB)**.
+  - **Navigasi & gesture mobile**: tombol Back Android menutup preview/sheet/dialog/
+    burger menu, membatalkan multi-select, menghapus pencarian, lalu kembali ke folder
+    sebelumnya lewat stack navigasi Files sebelum keluar aplikasi. Swipe kanan untuk
+    membuka burger drawer bisa dimulai dari area mana pun (tidak hanya tepi kiri) dengan
+    live drag mengikuti jari + threshold responsif; swipe kiri menutup drawer.
   - **Android** meminta izin **All files access** (`MANAGE_EXTERNAL_STORAGE`, API 30+)
     atau izin legacy `READ/WRITE_EXTERNAL_STORAGE` (Android 9/10) lewat permission gate
     untuk membuka seluruh penyimpanan internal; folder Scrapix tetap bisa dipakai tanpa
@@ -269,9 +274,10 @@ The sidebar (desktop) / burger drawer (phone) opens:
   auto-resuming at the same second on return; Comic keeps detail/search and a
   suspended reader overlay at the same chapter/page/scroll; PDF keeps the library and
   the open document/page/zoom/rotation; Downloader/Converter keep their inputs/results;
-  per-view scroll positions are restored. On mobile, an edge swipe right from the left
-  edge opens the burger drawer and swipe left closes it (ignored while readers/fullscreen
-  are open or interactive controls were touched).
+  per-view scroll positions are restored. On mobile, swipe right from anywhere (not only
+  the left edge) opens the burger drawer with live drag feedback and swipe left closes
+  it (ignored while readers/fullscreen/preview/sheets are open, on interactive controls,
+  or horizontal scrollers).
 - **Situs didukung** and **Cookies & panduan** (upload + tutorial for `cookies.txt`,
   plus in-app login on the Android APK).
 

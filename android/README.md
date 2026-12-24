@@ -336,10 +336,14 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     di-suspend tanpa destroy dokumen (halaman/zoom/rotasi/scroll kontinu/anotasi/edit
     tetap), DOCX viewer tetap tersimpan saat pindah menu (hash `#/docx/read/<id>`),
     downloader/converter tetap, posisi scroll per view disimpan; overlay/route reader
-    pakai history yang disesuaikan supaya tombol Back tetap menutup reader. Di HP, swipe kanan dari tepi
-    kiri (<=26px, geser >=64px dominan horizontal) membuka burger drawer; swipe kiri
-    saat drawer terbuka menutupnya; diabaikan saat reader/fullscreen/drawer lain aktif
-    atau sentuhan mulai di kontrol interaktif.
+    pakai history yang disesuaikan supaya tombol Back tetap menutup reader. `onBackPressed`
+    memanggil `window.__scrapixHandleBack()` dulu: tombol Back menutup preview/sheet/dialog/
+    burger menu, membatalkan multi-select, menghapus pencarian, lalu kembali ke folder
+    sebelumnya lewat stack navigasi Files sebelum fallback `webView.goBack()`/keluar app.
+    Di HP, swipe kanan dari area mana pun (bukan hanya tepi kiri) membuka burger drawer
+    dengan live drag mengikuti jari + threshold responsif; swipe kiri menutupnya;
+    diabaikan saat reader/fullscreen/preview/sheet/drawer lain aktif, sentuhan mulai di
+    kontrol interaktif, atau container horizontal scroll.
 
 15. **Toolkit & Downloader lanjutan** (Batch 1–4):
     - Downloader: `ACTION_SEND text/plain` share ke Scrapix (Kotlin
