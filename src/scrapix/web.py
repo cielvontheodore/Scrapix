@@ -33,6 +33,7 @@ from . import converter as cv
 from . import docx_edit
 from . import downloader as dl
 from . import file_tools
+from . import fm_service
 from . import nebeng
 from . import music_store
 from . import notes_store
@@ -321,6 +322,7 @@ def create_app(
     pdf_store: str | Path | None = None,
     pdf_inbox: str | Path | None = None,
     docx_store: str | Path | None = None,
+    fm_roots: list[str] | None = None,
 ) -> Flask:
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES + 1024 * 1024
@@ -411,6 +413,7 @@ def create_app(
     update_cache = {"at": 0.0, "data": None}
     update_cache_lock = threading.Lock()
     nebeng_server = nebeng.NebengServer(outdir / "Nebeng")
+    file_manager = fm_service.FileManagerService(Path(outdir), fm_roots)
     history_lock = threading.Lock()
     cli_cookies = Path(cookies).expanduser() if cookies else None
     cookie_lock = threading.Lock()
@@ -524,7 +527,7 @@ def create_app(
                 and request.mimetype == "multipart/form-data"
                 and request.path in (
                     "/api/convert", "/api/pdf/import", "/api/docx/import",
-                    "/api/files/upload", "/api/tools/media",
+                    "/api/files/upload", "/api/fm/upload", "/api/tools/media",
                 )
             )
             if not upload:
@@ -2418,6 +2421,205 @@ def create_app(
         resp.headers["Cache-Control"] = "private, max-age=3600"
         return resp
 
+    # ---- File Manager v2 (/api/fm/*) ----
+
+    def _fm_abort(exc: Exception):
+        message = str(exc)
+        if "tidak ditemukan" in message.lower():
+            abort(404, message)
+        abort(400, message)
+
+    @app.get("/api/fm/roots")
+    def fm_api_roots():
+        return jsonify(file_manager.roots_info())
+
+    @app.get("/api/fm/list")
+    def fm_api_list():
+        try:
+            return jsonify(file_manager.list_dir(
+                request.args.get("root", "app"),
+                request.args.get("path", ""),
+            ))
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+
+    @app.get("/api/fm/search")
+    def fm_api_search():
+        try:
+            return jsonify(file_manager.search(
+                request.args.get("root", "app"),
+                request.args.get("path", ""),
+                request.args.get("q", ""),
+                limit=_int_or_none(request.args.get("limit"), 1, 500) or 100,
+            ))
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+
+    @app.get("/api/fm/duplicates")
+    def fm_api_duplicates():
+        try:
+            return jsonify(file_manager.duplicates(
+                request.args.get("root", "app"),
+                request.args.get("path", ""),
+            ))
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+
+    @app.get("/api/fm/large")
+    def fm_api_large():
+        min_mb = 10.0
+        try:
+            raw = request.args.get("min_mb")
+            if raw not in (None, ""):
+                min_mb = max(0.0, float(raw))
+        except ValueError:
+            abort(400, "min_mb harus berupa angka.")
+        try:
+            return jsonify(file_manager.large_files(
+                request.args.get("root", "app"),
+                request.args.get("path", ""),
+                int(min_mb * 1024 * 1024),
+                limit=_int_or_none(request.args.get("limit"), 1, 500) or 100,
+            ))
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+
+    @app.get("/api/fm/info")
+    def fm_api_info():
+        try:
+            return jsonify(file_manager.info(
+                request.args.get("root", "app"),
+                request.args.get("path", ""),
+            ))
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+
+    @app.get("/api/fm/stats")
+    def fm_api_stats():
+        try:
+            return jsonify(file_manager.stats(
+                request.args.get("root", "app"),
+                request.args.get("path", ""),
+            ))
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+
+    @app.post("/api/fm/mkdir")
+    def fm_api_mkdir():
+        data = request.get_json(silent=True) or {}
+        try:
+            entry = file_manager.mkdir(
+                data.get("root", "app"),
+                data.get("path", ""),
+                data.get("name", ""),
+            )
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+        return jsonify(ok=True, entry=entry)
+
+    @app.post("/api/fm/rename")
+    def fm_api_rename():
+        data = request.get_json(silent=True) or {}
+        try:
+            entry = file_manager.rename(
+                data.get("root", "app"),
+                data.get("path", ""),
+                data.get("new_name", ""),
+            )
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+        return jsonify(ok=True, entry=entry)
+
+    @app.post("/api/fm/delete")
+    def fm_api_delete():
+        data = request.get_json(silent=True) or {}
+        try:
+            result = file_manager.delete(data.get("root", "app"), data.get("paths"))
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+        return jsonify(ok=True, deleted=result.get("deleted", []))
+
+    @app.post("/api/fm/copy")
+    def fm_api_copy():
+        data = request.get_json(silent=True) or {}
+        try:
+            result = file_manager.copy_or_move(
+                data.get("root", "app"),
+                data.get("paths"),
+                data.get("dest_root") or data.get("root", "app"),
+                data.get("dest_path", ""),
+                move=False,
+            )
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+        return jsonify(ok=True, paths=result.get("paths", []))
+
+    @app.post("/api/fm/move")
+    def fm_api_move():
+        data = request.get_json(silent=True) or {}
+        try:
+            result = file_manager.copy_or_move(
+                data.get("root", "app"),
+                data.get("paths"),
+                data.get("dest_root") or data.get("root", "app"),
+                data.get("dest_path", ""),
+                move=True,
+            )
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+        return jsonify(ok=True, paths=result.get("paths", []))
+
+    @app.post("/api/fm/compress")
+    def fm_api_compress():
+        data = request.get_json(silent=True) or {}
+        try:
+            entry = file_manager.compress(
+                data.get("root", "app"),
+                data.get("path", ""),
+                data.get("paths"),
+                data.get("name", "") if isinstance(data.get("name"), str) else "",
+            )
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+        return jsonify(ok=True, entry=entry)
+
+    @app.post("/api/fm/upload")
+    def fm_api_upload():
+        uploads = request.files.getlist("files") or request.files.getlist("file")
+        if not uploads:
+            abort(400, "Pilih file dulu")
+        try:
+            entries = file_manager.upload(
+                request.form.get("root", "app"),
+                request.form.get("path", ""),
+                uploads[:50],
+            )
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+        return jsonify(ok=True, entries=entries)
+
+    @app.get("/api/fm/download")
+    def fm_api_download():
+        try:
+            path = file_manager.file_for_send(
+                request.args.get("root", "app"),
+                request.args.get("path", ""),
+            )
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+        return send_file(path, as_attachment=True, download_name=path.name, conditional=True)
+
+    @app.get("/api/fm/raw")
+    def fm_api_raw():
+        try:
+            path = file_manager.file_for_send(
+                request.args.get("root", "app"),
+                request.args.get("path", ""),
+            )
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+        return send_file(path, as_attachment=False, download_name=path.name, conditional=True)
+
     @app.get("/api/notes")
     def notes_list():
         return jsonify(notes=tools_notes.notes())
@@ -2630,6 +2832,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("-c", "--cookies", type=Path, default=None,
                         help="file cookies.txt (Netscape) buat konten yang butuh login")
+    parser.add_argument("--fm-root", action="append", default=None,
+                        metavar="PATH",
+                        help="tambah root folder untuk File Manager (boleh diulang)")
     parser.add_argument("-V", "--version", action="version", version=f"%(prog)s {__version__}")
     args = parser.parse_args(argv)
 
@@ -2648,6 +2853,7 @@ def main(argv: list[str] | None = None) -> None:
         allow_any_url=os.environ.get("SCRAPIX_ALLOW_ANY_URL") == "1",
         allowed_hosts=allowed,
         cookies=cookies,
+        fm_roots=args.fm_root,
     )
     status = "cookies aktif" if cookies else "tanpa cookies"
     print(f"Scrapix web: http://localhost:{args.port}   (simpan ke {outdir}, {status})")

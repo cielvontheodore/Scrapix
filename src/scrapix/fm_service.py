@@ -1,0 +1,617 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import zipfile
+from pathlib import Path
+
+from . import downloader as dl
+
+MAX_ENTRIES = 10000
+MAX_SEARCH_RESULTS = 500
+MAX_DUPLICATE_GROUPS = 500
+MAX_LARGE_RESULTS = 500
+MAX_DELETE_ITEMS = 500
+_MAX_NAME_LEN = 200
+
+
+class FmError(ValueError):
+    """Invalid or unsafe file manager operation."""
+
+
+def _safe_name(value) -> str:
+    if not isinstance(value, str):
+        raise FmError("Nama file tidak valid.")
+    name = value.strip()
+    if not name or name in (".", "..") or "/" in name or "\\" in name:
+        raise FmError("Nama file tidak valid.")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in name):
+        raise FmError("Nama file tidak valid.")
+    if len(name) > _MAX_NAME_LEN:
+        raise FmError(f"Nama file maksimal {_MAX_NAME_LEN} karakter.")
+    return name
+
+
+def _norm_rel(value) -> str:
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise FmError("Path tidak valid.")
+    text = value.replace("\\", "/").strip()
+    if text in ("", "."):
+        return ""
+    if text.startswith("/"):
+        raise FmError("Path harus relatif.")
+    parts = []
+    for part in text.split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            raise FmError("Path tidak valid.")
+        if "\x00" in part:
+            raise FmError("Path tidak valid.")
+        parts.append(part)
+    return "/".join(parts)
+
+
+def _ext(name: str) -> str:
+    return Path(name).suffix.lstrip(".").lower()
+
+
+def _entry_from_stat(root: Path, path: Path, *, child_count=None) -> dict:
+    try:
+        st = path.stat()
+    except OSError as exc:
+        raise FmError(f"Tidak bisa membaca file: {path.name}") from exc
+    is_dir = path.is_dir()
+    rel = path.relative_to(root).as_posix()
+    return {
+        "name": path.name,
+        "path": rel,
+        "is_dir": is_dir,
+        "size": 0 if is_dir else int(st.st_size),
+        "mtime_ms": int(st.st_mtime * 1000),
+        "ext": "" if is_dir else _ext(path.name),
+        "child_count": child_count if is_dir else None,
+    }
+
+
+def _iter_children(path: Path) -> list[Path]:
+    try:
+        entries = []
+        with os.scandir(path) as it:
+            for entry in it:
+                child = Path(entry.path)
+                try:
+                    if child.is_symlink():
+                        continue
+                except OSError:
+                    continue
+                entries.append(child)
+        entries.sort(key=lambda p: p.name.casefold())
+        return entries[:MAX_ENTRIES]
+    except OSError as exc:
+        raise FmError("Tidak bisa membaca folder.") from exc
+
+
+def _walk_files(base: Path, *, skip_symlinks: bool = True):
+    stack = [base]
+    while stack:
+        current = stack.pop()
+        try:
+            with os.scandir(current) as it:
+                entries = sorted(it, key=lambda e: e.name.casefold())
+        except OSError:
+            continue
+        dirs = []
+        for entry in entries:
+            path = Path(entry.path)
+            try:
+                if skip_symlinks and path.is_symlink():
+                    continue
+                if path.is_dir():
+                    dirs.append(path)
+                elif path.is_file():
+                    yield path
+            except OSError:
+                continue
+        for directory in reversed(dirs):
+            stack.append(directory)
+
+
+def _hash_file(path: Path, algo: str = "sha256") -> str:
+    h = hashlib.new(algo)
+    with path.open("rb") as handle:
+        while True:
+            chunk = handle.read(256 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _fallback_list(root: Path, base: Path) -> list[dict]:
+    out = []
+    for child in _iter_children(base):
+        try:
+            if child.is_dir():
+                try:
+                    count = sum(
+                        1 for e in os.scandir(child) if not Path(e.path).is_symlink()
+                    )
+                except OSError:
+                    count = None
+                out.append(_entry_from_stat(root, child, child_count=count))
+            elif child.is_file():
+                out.append(_entry_from_stat(root, child))
+        except (OSError, FmError):
+            continue
+    out.sort(key=lambda e: e["name"].casefold())
+    return out
+
+
+class FileManagerService:
+    def __init__(self, app_root: Path, extra_roots: list[str] | None = None):
+        self.roots: list[dict] = []
+        self._add_root("app", "Folder Scrapix", Path(app_root))
+        storage_env = os.environ.get("SCRAPIX_STORAGE_ROOT", "").strip()
+        if storage_env:
+            self._add_root("storage", "Penyimpanan internal", Path(storage_env))
+        for index, raw in enumerate(extra_roots or []):
+            if not raw:
+                continue
+            path = Path(raw).expanduser()
+            try:
+                label = "Home" if path.resolve() == Path.home().resolve() else (path.name or str(path))
+            except OSError:
+                label = path.name or str(path)
+            self._add_root(f"root-{index + 1}", label, path)
+
+    def _add_root(self, root_id: str, label: str, path: Path) -> None:
+        try:
+            resolved = path.expanduser().resolve()
+        except OSError:
+            return
+        if not resolved.is_dir():
+            return
+        if any(r["path"] == str(resolved) for r in self.roots):
+            return
+        self.roots.append({
+            "id": root_id,
+            "label": label,
+            "path": str(resolved),
+        })
+
+    def roots_info(self) -> dict:
+        return {"roots": [dict(root) for root in self.roots]}
+
+    def _root(self, root_id) -> dict:
+        for root in self.roots:
+            if root["id"] == root_id:
+                return root
+        raise FmError("Penyimpanan tidak dikenal.")
+
+    def _resolve(self, root_id, rel_path, *, must_exist: bool = True) -> tuple[Path, Path, str]:
+        root_spec = self._root(root_id)
+        root = Path(root_spec["path"]).resolve()
+        rel = _norm_rel(rel_path)
+        target = root.joinpath(*rel.split("/")) if rel else root
+        if target.is_symlink():
+            raise FmError("Symlink tidak didukung.")
+        if must_exist:
+            try:
+                resolved = target.resolve(strict=True)
+            except (OSError, RuntimeError) as exc:
+                raise FmError("File atau folder tidak ditemukan.") from exc
+            if resolved != root and root not in resolved.parents:
+                raise FmError("Path berada di luar root.")
+            return root, resolved, rel
+        parent = target.parent
+        try:
+            parent_resolved = parent.resolve(strict=True)
+        except (OSError, RuntimeError) as exc:
+            raise FmError("Folder tujuan tidak ditemukan.") from exc
+        if parent_resolved != root and root not in parent_resolved.parents:
+            raise FmError("Path berada di luar root.")
+        resolved = parent_resolved / target.name
+        if resolved.is_symlink():
+            raise FmError("Symlink tidak didukung.")
+        if resolved.exists():
+            raise FmError("Nama sudah dipakai.")
+        return root, resolved, rel
+
+    # ---- rust bridge ----
+
+    @staticmethod
+    def rust_binary() -> str | None:
+        configured = os.environ.get("SCRAPIX_RUST_FM", "").strip()
+        if configured and Path(configured).is_file():
+            return configured
+        found = shutil.which("scrapix-fm")
+        return found or None
+
+    def _rust(self, command: str, root: Path, rel: str, extra: list[str] | None = None) -> dict | None:
+        binary = self.rust_binary()
+        if not binary:
+            return None
+        cmd = [binary, command, "--root", str(root), "--path", rel]
+        if extra:
+            cmd.extend(extra)
+        try:
+            proc = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=45,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if proc.returncode != 0:
+            return None
+        try:
+            data = json.loads(proc.stdout or "{}")
+        except ValueError:
+            return None
+        return data if isinstance(data, dict) else None
+
+    # ---- read operations ----
+
+    def list_dir(self, root_id, rel_path="") -> dict:
+        root, target, rel = self._resolve(root_id, rel_path)
+        if not target.is_dir():
+            raise FmError("Bukan sebuah folder.")
+        data = self._rust("list", root, rel)
+        entries = data.get("entries") if isinstance(data, dict) else None
+        if not isinstance(entries, list):
+            entries = _fallback_list(root, target)
+        entries = [e for e in entries if isinstance(e, dict) and e.get("name") not in (".", "..")][:MAX_ENTRIES]
+        return {"root": root_id, "path": rel, "entries": entries}
+
+    def search(self, root_id, rel_path, query, limit: int = 100) -> dict:
+        q = str(query or "").strip()
+        if not q:
+            raise FmError("Kata kunci pencarian kosong.")
+        if len(q) > 120:
+            raise FmError("Kata kunci pencarian terlalu panjang.")
+        limit = max(1, min(int(limit or 100), MAX_SEARCH_RESULTS))
+        root, target, rel = self._resolve(root_id, rel_path)
+        if not target.is_dir():
+            raise FmError("Bukan sebuah folder.")
+        data = self._rust("search", root, rel, ["--query", q, "--limit", str(limit)])
+        entries = data.get("entries") if isinstance(data, dict) else None
+        if not isinstance(entries, list):
+            ql = q.casefold()
+            entries = []
+            for file_path in _walk_files(target):
+                if len(entries) >= limit:
+                    break
+                if ql in file_path.name.casefold():
+                    try:
+                        entries.append(_entry_from_stat(root, file_path))
+                    except (OSError, FmError):
+                        continue
+            entries.sort(key=lambda e: e["path"].casefold())
+        return {"root": root_id, "path": rel, "entries": entries[:limit]}
+
+    def duplicates(self, root_id, rel_path="") -> dict:
+        root, target, rel = self._resolve(root_id, rel_path)
+        if not target.is_dir():
+            raise FmError("Bukan sebuah folder.")
+        data = self._rust("duplicates", root, rel)
+        groups = data.get("groups") if isinstance(data, dict) else None
+        if not isinstance(groups, list):
+            by_size: dict[int, list[Path]] = {}
+            for file_path in _walk_files(target):
+                try:
+                    size = file_path.stat().st_size
+                except OSError:
+                    continue
+                if size <= 0:
+                    continue
+                by_size.setdefault(size, []).append(file_path)
+            groups = []
+            for size, files in sorted(by_size.items(), reverse=True):
+                if len(files) < 2:
+                    continue
+                by_hash: dict[str, list[str]] = {}
+                for file_path in files:
+                    try:
+                        digest = _hash_file(file_path, "sha256")
+                    except OSError:
+                        continue
+                    by_hash.setdefault(digest, []).append(file_path.relative_to(root).as_posix())
+                for digest, paths in by_hash.items():
+                    if len(paths) >= 2:
+                        groups.append({"size": size, "hash": digest, "files": sorted(paths)})
+                        if len(groups) >= MAX_DUPLICATE_GROUPS:
+                            break
+                if len(groups) >= MAX_DUPLICATE_GROUPS:
+                    break
+        return {"root": root_id, "path": rel, "groups": groups[:MAX_DUPLICATE_GROUPS]}
+
+    def large_files(self, root_id, rel_path, min_bytes: int, limit: int = 100) -> dict:
+        minimum = max(0, int(min_bytes))
+        limit = max(1, min(int(limit or 100), MAX_LARGE_RESULTS))
+        root, target, rel = self._resolve(root_id, rel_path)
+        if not target.is_dir():
+            raise FmError("Bukan sebuah folder.")
+        data = self._rust("large", root, rel, ["--min-bytes", str(minimum), "--limit", str(limit)])
+        entries = data.get("entries") if isinstance(data, dict) else None
+        if not isinstance(entries, list):
+            entries = []
+            for file_path in _walk_files(target):
+                try:
+                    if file_path.stat().st_size >= minimum:
+                        entries.append(_entry_from_stat(root, file_path))
+                except (OSError, FmError):
+                    continue
+            entries.sort(key=lambda e: (-int(e.get("size") or 0), e.get("path", "").casefold()))
+        return {"root": root_id, "path": rel, "entries": entries[:limit]}
+
+    def info(self, root_id, rel_path) -> dict:
+        root, target, rel = self._resolve(root_id, rel_path)
+        if not rel:
+            raise FmError("Pilih file atau folder.")
+        data = self._rust("info", root, rel)
+        if isinstance(data, dict) and "name" in data:
+            entry = dict(data)
+        else:
+            child_count = None
+            if target.is_dir():
+                try:
+                    child_count = sum(
+                        1 for e in os.scandir(target) if not Path(e.path).is_symlink()
+                    )
+                except OSError:
+                    child_count = None
+            entry = _entry_from_stat(root, target, child_count=child_count)
+            if target.is_file():
+                try:
+                    entry["sha256"] = _hash_file(target, "sha256")
+                except OSError:
+                    entry["sha256"] = None
+            else:
+                entry["sha256"] = None
+        entry["root"] = root_id
+        entry["abs_path"] = str(target)
+        return entry
+
+    def stats(self, root_id, rel_path="") -> dict:
+        root, target, rel = self._resolve(root_id, rel_path)
+        if not target.is_dir():
+            raise FmError("Bukan sebuah folder.")
+        data = self._rust("stats", root, rel)
+        files = dirs = total = 0
+        if isinstance(data, dict) and "files" in data:
+            files = int(data.get("files") or 0)
+            dirs = int(data.get("dirs") or 0)
+            total = int(data.get("bytes") or 0)
+        else:
+            stack = [target]
+            while stack:
+                current = stack.pop()
+                try:
+                    with os.scandir(current) as it:
+                        for entry in it:
+                            path = Path(entry.path)
+                            try:
+                                if path.is_symlink():
+                                    continue
+                                if path.is_dir():
+                                    dirs += 1
+                                    stack.append(path)
+                                elif path.is_file():
+                                    files += 1
+                                    total += path.stat().st_size
+                            except OSError:
+                                continue
+                except OSError:
+                    continue
+        disk_total = disk_free = 0
+        try:
+            usage = os.statvfs(target)
+            disk_total = usage.f_blocks * usage.f_frsize
+            disk_free = usage.f_bavail * usage.f_frsize
+        except (OSError, AttributeError):
+            pass
+        return {
+            "root": root_id,
+            "path": rel,
+            "files": files,
+            "dirs": dirs,
+            "bytes": total,
+            "disk_total": disk_total,
+            "disk_used": max(0, disk_total - disk_free),
+            "disk_free": disk_free,
+        }
+
+    # ---- mutations ----
+
+    def mkdir(self, root_id, rel_path, raw_name) -> dict:
+        name = _safe_name(raw_name)
+        root, target, rel = self._resolve(root_id, rel_path)
+        if not target.is_dir():
+            raise FmError("Bukan sebuah folder.")
+        new_path = target / name
+        if new_path.is_symlink():
+            raise FmError("Symlink tidak didukung.")
+        try:
+            new_path.mkdir()
+        except FileExistsError as exc:
+            raise FmError("Folder dengan nama itu sudah ada.") from exc
+        except OSError as exc:
+            raise FmError("Gagal membuat folder.") from exc
+        return _entry_from_stat(root, new_path, child_count=0)
+
+    def rename(self, root_id, rel_path, raw_new_name) -> dict:
+        new_name = _safe_name(raw_new_name)
+        root, target, rel = self._resolve(root_id, rel_path)
+        if not rel:
+            raise FmError("Root tidak bisa di-rename.")
+        if target.name == new_name:
+            return _entry_from_stat(root, target)
+        new_path = target.parent / new_name
+        if new_path.is_symlink() or new_path.exists():
+            raise FmError("Nama sudah dipakai.")
+        try:
+            os.rename(target, new_path)
+        except OSError as exc:
+            raise FmError("Gagal mengganti nama.") from exc
+        return _entry_from_stat(root, new_path)
+
+    def delete(self, root_id, raw_paths) -> dict:
+        if not isinstance(raw_paths, list) or not raw_paths:
+            raise FmError("Tidak ada file yang dipilih.")
+        if len(raw_paths) > MAX_DELETE_ITEMS:
+            raise FmError("Terlalu banyak item untuk dihapus.")
+        deleted = []
+        for item in raw_paths:
+            root, target, rel = self._resolve(root_id, item)
+            if not rel or target == root:
+                raise FmError("Root tidak bisa dihapus.")
+            try:
+                if target.is_dir():
+                    shutil.rmtree(target)
+                else:
+                    target.unlink()
+            except OSError as exc:
+                raise FmError(f"Gagal menghapus {target.name}.") from exc
+            deleted.append(rel)
+        return {"deleted": deleted}
+
+    def _dest_dir(self, dest_root_id, dest_rel) -> tuple[Path, Path, str]:
+        root, target, rel = self._resolve(dest_root_id, dest_rel)
+        if not target.is_dir():
+            raise FmError("Tujuan bukan folder.")
+        return root, target, rel
+
+    def copy_or_move(self, root_id, raw_paths, dest_root_id, dest_rel, *, move: bool) -> dict:
+        if not isinstance(raw_paths, list) or not raw_paths:
+            raise FmError("Tidak ada file yang dipilih.")
+        if len(raw_paths) > MAX_DELETE_ITEMS:
+            raise FmError("Terlalu banyak item.")
+        dest_root, dest_dir, _ = self._dest_dir(dest_root_id or root_id, dest_rel)
+        results = []
+        for item in raw_paths:
+            _src_root, src, rel = self._resolve(root_id, item)
+            if not rel:
+                raise FmError("Root tidak bisa dipindahkan.")
+            if src == dest_dir or dest_dir in src.parents:
+                raise FmError("Folder tidak bisa dipindahkan ke dalam dirinya sendiri.")
+            target = dest_dir / src.name
+            if target.exists() or target.is_symlink():
+                stem, suffix = Path(src.name).stem, Path(src.name).suffix
+                counter = 1
+                while True:
+                    candidate = dest_dir / f"{stem} ({counter}){suffix}"
+                    if not candidate.exists() and not candidate.is_symlink():
+                        target = candidate
+                        break
+                    counter += 1
+            try:
+                if move:
+                    shutil.move(str(src), str(target))
+                elif src.is_dir():
+                    shutil.copytree(src, target, symlinks=False)
+                else:
+                    shutil.copy2(src, target)
+            except OSError as exc:
+                raise FmError(f"Gagal {'memindahkan' if move else 'menyalin'} {src.name}.") from exc
+            results.append(target.relative_to(dest_root).as_posix())
+        return {"root": dest_root_id or root_id, "paths": results}
+
+    def compress(self, root_id, rel_path, raw_paths, raw_name="") -> dict:
+        if not isinstance(raw_paths, list) or not raw_paths:
+            raise FmError("Tidak ada file yang dipilih.")
+        root, target_dir, rel = self._resolve(root_id, rel_path)
+        if not target_dir.is_dir():
+            raise FmError("Bukan sebuah folder.")
+        base_name = _safe_name(raw_name) if raw_name else "arsip.zip"
+        if not base_name.lower().endswith(".zip"):
+            base_name += ".zip"
+        stem, suffix = Path(base_name).stem, ".zip"
+        dest = target_dir / f"{stem}{suffix}"
+        counter = 1
+        while dest.exists():
+            dest = target_dir / f"{stem} ({counter}){suffix}"
+            counter += 1
+        tmp_path = None
+        try:
+            fd, tmp_path = tempfile.mkstemp(prefix=".fmzip-", suffix=".tmp", dir=target_dir)
+            os.close(fd)
+            with zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as zf:
+                for item in raw_paths:
+                    _r, src, src_rel = self._resolve(root_id, item)
+                    if not src_rel:
+                        continue
+                    if src.is_dir():
+                        for file_path in _walk_files(src):
+                            arcname = f"{src.name}/{file_path.relative_to(src).as_posix()}"
+                            zf.write(file_path, arcname)
+                    elif src.is_file():
+                        zf.write(src, src.name)
+            os.replace(tmp_path, dest)
+            tmp_path = None
+        except (OSError, zipfile.BadZipFile) as exc:
+            raise FmError("Gagal membuat arsip zip.") from exc
+        finally:
+            if tmp_path is not None:
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
+        return _entry_from_stat(root, dest)
+
+    def upload(self, root_id, rel_path, files) -> list[dict]:
+        root, target, rel = self._resolve(root_id, rel_path)
+        if not target.is_dir():
+            raise FmError("Tujuan bukan folder.")
+        saved = []
+        for storage in files:
+            raw_name = getattr(storage, "filename", "") or ""
+            name = Path(str(raw_name).replace("\\", "/")).name.strip()
+            if not name or name in (".", ".."):
+                continue
+            try:
+                name = _safe_name(name)
+            except FmError:
+                continue
+            dest = target / name
+            if dest.exists() or dest.is_symlink():
+                stem, suffix = Path(name).stem, Path(name).suffix
+                counter = 1
+                while True:
+                    candidate = target / f"{stem} ({counter}){suffix}"
+                    if not candidate.exists() and not candidate.is_symlink():
+                        dest = candidate
+                        break
+                    counter += 1
+            fd, tmp_path = tempfile.mkstemp(prefix=".fmupload-", suffix=".tmp", dir=target)
+            try:
+                with os.fdopen(fd, "wb") as out_handle:
+                    storage.save(out_handle)
+                os.replace(tmp_path, dest)
+                tmp_path = None
+            except OSError as exc:
+                raise FmError(f"Gagal menyimpan {name}.") from exc
+            finally:
+                if tmp_path is not None:
+                    try:
+                        os.unlink(tmp_path)
+                    except OSError:
+                        pass
+            saved.append(_entry_from_stat(root, dest))
+        if not saved:
+            raise FmError("Tidak ada file yang diunggah.")
+        return saved
+
+    def file_for_send(self, root_id, rel_path) -> Path:
+        _root, target, rel = self._resolve(root_id, rel_path)
+        if not rel or not target.is_file():
+            raise FmError("File tidak ditemukan.")
+        return target
