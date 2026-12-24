@@ -14699,7 +14699,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
 
   const fxState = {
     active: false, loading: false, roots: [], root: null, path: "",
-    entries: [], searchMode: false, searchQuery: "", searchEntries: [], searchAll: false,
+    entries: [], searchMode: false, searchQuery: "", searchEntries: [], searchAll: true,
     searchTruncated: false, searchScanned: 0,
     quick: [], selection: new Set(), entryMap: new Map(),
     sortKey: "name", sortDir: 1, hidden: false, view: "list",
@@ -15175,9 +15175,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       fxState.renderLimit = FX_PAGE_SIZE;
     }
     const visible = fxVisibleEntries();
-    const sorted = fxState.searchMode
-      ? visible.slice().sort((a, b) => String(a.path || "").toLowerCase().localeCompare(String(b.path || "").toLowerCase()))
-      : fxSortEntries(visible);
+    const sorted = fxState.searchMode ? visible.slice() : fxSortEntries(visible);
     fxState.entryMap = new Map();
     sorted.forEach((entry) => fxState.entryMap.set(entry.path, entry));
     rowsEl.classList.toggle("grid", fxState.view === "grid");
@@ -15191,7 +15189,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     if (left) {
       if (fxState.searchMode) {
         let text = '<b>' + sorted.length + ' hasil</b> untuk “' + fxEscape(fxState.searchQuery) + '” · ' + (fxState.searchAll ? "semua penyimpanan" : "folder ini");
-        if (fxState.searchTruncated) text += " · hasil dibatasi";
+        if (fxState.searchTruncated) text += " · hasil dibatasi, perjelas kata kunci";
         left.innerHTML = text;
       } else {
         left.innerHTML = '<b>' + fxState.entries.length + ' item</b> · ' + dirCount + ' folder · ' + fileCount + ' file' + (totalSize ? ' · ' + fmtBytes(totalSize) : '');
@@ -15458,7 +15456,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     let cached = null;
     if (searchMode) {
       const scopePath = fxState.searchAll ? "" : fxState.path;
-      url = "/api/fm/search?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(scopePath) + "&q=" + encodeURIComponent(fxState.searchQuery) + "&limit=100";
+      url = "/api/fm/search?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(scopePath) + "&q=" + encodeURIComponent(fxState.searchQuery) + "&limit=200";
       if (!options.keepCurrent) {
         fxState.searchEntries = [];
         fxState.searchTruncated = false;
@@ -16382,10 +16380,11 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       list.appendChild(fxActionItem(fxState.searchAll ? "Cari di folder ini saja" : "Cari di seluruh penyimpanan", FX_ICON.globe, () => {
         fxState.searchAll = !fxState.searchAll;
         fxCloseSheet();
+        fxUpdateSearchPlaceholders();
         if (fxState.searchMode && fxState.searchQuery) {
           fxRenderAddress();
           fxLoadFolder();
-        } else showToast(fxState.searchAll ? "Pencarian akan mencakup seluruh penyimpanan." : "Pencarian akan mencakup folder ini.");
+        } else showToast(fxState.searchAll ? "Pencarian akan mencakup seluruh penyimpanan." : "Pencarian akan mencakup folder ini saja.");
       }));
       list.appendChild(fxActionItem("Urutkan...", FX_ICON.sort, () => { fxCloseSheet(); fxShowSortSheet(); }));
       list.appendChild(fxActionItem(fxState.hidden ? "Sembunyikan file tersembunyi" : "Tampilkan file tersembunyi", FX_ICON.hidden, () => {
@@ -16521,9 +16520,21 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     fxLoadFolder();
   }
 
+  function fxUpdateSearchPlaceholders() {
+    const text = fxState.searchAll ? "Cari di seluruh penyimpanan..." : "Cari di folder ini...";
+    const desktop = $("#fxSearchInput");
+    if (desktop) {
+      desktop.placeholder = text;
+      desktop.setAttribute("aria-label", text);
+    }
+    const mobile = $("#fxMobSearchInput");
+    if (mobile) mobile.placeholder = text;
+  }
+
   function fxBindEvents() {
     const rows = $("#fxRows");
     if (!rows) return;
+    fxUpdateSearchPlaceholders();
     rows.addEventListener("click", (event) => {
       if (event.target.closest(".fx-load-more")) return;
       const row = event.target.closest(".fx-row");
@@ -16722,6 +16733,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
 
   async function fxEnterView() {
     fxRefreshAccess(false);
+    fxUpdateSearchPlaceholders();
     if (!fxState.active) fxState.active = true;
     try {
       await fxLoadRoots();
