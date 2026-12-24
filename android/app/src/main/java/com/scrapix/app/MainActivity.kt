@@ -329,6 +329,75 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun shareText(text: String?): Boolean {
+            val payload = text?.trim().orEmpty().take(4000)
+            if (payload.isEmpty()) return false
+            val latch = CountDownLatch(1)
+            var dispatched = false
+            try {
+                runOnUiThread {
+                    try {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, payload)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        val chooser = Intent.createChooser(send, "Bagikan via").apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        startActivity(chooser)
+                        dispatched = true
+                    } catch (t: Throwable) {
+                        Log.e(TAG, "shareText gagal", t)
+                    } finally {
+                        latch.countDown()
+                    }
+                }
+                latch.await(2, TimeUnit.SECONDS)
+            } catch (t: Throwable) {
+                Log.e(TAG, "shareText gagal", t)
+            }
+            return dispatched
+        }
+
+        @JavascriptInterface
+        fun openExternal(url: String?): Boolean {
+            val clean = url?.trim().orEmpty()
+            if (clean.isEmpty() || clean.length > 2048) return false
+            val lower = clean.lowercase()
+            if (!lower.startsWith("http://") && !lower.startsWith("https://")) return false
+            val uri = try {
+                Uri.parse(clean)
+            } catch (t: Throwable) {
+                Log.e(TAG, "openExternal URL tidak valid", t)
+                return false
+            }
+            val scheme = uri.scheme?.lowercase()
+            if (scheme != "http" && scheme != "https") return false
+            val latch = CountDownLatch(1)
+            var started = false
+            try {
+                runOnUiThread {
+                    try {
+                        val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        startActivity(intent)
+                        started = true
+                    } catch (t: Throwable) {
+                        Log.e(TAG, "openExternal gagal: $clean", t)
+                    } finally {
+                        latch.countDown()
+                    }
+                }
+                latch.await(2, TimeUnit.SECONDS)
+            } catch (t: Throwable) {
+                Log.e(TAG, "openExternal gagal: $clean", t)
+            }
+            return started
+        }
+
+        @JavascriptInterface
         fun setFullscreenSubtitle(text: String?) {
             val value = (text ?: "").take(600)
             latestSubtitle = value
