@@ -240,6 +240,23 @@ The sidebar (desktop) / burger drawer (phone) opens:
     hash SHA-256, locate, disk, dan stats; otomatis fallback ke Python bila binary
     tidak ada. Thumbnail/poster ada di `fm_media.py` (cache di `SCRAPIX_FM_CACHE`).
     Endpoint lama `/api/files/*` tetap dipertahankan untuk fitur lain/kompatibilitas.
+- **Code** — section sidebar sendiri (`#/code`) dengan editor ala Acode:
+  - **Explorer**: pilih root (Folder Scrapix / Penyimpanan internal + izin Files), tree
+    folder lazy, buka file, file/folder baru, ubah nama, hapus (klik kanan/tekan lama),
+    refresh; baca/tulis lewat `GET/POST /api/fm/text` (UTF-8, maks 2 MB, atomic write,
+    path jail + tolak symlink/biner).
+  - **Editor CodeMirror 5** (di-vendor lokal di `static/vendor/codemirror/`): multi-tab
+    dengan indikator belum tersimpan, line numbers, syntax highlighting (JS/TS, JSON,
+    HTML, CSS, XML, Markdown, Python, Java, Kotlin, C/C++, Shell, YAML, SQL, PHP),
+    pilihan bahasa manual, undo/redo, auto-close bracket/quote, toggle comment, word
+    wrap, ukuran font, search & replace, quick open (`Ctrl+P`), simpan (`Ctrl+S`), dan
+    preview HTML (`srcdoc`) untuk file `.html/.htm`.
+  - **Termux bridge (Android)**: tombol **Termux** menyimpan file lalu mengirim perintah
+    ke aplikasi Termux via intent `com.termux.RUN_COMMAND` (izin
+    `com.termux.permission.RUN_COMMAND`; Termux perlu `allow-external-apps=true`).
+    Interpreter otomatis `.py`→`python`, `.js`→`node`, `.sh`→`bash`, dll; file harus di
+    penyimpanan bersama (bukan folder private app). Ada panduan setup + tombol buka
+    halaman unduh Termux. Tanpa Termux, tombol menampilkan panduan.
 - **Update APK** — tombol **Cek update** di bagian bawah sidebar/burger menu:
   - Backend `GET /api/update/check` membaca release GitHub `android-latest`
     (cache 5 menit; cek manual bypass cache) dan membandingkan commit build APK (`BuildConfig.BUILD_COMMIT`
@@ -249,12 +266,10 @@ The sidebar (desktop) / burger drawer (phone) opens:
     installer lewat `UpdateFileProvider`; kalau izin “Install unknown apps” belum
     aktif, app membuka Settings untuk mengizinkan Scrapix. Tidak ada silent install.
   - Di browser/desktop tombol membuka halaman release GitHub.
-- **Toolkit** — satu menu berisi 2 tab (Files, Kompres, dan Notes sekarang jadi section sidebar sendiri):
-  - **Network & Utilities** — ping, cek port, Wake-on-LAN, HTTP tester, backup zip
-    manual + auto-backup harian saat app dibuka, hash (md5/sha1/sha256/sha512),
-    base64 encode/decode, JSON format/minify, QR generator.
-  - **Code / Text Editor** — editor teks lokal dengan line number, buka/simpan via
-    `/api/files/text` & `/api/files/write`, find/replace all.
+- **Toolkit** — satu halaman **Network & Utilities** (Files, Kompres, Notes, dan Code
+  sekarang jadi section sidebar sendiri): ping, cek port, Wake-on-LAN, HTTP tester,
+  backup zip manual + auto-backup harian saat app dibuka, hash
+  (md5/sha1/sha256/sha512), base64 encode/decode, JSON format/minify, QR generator.
 - **Nebeng** — section sidebar sendiri (`#/nebeng`), berbagi file + chat lokal lewat
   browser perangkat lain di Wi-Fi yang sama (`nebeng.py` + `static/nebeng/`):
   - Panel pemilik: tombol nyalakan/matikan, URL tamu + tombol salin, PIN besar, QR,

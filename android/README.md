@@ -358,8 +358,19 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       metadata/cover mutagen + lirik `.lrc` via `GET /api/music/list`, `/lyrics`, `/art`,
       ping/port/WoL/HTTP/hash/base64/JSON/QR). UI section **Kompres** (`#/compress`)
       dan **Notes** (`#/notes`) terpisah dari **Toolkit**; Toolkit tinggal tab
-      **Network** dan **Code** (2 tab). Pembuat stiker WebP dihapus. Endpoint
+      **Network** dan utilitas teks (Hash/Base64/JSON/QR) dalam satu halaman; **Code**
+      jadi section sidebar sendiri (`#/code`). Pembuat stiker WebP dihapus. Endpoint
       `/api/files/*` lama tetap ada.
+    - **Code** (`#/code`) ala Acode: explorer root Folder Scrapix/penyimpanan internal
+      (butuh izin All files access), tree lazy + new/rename/delete, multi-tab dirty,
+      CodeMirror 5 lokal (syntax highlight multi-bahasa, search/replace, word wrap,
+      font size, preview HTML), baca/tulis `GET/POST /api/fm/text` (UTF-8 maks 2 MB,
+      atomic, path jail). **Termux bridge**: `ScrapixAndroid.termuxAvailable()` dan
+      `termuxRunCommand(command, cwd, background)` memakai intent
+      `com.termux.RUN_COMMAND` + izin `com.termux.permission.RUN_COMMAND`; Termux perlu
+      `allow-external-apps=true` (panduan ada di modal Code). File harus di shared
+      storage `/storage/emulated/0/...` karena Termux tidak bisa membaca folder private
+      app; `.py`→python, `.js`→node, `.sh`→bash, dll, atau buka shell di folder.
     - **Notes** (`#/notes`) ala Apple Notes: desktop 3 panel (smart folder + tag, daftar
       catatan dengan search/group tanggal, editor autosave dengan checklist/tag/pin),
       mobile single-pane dengan FAB + Back Android menutup editor/modal; reminder
