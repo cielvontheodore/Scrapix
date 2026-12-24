@@ -23,7 +23,7 @@ _MAX_NAME_LEN = 200
 LIST_CACHE_TTL = 3.0
 STATS_CACHE_TTL = 30.0
 COUNTS_CACHE_TTL = 20.0
-SEARCH_TIMEOUT_MS = 4000
+SEARCH_TIMEOUT_MS = 5000
 STATS_TIMEOUT_MS = 8000
 
 
@@ -198,15 +198,76 @@ def _hash_file(path: Path, algo: str = "sha256") -> str:
     return h.hexdigest()
 
 
+def _fuzzy_subsequence(hay: str, token: str) -> int | None:
+    hi = 0
+    prev = None
+    score = 0
+    consecutive = 0
+    length = len(hay)
+    for ch in token:
+        found = None
+        while hi < length:
+            if hay[hi] == ch:
+                found = hi
+                hi += 1
+                break
+            hi += 1
+        if found is None:
+            return None
+        if prev is not None:
+            gap = max(0, found - prev - 1)
+            if gap == 0:
+                consecutive += 1
+                score += 14 + min(consecutive, 6) * 6
+            else:
+                consecutive = 0
+                score += 4 - min(gap, 40)
+        else:
+            score += 20 - min(found, 30)
+        prev = found
+    return max(1, score)
+
+
+def _fuzzy_match_token(hay: str, token: str) -> int | None:
+    if hay == token:
+        return 1200
+    if hay.startswith(token):
+        diff = max(0, len(hay) - len(token))
+        return max(120, 800 - min(diff, 200))
+    pos = hay.find(token)
+    if pos >= 0:
+        diff = max(0, len(hay) - len(token))
+        return max(60, 520 - min(pos, 200) - min(diff, 80))
+    if len(token) < 2:
+        return None
+    return _fuzzy_subsequence(hay, token)
+
+
+def _fuzzy_score(hay: str, tokens: list[str]) -> int | None:
+    total = 0
+    for token in tokens:
+        score = _fuzzy_match_token(hay, token)
+        if score is None:
+            return None
+        total += score
+    return total
+
+
 def _fallback_search(root: Path, target: Path, base_rel: str, query: str, limit: int, timeout_ms: int) -> dict:
-    q = query.casefold()
+    raw_query = str(query or "").strip().casefold()
+    tokens = raw_query.split()
+    if not tokens:
+        return {"entries": [], "truncated": False, "scanned": 0}
+    use_path = "/" in raw_query or len(tokens) > 1
+    max_collect = max(400, min(2000, limit * 4))
     started = time.monotonic()
     deadline = started + max(0.1, timeout_ms / 1000.0)
-    matches: list[tuple[str, dict]] = []
+    matches: list[tuple[int, str, dict]] = []
     truncated = False
     scanned = 0
     stack = [target]
-    while stack:
+    stop = False
+    while stack and not stop:
         if time.monotonic() >= deadline:
             truncated = True
             break
@@ -222,7 +283,7 @@ def _fallback_search(root: Path, target: Path, base_rel: str, query: str, limit:
             scanned += 1
             if scanned % 128 == 0 and time.monotonic() >= deadline:
                 truncated = True
-                stack.clear()
+                stop = True
                 break
             try:
                 if entry.is_symlink():
@@ -230,27 +291,36 @@ def _fallback_search(root: Path, target: Path, base_rel: str, query: str, limit:
                 name = entry.name
                 path = Path(entry.path)
                 is_dir = entry.is_dir(follow_symlinks=False)
-                if q in name.casefold():
-                    if len(matches) >= limit:
+                try:
+                    rel = path.relative_to(root).as_posix()
+                except ValueError:
+                    continue
+                haystack = (rel if use_path else name).casefold()
+                score = _fuzzy_score(haystack, tokens)
+                if score is not None:
+                    if len(matches) >= max_collect:
                         truncated = True
-                        stack.clear()
+                        stop = True
                         break
                     try:
                         value = _entry_from_stat(root, path)
                     except FmError:
                         value = None
                     if value is not None:
-                        rel = path.relative_to(root).as_posix()
-                        matches.append((rel.casefold(), value))
+                        matches.append((score, rel.casefold(), value))
                 if is_dir and not _is_restricted_dir(root, path, base_rel):
                     dirs.append(path)
             except OSError:
                 continue
+        if stop:
+            break
         for directory in reversed(dirs):
             stack.append(directory)
-    matches.sort(key=lambda item: item[0])
+    matches.sort(key=lambda item: (-item[0], item[1]))
+    if len(matches) > limit:
+        truncated = True
     return {
-        "entries": [value for _, value in matches[:limit]],
+        "entries": [value for _, _, value in matches[:limit]],
         "truncated": truncated,
         "scanned": scanned,
     }

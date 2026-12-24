@@ -10,7 +10,7 @@ use std::time::{Duration, Instant, UNIX_EPOCH};
 const MAX_ENTRIES: usize = 10000;
 const MAX_GROUPS: usize = 500;
 const MAX_COUNTS: usize = 500;
-const SEARCH_TIMEOUT_MS: u64 = 4000;
+const SEARCH_TIMEOUT_MS: u64 = 5000;
 const STATS_TIMEOUT_MS: u64 = 8000;
 
 fn fail(msg: impl AsRef<str>) -> ! {
@@ -246,6 +246,73 @@ fn walk_files(base: &Path, root: &Path) -> Vec<PathBuf> {
     files
 }
 
+struct QueryToken {
+    text: String,
+    chars: Vec<char>,
+    char_len: usize,
+}
+
+fn fuzzy_subsequence(hay: &str, token: &QueryToken) -> Option<i32> {
+    let hay_chars: Vec<char> = hay.chars().collect();
+    let mut hi = 0usize;
+    let mut prev: Option<usize> = None;
+    let mut score = 0i32;
+    let mut consecutive = 0i32;
+    for &ch in &token.chars {
+        let mut found = None;
+        while hi < hay_chars.len() {
+            if hay_chars[hi] == ch {
+                found = Some(hi);
+                hi += 1;
+                break;
+            }
+            hi += 1;
+        }
+        let idx = found?;
+        if let Some(prev_idx) = prev {
+            let gap = idx.saturating_sub(prev_idx + 1);
+            if gap == 0 {
+                consecutive += 1;
+                score += 14 + consecutive.min(6) * 6;
+            } else {
+                consecutive = 0;
+                score += 4 - (gap.min(40) as i32);
+            }
+        } else {
+            score += 20 - (idx.min(30) as i32);
+        }
+        prev = Some(idx);
+    }
+    Some(score.max(1))
+}
+
+fn match_token(hay: &str, token: &QueryToken) -> Option<i32> {
+    if hay == token.text {
+        return Some(1200);
+    }
+    if hay.starts_with(&token.text) {
+        let diff = hay.chars().count().saturating_sub(token.char_len);
+        return Some((800 - diff.min(200) as i32).max(120));
+    }
+    if let Some(pos) = hay.find(&token.text) {
+        let prefix_chars = hay[..pos].chars().count();
+        let diff = hay.chars().count().saturating_sub(token.char_len);
+        return Some((520 - prefix_chars.min(200) as i32 - diff.min(80) as i32).max(60));
+    }
+    if token.char_len < 2 {
+        return None;
+    }
+    fuzzy_subsequence(hay, token)
+}
+
+fn fuzzy_score(hay: &str, tokens: &[QueryToken]) -> Option<i32> {
+    let mut total = 0i32;
+    for token in tokens {
+        total += match_token(hay, token)?;
+    }
+    Some(total)
+}
+
 fn hash_file(path: &Path, algo: &str) -> io::Result<String> {
     let mut file = File::open(path)?;
     let mut buf = vec![0u8; 256 * 1024];
@@ -330,17 +397,27 @@ fn main() {
                 fail("Bukan sebuah folder.");
             }
             let query = args.get("query").map(|q| q.trim().to_lowercase()).unwrap_or_default();
-            if query.is_empty() {
+            let tokens: Vec<QueryToken> = query
+                .split_whitespace()
+                .map(|t| QueryToken {
+                    text: t.to_string(),
+                    chars: t.chars().collect(),
+                    char_len: t.chars().count(),
+                })
+                .collect();
+            if tokens.is_empty() {
                 fail("Kata kunci pencarian kosong.");
             }
+            let use_path = query.contains('/') || tokens.len() > 1;
             let limit = args.get("limit").and_then(|v| v.parse::<usize>().ok()).unwrap_or(300).clamp(1, 500);
+            let max_collect = limit.saturating_mul(4).clamp(400, 2000);
             let timeout_ms = args
                 .get("timeout-ms")
                 .and_then(|v| v.parse::<u64>().ok())
                 .unwrap_or(SEARCH_TIMEOUT_MS)
                 .clamp(100, 30000);
             let started = Instant::now();
-            let mut matches: Vec<(String, Value)> = Vec::new();
+            let mut matches: Vec<(i32, String, Value)> = Vec::new();
             let mut truncated = false;
             let mut scanned = 0usize;
             let mut stack = vec![target.clone()];
@@ -369,21 +446,24 @@ fn main() {
                     }
                     let p = entry.path();
                     let name = entry.file_name().to_string_lossy().to_string();
-                    let lower = name.to_lowercase();
                     let is_dir = file_type.is_dir();
-                    if lower.contains(&query) {
-                        if matches.len() >= limit {
+                    let rel_path = rel_string(&root, &p);
+                    let haystack = if use_path {
+                        rel_path.to_lowercase()
+                    } else {
+                        name.to_lowercase()
+                    };
+                    if let Some(score) = fuzzy_score(&haystack, &tokens) {
+                        if matches.len() >= max_collect {
                             truncated = true;
                             break 'walk;
                         }
-                        let rel_key = rel_string(&root, &p).to_lowercase();
                         if let Some(value) = entry_from_dirent(&entry, &root, None) {
-                            matches.push((rel_key, value));
+                            matches.push((score, rel_path.to_lowercase(), value));
                         }
                     }
                     if is_dir {
-                        let rel_dir = rel_string(&root, &p);
-                        if !is_restricted_dir(&name, &rel_dir, &base_rel) {
+                        if !is_restricted_dir(&name, &rel_path, &base_rel) {
                             dirs.push(p);
                         }
                     }
@@ -393,8 +473,11 @@ fn main() {
                     stack.push(d);
                 }
             }
-            matches.sort_by(|a, b| a.0.cmp(&b.0));
-            let values: Vec<Value> = matches.into_iter().take(limit).map(|(_, v)| v).collect();
+            matches.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
+            if matches.len() > limit {
+                truncated = true;
+            }
+            let values: Vec<Value> = matches.into_iter().take(limit).map(|(_, _, v)| v).collect();
             println!("{}", json!({ "entries": values, "truncated": truncated, "scanned": scanned }));
         }
         "duplicates" => {

@@ -97,6 +97,15 @@ def test_search_duplicates_large_info_stats(fm, tmp_path):
     folder_hit = fm.search("root-1", "", "download")
     assert any(e["is_dir"] and e["path"] == "Download" for e in folder_hit["entries"])
 
+    fuzzy = fm.search("root-1", "", "cttn")
+    assert [e["name"] for e in fuzzy["entries"]] == ["catatan.txt"]
+    fuzzy_folder = fm.search("root-1", "", "dwnld")
+    assert any(e["is_dir"] and e["name"] == "Download" for e in fuzzy_folder["entries"])
+    multi = fm.search("root-1", "", "download catatan")
+    assert [e["path"] for e in multi["entries"]] == ["Download/catatan.txt"]
+    multi_slash = fm.search("root-1", "", "download/catatan")
+    assert [e["path"] for e in multi_slash["entries"]] == ["Download/catatan.txt"]
+
     many = fm.search("root-1", "", "a", limit=1)
     assert len(many["entries"]) == 1 and many["truncated"] is True
 
@@ -276,6 +285,8 @@ def test_rust_engine_parity_when_configured(tmp_path, monkeypatch):
     py_hash = py.hash_file("root-1", "a.txt")["sha256"]
     py_info = py.info("root-1", "a.txt")
     py_search = py.search("root-1", "", "b.txt")["entries"]
+    py_fuzzy = py.search("root-1", "", "btt")["entries"]
+    py_path = py.search("root-1", "", "sub b")["entries"]
     py_stats = py.stats("root-1", "")
 
     monkeypatch.setenv("SCRAPIX_RUST_FM", binary)
@@ -285,6 +296,8 @@ def test_rust_engine_parity_when_configured(tmp_path, monkeypatch):
     rs_hash = rs.hash_file("root-1", "a.txt")["sha256"]
     rs_info = rs.info("root-1", "a.txt")
     rs_search = rs.search("root-1", "", "b.txt")["entries"]
+    rs_fuzzy = rs.search("root-1", "", "btt")["entries"]
+    rs_path = rs.search("root-1", "", "sub b")["entries"]
     rs_stats = rs.stats("root-1", "")
 
     assert [e["name"] for e in rs_entries] == [e["name"] for e in py_entries]
@@ -293,6 +306,8 @@ def test_rust_engine_parity_when_configured(tmp_path, monkeypatch):
     assert rs_hash == py_hash
     assert rs_info["sha256"] is None and py_info["sha256"] is None
     assert [e["path"] for e in rs_search] == [e["path"] for e in py_search]
+    assert [e["path"] for e in rs_fuzzy] == [e["path"] for e in py_fuzzy]
+    assert [e["path"] for e in rs_path] == [e["path"] for e in py_path]
     assert (rs_stats["files"], rs_stats["dirs"], rs_stats["bytes"]) == (
         py_stats["files"], py_stats["dirs"], py_stats["bytes"]
     )
