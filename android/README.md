@@ -323,9 +323,21 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     - `file_tools.py`: file manager lokal di root output (list/mkdir/rename/delete,
       upload, read/write teks, search, duplicate SHA-256, large files, compress zip,
       extract zip/tar/tar.gz/gz dengan proteksi zip-slip & symlink, media tools
-      Pillow/FFmpeg/pypdf, stiker WebP, scan music + lirik `.lrc`, ping/port/WoL/
-      HTTP/hash/base64/JSON/QR). UI tab **Files**, **Media**, **Music**, **Network**,
-      **Code** di menu **Toolkit**.
+      Pillow/FFmpeg/pypdf, stiker WebP, scan music + metadata/cover mutagen + lirik
+      `.lrc` via `GET /api/music/list`, `/lyrics`, `/art`, ping/port/WoL/HTTP/hash/
+      base64/JSON/QR). UI tab **Files**, **Media**, **Notes**, **Network**, **Code**,
+      **Nebeng** di menu **Toolkit**.
+    - **Music** jadi menu sidebar sendiri (`#/music`, `MusicService.kt`): UI player
+      Spotify-like dengan semua icon inline SVG (tanpa emoji), cover asli dari
+      embedded artwork, metadata title/artist/album/duration dari mutagen. Android
+      memakai foreground service `MusicService` (`foregroundServiceType=
+      mediaPlayback`, izin `FOREGROUND_SERVICE_MEDIA_PLAYBACK` + `WAKE_LOCK`) dengan
+      `MediaPlayer`, audio focus, queue dari JS bridge (`musicPlayQueue`,
+      `musicToggle`, `musicNext`, `musicPrevious`, `musicSeek`, `musicSetRepeat`,
+      `musicStop`, `musicGetState`), `MediaSession`, dan notifikasi **MediaStyle**
+      (prev/play-pause/next, judul/artis/cover, kontrol lock screen). Listener
+      `MusicService.stateListener` push state ke `window.__scrapixMusicState`; UI
+      polling posisi 500ms. Desktop fallback HTMLAudio + MediaSession browser.
     - `notes_store.py`: JSON atomik `notes.json` (catatan: checklist/tag/pin/cari;
       pengingat: due_at/repeat/done) + endpoint `/api/notes`, `/api/reminders`;
       notifikasi via bridge Kotlin `notifyLocal` (tidak butuh izin exact alarm untuk
@@ -336,10 +348,11 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     - Backup manual/auto harian (saat app dibuka) zip ke `outdir/Backups`.
     - Catatan: file manager memakai root output app (`filesDir/downloads`) +
       upload via SAF/picker; belum browsing seluruh `/storage/emulated/0` tanpa
-      MANAGE_EXTERNAL_STORAGE. Music player MVP memakai HTMLAudio/MediaSession di
-      WebView (belum foreground service native ExoPlayer). Archive 7z/RAR belum
-      didukung (zip/tar/gz dulu). Rust native file manager belum diaktifkan karena
-      NDK/toolchain CI belum tersedia.
+      MANAGE_EXTERNAL_STORAGE. Music sudah native foreground service
+      (`MusicService` + `MediaPlayer` + `MediaSession` + notifikasi MediaStyle;
+      tanpa ExoPlayer) dan perlu verifikasi notifikasi/lock-screen di perangkat
+      fisik. Archive 7z/RAR belum didukung (zip/tar/gz dulu). Rust native file
+      manager belum diaktifkan karena NDK/toolchain CI belum tersedia.
 
 ## Catatan
 

@@ -155,7 +155,14 @@ The sidebar (desktop) / burger drawer (phone) opens:
   opsi yt-dlp custom yang tervalidasi (`--limit-rate`, `--no-part`, dll; flag
   berbahaya seperti `--exec`/plugin/output path diblokir), serta **log download**
   lengkap dengan tombol copy.
-- **Toolkit** — satu menu berisi 7 tab:
+- **Music** — section sidebar sendiri (`#/music`): player lokal ala Spotify dengan
+  semua icon SVG tanpa emoji: cover/artwork asli dari tag (mutagen), title/artist/
+  album/duration, upload lagu, favorit, search, shuffle/repeat, seek, lirik `.lrc`
+  sinkron. Di Android playback memakai **Kotlin MusicService** foreground service +
+  `MediaPlayer` + `MediaSession` + notifikasi **MediaStyle** (kontrol prev/play-pause/
+  next + lock screen, tetap jalan saat app di background); desktop fallback ke
+  HTMLAudio + MediaSession browser.
+- **Toolkit** — satu menu berisi 6 tab:
   - **Files / Library** — file manager lokal Scrapix (browse, upload, buat folder,
     rename, hapus, compress zip, extract zip/tar/tar.gz/gz dengan proteksi
     zip-slip/symlink/path traversal), pencarian file, deteksi duplikat (size+hash),
@@ -163,10 +170,6 @@ The sidebar (desktop) / burger drawer (phone) opens:
   - **Media** — kompres foto (quality/max side/jpg-webp-png, EXIF-aware),
     trim audio/video, ambil audio MP3, video→GIF, kompres video, hapus metadata,
     kompres PDF, serta pembuat stiker WA WebP statis/animasi via FFmpeg/Pillow.
-  - **Music** — player lokal ala Spotify: library audio otomatis dari folder
-    Scrapix, upload lagu, playlist/favorit, search, shuffle/repeat, seek,
-    lirik `.lrc` sinkron, MediaSession (background notification control mengikuti
-    dukungan WebView/Android).
   - **Notes & Reminders** — catatan lokal dengan checklist, tag, pin, pencarian;
     pengingat tanggal/jam + repeat harian/mingguan/bulanan, notifikasi Android via
     bridge `notifyLocal`; data di `notes.json` (atomic, 0600).
