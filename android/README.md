@@ -42,7 +42,7 @@ Kebutuhan build:
 cd android
 ./scripts/fetch-ffmpeg.sh          # download static FFmpeg 9.0.3 + libmp3lame arm64 -> jniLibs
 ./scripts/fetch-quickjs.sh         # download QuickJS-ng 0.19.0 arm64 -> jniLibs (yt-dlp EJS)
-./scripts/fetch-rustfm.sh          # download Rust scrapix-fm 0.1.0 arm64 -> jniLibs (engine Files)
+./scripts/fetch-rustfm.sh          # download Rust scrapix-fm 0.1.1 arm64 -> jniLibs (engine Files)
 ./gradlew assembleDebug            # APK: app/build/outputs/apk/debug/app-debug.apk
 ./gradlew assembleRelease          # unsigned release (butuh signing config sendiri)
 adb install -r app/build/outputs/apk/debug/app-debug.apk
@@ -58,13 +58,15 @@ QuickJS-ng 0.19.0 arm64 diambil dari release `quickjs-android-0.19.0` (dibutuhka
 `yt-dlp-ejs` untuk solver JS challenge YouTube; dipasang sebagai `libquickjs.so` dan
 dipakai lewat `SCRAPIX_QUICKJS`).
 
-Rust engine **`scrapix-fm` 0.1.0** (`rust/scrapix_fm`, JSON CLI) diambil dari release
-`rustfm-android-0.1.0` sebagai `libscrapix_fm.so` (hanya butuh `libdl`/`libc`, 16 KB page
+Rust engine **`scrapix-fm` 0.1.1** (`rust/scrapix_fm`, JSON CLI) diambil dari release
+`rustfm-android-0.1.1` sebagai `libscrapix_fm.so` (hanya butuh `libdl`/`libc`, 16 KB page
 aligned, stripped) dan dipasang di `nativeLibraryDir` lalu diekspos lewat env
-`SCRAPIX_RUST_FM`. Engine ini menangani list + child count, search, duplicates, file
-besar, info SHA-256, dan stats untuk Files v2; kalau binary tidak ada, `fm_service.py`
-otomatis fallback ke Python. File manager juga menerima env `SCRAPIX_STORAGE_ROOT`
-(`/storage/emulated/0`) untuk root penyimpanan internal.
+`SCRAPIX_RUST_FM`. Engine ini menangani list hemat stat (child count lazy lewat command
+`counts`), search file+folder dengan batas waktu, duplicates, file besar, hash SHA-256,
+dan stats untuk Files v2; kalau binary tidak ada, `fm_service.py` otomatis fallback ke
+Python. File manager juga menerima env `SCRAPIX_STORAGE_ROOT` (`/storage/emulated/0`)
+untuk root penyimpanan internal dan `SCRAPIX_FM_CACHE` (`filesDir/cache/fm`) untuk cache
+thumbnail/poster Pillow/FFmpeg.
 
 ## Ambil APK dari GitHub Actions
 
@@ -85,9 +87,9 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    /storage/emulated/0)` lewat Chaquopy. Port tetap menjaga origin WebView
    `http://127.0.0.1:<port>` stabil;
    data baca utama tetap server-side (`reading.json`) sehingga aman walau port berubah.
-2. `main_server.py` set `SCRAPIX_FFMPEG`, `SCRAPIX_QUICKJS`, `SCRAPIX_RUST_FM`, dan
-   `SCRAPIX_STORAGE_ROOT`, lalu menjalankan Flask di `127.0.0.1:port` dengan
-   `allowed_hosts` ketat (`127.0.0.1:port`, `localhost:port`).
+2. `main_server.py` set `SCRAPIX_FFMPEG`, `SCRAPIX_QUICKJS`, `SCRAPIX_RUST_FM`,
+   `SCRAPIX_STORAGE_ROOT`, dan `SCRAPIX_FM_CACHE`, lalu menjalankan Flask di
+   `127.0.0.1:port` dengan `allowed_hosts` ketat (`127.0.0.1:port`, `localhost:port`).
 3. Kotlin polling `GET /api/config` sampai siap (maks 30 detik), lalu WebView load
    `http://127.0.0.1:port/`. Gagal start → halaman error gelap.
 4. WebView `DownloadListener` dan JS bridge memakai saver internal (bukan DownloadManager):
@@ -354,8 +356,11 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       desktop + single-pane native-style di HP (FAB, bottom action bar, long-press
       multi-select, root pills, permission gate), backend `/api/fm/*` di
       `fm_service.py` + engine Rust `scrapix-fm` (`libscrapix_fm.so`, fallback Python)
-      untuk list/child count/search/duplicates/large/info SHA-256/stats; operasi tulis
-      (mkdir/rename/delete/copy/move/compress/upload) di Python. Android memakai
+      untuk list/child count lazy/search/duplicates/large/hash/stats, `fm_media.py`
+      untuk thumbnail foto (Pillow) + poster video (FFmpeg) cache; operasi tulis
+      (mkdir/rename/delete/copy/move/compress/upload) di Python. Info/SHA-256 async,
+      tombol bagikan tidak hash file, tap area luar kartu preview menutup preview.
+      Android memakai
       `MANAGE_EXTERNAL_STORAGE` (API 30+, tombol pengaturan All files access) dan
       `READ/WRITE_EXTERNAL_STORAGE` legacy (`maxSdkVersion`, `requestLegacyExternalStorage`)
       untuk Android 9/10; bridge `fmStorageState`, `fmRequestStorageAccess`,

@@ -185,19 +185,30 @@ The sidebar (desktop) / burger drawer (phone) opens:
     **Mobile** bergaya file manager native: toolbar judul + path, root pills, daftar
     atau grid, FAB untuk folder baru/upload, long-press multi-select dengan bottom
     action bar, serta bottom sheet untuk aksi file.
-  - Aksi: browse, cari di folder, buat folder, rename, hapus (konfirmasi), copy/move
-    lewat clipboard internal + bar **Tempel di sini**, compress zip, upload multipart,
-    preview gambar/audio/video/teks/PDF, info file dengan **SHA-256** (Rust), download,
-    dan bagikan lewat share sheet Android (`ShareFileProvider`).
+  - Aksi: browse, cari di folder atau seluruh penyimpanan (file + folder), buat folder,
+    rename, hapus (konfirmasi), copy/move lewat clipboard internal + bar **Tempel di
+    sini**, compress zip, upload multipart, preview gambar/audio/video/teks/PDF, info
+    file dengan **SHA-256** async, download, dan bagikan lewat share sheet Android
+    (`ShareFileProvider`, tanpa hash file).
+  - Performa: daftar folder langsung tampil dengan cache sesi + cache server, jumlah
+    item folder dihitung lazy (batch + cache, tidak scan semua subfolder saat list),
+    navigasi folder tidak memanggil stats rekursif, pencarian punya batas waktu dan
+    melewati folder terlarang (`Android/data`, `Android/obb`, `.thumbnails`), preview
+    foto memakai thumbnail **Pillow** dan video memakai poster **FFmpeg** yang
+    di-cache, SHA-256 dihitung terpisah di background/manual untuk file besar, sheet
+    Info/Info penyimpanan/menu titik tiga terbuka instan, serta tap area luar kartu
+    preview menutup preview. Menu titik tiga juga menyediakan **Cari duplikat** dan
+    **File besar (≥ 10 MB)**.
   - **Android** meminta izin **All files access** (`MANAGE_EXTERNAL_STORAGE`, API 30+)
     atau izin legacy `READ/WRITE_EXTERNAL_STORAGE` (Android 9/10) lewat permission gate
     untuk membuka seluruh penyimpanan internal; folder Scrapix tetap bisa dipakai tanpa
     izin tersebut. Di desktop default root adalah folder Scrapix, dengan opsi
     `--fm-root PATH` (bisa diulang) atau env `SCRAPIX_STORAGE_ROOT` untuk menambah root.
   - Backend `/api/fm/*` (`fm_service.py`) dengan engine Rust **`scrapix-fm`**
-    (`rust/scrapix_fm`) untuk list/child count, search, duplicates, file besar, info
-    SHA-256, dan stats; otomatis fallback ke Python bila binary tidak ada. Endpoint
-    lama `/api/files/*` tetap dipertahankan untuk fitur lain/kompatibilitas.
+    (`rust/scrapix_fm`) untuk list/child count lazy, search, duplicates, file besar,
+    hash SHA-256, locate, disk, dan stats; otomatis fallback ke Python bila binary
+    tidak ada. Thumbnail/poster ada di `fm_media.py` (cache di `SCRAPIX_FM_CACHE`).
+    Endpoint lama `/api/files/*` tetap dipertahankan untuk fitur lain/kompatibilitas.
 - **Update APK** — tombol **Cek update** di bagian bawah sidebar/burger menu:
   - Backend `GET /api/update/check` membaca release GitHub `android-latest`
     (cache 5 menit; cek manual bypass cache) dan membandingkan commit build APK (`BuildConfig.BUILD_COMMIT`
