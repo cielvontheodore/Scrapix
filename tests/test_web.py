@@ -55,6 +55,16 @@ def test_pwa_files_served(client):
     assert client.get("/nope.txt").status_code == 404
 
 
+def test_pdf_viewer_continuous_gesture_markup(client):
+    html = client.get("/").get_data(as_text=True)
+    assert 'id="pdfPages"' in html
+    assert 'id="pdfZoomInfo"' in html
+    assert 'id="pdfPageBadge"' in html
+    assert "pdf-chrome-hidden" in html
+    assert "touchstart" in html
+    assert "pdfPageIndexForScroll" in html
+
+
 def test_config_lists_sites(client):
     cfg = client.get("/api/config").get_json()
     assert [s["key"] for s in cfg["sites"]] == [
