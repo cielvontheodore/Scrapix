@@ -239,3 +239,121 @@ def test_audio_output_codec_falls_back_to_m4a_without_mp3_encoder(tmp_path, monk
     assert path == out / "clip.m4a"
     assert captured["postprocessors"][0]["preferredcodec"] == "m4a"
     assert captured["postprocessors"][0]["preferredcodec"] != "mp3"
+
+
+def test_js_runtime_opts_passed_to_ytdlp_when_quickjs_configured(tmp_path, monkeypatch):
+    qjs = tmp_path / "libquickjs.so"
+    qjs.write_bytes(b"x")
+    monkeypatch.setenv("SCRAPIX_QUICKJS", str(qjs))
+    captured = {}
+
+    class FakeYDL:
+        def __init__(self, opts):
+            captured.update(opts)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def extract_info(self, url, download=False):
+            return {"title": "T", "uploader": "U", "duration": 1, "formats": []}
+
+    monkeypatch.setattr(dl.yt_dlp, "YoutubeDL", FakeYDL)
+    info = dl.probe("https://example.test/v")
+    assert info.title == "T"
+    assert captured["js_runtimes"] == {"quickjs": {"path": str(qjs)}}
+
+
+def test_download_media_retries_youtube_403_with_alt_clients(tmp_path, monkeypatch):
+    from yt_dlp.utils import DownloadError
+
+    out = tmp_path / "out"
+    out.mkdir()
+    attempts = []
+
+    class FakeYDL:
+        def __init__(self, opts):
+            attempts.append(opts)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def extract_info(self, url, download=False):
+            if len(attempts) == 1:
+                raise DownloadError("ERROR: unable to download video data: HTTP Error 403: Forbidden")
+            f = out / "clip.mp4"
+            f.write_bytes(b"x")
+            return {"requested_downloads": [{"filepath": str(f)}]}
+
+    monkeypatch.setattr(dl.yt_dlp, "YoutubeDL", FakeYDL)
+    path = dl.download_media("https://youtu.be/abc12345678", out, kind="video")
+    assert path == out / "clip.mp4"
+    assert len(attempts) == 2
+    assert "extractor_args" not in attempts[0]
+    clients = attempts[1]["extractor_args"]["youtube"]["player_client"]
+    assert clients == ["ios_producer"]
+    assert attempts[1]["noplaylist"] is True
+    assert attempts[1]["outtmpl"] == attempts[0]["outtmpl"]
+
+
+def test_download_media_youtube_403_retries_ipv4_and_reports_hint(tmp_path, monkeypatch):
+    from yt_dlp.utils import DownloadError
+
+    out = tmp_path / "out"
+    out.mkdir()
+    attempts = []
+
+    class FakeYDL:
+        def __init__(self, opts):
+            attempts.append(opts)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def extract_info(self, url, download=False):
+            raise DownloadError("ERROR: unable to download video data: HTTP Error 403: Forbidden")
+
+    monkeypatch.setattr(dl.yt_dlp, "YoutubeDL", FakeYDL)
+    with pytest.raises(DownloadFailed, match="YouTube menolak unduhan"):
+        dl.download_media("https://www.youtube.com/watch?v=abc12345678", out, kind="video")
+    assert len(attempts) == 5
+    assert attempts[1]["extractor_args"]["youtube"]["player_client"] == ["ios_producer"]
+    assert attempts[2].get("source_address") == "0.0.0.0"
+    assert attempts[3]["extractor_args"]["youtube"]["player_client"] == ["ios_producer"]
+    assert attempts[3].get("source_address") == "0.0.0.0"
+    assert attempts[4]["extractor_args"]["youtube"]["player_client"] == ["android_vr"]
+    assert attempts[4].get("source_address") == "0.0.0.0"
+
+
+def test_download_media_non_youtube_error_not_retried(tmp_path, monkeypatch):
+    from yt_dlp.utils import DownloadError
+
+    out = tmp_path / "out"
+    out.mkdir()
+    attempts = []
+
+    class FakeYDL:
+        def __init__(self, opts):
+            attempts.append(opts)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def extract_info(self, url, download=False):
+            raise DownloadError("ERROR: HTTP Error 403: Forbidden")
+
+    monkeypatch.setattr(dl.yt_dlp, "YoutubeDL", FakeYDL)
+    with pytest.raises(DownloadFailed):
+        dl.download_media("https://example.test/v", out, kind="video")
+    assert len(attempts) == 1

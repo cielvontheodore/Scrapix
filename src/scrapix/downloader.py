@@ -108,6 +108,90 @@ def audio_output_codec(ffmpeg_bin: str | None = None) -> str:
     return "m4a"
 
 
+def quickjs_path() -> str | None:
+    """Bundled QuickJS runtime for yt-dlp EJS challenge solving (Android)."""
+    path = os.environ.get("SCRAPIX_QUICKJS")
+    if path and Path(path).is_file():
+        return path
+    return None
+
+
+def _js_runtime_opts() -> dict:
+    path = quickjs_path()
+    if path:
+        return {"js_runtimes": {"quickjs": {"path": path}}}
+    return {}
+
+
+def _is_youtube_url(url: str) -> bool:
+    try:
+        host = (urlparse(url).hostname or "").lower()
+    except ValueError:
+        return False
+    return host == "youtu.be" or host == "youtube.com" or host.endswith(".youtube.com")
+
+
+def _is_youtube_403(message: str) -> bool:
+    text = str(message or "").lower()
+    return "403" in text and ("forbidden" in text or "unable to download video data" in text)
+
+
+def _with_youtube_client(base_opts: dict, clients: list[str]) -> dict:
+    alt = dict(base_opts)
+    existing = base_opts.get("extractor_args")
+    merged: dict = {}
+    if isinstance(existing, dict):
+        for key, value in existing.items():
+            if isinstance(value, dict):
+                merged[key] = {
+                    k: (list(v) if isinstance(v, (list, tuple)) else v)
+                    for k, v in value.items()
+                }
+            else:
+                merged[key] = value
+    youtube = merged.get("youtube")
+    if not isinstance(youtube, dict):
+        youtube = {}
+    youtube["player_client"] = list(clients)
+    merged["youtube"] = youtube
+    alt["extractor_args"] = merged
+    return alt
+
+
+def _retry_opts_for_403(
+    base_opts: dict, attempt: int, kind: str
+) -> dict | None:
+    """Alternate YouTube extraction/download profiles for HTTP 403 retries."""
+    if attempt == 1:
+        # Avoid clients whose media URLs may be rejected; ios_producer still
+        # exposes audio-only m4a formats.
+        return _with_youtube_client(base_opts, ["ios_producer"])
+    if attempt == 2:
+        ipv4 = dict(base_opts)
+        ipv4["source_address"] = "0.0.0.0"
+        return ipv4
+    if attempt == 3:
+        combo = _with_youtube_client(base_opts, ["ios_producer"])
+        combo["source_address"] = "0.0.0.0"
+        return combo
+    if attempt == 4:
+        combo = _with_youtube_client(base_opts, ["android_vr"])
+        combo["source_address"] = "0.0.0.0"
+        return combo
+    return None
+
+
+def _clear_audio_workdir(work: Path) -> None:
+    try:
+        for child in work.iterdir():
+            if child.is_file() or child.is_symlink():
+                child.unlink(missing_ok=True)
+            elif child.is_dir():
+                shutil.rmtree(child, ignore_errors=True)
+    except OSError:
+        pass
+
+
 def _to_media_info(info: dict) -> MediaInfo:
     if info.get("_type") == "playlist":
         raise DownloadFailed("Link playlist belum didukung. Pakai link satu video.")
@@ -402,6 +486,7 @@ def list_playlist(
     }
     if cookie:
         opts["cookiefile"] = cookie
+    opts.update(_js_runtime_opts())
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(target, download=False)
@@ -460,6 +545,7 @@ def search_music(query: str, limit: int = 12) -> list[dict]:
         "extract_flat": True,
         "noplaylist": False,
     }
+    opts.update(_js_runtime_opts())
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(f"ytsearch{limit}:{query}", download=False)
@@ -544,6 +630,7 @@ def probe(
     opts["paths"] = {}
     if cookie:
         opts["cookiefile"] = cookie
+    opts.update(_js_runtime_opts())
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(url, download=False)
@@ -605,6 +692,7 @@ def download_media(
         "noprogress": True,
         "progress_hooks": [hook],
     }
+    opts.update(_js_runtime_opts())
     if cookie:
         opts["cookiefile"] = cookie
     if ffmpeg_bin:
@@ -654,15 +742,36 @@ def download_media(
             opts.pop("merge_output_format", None)
 
     try:
-        try:
-            with yt_dlp.YoutubeDL(opts) as ydl:
-                info = ydl.extract_info(url, download=True)
-        except DownloadCancelled as e:
-            raise JobCancelled() from e
-        except DownloadError as e:
-            if cancel is not None and cancel():
+        is_youtube = _is_youtube_url(url)
+        info = None
+        last_error: DownloadError | None = None
+        for attempt in range(5 if is_youtube else 1):
+            attempt_opts = opts if attempt == 0 else _retry_opts_for_403(opts, attempt, kind)
+            if attempt_opts is None:
+                break
+            if attempt > 0 and work != outdir:
+                _clear_audio_workdir(work)
+            try:
+                with yt_dlp.YoutubeDL(attempt_opts) as ydl:
+                    info = ydl.extract_info(url, download=True)
+                last_error = None
+                break
+            except DownloadCancelled as e:
                 raise JobCancelled() from e
-            raise DownloadFailed(str(e)) from e
+            except DownloadError as e:
+                if cancel is not None and cancel():
+                    raise JobCancelled() from e
+                last_error = e
+                if is_youtube and _is_youtube_403(str(e)):
+                    if attempt < 4:
+                        continue
+                    break
+                raise DownloadFailed(str(e)) from e
+        if last_error is not None:
+            raise DownloadFailed(
+                str(last_error)
+                + " (YouTube menolak unduhan. Coba koneksi lain atau cookies YouTube.)"
+            ) from last_error
         if cancel is not None and cancel():
             raise JobCancelled()
 
