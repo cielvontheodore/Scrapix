@@ -12,6 +12,7 @@ import tempfile
 import threading
 import time
 import uuid
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -31,6 +32,9 @@ from . import comic_shinigami
 from . import converter as cv
 from . import docx_edit
 from . import downloader as dl
+from . import file_tools
+from . import nebeng
+from . import notes_store
 from . import pdf_edit
 from .cancel import JobCancelled
 from .docx_store import DocxStore, DocxStoreError
@@ -79,6 +83,7 @@ class Job:
     total: int | None = None
     message: str = ""
     files: list[Path] = field(default_factory=list)
+    logs: list[str] = field(default_factory=list)
     cancel_event: threading.Event = field(default_factory=threading.Event)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
@@ -92,16 +97,27 @@ class Job:
                 self.status = "cancelled"
                 self.message = "Dibatalkan"
 
+    def log(self, message: str) -> None:
+        text = str(message or "").strip()
+        if not text:
+            return
+        with self.lock:
+            self.logs.append(text[:500])
+            if len(self.logs) > 200:
+                self.logs = self.logs[-200:]
+
     def public(self) -> dict:
         with self.lock:
             status = self.status
             message = self.message
+            logs = list(self.logs)
         return {
             "id": self.id,
             "status": status,
             "done": self.done,
             "total": self.total,
             "message": message,
+            "logs": logs,
             "cancelling": self.is_cancelled() and status == "running",
             "files": [
                 {
@@ -385,6 +401,8 @@ def create_app(
         else pdf_store_path.parent / "docx"
     )
     docx_library = DocxStore(docx_store_path)
+    tools_notes = notes_store.NotesStore(history_path.parent / "notes.json")
+    nebeng_server = nebeng.NebengServer(outdir / "Nebeng")
     history_lock = threading.Lock()
     cli_cookies = Path(cookies).expanduser() if cookies else None
     cookie_lock = threading.Lock()
@@ -496,7 +514,10 @@ def create_app(
             upload = (
                 request.headers.get("X-Scrapix-Request") == "1"
                 and request.mimetype == "multipart/form-data"
-                and request.path in ("/api/convert", "/api/pdf/import", "/api/docx/import")
+                and request.path in (
+                    "/api/convert", "/api/pdf/import", "/api/docx/import",
+                    "/api/files/upload", "/api/tools/media",
+                )
             )
             if not upload:
                 abort(415, "Harus JSON")
@@ -640,7 +661,11 @@ def create_app(
         site = detect_site(url)
         info = None
         try:
-            info = dl.probe(url, cookies=active_cookies())
+            extra_args = (data or {}).get("extra_args", "")
+            if extra_args:
+                info = dl.probe(url, cookies=active_cookies(), extra_args=extra_args)
+            else:
+                info = dl.probe(url, cookies=active_cookies())
         except dl.DownloadFailed as e:
             if site is not None and site.key == "tiktok":
                 try:
@@ -663,7 +688,7 @@ def create_app(
 
     def run_job(
         job: Job, url: str, kind: str, height: int | None, abr: int | None,
-        title: str = "", thumbnail: str = "",
+        title: str = "", thumbnail: str = "", extra_args: str = "",
     ) -> None:
         if not _begin_job(job):
             return
@@ -673,6 +698,7 @@ def create_app(
         site_label = site.label if site else "Situs"
         stage = _job_stage(job.id)
         cancel = job.is_cancelled
+        job.log(f"Mulai {kind}: {url}")
 
         def on_progress(done: int, total: int | None) -> None:
             job.done, job.total = done, total
@@ -702,15 +728,21 @@ def create_app(
                         "login/cookies, atau link ini bukan post gambar."
                     )
             else:
+                media_kwargs = dict(
+                    kind=kind, height=height, abr=abr,
+                    on_progress=on_progress, cookies=cookie,
+                )
+                if extra_args:
+                    media_kwargs["extra_args"] = extra_args
                 _with_cancel(
                     dl.download_media,
-                    url, stage, kind=kind, height=height, abr=abr,
-                    on_progress=on_progress, cookies=cookie, cancel=cancel,
+                    url, stage, cancel=cancel, **media_kwargs,
                 )
             if cancel():
                 raise JobCancelled()
             files = _commit_stage(stage, outdir)
             job.files = files
+            job.log("Selesai: " + (", ".join(p.name for p in files) or "tanpa file"))
             record_history(
                 job, url, kind, height, abr, title, site_key, site_label, thumbnail
             )
@@ -718,14 +750,17 @@ def create_app(
         except JobCancelled:
             _drop_stage(stage)
             job.files = []
+            job.log("Dibatalkan")
             job.finish("cancelled", "Dibatalkan")
-        except dl.DownloadFailed as e:
+        except (dl.DownloadFailed, ValueError) as e:
             _drop_stage(stage)
             job.files = []
+            job.log("Gagal: " + str(e))
             job.finish("error", _short(str(e)))
         except Exception as e:  # keep the server alive whatever happens
             _drop_stage(stage)
             job.files = []
+            job.log("Error tak terduga: " + str(e))
             job.finish("error", f"Error tak terduga: {e}")
 
     @app.post("/api/download")
@@ -739,6 +774,11 @@ def create_app(
         abr = _int_or_none(data.get("abr"), 32, 512)
         raw_title = data.get("title")
         title = raw_title.strip()[:200] if isinstance(raw_title, str) else ""
+        extra_args = data.get("extra_args", "")
+        try:
+            dl.parse_extra_args(extra_args)
+        except dl.DownloadFailed as exc:
+            abort(400, str(exc))
         raw_thumb = data.get("thumbnail")
         thumbnail = (
             raw_thumb.strip()[:2000]
@@ -754,8 +794,18 @@ def create_app(
                 if old is None:
                     break
                 del jobs[old]
-        pool.submit(run_job, job, url, kind, height, abr, title, thumbnail)
+        pool.submit(run_job, job, url, kind, height, abr, title, thumbnail, extra_args)
         return jsonify(id=job.id), 202
+
+    @app.post("/api/playlist")
+    def playlist_expand():
+        data = request.get_json(silent=True) or {}
+        url = clean_url(data)
+        try:
+            items = dl.list_playlist(url, cookies=active_cookies())
+        except dl.DownloadFailed as exc:
+            return jsonify(error=_short(str(exc))), 422
+        return jsonify(items=items)
 
     def run_convert_job(
         job: Job, op_id: str, files: list[Path], workdir: Path, title: str
@@ -1912,6 +1962,462 @@ def create_app(
             },
             total_bytes=total,
         )
+
+    # ---- Toolkit: files/library, media tools, music, notes, network, Nebeng ----
+    MEDIA_TOOL_OPS = {
+        "image_compress", "trim_media", "extract_audio", "video_gif",
+        "video_compress", "strip_metadata", "pdf_compress",
+        "sticker_static", "sticker_animated",
+    }
+
+    def run_media_tool_job(job: Job, op: str, src: Path, options: dict, workdir: Path) -> None:
+        if not _begin_job(job):
+            shutil.rmtree(workdir, ignore_errors=True)
+            return
+        stage = _job_stage(job.id)
+        cancel = job.is_cancelled
+        job.log(f"Mulai {op}: {src.name}")
+        try:
+            stage.mkdir(parents=True, exist_ok=True)
+            if cancel():
+                raise JobCancelled()
+            outputs = _with_cancel(
+                file_tools.process_media, op, src, stage, options or {}, cancel=cancel
+            )
+            if cancel():
+                raise JobCancelled()
+            if not outputs:
+                raise file_tools.ToolkitError("Tidak ada file hasil.")
+            moved = _commit_stage(stage, outdir)
+            if not moved:
+                raise file_tools.ToolkitError("Tidak ada file hasil.")
+            job.files = moved
+            job.log("Selesai: " + ", ".join(p.name for p in moved))
+            record_history(
+                job, "", "convert", None, None, src.name, "", "Alat Media", ""
+            )
+            job.finish("done")
+        except JobCancelled:
+            _drop_stage(stage)
+            job.files = []
+            job.log("Dibatalkan")
+            job.finish("cancelled", "Dibatalkan")
+        except (file_tools.ToolkitError, cv.ConversionError, dl.DownloadFailed) as exc:
+            _drop_stage(stage)
+            job.files = []
+            job.log("Gagal: " + str(exc))
+            job.finish("error", _short(str(exc)))
+        except Exception as exc:
+            _drop_stage(stage)
+            job.files = []
+            job.log("Error: " + str(exc))
+            job.finish("error", _short(f"Error tak terduga: {exc}"))
+        finally:
+            shutil.rmtree(workdir, ignore_errors=True)
+
+    @app.get("/api/files/list")
+    def fm_list():
+        try:
+            return jsonify(file_tools.list_dir(outdir, request.args.get("path", "")))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+        except OSError as exc:
+            abort(500, str(exc))
+
+    @app.post("/api/files/mkdir")
+    def fm_mkdir():
+        data = request.get_json(silent=True) or {}
+        try:
+            return jsonify(file_tools.mkdir(outdir, data.get("path", ""), data.get("name", "")))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+        except OSError as exc:
+            abort(500, str(exc))
+
+    @app.post("/api/files/rename")
+    def fm_rename():
+        data = request.get_json(silent=True) or {}
+        try:
+            return jsonify(file_tools.rename(outdir, data.get("path", ""), data.get("new_name", "")))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+        except OSError as exc:
+            abort(500, str(exc))
+
+    @app.post("/api/files/delete")
+    def fm_delete():
+        data = request.get_json(silent=True) or {}
+        paths = data.get("paths")
+        if not isinstance(paths, list):
+            abort(400, "Daftar file tidak valid")
+        try:
+            removed = file_tools.delete_paths(outdir, [str(p) for p in paths])
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+        except OSError as exc:
+            abort(500, str(exc))
+        return jsonify(ok=True, removed=removed)
+
+    @app.post("/api/files/extract")
+    def fm_extract():
+        data = request.get_json(silent=True) or {}
+        try:
+            return jsonify(file_tools.extract_archive(
+                outdir, data.get("path", ""), data.get("dest")
+            ))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+        except OSError as exc:
+            abort(500, str(exc))
+
+    @app.post("/api/files/compress")
+    def fm_compress():
+        data = request.get_json(silent=True) or {}
+        paths = data.get("paths")
+        if not isinstance(paths, list) or not paths:
+            abort(400, "Pilih file yang mau dikompres")
+        try:
+            return jsonify(file_tools.compress_archive(
+                outdir, [str(p) for p in paths], data.get("name", ""), data.get("fmt", "zip")
+            ))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+        except OSError as exc:
+            abort(500, str(exc))
+
+    @app.get("/api/files/search")
+    def fm_search():
+        try:
+            return jsonify(files=file_tools.search_files(outdir, request.args.get("q", "")))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+        except OSError as exc:
+            abort(500, str(exc))
+
+    @app.get("/api/files/duplicates")
+    def fm_duplicates():
+        try:
+            return jsonify(groups=file_tools.duplicate_files(outdir))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+        except OSError as exc:
+            abort(500, str(exc))
+
+    @app.get("/api/files/large")
+    def fm_large():
+        try:
+            min_mb = max(0.0, min(100000.0, float(request.args.get("min_mb", "10"))))
+        except ValueError:
+            min_mb = 10.0
+        try:
+            return jsonify(files=file_tools.large_files(outdir, min_mb=min_mb))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+        except OSError as exc:
+            abort(500, str(exc))
+
+    def _fm_file_path() -> Path:
+        try:
+            return file_tools.file_path_for_download(outdir, request.args.get("path", ""))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+        except OSError as exc:
+            abort(500, str(exc))
+
+    @app.get("/api/files/download")
+    def fm_download():
+        path = _fm_file_path()
+        return send_file(path, as_attachment=True, download_name=path.name, conditional=True)
+
+    @app.get("/api/files/raw")
+    def fm_raw():
+        path = _fm_file_path()
+        return send_file(path, as_attachment=False, download_name=path.name, conditional=True)
+
+    @app.get("/api/files/text")
+    def fm_text():
+        try:
+            return jsonify(file_tools.read_text_file(outdir, request.args.get("path", "")))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+        except OSError as exc:
+            abort(500, str(exc))
+
+    @app.post("/api/files/write")
+    def fm_write():
+        data = request.get_json(silent=True) or {}
+        try:
+            return jsonify(file_tools.write_text_file(
+                outdir, data.get("path", ""), data.get("content", "")
+            ))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+        except OSError as exc:
+            abort(500, str(exc))
+
+    @app.post("/api/files/upload")
+    def fm_upload():
+        uploads = request.files.getlist("files") or request.files.getlist("file")
+        if not uploads:
+            abort(400, "Pilih file dulu")
+        folder = str(request.form.get("path") or "")
+        imported: list[dict] = []
+        errors: list[str] = []
+        for upload in uploads[:50]:
+            filename = upload.filename or "file"
+            raw = upload.stream.read(MAX_UPLOAD_BYTES + 1)
+            if len(raw) > MAX_UPLOAD_BYTES:
+                errors.append(f"{filename}: file terlalu besar")
+                continue
+            try:
+                imported.append(file_tools.save_upload(outdir, folder, filename, raw))
+            except file_tools.ToolkitError as exc:
+                errors.append(f"{filename}: {exc}")
+            except OSError:
+                errors.append(f"{filename}: gagal menyimpan")
+        if not imported:
+            abort(400, errors[0] if errors else "Tidak ada file yang diimpor")
+        return jsonify(files=imported, errors=errors)
+
+    @app.post("/api/tools/media")
+    def media_tool_start():
+        upload = request.files.get("file")
+        if upload is None or not upload.filename:
+            abort(400, "Pilih file dulu")
+        op = str(request.form.get("op") or "").strip().lower()
+        if op not in MEDIA_TOOL_OPS:
+            abort(400, "Operasi media tidak dikenal")
+        safe_name = Path(str(upload.filename).replace("\\", "/")).name or "input.bin"
+        raw = upload.stream.read(MAX_UPLOAD_BYTES + 1)
+        if len(raw) > MAX_UPLOAD_BYTES:
+            abort(413, "File terlalu besar (maks 200 MB)")
+        if not raw:
+            abort(400, "File kosong")
+        workdir = Path(tempfile.mkdtemp(prefix="scrapix-tool-"))
+        src = workdir / safe_name
+        src.write_bytes(raw)
+        options = {}
+        for key in ("quality", "max_side", "format", "start", "end", "target_mb"):
+            value = request.form.get(key)
+            if value not in (None, ""):
+                options[key] = value
+        job = Job(id=uuid.uuid4().hex[:12])
+        with lock:
+            jobs[job.id] = job
+            while len(jobs) > MAX_JOBS:
+                old = next(
+                    (k for k, j in jobs.items() if j.status in ("done", "error", "cancelled")),
+                    None,
+                )
+                if old is None:
+                    break
+                del jobs[old]
+        pool.submit(run_media_tool_job, job, op, src, options, workdir)
+        return jsonify(id=job.id), 202
+
+    @app.get("/api/music/list")
+    def music_list():
+        try:
+            return jsonify(tracks=file_tools.music_list(outdir))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+        except OSError as exc:
+            abort(500, str(exc))
+
+    @app.get("/api/music/lyrics")
+    def music_lyrics():
+        try:
+            return jsonify(lyrics=file_tools.music_lyrics(outdir, request.args.get("path", "")))
+        except file_tools.ToolkitError as exc:
+            abort(404, str(exc))
+
+    @app.get("/api/notes")
+    def notes_list():
+        return jsonify(notes=tools_notes.notes())
+
+    @app.post("/api/notes")
+    def notes_save():
+        data = request.get_json(silent=True) or {}
+        try:
+            note = tools_notes.save_note(data)
+        except notes_store.NotesStoreError as exc:
+            abort(400, str(exc))
+        return jsonify(ok=True, note=note)
+
+    @app.delete("/api/notes/<note_id>")
+    def notes_delete(note_id: str):
+        if not tools_notes.delete_note(note_id):
+            abort(404, "Catatan tidak ditemukan")
+        return jsonify(ok=True)
+
+    @app.get("/api/reminders")
+    def reminders_list():
+        return jsonify(reminders=tools_notes.reminders())
+
+    @app.post("/api/reminders")
+    def reminders_save():
+        data = request.get_json(silent=True) or {}
+        try:
+            reminder = tools_notes.save_reminder(data)
+        except notes_store.NotesStoreError as exc:
+            abort(400, str(exc))
+        return jsonify(ok=True, reminder=reminder)
+
+    @app.delete("/api/reminders/<reminder_id>")
+    def reminders_delete(reminder_id: str):
+        if not tools_notes.delete_reminder(reminder_id):
+            abort(404, "Pengingat tidak ditemukan")
+        return jsonify(ok=True)
+
+    @app.post("/api/tools/ping")
+    def tool_ping():
+        data = request.get_json(silent=True) or {}
+        try:
+            return jsonify(file_tools.ping_host(str(data.get("host") or ""), int(data.get("count") or 3)))
+        except (file_tools.ToolkitError, ValueError) as exc:
+            abort(400, str(exc))
+
+    @app.post("/api/tools/port")
+    def tool_port():
+        data = request.get_json(silent=True) or {}
+        try:
+            port = int(data.get("port"))
+        except (TypeError, ValueError):
+            abort(400, "Port tidak valid")
+        try:
+            return jsonify(file_tools.check_port(str(data.get("host") or ""), port))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+
+    @app.post("/api/tools/wol")
+    def tool_wol():
+        data = request.get_json(silent=True) or {}
+        try:
+            return jsonify(file_tools.wake_on_lan(str(data.get("mac") or "")))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+
+    @app.post("/api/tools/http")
+    def tool_http():
+        data = request.get_json(silent=True) or {}
+        headers = data.get("headers")
+        if isinstance(headers, str):
+            parsed = {}
+            for line in headers.splitlines():
+                if ":" in line:
+                    k, v = line.split(":", 1)
+                    if k.strip():
+                        parsed[k.strip()] = v.strip()
+            headers = parsed
+        if not isinstance(headers, dict):
+            headers = {}
+        try:
+            return jsonify(file_tools.http_test(
+                str(data.get("url") or ""),
+                str(data.get("method") or "GET").upper(),
+                headers=headers,
+                body=data.get("body") if isinstance(data.get("body"), str) else None,
+            ))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+
+    @app.post("/api/tools/hash")
+    def tool_hash():
+        data = request.get_json(silent=True) or {}
+        try:
+            return jsonify(file_tools.hash_text(
+                str(data.get("text") or ""), str(data.get("algo") or "sha256")
+            ))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+
+    @app.post("/api/tools/base64")
+    def tool_base64():
+        data = request.get_json(silent=True) or {}
+        try:
+            return jsonify(file_tools.base64_transform(
+                str(data.get("text") or ""), str(data.get("mode") or "encode")
+            ))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+
+    @app.post("/api/tools/json")
+    def tool_json():
+        data = request.get_json(silent=True) or {}
+        try:
+            return jsonify(file_tools.json_tool(
+                str(data.get("text") or ""), str(data.get("mode") or "format")
+            ))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+
+    @app.post("/api/tools/qr")
+    def tool_qr():
+        data = request.get_json(silent=True) or {}
+        try:
+            return jsonify(data_url=file_tools.qr_data_url(str(data.get("text") or "")))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+
+    @app.post("/api/tools/backup")
+    def tool_backup():
+        try:
+            target_dir = outdir / "Backups"
+            target_dir.mkdir(parents=True, exist_ok=True)
+            name = time.strftime("scrapix-backup-%Y%m%d-%H%M%S.zip")
+            target = target_dir / name
+            count = 0
+            with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:
+                if outdir.is_dir():
+                    for path in sorted(outdir.rglob("*")):
+                        if not path.is_file():
+                            continue
+                        rel = path.relative_to(outdir)
+                        if rel.parts and (rel.parts[0] == "Backups" or rel.parts[0].startswith(".scrapix-")):
+                            continue
+                        arc = path.name if len(str(rel)) > 240 else str(rel)
+                        zf.write(path, arc)
+                        count += 1
+                        if count > 5000:
+                            break
+            return jsonify(ok=True, name=name, path=str(target.relative_to(outdir)), size=target.stat().st_size, files=count)
+        except OSError as exc:
+            abort(500, f"Gagal backup: {exc}")
+
+    def _nebeng_public() -> dict:
+        try:
+            status = dict(nebeng_server.status())
+        except Exception as exc:
+            return {"running": False, "error": str(exc)}
+        result = {}
+        for key, value in status.items():
+            result[key] = str(value) if isinstance(value, Path) else value
+        if result.get("running") and result.get("url") and not result.get("qr"):
+            try:
+                result["qr"] = file_tools.qr_data_url(str(result["url"]))
+            except Exception:
+                pass
+        return result
+
+    @app.post("/api/nebeng/start")
+    def nebeng_start():
+        try:
+            nebeng_server.start()
+        except Exception as exc:
+            abort(500, f"Gagal memulai Nebeng: {exc}")
+        return jsonify(_nebeng_public())
+
+    @app.post("/api/nebeng/stop")
+    def nebeng_stop():
+        try:
+            nebeng_server.stop()
+        except Exception:
+            pass
+        return jsonify(_nebeng_public())
+
+    @app.get("/api/nebeng/status")
+    def nebeng_status():
+        return jsonify(_nebeng_public())
 
     return app
 

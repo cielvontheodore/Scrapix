@@ -1137,3 +1137,124 @@ def test_create_blank_document_endpoints(client):
     run = copy_doc[0]["runs"][0]
     assert run["text"] == "Halo" and run["font"] == "Arial" and run["strike"] is False
     assert run["highlight"] == "#fde047" and run["color"] == "#dc2626" and run["bold"] is True
+
+def test_toolkit_files_notes_network_and_music_routes(client):
+    # File manager basic operations.
+    assert post(client, "/api/files/mkdir", {"path": "", "name": "folder"}).status_code == 200
+    r = client.post(
+        "/api/files/upload",
+        data={"path": "folder", "files": (io.BytesIO(b"hello world"), "a.txt")},
+        headers={"X-Scrapix-Request": "1"},
+        content_type="multipart/form-data",
+    )
+    assert r.status_code == 200 and r.get_json()["files"][0]["path"] == "folder/a.txt"
+    listed = client.get("/api/files/list?path=folder").get_json()
+    assert any(e["name"] == "a.txt" for e in listed["entries"])
+    assert client.get("/api/files/text?path=folder/a.txt").get_json()["content"] == "hello world"
+    r = post(client, "/api/files/write", {"path": "folder/b.txt", "content": "hello world"})
+    assert r.status_code == 200
+    assert client.get("/api/files/text?path=folder/b.txt").get_json()["content"] == "hello world"
+    r = post(client, "/api/files/rename", {"path": "folder/b.txt", "new_name": "c.txt"})
+    assert r.status_code == 200 and r.get_json()["name"] == "c.txt"
+    found = client.get("/api/files/search?q=c.txt").get_json()["files"]
+    assert len(found) == 1 and found[0]["path"] == "folder/c.txt"
+    duplicates = client.get("/api/files/duplicates").get_json()["groups"]
+    assert duplicates and len(duplicates[0]["files"]) == 2
+    large = client.get("/api/files/large?min_mb=0.000001").get_json()["files"]
+    assert large
+    r = post(client, "/api/files/compress", {"paths": ["folder/a.txt", "folder/c.txt"], "name": "arsip.zip"})
+    assert r.status_code == 200 and r.get_json()["path"].endswith("arsip.zip")
+    zip_path = r.get_json()["path"]
+    r = post(client, "/api/files/extract", {"path": zip_path})
+    assert r.status_code == 200 and len(r.get_json()["files"]) == 2
+    assert client.get("/api/files/download?path=folder/a.txt").data == b"hello world"
+    assert client.get("/api/files/raw?path=folder/a.txt").status_code == 200
+    assert client.get("/api/files/list?path=../").status_code == 400
+    assert post(client, "/api/files/delete", {"paths": ["folder"]}).status_code == 200
+
+    # Music library + lyrics.
+    post(client, "/api/files/write", {"path": "Music/Artist - Song.mp3", "content": "abc"})
+    post(client, "/api/files/write", {"path": "Music/Artist - Song.lrc", "content": "[00:01.00]Halo"})
+    tracks = client.get("/api/music/list").get_json()["tracks"]
+    assert len(tracks) == 1 and tracks[0]["title"] == "Song" and tracks[0]["has_lyrics"] is True
+    assert "Halo" in client.get("/api/music/lyrics?path=Music/Artist%20-%20Song.mp3").get_json()["lyrics"]
+
+    # Notes + reminders.
+    note = post(client, "/api/notes", {"title": "Catatan", "body": "Isi", "tags": ["x"], "checklist": [{"text": "a", "done": False}]})
+    assert note.status_code == 200 and note.get_json()["note"]["title"] == "Catatan"
+    note_id = note.get_json()["note"]["id"]
+    assert len(client.get("/api/notes").get_json()["notes"]) == 1
+    rem = post(client, "/api/reminders", {"title": "Ingat", "due_at": 1790000000000, "repeat": "daily"})
+    assert rem.status_code == 200 and rem.get_json()["reminder"]["repeat"] == "daily"
+    rem_id = rem.get_json()["reminder"]["id"]
+    assert len(client.get("/api/reminders").get_json()["reminders"]) == 1
+    assert client.delete(f"/api/reminders/{rem_id}", json={}).status_code == 200
+    assert client.delete(f"/api/notes/{note_id}", json={}).status_code == 200
+
+    # Utilities/network + backup.
+    assert post(client, "/api/tools/hash", {"text": "abc", "algo": "sha256"}).get_json()["hex"] == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    assert post(client, "/api/tools/base64", {"text": "abc", "mode": "encode"}).get_json()["output"] == "YWJj"
+    assert post(client, "/api/tools/json", {"text": '{"a":1}', "mode": "format"}).get_json()["valid"] is True
+    assert post(client, "/api/tools/wol", {"mac": "AA:BB:CC:DD:EE:FF"}).status_code == 200
+    r = post(client, "/api/tools/ping", {"host": "127.0.0.1", "count": 1})
+    assert r.status_code == 200 and "reachable" in r.get_json()
+    r = post(client, "/api/tools/port", {"host": "127.0.0.1", "port": 1})
+    assert r.status_code == 200 and r.get_json()["open"] is False
+    backup = post(client, "/api/tools/backup", {})
+    assert backup.status_code == 200 and backup.get_json()["size"] > 0
+
+    # Nebeng start/status/stop through API.
+    started = post(client, "/api/nebeng/start", {})
+    assert started.status_code == 200 and started.get_json()["running"] is True
+    assert started.get_json()["pin"].isdigit()
+    status = client.get("/api/nebeng/status").get_json()
+    assert status["running"] is True
+    stopped = post(client, "/api/nebeng/stop", {})
+    assert stopped.status_code == 200 and stopped.get_json()["running"] is False
+
+def test_playlist_extra_args_and_job_logs(client, monkeypatch):
+    from scrapix import downloader as dl
+
+    monkeypatch.setattr(
+        dl, "list_playlist",
+        lambda url, cookies=None: [{"url": "https://www.youtube.com/watch?v=a", "title": "A"}],
+    )
+    r = post(client, "/api/playlist", {"url": "https://www.youtube.com/playlist?list=x"})
+    assert r.status_code == 200 and r.get_json()["items"][0]["title"] == "A"
+
+    def fail_playlist(url, cookies=None):
+        raise dl.DownloadFailed("playlist gagal")
+    monkeypatch.setattr(dl, "list_playlist", fail_playlist)
+    assert post(client, "/api/playlist", {"url": "https://www.youtube.com/playlist?list=x"}).status_code == 422
+
+    assert post(client, "/api/download", {
+        "url": "https://www.youtube.com/watch?v=abc",
+        "kind": "video", "extra_args": "--exec=echo hi",
+    }).status_code == 400
+
+    seen = {}
+
+    def fake_media(url, outdir, *, kind, height, abr, on_progress=None, cookies=None, cancel=None, extra_args=None):
+        seen["extra_args"] = extra_args
+        target = outdir / "batch.mp4"
+        target.write_bytes(b"video")
+        return target
+
+    monkeypatch.setattr(dl, "download_media", fake_media)
+    r = post(client, "/api/download", {
+        "url": "https://www.youtube.com/watch?v=abc",
+        "kind": "video", "title": "Batch", "extra_args": "--limit-rate 1M --no-part",
+    })
+    assert r.status_code == 202
+    job = wait_done(client, r.get_json()["id"])
+    assert job["status"] == "done" and seen["extra_args"] == "--limit-rate 1M --no-part"
+    assert any("Mulai video" in line for line in job["logs"])
+    assert any("Selesai" in line for line in job["logs"])
+
+
+def test_toolkit_qr_and_http_test(client):
+    r = post(client, "/api/tools/qr", {"text": "https://example.com"})
+    assert r.status_code == 200 and r.get_json()["data_url"].startswith("data:image/png;base64,")
+    r = post(client, "/api/tools/http", {"url": "http://127.0.0.1:1/", "method": "GET"})
+    # Port 1 tidak listening: request gagal -> 400 ToolkitError (bukan crash).
+    assert r.status_code in (400, 200)

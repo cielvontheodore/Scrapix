@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import contextlib
 import io
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -221,10 +223,200 @@ def probe_photo(
     )
 
 
-def probe(url: str, cookies: str | Path | None = None) -> MediaInfo:
-    """Read info about the link without downloading anything."""
-    opts = {"logger": _QuietLogger(), "noplaylist": True, "skip_download": True}
+_BLOCKED_EXTRA_FLAGS = frozenset({
+    "--exec",
+    "--exec-before-download",
+    "--plugin-dirs",
+    "--config-location",
+    "--config-locations",
+    "--netrc",
+    "--netrc-location",
+    "--cookies-from-browser",
+    "--update",
+    "--update-to",
+    "--rm-cache-dir",
+    "--paths",
+    "-P",
+    "--output",
+    "-o",
+    "--outtmpl",
+    "--download-archive",
+    # Other flags that can read/write arbitrary paths or launch programs.
+    "--batch-file",
+    "-a",
+    "--load-info-json",
+    "--cache-dir",
+    "--ffmpeg-location",
+    "--external-downloader",
+    "--external-downloader-args",
+    "--downloader",
+    "--print-to-file",
+})
+
+_EXTRA_ARGS_MAX_TOKENS = 40
+_EXTRA_ARG_MAX_CHARS = 200
+
+
+def parse_extra_args(value: str | list[str] | tuple[str, ...] | None) -> list[str]:
+    """Validate untrusted yt-dlp CLI options and return them as tokens."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        if any(ch in value for ch in ("\x00", "\n", "\r")):
+            raise DownloadFailed("Opsi yt-dlp tidak diizinkan: mengandung baris baru/null.")
+        try:
+            tokens = shlex.split(value)
+        except ValueError as exc:
+            raise DownloadFailed(f"Opsi yt-dlp tidak valid: {exc}") from exc
+    elif isinstance(value, (list, tuple)):
+        tokens = []
+        for item in value:
+            if not isinstance(item, str):
+                raise DownloadFailed("Opsi yt-dlp harus berupa teks.")
+            tokens.append(item)
+    else:
+        raise DownloadFailed("Opsi yt-dlp harus berupa teks atau daftar.")
+
+    if len(tokens) > _EXTRA_ARGS_MAX_TOKENS:
+        raise DownloadFailed(
+            f"Opsi yt-dlp tidak diizinkan: terlalu banyak argumen "
+            f"(maksimal {_EXTRA_ARGS_MAX_TOKENS})."
+        )
+    for token in tokens:
+        if any(ch in token for ch in ("\x00", "\n", "\r")):
+            raise DownloadFailed("Opsi yt-dlp tidak diizinkan: mengandung baris baru/null.")
+        if len(token) > _EXTRA_ARG_MAX_CHARS:
+            raise DownloadFailed(
+                f"Opsi yt-dlp tidak diizinkan: argumen terlalu panjang "
+                f"(maksimal {_EXTRA_ARG_MAX_CHARS} karakter)."
+            )
+        flag = token.split("=", 1)[0]
+        blocked = flag in _BLOCKED_EXTRA_FLAGS
+        # Catch short options with their value attached, e.g. -o/tmp/x.
+        if not token.startswith("--"):
+            if token.startswith("-o") or token.startswith("-P") or token.startswith("-a"):
+                blocked = True
+        if blocked:
+            raise DownloadFailed(f"Opsi yt-dlp tidak diizinkan: {token}")
+    return tokens
+
+
+_REAL_YOUTUBE_DL = yt_dlp.YoutubeDL
+_PARSE_OPTIONS_LOCK = threading.Lock()
+
+
+def _parse_extra_opts(extra_args: str | list[str] | None) -> dict:
+    """Turn validated extra CLI args into an yt-dlp opts diff."""
+    tokens = parse_extra_args(extra_args)
+    if not tokens:
+        return {}
+
+    def _parse(argv: list[str]) -> dict:
+        # yt_dlp.parse_options validates templates through yt_dlp.YoutubeDL.
+        # If callers/tests swapped in a fake class, use the real one just here.
+        current = yt_dlp.YoutubeDL
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            if current is _REAL_YOUTUBE_DL:
+                return dict(yt_dlp.parse_options(argv).ydl_opts)
+            with _PARSE_OPTIONS_LOCK:
+                yt_dlp.YoutubeDL = _REAL_YOUTUBE_DL
+                try:
+                    return dict(yt_dlp.parse_options(argv).ydl_opts)
+                finally:
+                    yt_dlp.YoutubeDL = current
+
+    try:
+        defaults = _parse([])
+        parsed = _parse(tokens)
+    except (SystemExit, Exception) as exc:
+        raise DownloadFailed(f"Opsi yt-dlp tidak valid: {exc}") from exc
+
+    extra = {
+        key: value
+        for key, value in parsed.items()
+        if key not in defaults or defaults[key] != value
+    }
+    flags = {tok.split("=", 1)[0] for tok in tokens}
+    # This flag is already yt-dlp's default, so it does not show up in the diff.
+    if "--geo-bypass" in flags:
+        extra["geo_bypass"] = True
+    return extra
+
+
+def list_playlist(
+    url: str,
+    cookies: str | Path | None = None,
+    limit: int = 100,
+) -> list[dict]:
+    """Expand a playlist URL into a list of {url, title} entries."""
     cookie = _cookie_path(cookies)
+    target = _resolve_short_url(url)
+    opts = {
+        "logger": _QuietLogger(),
+        "noplaylist": False,
+        "extract_flat": True,
+        "skip_download": True,
+        "quiet": True,
+    }
+    if cookie:
+        opts["cookiefile"] = cookie
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(target, download=False)
+    except DownloadError as e:
+        raise DownloadFailed(str(e)) from e
+    if not isinstance(info, dict):
+        return []
+
+    if info.get("_type") == "playlist" and isinstance(info.get("entries"), list):
+        results: list[dict] = []
+        for entry in info.get("entries") or []:
+            if len(results) >= max(limit, 0):
+                break
+            if not isinstance(entry, dict):
+                continue
+            entry_url = entry.get("webpage_url")
+            raw_url = entry.get("url")
+            if not entry_url and isinstance(raw_url, str) and raw_url.startswith(("http://", "https://")):
+                entry_url = raw_url
+            if not entry_url:
+                ie_key = str(entry.get("ie_key") or "").lower()
+                entry_id = entry.get("id")
+                if entry_id and ie_key in ("youtube", "youtubetab"):
+                    entry_url = f"https://www.youtube.com/watch?v={entry_id}"
+            if not entry_url:
+                continue
+            results.append({
+                "url": entry_url,
+                "title": entry.get("title") or entry_url,
+            })
+        return results
+
+    webpage_url = info.get("webpage_url") or url
+    return [{
+        "url": webpage_url,
+        "title": info.get("title") or url,
+    }]
+
+
+def probe(
+    url: str,
+    cookies: str | Path | None = None,
+    extra_args: str | list[str] | None = None,
+) -> MediaInfo:
+    """Read info about the link without downloading anything."""
+    opts: dict = {"logger": _QuietLogger(), "noplaylist": True, "skip_download": True}
+    cookie = _cookie_path(cookies)
+    if cookie:
+        opts["cookiefile"] = cookie
+    if extra_args:
+        opts.update(_parse_extra_opts(extra_args))
+    # Re-force safety-critical options so extras cannot change them.
+    opts["logger"] = _QuietLogger()
+    opts["noplaylist"] = True
+    opts["skip_download"] = True
+    opts["outtmpl"] = {}
+    opts["paths"] = {}
     if cookie:
         opts["cookiefile"] = cookie
     try:
@@ -255,9 +447,11 @@ def download_media(
     on_progress: ProgressFn | None = None,
     cookies: str | Path | None = None,
     cancel=None,
+    extra_args: str | list[str] | None = None,
 ) -> Path | None:
     """Download video (kind="video") or MP3 audio (kind="audio")."""
     check_cancel(cancel)
+    extra_opts = _parse_extra_opts(extra_args) if extra_args else {}
     cookie = _cookie_path(cookies)
     outdir.mkdir(parents=True, exist_ok=True)
     ffmpeg_bin = ffmpeg_path()
@@ -269,6 +463,7 @@ def download_media(
     # after extraction, and that source can share its name with a video the user
     # already downloaded.
     work = Path(tempfile.mkdtemp(prefix=".scrapix-", dir=outdir)) if kind == "audio" else outdir
+    outtmpl = str(work / "%(title).150B [%(id)s].%(ext)s")
 
     def hook(d: dict) -> None:
         if cancel is not None and cancel():
@@ -278,7 +473,7 @@ def download_media(
             on_progress(d.get("downloaded_bytes") or 0, total)
 
     opts: dict = {
-        "outtmpl": str(work / "%(title).150B [%(id)s].%(ext)s"),
+        "outtmpl": outtmpl,
         "noplaylist": True,
         "logger": _QuietLogger(),
         "noprogress": True,
@@ -298,6 +493,37 @@ def download_media(
         opts["format"] = video_format(height, abr, ffmpeg)
         if ffmpeg:
             opts["merge_output_format"] = "mp4"
+
+    if extra_opts:
+        opts.update(extra_opts)
+    # Re-force safety-critical options so extras cannot redirect output,
+    # bypass staging, disable progress/cancel hooks, or override our format.
+    opts["outtmpl"] = outtmpl
+    opts["paths"] = {}
+    opts["noplaylist"] = True
+    opts["logger"] = _QuietLogger()
+    opts["noprogress"] = True
+    opts["progress_hooks"] = [hook]
+    if cookie:
+        opts["cookiefile"] = cookie
+    if ffmpeg_bin:
+        opts["ffmpeg_location"] = ffmpeg_bin
+    else:
+        opts.pop("ffmpeg_location", None)
+    if kind == "audio":
+        q = abr or AUDIO_BITRATES[0]
+        opts["format"] = f"ba[abr<={q}]/ba/b"
+        opts["postprocessors"] = [
+            {"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": str(q)}
+        ]
+        opts.pop("merge_output_format", None)
+    else:
+        opts["format"] = video_format(height, abr, ffmpeg)
+        opts.pop("postprocessors", None)
+        if ffmpeg:
+            opts["merge_output_format"] = "mp4"
+        else:
+            opts.pop("merge_output_format", None)
 
     try:
         try:

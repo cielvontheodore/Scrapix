@@ -67,6 +67,7 @@ chaquopy {
             install 'pillow'
             install 'fpdf2'
             install 'requests'
+            install 'qrcode'
         }
     }
     sourceSets {
