@@ -2496,7 +2496,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
           <div class="anime-search-head">
             <div>
               <h2>Komik</h2>
-              <p class="hint" id="comicProviderHint">Manga, manhwa, manhua via MangaDex.</p>
+              <p class="hint" id="comicProviderHint">Manga, manhwa, manhua via Shinigami, KomikIndo, KomikCast.</p>
             </div>
             <div class="anime-top-actions">
               <button id="historyComicBtn" class="section-tool-btn" type="button" title="Riwayat baca komik">
@@ -2512,9 +2512,9 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
           <div class="comic-source-row">
             <label for="comicSourceSelect">Sumber</label>
             <select id="comicSourceSelect">
-              <option value="mangadex">MangaDex</option>
-              <option value="comick">Comick</option>
               <option value="shinigami">Shinigami</option>
+              <option value="komikindo">KomikIndo</option>
+              <option value="komikcast">KomikCast</option>
             </select>
           </div>
           <div id="comicKindChips" class="comic-chips">
@@ -2587,7 +2587,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
                   <label for="comicLang">Bahasa chapter</label>
                   <select id="comicLang"></select>
                 </div>
-                <button id="comicOtherSourceBtn" class="section-tool-btn" type="button">Cari di Comick</button>
+                <button id="comicOtherSourceBtn" class="section-tool-btn" type="button">Cari di KomikIndo</button>
               </div>
               <p class="hint" id="comicChapterHint"></p>
             </div>
@@ -2941,7 +2941,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   const ANIME_SUB_SIZE_KEY = "scrapix-anime-sub-size-v1";
   const historyState = { mode: "", tab: "watch", seq: 0, downloads: [] };
   const comicState = {
-    kind: "", source: "mangadex", home: null, homeLoading: false, results: [], searchOpen: false,
+    kind: "", source: "shinigami", home: null, homeLoading: false, results: [], searchOpen: false,
     searchBusy: false, searchSeq: 0, detail: null, chapters: [], language: "",
     chapterSeq: 0, returnView: "home", heroItems: [], heroIndex: 0, heroTimer: 0,
     readerOpen: false, readerPushed: false, readerSeq: 0, currentChapterIndex: -1,
@@ -4154,8 +4154,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         savedSource = localStorage.getItem(COMIC_SOURCE_KEY);
         savedMode = localStorage.getItem(COMIC_MODE_KEY);
       } catch {}
-      let source = normalizeComicSource(prefs.comic_source || "mangadex");
-      if (source === "mangadex" && COMIC_SOURCE_IDS.includes(savedSource) && savedSource !== "mangadex") {
+      let source = normalizeComicSource(prefs.comic_source || "shinigami");
+      if (source === "shinigami" && COMIC_SOURCE_IDS.includes(savedSource) && savedSource !== "shinigami") {
         source = savedSource;
       }
       let mode = ["auto", "vertical", "paged"].includes(prefs.comic_reader_mode)
@@ -4222,7 +4222,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       applyAnimeSettingsUi();
 
       readingSync.ready = true;
-      const remotePrefsSource = normalizeComicSource(prefs.comic_source || "mangadex");
+      const remotePrefsSource = normalizeComicSource(prefs.comic_source || "shinigami");
       const remotePrefsMode = ["auto", "vertical", "paged"].includes(prefs.comic_reader_mode)
         ? prefs.comic_reader_mode : "auto";
       const remoteSkip = parseClampedInt(prefs.anime_skip_seconds, 2, 60, 10);
@@ -5828,11 +5828,11 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
   /* ---- comic events ---- */
   const COMIC_KIND_LABELS = { manga: "Manga", manhwa: "Manhwa", manhua: "Manhua" };
-  const COMIC_SOURCE_LABELS = { mangadex: "MangaDex", comick: "Comick", shinigami: "Shinigami" };
-  const COMIC_SOURCE_IDS = ["mangadex", "comick", "shinigami"];
+  const COMIC_SOURCE_LABELS = { shinigami: "Shinigami", komikindo: "KomikIndo", komikcast: "KomikCast" };
+  const COMIC_SOURCE_IDS = ["shinigami", "komikindo", "komikcast"];
 
   function normalizeComicSource(source) {
-    return COMIC_SOURCE_IDS.includes(source) ? source : "mangadex";
+    return COMIC_SOURCE_IDS.includes(source) ? source : "shinigami";
   }
 
   function comicSourceQuery() {
@@ -5945,9 +5945,13 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   function normalizeComicHistory(list) {
     if (!Array.isArray(list)) return [];
     return list
-      .filter((entry) => entry && typeof entry === "object" && entry.mangaId && entry.chapterId)
+      .filter((entry) => (
+        entry && typeof entry === "object" && entry.mangaId && entry.chapterId &&
+        COMIC_SOURCE_IDS.includes(String(entry.source || "").toLowerCase())
+      ))
       .map((entry) => ({
         ...entry,
+        source: String(entry.source || "").toLowerCase(),
         key: String(entry.key || (String(entry.mangaId) + "::" + String(entry.chapterId))),
         page: Math.max(1, Number(entry.page) || 1),
         totalPages: Number(entry.totalPages) || 0,
@@ -5975,11 +5979,11 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   }
 
   function readComicContinue(source = comicState.source) {
-    const wanted = source || "mangadex";
+    const wanted = source || "shinigami";
     return readComicHistory().find((entry) => (
       !entry.completed &&
       entry.page >= 1 &&
-      (entry.source || "mangadex") === wanted
+      (entry.source || "shinigami") === wanted
     )) || null;
   }
 
@@ -5999,7 +6003,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       mangaTitle: detail.title || "Komik",
       cover: comicCover(detail, true),
       kind: detail.kind || "manga",
-      source: comicState.source || "mangadex",
+      source: comicState.source || "shinigami",
       language: chapter.language || comicState.language || "en",
       chapterId: String(chapter.id),
       chapter: String(chapter.chapter || ""),
@@ -6422,7 +6426,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       const params = new URLSearchParams();
       if (query) params.set("q", query);
       if (kind) params.set("kind", kind);
-      params.set("source", comicState.source || "mangadex");
+      params.set("source", comicState.source || "shinigami");
       const data = await api("/api/comic/search?" + params.toString());
       if (seq !== comicState.searchSeq) return;
       comicState.results = Array.isArray(data.results) ? data.results : [];
