@@ -1270,8 +1270,11 @@ def test_files_section_markup(client):
     assert 'id="fxPermGate"' in html and 'id="fxSheet"' in html
     assert 'data-toolkit-tab="files"' not in html
     assert 'id="toolkit-files"' not in html
-    for tab in ("media", "notes", "network", "code"):
+    assert 'data-toolkit-tab="media"' not in html
+    assert 'id="toolkit-media"' not in html
+    for tab in ("notes", "network", "code"):
         assert f'data-toolkit-tab="{tab}"' in html
+    assert "sticker_static" not in html and "Stiker WA" not in html
     assert "/api/fm/list" in html and "/api/fm/upload" in html
     assert "/api/fm/counts" in html and "/api/fm/thumb" in html
     assert "/api/fm/hash" in html and "/api/fm/locate" in html and "/api/fm/disk" in html
@@ -1279,6 +1282,22 @@ def test_files_section_markup(client):
     assert "fxEnterView" in html and "fxSuspendView" in html
     assert "__scrapixHandleBack" in html and "fxGoBackFolder" in html
     assert "canStartMenuSwipe" in html and "hasHorizontalScrollAncestor" in html
+
+
+def test_compress_section_markup(client):
+    html = client.get("/").get_data(as_text=True)
+    assert 'data-nav="compress"' in html and 'href="#/compress"' in html
+    assert 'id="view-compress"' in html
+    assert 'id="cmpToolsFeatured"' in html and 'id="cmpToolsMedia"' in html
+    assert 'id="cmpDropzone"' in html and 'id="cmpRunBtn"' in html
+    assert 'id="cmpResultCard"' in html and 'id="cmpResultFiles"' in html
+    assert 'id="cmpFileInput"' in html
+    for tool in ("image_compress", "video_compress", "pdf_compress", "trim_media", "extract_audio", "video_gif", "strip_metadata"):
+        assert f'data-cmp-tool="{tool}"' in html
+    assert "sticker_static" not in html and "sticker_animated" not in html
+    assert "Stiker" not in html
+    assert "compressEnterView" in html and "compressBindEvents" in html
+    assert 'data-toolkit-tab="media"' not in html and 'id="toolkit-media"' not in html
 
 
 def test_nebeng_section_markup(client):
@@ -1292,9 +1311,10 @@ def test_nebeng_section_markup(client):
     assert 'id="nebengShareBtn"' in html and 'id="nebengOpenBtn"' in html
     assert 'data-toolkit-tab="share"' not in html
     assert 'id="toolkit-share"' not in html
-    for tab in ("media", "notes", "network", "code"):
+    for tab in ("notes", "network", "code"):
         assert f'data-toolkit-tab="{tab}"' in html
     assert 'data-toolkit-tab="files"' not in html
+    assert 'data-toolkit-tab="media"' not in html
     assert 'nebengEnterView' in html and 'nebengSuspendView' in html
 
 

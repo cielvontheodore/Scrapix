@@ -57,8 +57,6 @@ MEDIA_OPS = [
     "video_gif",
     "trim_media",
     "video_compress",
-    "sticker_static",
-    "sticker_animated",
 ]
 
 
@@ -1325,93 +1323,6 @@ def _video_compress(src: Path, outdir: Path, options: dict, cancel=None) -> list
     return [target]
 
 
-def _save_sticker_from_image(src: Path, outdir: Path, cancel=None) -> list[Path]:
-    from PIL import Image, ImageOps
-
-    target = _unique_path(outdir, f"{src.stem}_sticker.webp")
-    check_cancel(cancel)
-    try:
-        with Image.open(src) as raw:
-            raw.load()
-            im = ImageOps.exif_transpose(raw).convert("RGBA")
-            contained = ImageOps.contain(im, (512, 512), method=Image.Resampling.LANCZOS)
-            canvas = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
-            offset = (
-                (512 - contained.width) // 2,
-                (512 - contained.height) // 2,
-            )
-            canvas.paste(contained, offset, contained)
-            canvas.save(target, format="WEBP", quality=85, method=4)
-    except JobCancelled:
-        target.unlink(missing_ok=True)
-        raise
-    except Exception as exc:
-        target.unlink(missing_ok=True)
-        raise ToolkitError(f"Gagal membuat stiker: {exc}") from exc
-    return [target]
-
-
-def _sticker_animated(src: Path, outdir: Path, cancel=None) -> list[Path]:
-    ext = src.suffix.lower()
-    if ext in IMAGE_EXTS:
-        return _save_sticker_from_image(src, outdir, cancel=cancel)
-    if ext not in _MEDIA_VIDEO_EXTS:
-        raise ToolkitError("File harus berupa gambar atau video.")
-    _require_ffmpeg()
-
-    from PIL import Image, ImageSequence
-
-    target = _unique_path(outdir, f"{src.stem}_sticker.webp")
-    tmpdir = Path(tempfile.mkdtemp(prefix="scrapix-sticker-"))
-    gif_path = tmpdir / "anim.gif"
-    try:
-        check_cancel(cancel)
-        vf = (
-            "fps=15,scale=512:512:force_original_aspect_ratio=decrease:flags=lanczos,"
-            "pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,"
-            "split[s0][s1];[s0]palettegen=reserve_transparent=1[p];"
-            "[s1][p]paletteuse=alpha_threshold=128"
-        )
-        _ffmpeg_run(
-            ["-t", "3", "-i", str(src), "-vf", vf, "-loop", "0", str(gif_path)],
-            cancel=cancel,
-        )
-        if not gif_path.is_file() or gif_path.stat().st_size == 0:
-            raise ToolkitError("FFmpeg tidak menghasilkan GIF sementara.")
-        with Image.open(gif_path) as gif:
-            frames = []
-            durations = []
-            for frame in ImageSequence.Iterator(gif):
-                frames.append(frame.convert("RGBA").copy())
-                durations.append(int(gif.info.get("duration", 67) or 67))
-        if not frames:
-            raise ToolkitError("GIF sementara tidak memiliki frame.")
-        frames[0].save(
-            target,
-            format="WEBP",
-            save_all=True,
-            append_images=frames[1:],
-            duration=durations,
-            loop=0,
-            quality=80,
-            method=4,
-            minimize_size=True,
-        )
-    except JobCancelled:
-        target.unlink(missing_ok=True)
-        raise
-    except ToolkitError:
-        target.unlink(missing_ok=True)
-        raise
-    except Exception as exc:
-        target.unlink(missing_ok=True)
-        raise ToolkitError(f"Gagal membuat stiker animasi: {exc}") from exc
-    finally:
-        shutil.rmtree(tmpdir, ignore_errors=True)
-    check_cancel(cancel)
-    return [target]
-
-
 def process_media(
     op: str,
     src: Path,
@@ -1449,13 +1360,6 @@ def process_media(
         return _trim_media(source, target_dir, opts, cancel=cancel)
     if op == "video_compress":
         return _video_compress(source, target_dir, opts, cancel=cancel)
-    if op == "sticker_static":
-        ext = source.suffix.lower()
-        if ext not in IMAGE_EXTS:
-            raise ToolkitError("Stiker statis membutuhkan file gambar.")
-        return _save_sticker_from_image(source, target_dir, cancel=cancel)
-    if op == "sticker_animated":
-        return _sticker_animated(source, target_dir, cancel=cancel)
     raise ToolkitError("Operasi media tidak dikenal.")
 
 

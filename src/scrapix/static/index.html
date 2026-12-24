@@ -2989,6 +2989,137 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   .music-lib-head { gap: 6px; }
   .music-tab { padding: 8px 10px; }
 }
+/* ---------- Kompres section ---------- */
+body.view-compress .page { max-width: 820px; }
+.cmp-page { display: flex; flex-direction: column; gap: 0; }
+.cmp-group { margin-bottom: 18px; }
+.cmp-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 2px 9px; }
+.cmp-group-head h2 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #cfd4da; }
+.cmp-group-head span { font-size: 10.5px; color: var(--muted-2); }
+.cmp-tool-grid { display: grid; gap: 9px; }
+.cmp-tool-grid.cmp-featured { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cmp-tool-grid.cmp-media-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cmp-tool-card {
+  position: relative; display: flex; gap: 11px; align-items: flex-start; text-align: left; width: 100%;
+  padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: linear-gradient(180deg, #131416, #0f1012);
+  color: var(--fg); font: inherit; cursor: pointer; transition: border-color .15s ease, background .15s ease, transform .15s ease;
+}
+.cmp-tool-card:hover { border-color: var(--border-strong); background: linear-gradient(180deg, #17191c, #111214); }
+.cmp-tool-card:active { transform: scale(.995); }
+.cmp-tool-card.selected { border-color: var(--accent-line); background: linear-gradient(180deg, rgba(34,197,94,.13), rgba(34,197,94,.045)); box-shadow: inset 0 0 0 1px rgba(34,197,94,.08); }
+.cmp-tool-ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; border: 1px solid rgba(255,255,255,.05); }
+.cmp-tool-ico svg { width: 18px; height: 18px; }
+.cmp-tool-ico.ico-photo { background: rgba(34,197,94,.13); color: #6ee7b7; }
+.cmp-tool-ico.ico-video { background: rgba(56,189,248,.12); color: #7dd3fc; }
+.cmp-tool-ico.ico-pdf { background: rgba(248,113,113,.12); color: #fca5a5; }
+.cmp-tool-ico.ico-trim { background: rgba(245,158,11,.12); color: #fcd34d; }
+.cmp-tool-ico.ico-audio { background: rgba(167,139,250,.13); color: #c4b5fd; }
+.cmp-tool-ico.ico-gif { background: rgba(251,113,133,.12); color: #fda4af; }
+.cmp-tool-ico.ico-meta { background: rgba(148,163,184,.12); color: #cbd5e1; }
+.cmp-tool-text { min-width: 0; }
+.cmp-tool-title { display: block; font-size: 12.5px; font-weight: 650; line-height: 1.25; color: #f1f3f5; }
+.cmp-tool-desc { display: block; margin-top: 3px; font-size: 10.5px; line-height: 1.4; color: var(--muted); }
+.cmp-tool-check { position: absolute; top: 9px; right: 9px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: none; place-items: center; }
+.cmp-tool-check svg { width: 10px; height: 10px; }
+.cmp-tool-card.selected .cmp-tool-check { display: grid; }
+.cmp-tool-grid.cmp-media-tools .cmp-tool-card { padding: 11px 10px; gap: 9px; }
+.cmp-tool-grid.cmp-media-tools .cmp-tool-ico { width: 32px; height: 32px; border-radius: 9px; }
+.cmp-tool-grid.cmp-media-tools .cmp-tool-ico svg { width: 16px; height: 16px; }
+.cmp-tool-grid.cmp-media-tools .cmp-tool-title { font-size: 11.5px; }
+.cmp-tool-grid.cmp-media-tools .cmp-tool-desc { font-size: 10px; }
+.cmp-workbench, .cmp-result-card { border-radius: 16px; overflow: hidden; }
+.cmp-result-card { margin-top: 14px; }
+.cmp-wb-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.012); }
+.cmp-wb-head .cmp-tool-ico { width: 40px; height: 40px; border-radius: 11px; }
+.cmp-wb-head-text { min-width: 0; flex: 1; }
+.cmp-wb-head h3 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+.cmp-wb-head p { margin: 3px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
+.cmp-wb-badge { flex: none; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border); background: #121416; font-size: 10px; font-weight: 600; color: var(--muted); }
+.cmp-wb-body { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 16px; padding: 16px; align-items: start; }
+.cmp-dropzone {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;
+  min-height: 178px; width: 100%; padding: 14px; border-radius: 13px; border: 1.5px dashed #3a3f46; background: rgba(255,255,255,.015);
+  color: var(--muted); cursor: pointer; transition: border-color .15s ease, background .15s ease; outline: 0;
+}
+.cmp-dropzone:hover, .cmp-dropzone:focus-visible, .cmp-dropzone.dragover { border-color: var(--accent-line); background: rgba(34,197,94,.045); }
+.cmp-dropzone.has-file { border-style: solid; border-color: rgba(34,197,94,.28); background: linear-gradient(180deg, rgba(34,197,94,.055), rgba(255,255,255,.012)); align-items: stretch; justify-content: center; text-align: left; cursor: default; }
+.cmp-dz-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+.cmp-dz-empty-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border); color: #aab1ba; }
+.cmp-dz-empty-icon svg { width: 20px; height: 20px; }
+.cmp-dz-title { font-size: 12.5px; font-weight: 650; color: #dfe3e8; }
+.cmp-dz-hint { font-size: 10.5px; line-height: 1.45; color: var(--muted-2); }
+.cmp-file-pill { display: flex; align-items: center; gap: 10px; padding: 9px; border-radius: 11px; background: rgba(10,11,12,.6); border: 1px solid var(--border); }
+.cmp-file-thumb { width: 50px; height: 50px; border-radius: 9px; flex: none; display: grid; place-items: center; color: #eafff2; background: linear-gradient(135deg, #1d6b45, #2b8f61 48%, #88d3ae); border: 1px solid rgba(255,255,255,.12); overflow: hidden; }
+.cmp-file-thumb svg { width: 22px; height: 22px; opacity: .92; }
+.cmp-file-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cmp-file-meta { min-width: 0; flex: 1; }
+.cmp-file-name { display: block; font-size: 12px; font-weight: 650; color: #eef1f4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmp-file-sub { display: block; margin-top: 2px; font-size: 10.5px; color: var(--muted); }
+.cmp-file-change { flex: none; border: 1px solid var(--border); background: var(--surface-2); color: #dce1e6; font: inherit; font-size: 10.5px; font-weight: 600; padding: 6px 9px; border-radius: 8px; cursor: pointer; }
+.cmp-file-change:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.cmp-dz-swap { margin-top: 8px; font-size: 10px; color: var(--muted-2); text-align: center; }
+.cmp-opt-pane { min-width: 0; display: flex; flex-direction: column; height: 100%; }
+.cmp-options { display: grid; gap: 11px; }
+.cmp-opt-row { display: grid; gap: 6px; }
+.cmp-opt-row.cmp-split { grid-template-columns: 1fr 1fr; gap: 10px; }
+.cmp-opt-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; font-weight: 650; color: #b8bec7; letter-spacing: .015em; }
+.cmp-opt-value { color: #86efac; font-variant-numeric: tabular-nums; font-size: 10.5px; }
+.cmp-input, .cmp-select { width: 100%; height: 38px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--border); background: #0b0c0d; color: #edf0f3; font: inherit; font-size: 12px; outline: 0; }
+.cmp-input:focus, .cmp-select:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px rgba(34,197,94,.08); }
+.cmp-input-suffix { position: relative; }
+.cmp-input-suffix .cmp-input { padding-right: 46px; }
+.cmp-input-suffix span { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-size: 10.5px; color: var(--muted-2); pointer-events: none; }
+.cmp-options input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; margin: 10px 0 7px; border-radius: 99px; background: linear-gradient(to right, var(--accent) 0 75%, #2a2e34 75% 100%); outline: 0; }
+.cmp-options input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #eafff2; border: 3px solid var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,.45); cursor: pointer; }
+.cmp-segmented { display: inline-flex; padding: 3px; border-radius: 10px; border: 1px solid var(--border); background: #0b0c0d; gap: 2px; width: 100%; }
+.cmp-seg-btn { flex: 1; border: 0; background: transparent; color: var(--muted); padding: 7px 8px; border-radius: 7px; font: inherit; font-size: 11px; font-weight: 650; cursor: pointer; }
+.cmp-seg-btn.active { background: var(--surface-3); color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.cmp-info-box { display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border); background: rgba(255,255,255,.018); color: var(--muted); font-size: 11px; line-height: 1.5; }
+.cmp-info-box svg { width: 16px; height: 16px; color: #86efac; flex: none; margin-top: 1px; }
+.cmp-run-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.cmp-run-hint { font-size: 10px; line-height: 1.45; color: var(--muted-2); min-width: 0; }
+.cmp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: #e2e6ea; font: inherit; font-size: 12px; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.cmp-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.cmp-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.cmp-btn.primary:hover { background: var(--accent-hover); }
+.cmp-btn.primary:disabled { opacity: .45; cursor: not-allowed; }
+.cmp-btn svg { width: 15px; height: 15px; }
+.cmp-btn.danger-ghost { color: #fca5a5; border-color: rgba(248,113,113,.28); background: rgba(248,113,113,.06); }
+.cmp-btn.cmp-small-btn { height: 30px; padding: 0 10px; font-size: 10.5px; }
+.cmp-result-head { display: flex; align-items: center; gap: 10px; padding: 12px 15px; border-bottom: 1px solid var(--border); }
+.cmp-result-head h3 { margin: 0; font-size: 12.5px; font-weight: 700; }
+.cmp-status-chip { margin-left: auto; font-size: 10px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 4px 8px; background: #111315; }
+.cmp-result-body { padding: 14px 15px 15px; display: grid; gap: 12px; }
+.cmp-progress-track { height: 7px; border-radius: 99px; background: #22262b; overflow: hidden; }
+.cmp-progress-fill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #16a34a, #4ade80); transition: width .35s ease; }
+.cmp-progress-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 9px; font-size: 11px; color: var(--muted); }
+.cmp-error-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+@media (max-width: 899px) {
+  body.view-compress .page { max-width: none; }
+  .cmp-group { margin-bottom: 16px; }
+  .cmp-tool-grid.cmp-featured { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cmp-tool-grid.cmp-featured .cmp-tool-card:last-child { grid-column: 1 / -1; }
+  .cmp-tool-grid.cmp-media-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cmp-tool-card { padding: 11px; gap: 9px; border-radius: 13px; }
+  .cmp-tool-ico { width: 34px; height: 34px; border-radius: 10px; }
+  .cmp-tool-title { font-size: 12px; }
+  .cmp-tool-desc { font-size: 10px; }
+  .cmp-tool-check { top: 8px; right: 8px; }
+  .cmp-wb-head { padding: 12px 13px; }
+  .cmp-wb-head p { font-size: 10.5px; }
+  .cmp-wb-badge { display: none; }
+  .cmp-wb-body { grid-template-columns: 1fr; gap: 13px; padding: 13px; }
+  .cmp-dropzone { min-height: 128px; }
+  .cmp-run-row { flex-direction: column; align-items: stretch; gap: 9px; margin-top: 14px; }
+  .cmp-run-row .cmp-btn { width: 100%; height: 43px; font-size: 13px; }
+  .cmp-run-hint { text-align: center; }
+  .cmp-result-body { padding: 12px 13px 13px; }
+}
+@media (max-width: 420px) {
+  .cmp-tool-grid.cmp-media-tools .cmp-tool-card { flex-direction: column; gap: 7px; }
+  .cmp-tool-grid.cmp-media-tools .cmp-tool-desc { min-height: 27px; }
+}
+
 /* ---------- Files section (v2) ---------- */
 body.view-files .page { max-width: 1180px; }
 .fx-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -3512,6 +3643,10 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       <a class="nav-item" href="#/convert" data-nav="convert">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/></svg>
         Konverter
+      </a>
+      <a class="nav-item" href="#/compress" data-nav="compress">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5H3"/><path d="M3 8l5-5"/><path d="M16 21v-5h5"/><path d="M21 16l-5 5"/><rect x="6" y="9" width="12" height="6" rx="2"/></svg>
+        Kompres
       </a>
       <a class="nav-item" href="#/pdf" data-nav="pdf">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
@@ -4158,6 +4293,124 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
         </section>
       </div>
 
+      <div id="view-compress" hidden>
+        <div class="cmp-page">
+          <section class="cmp-group">
+            <div class="cmp-group-head"><h2>Kompres</h2><span>Alat utama</span></div>
+            <div class="cmp-tool-grid cmp-featured" id="cmpToolsFeatured">
+              <button class="cmp-tool-card selected" type="button" data-cmp-tool="image_compress">
+                <span class="cmp-tool-ico ico-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg></span>
+                <span class="cmp-tool-text"><span class="cmp-tool-title">Kompres Foto</span><span class="cmp-tool-desc">Kecilkan ukuran JPG, PNG, atau WEBP.</span></span>
+                <span class="cmp-tool-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              </button>
+              <button class="cmp-tool-card" type="button" data-cmp-tool="video_compress">
+                <span class="cmp-tool-ico ico-video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg></span>
+                <span class="cmp-tool-text"><span class="cmp-tool-title">Kompres Video</span><span class="cmp-tool-desc">Perkecil video dengan preset atau target ukuran.</span></span>
+                <span class="cmp-tool-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              </button>
+              <button class="cmp-tool-card" type="button" data-cmp-tool="pdf_compress">
+                <span class="cmp-tool-ico ico-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg></span>
+                <span class="cmp-tool-text"><span class="cmp-tool-title">Kompres PDF</span><span class="cmp-tool-desc">Optimasi isi PDF teks, tetap lokal.</span></span>
+                <span class="cmp-tool-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              </button>
+            </div>
+          </section>
+
+          <section class="cmp-group">
+            <div class="cmp-group-head"><h2>Alat Media</h2><span>Potong, ambil audio, GIF, metadata</span></div>
+            <div class="cmp-tool-grid cmp-media-tools" id="cmpToolsMedia">
+              <button class="cmp-tool-card" type="button" data-cmp-tool="trim_media">
+                <span class="cmp-tool-ico ico-trim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.5 15.5M20 20 8.5 8.5"/></svg></span>
+                <span class="cmp-tool-text"><span class="cmp-tool-title">Potong Audio/Video</span><span class="cmp-tool-desc">Trim rentang mulai–selesai.</span></span>
+                <span class="cmp-tool-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              </button>
+              <button class="cmp-tool-card" type="button" data-cmp-tool="extract_audio">
+                <span class="cmp-tool-ico ico-audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+                <span class="cmp-tool-text"><span class="cmp-tool-title">Ambil Audio MP3</span><span class="cmp-tool-desc">Ekstrak audio dari video.</span></span>
+                <span class="cmp-tool-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              </button>
+              <button class="cmp-tool-card" type="button" data-cmp-tool="video_gif">
+                <span class="cmp-tool-ico ico-gif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10h8M8 14h5"/><circle cx="17" cy="14" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+                <span class="cmp-tool-text"><span class="cmp-tool-title">Video ke GIF</span><span class="cmp-tool-desc">Ubah klip pendek jadi GIF.</span></span>
+                <span class="cmp-tool-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              </button>
+              <button class="cmp-tool-card" type="button" data-cmp-tool="strip_metadata">
+                <span class="cmp-tool-ico ico-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><path d="m17 15 4 4m0-4-4 4"/></svg></span>
+                <span class="cmp-tool-text"><span class="cmp-tool-title">Hapus Metadata</span><span class="cmp-tool-desc">Bersihkan EXIF/INFO dari file.</span></span>
+                <span class="cmp-tool-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              </button>
+            </div>
+          </section>
+
+          <section class="card cmp-workbench" id="cmpWorkbench">
+            <div class="cmp-wb-head">
+              <span class="cmp-tool-ico ico-photo" id="cmpWbIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg></span>
+              <div class="cmp-wb-head-text">
+                <h3 id="cmpWbTitle">Kompres Foto</h3>
+                <p id="cmpWbDesc">Kecilkan ukuran JPG, PNG, atau WEBP dengan kontrol kualitas dan ukuran.</p>
+              </div>
+              <span class="cmp-wb-badge">Diproses lokal</span>
+            </div>
+            <div class="cmp-wb-body">
+              <div class="cmp-file-pane">
+                <div class="cmp-dropzone" id="cmpDropzone" role="button" tabindex="0" aria-label="Pilih file">
+                  <div class="cmp-dz-empty" id="cmpDzEmpty">
+                    <span class="cmp-dz-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+                    <span class="cmp-dz-title">Tarik file ke sini atau klik untuk memilih</span>
+                    <span class="cmp-dz-hint" id="cmpDzHint">JPG, PNG, WEBP · maks 200 MB</span>
+                  </div>
+                  <div id="cmpDzFile" hidden>
+                    <div class="cmp-file-pill">
+                      <span class="cmp-file-thumb" id="cmpFileThumb"></span>
+                      <span class="cmp-file-meta">
+                        <span class="cmp-file-name" id="cmpFileName"></span>
+                        <span class="cmp-file-sub" id="cmpFileSub"></span>
+                      </span>
+                      <button class="cmp-file-change" id="cmpFileChange" type="button">Ganti</button>
+                    </div>
+                    <div class="cmp-dz-swap">Tarik file lain atau klik area ini untuk mengganti</div>
+                  </div>
+                </div>
+                <input type="file" id="cmpFileInput" hidden>
+              </div>
+              <div class="cmp-opt-pane">
+                <div class="cmp-options" id="cmpOptions"></div>
+                <div class="cmp-run-row">
+                  <span class="cmp-run-hint" id="cmpRunHint">Hasil tersimpan sebagai file baru, file asli tidak diubah.</span>
+                  <button class="cmp-btn primary" id="cmpRunBtn" type="button" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5H3"/><path d="M3 8l5-5"/><path d="M16 21v-5h5"/><path d="M21 16l-5 5"/><rect x="6" y="9" width="12" height="6" rx="2"/></svg>
+                    <span id="cmpRunLabel">Kompres foto</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card cmp-result-card" id="cmpResultCard" hidden>
+            <div class="cmp-result-head">
+              <h3 id="cmpResultTitle">Hasil</h3>
+              <span class="cmp-status-chip" id="cmpResultChip">Memproses…</span>
+            </div>
+            <div class="cmp-result-body">
+              <div id="cmpProgressView">
+                <div class="cmp-progress-track"><div class="cmp-progress-fill" id="cmpProgressFill"></div></div>
+                <div class="cmp-progress-row">
+                  <span id="cmpProgressText">Memproses…</span>
+                  <button class="cmp-btn danger-ghost cmp-small-btn" id="cmpCancelBtn" type="button">Batalkan</button>
+                </div>
+              </div>
+              <div id="cmpDoneView" hidden>
+                <div class="file-list" id="cmpResultFiles"></div>
+              </div>
+              <div id="cmpErrorView" hidden>
+                <div class="cmp-info-box"><span id="cmpErrorText"></span></div>
+                <div class="cmp-error-actions"><button class="cmp-btn" id="cmpResetBtn" type="button">Tutup</button></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
       <div id="view-pdf" hidden>
         <div class="doc-tabs" role="tablist" aria-label="Pilih jenis dokumen">
           <button id="docTabPdf" class="doc-tab active" type="button" role="tab" aria-selected="true">PDF</button>
@@ -4660,62 +4913,12 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
 
       <div id="view-toolkit" hidden>
         <div class="doc-tabs toolkit-tabs" role="tablist" aria-label="Toolkit">
-          <button class="doc-tab active" data-toolkit-tab="media" type="button">Media</button>
-          <button class="doc-tab" data-toolkit-tab="notes" type="button">Notes</button>
+          <button class="doc-tab active" data-toolkit-tab="notes" type="button">Notes</button>
           <button class="doc-tab" data-toolkit-tab="network" type="button">Network</button>
           <button class="doc-tab" data-toolkit-tab="code" type="button">Code</button>
         </div>
 
-        <div id="toolkit-media" class="toolkit-panel">
-          <section class="card">
-            <div class="card-head">
-              <span class="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></span>
-              <div><h2>Alat Media &amp; Dokumen</h2>
-                <p class="hint">Kompres foto/video/PDF, trim audio/video, GIF, metadata, stiker WA — diproses lokal.</p>
-              </div>
-            </div>
-            <div class="toolkit-form">
-              <div class="field">
-                <label for="toolkitMediaOp">Operasi</label>
-                <select id="toolkitMediaOp">
-                  <option value="image_compress">Kompres foto</option>
-                  <option value="trim_media">Potong video/audio (trim)</option>
-                  <option value="extract_audio">Ambil audio (MP3)</option>
-                  <option value="video_gif">Video → GIF</option>
-                  <option value="video_compress">Kompres video</option>
-                  <option value="strip_metadata">Hapus metadata</option>
-                  <option value="pdf_compress">Kompres PDF</option>
-                  <option value="sticker_static">Stiker WA statis (WebP)</option>
-                  <option value="sticker_animated">Stiker WA animasi (WebP)</option>
-                </select>
-              </div>
-              <div class="convert-pick-row">
-                <button id="toolkitMediaPick" class="btn ghost" type="button">Pilih file</button>
-                <input type="file" id="toolkitMediaFile" class="visually-hidden">
-                <span id="toolkitMediaName" class="convert-summary">Belum ada file.</span>
-              </div>
-              <div id="toolkitMediaOptions" class="toolkit-option-grid">
-                <div class="field" data-opt="quality"><label for="toolkitMediaQuality">Kualitas (1–100)</label><input id="toolkitMediaQuality" type="number" min="1" max="100" value="75"></div>
-                <div class="field" data-opt="max_side"><label for="toolkitMediaMaxSide">Max sisi (px)</label><input id="toolkitMediaMaxSide" type="number" min="64" max="12000" value="1920"></div>
-                <div class="field" data-opt="format"><label for="toolkitMediaFormat">Format foto</label><select id="toolkitMediaFormat"><option value="jpg">JPG</option><option value="webp">WEBP</option><option value="png">PNG</option></select></div>
-                <div class="field" data-opt="start"><label for="toolkitMediaStart">Mulai (detik)</label><input id="toolkitMediaStart" type="number" min="0" step="0.1" value="0"></div>
-                <div class="field" data-opt="end"><label for="toolkitMediaEnd">Selesai (detik)</label><input id="toolkitMediaEnd" type="number" min="0" step="0.1" value="10"></div>
-                <div class="field" data-opt="target_mb"><label for="toolkitMediaTarget">Target MB (opsional)</label><input id="toolkitMediaTarget" type="number" min="0.1" step="0.1" placeholder="mis. 5"></div>
-              </div>
-              <button id="toolkitMediaRun" class="btn" type="button">Proses</button>
-              <div id="toolkitMediaProg" class="toolkit-progress" hidden>
-                <progress id="toolkitMediaBar" max="100"></progress>
-                <div class="batch-row">
-                  <span id="toolkitMediaStatus" class="hint"></span>
-                  <button id="toolkitMediaCancel" class="btn ghost small-btn" type="button">✕ Batalkan</button>
-                </div>
-                <div id="toolkitMediaFiles" class="file-list"></div>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <div id="toolkit-notes" class="toolkit-panel" hidden>
+        <div id="toolkit-notes" class="toolkit-panel">
           <section class="card">
             <div class="card-head">
               <span class="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10"/><path d="M16 19h5"/></svg></span>
@@ -5371,11 +5574,12 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     anime: ["Anime", "Cari, streaming, dan download episode anime."],
     comic: ["Komik", "Baca manga, manhwa, dan manhua."],
     convert: ["Konverter", "Convert gambar, audio, video, PDF, dan DOCX secara lokal."],
-    pdf: ["PDF Viewer", "Baca file PDF lokal tanpa upload."],
+    compress: ["Kompres", "Kompres & olah foto, video, audio, dan PDF — semua diproses lokal."],
+    pdf: ["Dokumen", "Baca, edit, dan kelola file PDF serta DOCX lokal."],
     music: ["Music", "Download lagu YouTube, kelola playlist, dan putar lokal dengan notifikasi."],
     files: ["Files", "Kelola file di perangkat dan folder Scrapix."],
     nebeng: ["Nebeng", "Berbagi file dan chat lokal lewat Wi-Fi yang sama."],
-    toolkit: ["Toolkit", "File manager, media tools, notes, network, dan editor."],
+    toolkit: ["Toolkit", "Catatan, network tools, dan editor teks."],
     storage: ["Penyimpanan", "Kelola file, riwayat, dan cache lokal."],
     history: ["Riwayat", "Download dan konversi yang sudah selesai."],
     sites: ["Situs didukung", "Jenis konten yang bisa diambil dari tiap situs."],
@@ -6381,6 +6585,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     if (h.startsWith("#/nebeng")) return "nebeng";
     if (h.startsWith("#/toolkit")) return "toolkit";
     if (h.startsWith("#/convert")) return "convert";
+    if (h.startsWith("#/compress")) return "compress";
     if (h.startsWith("#/pdf") || h.startsWith("#/docx")) return "pdf";
     return "downloader";
   }
@@ -6425,6 +6630,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     if (view === "anime") suspendAnimeView();
     else if (view === "comic") suspendComicView();
     else if (view === "pdf") suspendPdfView();
+    else if (view === "compress") compressSuspendView();
     else if (view === "music") musicCloseAllSheets();
     else if (view === "files") fxSuspendView();
     else if (view === "nebeng") nebengSuspendView();
@@ -6439,10 +6645,11 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     }
     const pdfReadMatch = (location.hash || "").match(/^#\/pdf\/read\/([A-Za-z0-9_-]+)/i);
     const docxReadMatch = (location.hash || "").match(/^#\/docx\/read\/([A-Za-z0-9_-]+)/i);
-    for (const name of ["downloader", "history", "storage", "sites", "cookies", "convert", "pdf", "anime", "comic", "music", "files", "nebeng", "toolkit"]) {
+    for (const name of ["downloader", "history", "storage", "sites", "cookies", "convert", "pdf", "compress", "anime", "comic", "music", "files", "nebeng", "toolkit"]) {
       $("#view-" + name).hidden = name !== view;
     }
     document.body.classList.toggle("view-files", view === "files");
+    document.body.classList.toggle("view-compress", view === "compress");
     const meta = VIEW_META[view];
     $("#pageTitle").textContent = meta[0];
     $("#pageSubtitle").textContent = meta[1];
@@ -6457,6 +6664,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     if (view === "history") loadHistory();
     if (view === "storage") loadStorage();
     if (view === "music") musicEnterView();
+    if (view === "compress") compressEnterView();
     if (view === "files") fxEnterView();
     if (view === "nebeng") nebengEnterView();
     if (view === "toolkit") activateToolkitTab(toolkitState.tab);
@@ -13836,12 +14044,10 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
 
   /* ---- Toolkit: files/library, media, music, notes, network, code, Nebeng ---- */
   const toolkitState = {
-    tab: "media",
+    tab: "notes",
     fmPath: "",
     fmEntries: [],
     fmSelected: new Set(),
-    mediaFile: null,
-    mediaJobId: "",
     music: {
       tracks: [], currentPath: "", currentTitle: "", currentArtist: "", currentAlbum: "",
       favs: new Set(), playlists: [], loading: false, reloadPending: false, loaded: false,
@@ -14282,111 +14488,6 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     }
   }
 
-  /* ---- media tools ---- */
-  const TOOLKIT_MEDIA_FIELDS = {
-    image_compress: ["quality", "max_side", "format"],
-    trim_media: ["start", "end"],
-    extract_audio: [],
-    video_gif: [],
-    video_compress: ["target_mb"],
-    strip_metadata: [],
-    pdf_compress: [],
-    sticker_static: [],
-    sticker_animated: [],
-  };
-
-  function toolkitUpdateMediaFields() {
-    const opEl = $("#toolkitMediaOp");
-    const op = opEl ? opEl.value : "image_compress";
-    const visible = new Set(TOOLKIT_MEDIA_FIELDS[op] || []);
-    document.querySelectorAll("#toolkitMediaOptions [data-opt]").forEach((el) => {
-      el.hidden = !visible.has(el.dataset.opt);
-    });
-    const opts = $("#toolkitMediaOptions");
-    if (opts) opts.hidden = visible.size === 0;
-    const accept = op === "image_compress" || op.startsWith("sticker")
-      ? (op === "sticker_animated" ? "image/*,video/*" : "image/*")
-      : op === "pdf_compress" ? "application/pdf"
-        : op === "trim_media" || op === "extract_audio" || op === "video_gif" || op === "video_compress"
-          ? "video/*,audio/*" : "image/*,video/*,audio/*,application/pdf";
-    const input = $("#toolkitMediaFile");
-    if (input) input.accept = accept;
-  }
-
-  async function toolkitRunMedia() {
-    const file = toolkitState.mediaFile;
-    if (!file) {
-      showToast("Pilih file dulu.", { ok: false });
-      return;
-    }
-    const op = $("#toolkitMediaOp").value;
-    const fd = new FormData();
-    fd.append("file", file, file.name);
-    fd.append("op", op);
-    const fieldMap = {
-      quality: "#toolkitMediaQuality", max_side: "#toolkitMediaMaxSide",
-      format: "#toolkitMediaFormat", start: "#toolkitMediaStart",
-      end: "#toolkitMediaEnd", target_mb: "#toolkitMediaTarget",
-    };
-    for (const key of TOOLKIT_MEDIA_FIELDS[op] || []) {
-      const el = $(fieldMap[key]);
-      if (el && el.value !== "") fd.append(key, el.value);
-    }
-    const runBtn = $("#toolkitMediaRun");
-    const prog = $("#toolkitMediaProg");
-    const bar = $("#toolkitMediaBar");
-    const status = $("#toolkitMediaStatus");
-    const filesBox = $("#toolkitMediaFiles");
-    const cancelBtn = $("#toolkitMediaCancel");
-    if (runBtn) runBtn.disabled = true;
-    if (prog) prog.hidden = false;
-    if (filesBox) filesBox.replaceChildren();
-    if (status) status.textContent = "Mengunggah file...";
-    if (bar) bar.removeAttribute("value");
-    if (cancelBtn) cancelBtn.hidden = true;
-    try {
-      const res = await fetch("/api/tools/media", {
-        method: "POST",
-        headers: { "X-Scrapix-Request": "1" },
-        body: fd,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
-      const id = data.id;
-      toolkitState.mediaJobId = id;
-      if (cancelBtn) cancelBtn.hidden = false;
-      for (;;) {
-        const job = await api("/api/jobs/" + id);
-        if (status) status.textContent = job.status + (job.message ? " — " + job.message : "");
-        if (bar && job.total) {
-          bar.max = job.total;
-          bar.value = job.done || 0;
-        } else if (bar) {
-          bar.removeAttribute("value");
-        }
-        if (job.status === "done" || job.status === "error" || job.status === "cancelled") {
-          if (job.status === "done") {
-            const files = Array.isArray(job.files) ? job.files : [];
-            if (filesBox) files.forEach((f, i) => filesBox.append(makeFileRow("/api/jobs/" + id + "/files/" + i, f)));
-            if (status) status.textContent = "Selesai.";
-          } else if (job.status === "cancelled") {
-            if (status) status.textContent = "Dibatalkan.";
-          } else {
-            if (status) status.textContent = "Gagal: " + (job.message || "Error");
-          }
-          break;
-        }
-        await new Promise((r) => setTimeout(r, 700));
-      }
-    } catch (e) {
-      if (status) status.textContent = "Gagal: " + e.message;
-    } finally {
-      toolkitState.mediaJobId = "";
-      if (runBtn) runBtn.disabled = false;
-      if (cancelBtn) cancelBtn.hidden = true;
-    }
-  }
-
   /* ---- app update ---- */
   const UPDATE_SVG_REFRESH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
   const UPDATE_SVG_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>';
@@ -14665,6 +14766,540 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       return;
     }
     updateApplyState({ status: "downloading", downloaded: 0, total: Number(data.size) || 0 });
+  }
+
+
+  /* ---- Kompres section ---- */
+  const CMP_ICONS = {
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>',
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg>',
+    video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>',
+    pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg>',
+    trim: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.5 15.5M20 20 8.5 8.5"/></svg>',
+    audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    gif: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10h8M8 14h5"/><circle cx="17" cy="14" r="1.2" fill="currentColor" stroke="none"/></svg>',
+    meta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><path d="m17 15 4 4m0-4-4 4"/></svg>'
+  };
+
+  const COMPRESS_TOOLS = {
+    image_compress: {
+      title: "Kompres Foto",
+      desc: "Kecilkan ukuran JPG, PNG, atau WEBP dengan kontrol kualitas dan ukuran.",
+      icoClass: "ico-photo", icon: CMP_ICONS.image, run: "Kompres foto",
+      hint: "JPG, PNG, WEBP · maks 200 MB", accept: "image/*",
+      runHint: "Hasil tersimpan sebagai file baru, file asli tidak diubah.",
+      options: `
+        <div class="cmp-opt-row">
+          <div class="cmp-opt-label"><label for="cmpQuality">Kualitas</label><span class="cmp-opt-value" id="cmpQualityValue">75</span></div>
+          <input id="cmpQuality" type="range" min="10" max="100" value="75">
+        </div>
+        <div class="cmp-opt-row cmp-split">
+          <div>
+            <div class="cmp-opt-label"><label for="cmpMaxSide">Max sisi</label></div>
+            <div class="cmp-input-suffix"><input id="cmpMaxSide" class="cmp-input" type="number" min="64" max="12000" value="1920"><span>px</span></div>
+          </div>
+          <div>
+            <div class="cmp-opt-label"><label>Format</label></div>
+            <div class="cmp-segmented" data-cmp-seg="format">
+              <button class="cmp-seg-btn active" type="button" data-value="jpg">JPG</button>
+              <button class="cmp-seg-btn" type="button" data-value="webp">WEBP</button>
+              <button class="cmp-seg-btn" type="button" data-value="png">PNG</button>
+            </div>
+          </div>
+        </div>`
+    },
+    video_compress: {
+      title: "Kompres Video",
+      desc: "Perkecil video ke MP4 dengan preset kualitas atau target ukuran.",
+      icoClass: "ico-video", icon: CMP_ICONS.video, run: "Kompres video",
+      hint: "MP4, MOV, MKV, WEBM · maks 200 MB", accept: "video/*",
+      runHint: "Hasil tersimpan sebagai file baru, file asli tidak diubah.",
+      options: `
+        <div class="cmp-opt-row">
+          <div class="cmp-opt-label"><label>Kualitas video</label></div>
+          <div class="cmp-segmented" data-cmp-seg="vquality">
+            <button class="cmp-seg-btn" type="button" data-value="low">Hemat</button>
+            <button class="cmp-seg-btn active" type="button" data-value="medium">Seimbang</button>
+            <button class="cmp-seg-btn" type="button" data-value="high">Tinggi</button>
+          </div>
+        </div>
+        <div class="cmp-opt-row">
+          <div class="cmp-opt-label"><label for="cmpTarget">Target ukuran</label><span class="cmp-opt-value">opsional</span></div>
+          <div class="cmp-input-suffix"><input id="cmpTarget" class="cmp-input" type="number" min="0.1" step="0.1" placeholder="mis. 8"><span>MB</span></div>
+        </div>`
+    },
+    pdf_compress: {
+      title: "Kompres PDF",
+      desc: "Optimasi content stream PDF secara lokal. Paling efektif untuk PDF teks.",
+      icoClass: "ico-pdf", icon: CMP_ICONS.pdf, run: "Kompres PDF",
+      hint: "PDF · maks 200 MB", accept: "application/pdf",
+      runHint: "Hasil tersimpan sebagai file PDF baru, file asli tidak diubah.",
+      options: `
+        <div class="cmp-info-box">${CMP_ICONS.info}<span>Paling cocok untuk PDF berbasis teks. PDF hasil scan atau banyak gambar tetap bisa diproses, tapi penghematannya biasanya lebih kecil.</span></div>`
+    },
+    trim_media: {
+      title: "Potong Audio/Video",
+      desc: "Ambil bagian tertentu dari audio atau video sesuai rentang waktu.",
+      icoClass: "ico-trim", icon: CMP_ICONS.trim, run: "Potong media",
+      hint: "MP3, M4A, WAV, MP4, MOV, MKV · maks 200 MB", accept: "video/*,audio/*",
+      runHint: "Bagian di luar rentang mulai–selesai akan dibuang.",
+      options: `
+        <div class="cmp-opt-row cmp-split">
+          <div>
+            <div class="cmp-opt-label"><label for="cmpStart">Mulai</label></div>
+            <div class="cmp-input-suffix"><input id="cmpStart" class="cmp-input" type="number" min="0" step="0.1" value="0"><span>detik</span></div>
+          </div>
+          <div>
+            <div class="cmp-opt-label"><label for="cmpEnd">Selesai</label></div>
+            <div class="cmp-input-suffix"><input id="cmpEnd" class="cmp-input" type="number" min="0" step="0.1" value="10"><span>detik</span></div>
+          </div>
+        </div>
+        <div class="cmp-info-box">${CMP_ICONS.info}<span>Pastikan waktu selesai lebih besar dari waktu mulai.</span></div>`
+    },
+    extract_audio: {
+      title: "Ambil Audio MP3",
+      desc: "Ekstrak jalur audio dari file video menjadi MP3.",
+      icoClass: "ico-audio", icon: CMP_ICONS.audio, run: "Ambil audio MP3",
+      hint: "MP4, MOV, MKV, WEBM · maks 200 MB", accept: "video/*",
+      runHint: "File hasil berupa MP3 dari jalur audio video.",
+      options: `
+        <div class="cmp-info-box">${CMP_ICONS.info}<span>Hasil berupa file MP3 dari jalur audio video. Kualitas mengikuti audio asli; video tidak ikut disimpan.</span></div>`
+    },
+    video_gif: {
+      title: "Video ke GIF",
+      desc: "Ubah klip video pendek menjadi GIF yang bisa dibagikan.",
+      icoClass: "ico-gif", icon: CMP_ICONS.gif, run: "Buat GIF",
+      hint: "MP4, MOV, MKV, WEBM · maks 200 MB", accept: "video/*",
+      runHint: "Gunakan klip pendek supaya ukuran GIF tetap wajar.",
+      options: `
+        <div class="cmp-info-box">${CMP_ICONS.info}<span>Gunakan klip pendek (beberapa detik) supaya ukuran GIF tetap wajar dan proses cepat.</span></div>`
+    },
+    strip_metadata: {
+      title: "Hapus Metadata",
+      desc: "Bersihkan EXIF, GPS, dan metadata lain dari foto, video, audio, atau PDF.",
+      icoClass: "ico-meta", icon: CMP_ICONS.meta, run: "Hapus metadata",
+      hint: "JPG, PNG, MP4, MP3, PDF · maks 200 MB", accept: "image/*,video/*,audio/*,application/pdf",
+      runHint: "Metadata seperti lokasi GPS, kamera, dan tanggal dihapus.",
+      options: `
+        <div class="cmp-info-box">${CMP_ICONS.info}<span>Metadata seperti lokasi GPS, kamera, dan tanggal dihapus. Kualitas gambar/audio/video tetap dipertahankan sedapat mungkin.</span></div>`
+    }
+  };
+
+  const compressState = {
+    tool: "image_compress",
+    file: null,
+    thumbUrl: "",
+    running: false,
+    jobId: "",
+    pollTimer: 0,
+    token: 0,
+    paused: false,
+  };
+
+  function compressRevokeThumb() {
+    if (compressState.thumbUrl) {
+      try { URL.revokeObjectURL(compressState.thumbUrl); } catch {}
+      compressState.thumbUrl = "";
+    }
+  }
+
+  function compressUpdateFileView() {
+    const dz = $("#cmpDropzone");
+    const empty = $("#cmpDzEmpty");
+    const fileView = $("#cmpDzFile");
+    if (!dz || !empty || !fileView) return;
+    const file = compressState.file;
+    if (file) {
+      empty.hidden = true;
+      fileView.hidden = false;
+      dz.classList.add("has-file");
+      const nameEl = $("#cmpFileName");
+      if (nameEl) nameEl.textContent = file.name;
+      const subEl = $("#cmpFileSub");
+      if (subEl) subEl.textContent = fmtBytes(Number(file.size) || 0) + " · siap diproses";
+      const thumb = $("#cmpFileThumb");
+      if (thumb) {
+        if (compressState.thumbUrl) {
+          thumb.innerHTML = "";
+          const img = document.createElement("img");
+          img.alt = "";
+          img.src = compressState.thumbUrl;
+          thumb.append(img);
+        } else {
+          thumb.innerHTML = (COMPRESS_TOOLS[compressState.tool] || COMPRESS_TOOLS.image_compress).icon;
+        }
+      }
+    } else {
+      empty.hidden = false;
+      fileView.hidden = true;
+      dz.classList.remove("has-file");
+    }
+    const runBtn = $("#cmpRunBtn");
+    if (runBtn) runBtn.disabled = !file || compressState.running;
+  }
+
+  function compressClearFile() {
+    compressRevokeThumb();
+    compressState.file = null;
+    const input = $("#cmpFileInput");
+    if (input) input.value = "";
+    compressUpdateFileView();
+  }
+
+  function compressSetFile(file) {
+    compressRevokeThumb();
+    if (file && file.type && file.type.startsWith("image/")) {
+      try { compressState.thumbUrl = URL.createObjectURL(file); } catch {}
+    }
+    compressState.file = file || null;
+    compressUpdateFileView();
+  }
+
+  function compressBindSegments() {
+    const opts = $("#cmpOptions");
+    if (!opts) return;
+    opts.querySelectorAll(".cmp-segmented").forEach((seg) => {
+      seg.querySelectorAll(".cmp-seg-btn").forEach((btn) => {
+        btn.onclick = () => {
+          if (compressState.running) return;
+          seg.querySelectorAll(".cmp-seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        };
+      });
+    });
+    const range = $("#cmpQuality");
+    if (range) {
+      const sync = () => {
+        const value = Number(range.value);
+        const min = Number(range.min || 10);
+        const max = Number(range.max || 100);
+        const pct = max > min ? ((value - min) / (max - min)) * 100 : 75;
+        range.style.background = "linear-gradient(to right, var(--accent) 0 " + pct + "%, #2a2e34 " + pct + "% 100%)";
+        const label = $("#cmpQualityValue");
+        if (label) label.textContent = String(value);
+      };
+      range.oninput = sync;
+      sync();
+    }
+  }
+
+  function compressSelectTool(key) {
+    const tool = COMPRESS_TOOLS[key];
+    if (!tool) return;
+    if (compressState.running) {
+      showToast("Tunggu proses selesai atau batalkan dulu.", { ok: false });
+      return;
+    }
+    clearTimeout(compressState.pollTimer);
+    compressState.pollTimer = 0;
+    compressState.token++;
+    compressState.running = false;
+    compressState.jobId = "";
+    compressState.tool = key;
+    document.querySelectorAll(".cmp-tool-card").forEach((card) => {
+      card.classList.toggle("selected", card.dataset.cmpTool === key);
+    });
+    const icon = $("#cmpWbIcon");
+    if (icon) {
+      icon.className = "cmp-tool-ico " + tool.icoClass;
+      icon.innerHTML = tool.icon;
+    }
+    const title = $("#cmpWbTitle");
+    if (title) title.textContent = tool.title;
+    const desc = $("#cmpWbDesc");
+    if (desc) desc.textContent = tool.desc;
+    const opts = $("#cmpOptions");
+    if (opts) opts.innerHTML = tool.options;
+    const runLabel = $("#cmpRunLabel");
+    if (runLabel) runLabel.textContent = tool.run;
+    const hint = $("#cmpDzHint");
+    if (hint) hint.textContent = tool.hint;
+    const runHint = $("#cmpRunHint");
+    if (runHint) runHint.textContent = tool.runHint || "File hasil tersimpan sebagai file baru, file asli tidak diubah.";
+    const resultTitle = $("#cmpResultTitle");
+    if (resultTitle) resultTitle.textContent = "Hasil";
+    const card = $("#cmpResultCard");
+    if (card) card.hidden = true;
+    const progress = $("#cmpProgressView");
+    if (progress) progress.hidden = false;
+    const done = $("#cmpDoneView");
+    if (done) done.hidden = true;
+    const error = $("#cmpErrorView");
+    if (error) error.hidden = true;
+    const filesBox = $("#cmpResultFiles");
+    if (filesBox) filesBox.replaceChildren();
+    const chip = $("#cmpResultChip");
+    if (chip) chip.textContent = "Memproses…";
+    const fill = $("#cmpProgressFill");
+    if (fill) fill.style.width = "0%";
+    const input = $("#cmpFileInput");
+    if (input) input.accept = tool.accept;
+    compressClearFile();
+    compressBindSegments();
+    compressUpdateFileView();
+  }
+
+  function compressActiveSeg(name) {
+    const btn = document.querySelector('#cmpOptions [data-cmp-seg="' + name + '"] .cmp-seg-btn.active');
+    return btn ? btn.dataset.value : "";
+  }
+
+  function compressBuildFormData() {
+    const key = compressState.tool;
+    const fd = new FormData();
+    fd.append("file", compressState.file, compressState.file.name);
+    fd.append("op", key);
+    if (key === "image_compress") {
+      const q = $("#cmpQuality");
+      if (q) fd.append("quality", q.value);
+      const maxSide = $("#cmpMaxSide");
+      if (maxSide && maxSide.value !== "") fd.append("max_side", maxSide.value);
+      const format = compressActiveSeg("format");
+      if (format) fd.append("format", format);
+    } else if (key === "video_compress") {
+      const quality = compressActiveSeg("vquality");
+      if (quality) fd.append("quality", quality);
+      const target = $("#cmpTarget");
+      if (target && target.value.trim() !== "") fd.append("target_mb", target.value.trim());
+    } else if (key === "trim_media") {
+      const start = $("#cmpStart");
+      const end = $("#cmpEnd");
+      if (start && start.value !== "") fd.append("start", start.value);
+      if (end && end.value !== "") fd.append("end", end.value);
+    }
+    return fd;
+  }
+
+  function compressShowError(message, chip) {
+    const card = $("#cmpResultCard");
+    if (card) card.hidden = false;
+    const progress = $("#cmpProgressView");
+    if (progress) progress.hidden = true;
+    const done = $("#cmpDoneView");
+    if (done) done.hidden = true;
+    const error = $("#cmpErrorView");
+    if (error) error.hidden = false;
+    const text = $("#cmpErrorText");
+    if (text) text.textContent = message;
+    const chipEl = $("#cmpResultChip");
+    if (chipEl) chipEl.textContent = chip || "Gagal";
+  }
+
+  function compressSchedulePoll(token, delay) {
+    clearTimeout(compressState.pollTimer);
+    compressState.pollTimer = setTimeout(() => compressPoll(token), delay || 700);
+  }
+
+  async function compressPoll(token) {
+    if (token !== compressState.token || !compressState.running) return;
+    if (compressState.paused) return;
+    const id = compressState.jobId;
+    if (!id) return;
+    try {
+      const job = await api("/api/jobs/" + encodeURIComponent(id));
+      if (token !== compressState.token || !compressState.running) return;
+      const fill = $("#cmpProgressFill");
+      if (job.total) {
+        const pct = Math.max(0, Math.min(100, Math.round(((Number(job.done) || 0) / Number(job.total)) * 100)));
+        if (fill) fill.style.width = pct + "%";
+      } else if (job.status === "running" && fill && (fill.style.width === "0%" || !fill.style.width)) {
+        fill.style.width = "42%";
+      }
+      const statusText = job.message
+        ? job.status + " — " + job.message
+        : job.status === "running" ? "Memproses…"
+          : job.status === "queued" ? "Menunggu antrean…" : job.status;
+      const progressText = $("#cmpProgressText");
+      if (progressText) progressText.textContent = statusText;
+      if (job.status === "done" || job.status === "error" || job.status === "cancelled") {
+        compressState.running = false;
+        compressState.jobId = "";
+        compressUpdateFileView();
+        if (job.status === "done") {
+          const files = Array.isArray(job.files) ? job.files : [];
+          const box = $("#cmpResultFiles");
+          if (box) {
+            box.replaceChildren();
+            files.forEach((file, index) => {
+              box.append(makeFileRow("/api/jobs/" + encodeURIComponent(id) + "/files/" + index, file));
+            });
+            if (!files.length) {
+              const empty = document.createElement("div");
+              empty.className = "hint";
+              empty.textContent = "Selesai, tapi tidak ada file hasil.";
+              box.append(empty);
+            }
+          }
+          const progress = $("#cmpProgressView");
+          if (progress) progress.hidden = true;
+          const error = $("#cmpErrorView");
+          if (error) error.hidden = true;
+          const done = $("#cmpDoneView");
+          if (done) done.hidden = false;
+          const chip = $("#cmpResultChip");
+          if (chip) chip.textContent = "Selesai · " + files.length + " file";
+          if (fill) fill.style.width = "100%";
+          showToast("Selesai: " + files.length + " file dibuat.");
+        } else if (job.status === "cancelled") {
+          compressShowError("Proses dibatalkan.", "Dibatalkan");
+          showToast("Proses dibatalkan.");
+        } else {
+          compressShowError("Gagal: " + (job.message || "Terjadi kesalahan."), "Gagal");
+          showToast("Gagal: " + (job.message || "Terjadi kesalahan."), { ok: false });
+        }
+        return;
+      }
+      compressSchedulePoll(token, 700);
+    } catch (e) {
+      if (token !== compressState.token) return;
+      compressState.running = false;
+      compressState.jobId = "";
+      compressUpdateFileView();
+      compressShowError((e && e.message) || "Gagal memuat status job.", "Gagal");
+    }
+  }
+
+  async function compressRun() {
+    if (!compressState.file) {
+      showToast("Pilih file dulu.", { ok: false });
+      return;
+    }
+    if (compressState.running) return;
+    compressState.running = true;
+    compressState.jobId = "";
+    compressState.paused = false;
+    const token = ++compressState.token;
+    compressUpdateFileView();
+    const card = $("#cmpResultCard");
+    if (card) card.hidden = false;
+    const progress = $("#cmpProgressView");
+    if (progress) progress.hidden = false;
+    const done = $("#cmpDoneView");
+    if (done) done.hidden = true;
+    const error = $("#cmpErrorView");
+    if (error) error.hidden = true;
+    const filesBox = $("#cmpResultFiles");
+    if (filesBox) filesBox.replaceChildren();
+    const chip = $("#cmpResultChip");
+    if (chip) chip.textContent = "Mengunggah…";
+    const progressText = $("#cmpProgressText");
+    if (progressText) progressText.textContent = "Mengunggah file...";
+    const fill = $("#cmpProgressFill");
+    if (fill) fill.style.width = "8%";
+    const cancelBtn = $("#cmpCancelBtn");
+    if (cancelBtn) cancelBtn.hidden = true;
+    const fd = compressBuildFormData();
+    try {
+      const res = await fetch("/api/tools/media", {
+        method: "POST",
+        headers: { "X-Scrapix-Request": "1" },
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+      if (token !== compressState.token) return;
+      compressState.jobId = data.id;
+      if (cancelBtn) cancelBtn.hidden = false;
+      if (chip) chip.textContent = "Memproses…";
+      if (progressText) progressText.textContent = "Memproses...";
+      if (!compressState.paused) compressPoll(token);
+    } catch (e) {
+      if (token !== compressState.token) return;
+      compressState.running = false;
+      compressState.jobId = "";
+      compressUpdateFileView();
+      const message = (e && e.message) || "Gagal memproses file.";
+      compressShowError(message, "Gagal");
+      showToast(message, { ok: false });
+    }
+  }
+
+  function compressCancel() {
+    if (!compressState.jobId) return;
+    const id = compressState.jobId;
+    const progressText = $("#cmpProgressText");
+    if (progressText) progressText.textContent = "Membatalkan...";
+    api("/api/jobs/" + encodeURIComponent(id) + "/cancel", {}).catch(() => {});
+  }
+
+  function compressReset() {
+    const card = $("#cmpResultCard");
+    if (card) card.hidden = true;
+    const progress = $("#cmpProgressView");
+    if (progress) progress.hidden = false;
+    const done = $("#cmpDoneView");
+    if (done) done.hidden = true;
+    const error = $("#cmpErrorView");
+    if (error) error.hidden = true;
+    const filesBox = $("#cmpResultFiles");
+    if (filesBox) filesBox.replaceChildren();
+  }
+
+  function compressSuspendView() {
+    compressState.paused = true;
+    clearTimeout(compressState.pollTimer);
+    compressState.pollTimer = 0;
+  }
+
+  function compressEnterView() {
+    compressState.paused = false;
+    if (compressState.running && compressState.jobId) compressPoll(compressState.token);
+  }
+
+  function compressBindEvents() {
+    const view = $("#view-compress");
+    if (!view) return;
+    document.querySelectorAll(".cmp-tool-card").forEach((card) => {
+      card.addEventListener("click", () => compressSelectTool(card.dataset.cmpTool));
+    });
+    const dz = $("#cmpDropzone");
+    const input = $("#cmpFileInput");
+    if (dz && input) {
+      dz.addEventListener("click", (event) => {
+        if (compressState.running) return;
+        if (event.target.closest("#cmpFileChange")) return;
+        input.click();
+      });
+      dz.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        if (!compressState.running) input.click();
+      });
+      const changeBtn = $("#cmpFileChange");
+      if (changeBtn) changeBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (!compressState.running) input.click();
+      });
+      input.addEventListener("change", () => {
+        const file = input.files && input.files[0];
+        input.value = "";
+        if (file) compressSetFile(file);
+      });
+      ["dragenter", "dragover"].forEach((name) => {
+        dz.addEventListener(name, (event) => {
+          event.preventDefault();
+          if (!compressState.running) dz.classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach((name) => {
+        dz.addEventListener(name, (event) => {
+          event.preventDefault();
+          dz.classList.remove("dragover");
+        });
+      });
+      dz.addEventListener("drop", (event) => {
+        if (compressState.running) return;
+        const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+        if (file) compressSetFile(file);
+      });
+    }
+    const runBtn = $("#cmpRunBtn");
+    if (runBtn) runBtn.onclick = compressRun;
+    const cancelBtn = $("#cmpCancelBtn");
+    if (cancelBtn) cancelBtn.onclick = compressCancel;
+    const resetBtn = $("#cmpResetBtn");
+    if (resetBtn) resetBtn.onclick = compressReset;
+    compressSelectTool("image_compress");
   }
 
 
@@ -19613,8 +20248,8 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
 
   /* ---- toolkit tab activation + event wiring ---- */
   function activateToolkitTab(tab) {
-    const allowed = ["media", "notes", "network", "code"];
-    const next = allowed.includes(tab) ? tab : "files";
+    const allowed = ["notes", "network", "code"];
+    const next = allowed.includes(tab) ? tab : "notes";
     toolkitState.tab = next;
     document.querySelectorAll("[data-toolkit-tab]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.toolkitTab === next);
@@ -19622,9 +20257,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     document.querySelectorAll(".toolkit-panel").forEach((panel) => {
       panel.hidden = panel.id !== "toolkit-" + next;
     });
-    if (next === "media") {
-      toolkitUpdateMediaFields();
-    } else if (next === "notes") {
+    if (next === "notes") {
       notesLoad().then(startReminderPolling);
     } else if (next === "code") {
       codeUpdateLines();
@@ -19652,19 +20285,8 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   if ($("#fmSearchInput")) $("#fmSearchInput").addEventListener("keydown", (e) => { if (e.key === "Enter") fmSearch(); });
   if ($("#fmResultsClose")) $("#fmResultsClose").onclick = cardHideResults;
 
-  // Media events
-  if ($("#toolkitMediaOp")) $("#toolkitMediaOp").addEventListener("change", toolkitUpdateMediaFields);
-  if ($("#toolkitMediaPick")) $("#toolkitMediaPick").onclick = () => { if ($("#toolkitMediaFile")) $("#toolkitMediaFile").click(); };
-  if ($("#toolkitMediaFile")) $("#toolkitMediaFile").addEventListener("change", () => {
-    const file = $("#toolkitMediaFile").files[0];
-    toolkitState.mediaFile = file || null;
-    const nameEl = $("#toolkitMediaName");
-    if (nameEl) nameEl.textContent = file ? file.name + " · " + fmtBytes(file.size || 0) : "Belum ada file.";
-  });
-  if ($("#toolkitMediaRun")) $("#toolkitMediaRun").onclick = toolkitRunMedia;
-  if ($("#toolkitMediaCancel")) $("#toolkitMediaCancel").onclick = () => {
-    if (toolkitState.mediaJobId) api("/api/jobs/" + toolkitState.mediaJobId + "/cancel", {}).catch(() => {});
-  };
+  // Kompres section events
+  compressBindEvents();
 
   // App update events
   if ($("#updateBtn")) $("#updateBtn").onclick = appUpdateCheck;
@@ -19940,7 +20562,6 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
 
   function initToolkitAndShare() {
     initYtdlpExtraArgs();
-    toolkitUpdateMediaFields();
     codeUpdateLines();
     startReminderPolling();
     setupAutoBackup();

@@ -2040,11 +2040,10 @@ def create_app(
             total_bytes=total,
         )
 
-    # ---- Toolkit: files/library, media tools, music, notes, network, Nebeng ----
+    # ---- Toolkit & Kompres: media tools, music, notes, network, Nebeng ----
     MEDIA_TOOL_OPS = {
         "image_compress", "trim_media", "extract_audio", "video_gif",
         "video_compress", "strip_metadata", "pdf_compress",
-        "sticker_static", "sticker_animated",
     }
 
     def run_media_tool_job(job: Job, op: str, src: Path, options: dict, workdir: Path) -> None:

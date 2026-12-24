@@ -468,43 +468,6 @@ def test_ffmpeg_media_operations(root: Path, tmp_path: Path):
     assert compressed2.exists() and compressed2.stat().st_size > 100
 
 
-def test_sticker_static(root: Path, tmp_path: Path):
-    src = tmp_path / "logo.png"
-    im = Image.new("RGBA", (200, 100), (0, 0, 0, 0))
-    im.paste((255, 0, 0, 255), (0, 0, 200, 100))
-    im.save(src)
-    out = tmp_path / "out"
-    result = ft.process_media("sticker_static", src, out)[0]
-    assert result.name == "logo_sticker.webp"
-    assert result.read_bytes()[:4] == b"RIFF"
-    with Image.open(result) as sticker:
-        assert sticker.size == (512, 512)
-        assert sticker.mode == "RGBA"
-        assert sticker.getpixel((0, 0))[3] == 0
-        assert sticker.getpixel((256, 256))[3] == 255
-    with pytest.raises(ft.ToolkitError):
-        ft.process_media("sticker_static", tmp_path / "x.txt", out)
-
-
-@pytest.mark.skipif(not HAS_FFMPEG, reason="ffmpeg not installed")
-def test_sticker_animated_and_image_fallback(tmp_path: Path):
-    out = tmp_path / "out"
-    video = tmp_path / "anim.mp4"
-    _make_mp4(video, 1)
-    result = ft.process_media("sticker_animated", video, out)[0]
-    assert result.name == "anim_sticker.webp"
-    with Image.open(result) as sticker:
-        assert sticker.size == (512, 512)
-        assert getattr(sticker, "is_animated", False)
-        assert sticker.n_frames > 1
-
-    image = tmp_path / "still.png"
-    Image.new("RGB", (64, 64), "blue").save(image)
-    still = ft.process_media("sticker_animated", image, out)[0]
-    assert still.name == "still_sticker.webp"
-    assert still.exists()
-
-
 # ---------------------------------------------------------------------------
 # Music library
 
