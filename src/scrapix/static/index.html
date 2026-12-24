@@ -2321,6 +2321,114 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   font-size: 0.82rem;
 }
 
+.adv-details { margin: 10px 0; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: var(--surface-2); }
+.adv-details summary { cursor: pointer; font-size: 0.78rem; color: var(--muted); }
+.adv-details textarea, .adv-details input { width: 100%; box-sizing: border-box; margin-top: 8px; }
+.tool-pre { margin: 8px 0 0; padding: 10px; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.72rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: #d7e3dd; background: #111714; border: 1px solid var(--border); border-radius: 8px; }
+.small-btn { padding: 6px 10px !important; font-size: 0.72rem !important; width: auto !important; margin-top: 6px !important; }
+.batch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.batch-row select { width: auto; min-width: 120px; margin: 0; }
+.batch-row .btn { width: auto; margin: 0; padding: 10px 14px; font-size: 0.8rem; }
+.batch-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.batch-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); font-size: 0.75rem; }
+.batch-item-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.batch-item-status { color: var(--muted); font-size: 0.7rem; margin-top: 2px; }
+.batch-item.failed { border-color: rgba(248,113,113,.35); }
+.batch-item.done { border-color: rgba(52,211,153,.3); }
+.toolkit-tabs { flex-wrap: wrap; border-radius: 14px; width: 100%; box-sizing: border-box; }
+.toolkit-panel { margin-top: 4px; }
+.toolkit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.toolkit-actions .btn { width: auto; margin: 0; padding: 8px 12px; font-size: 0.76rem; }
+.toolkit-actions input[type="text"] { flex: 1; min-width: 140px; margin: 0; }
+.toolkit-form { display: flex; flex-direction: column; gap: 8px; }
+.toolkit-option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.toolkit-option-grid .field { margin: 0; }
+.toolkit-progress { margin-top: 12px; }
+.fm-breadcrumb { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; font-size: 0.75rem; }
+.fm-crumb { border: 0; background: transparent; color: #86efac; font: inherit; cursor: pointer; padding: 2px 4px; }
+.fm-crumb.current { color: var(--fg); cursor: default; }
+.fm-search-row { display: flex; gap: 8px; margin: 8px 0; }
+.fm-search-row input { flex: 1; margin: 0; }
+.fm-search-row .btn { width: auto; margin: 0; padding: 10px 16px; }
+.fm-list, .fm-results { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.fm-row { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.fm-row-icon { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: var(--surface); font-size: 0.85rem; }
+.fm-row-main { flex: 1; min-width: 0; }
+.fm-row-name { font-size: 0.8rem; font-weight: 600; overflow-wrap: anywhere; cursor: pointer; }
+.fm-row-meta { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+.fm-row-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.fm-row-actions button, .fm-row-actions a { border: 1px solid rgba(255,255,255,.12); background: var(--surface); color: #edf3ef; border-radius: 7px; padding: 4px 7px; font: inherit; font-size: 0.68rem; text-decoration: none; cursor: pointer; }
+.fm-row-actions button.danger { color: #fca5a5; }
+.fm-row input[type="checkbox"] { flex: none; width: 18px; height: 18px; }
+.fm-group { padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.fm-group h3 { margin: 0 0 4px; font-size: 0.78rem; }
+.fm-group .fm-row { border: 0; padding: 5px 0; background: transparent; }
+.music-player { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 14px; background: linear-gradient(135deg, #11261e, #1c2a24 55%, #12201a); border: 1px solid rgba(52,211,153,.16); }
+.music-art { flex: none; width: 84px; height: 84px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(145deg, #34d399, #0f766e); color: #04110b; font-size: 2rem; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.music-main { flex: 1; min-width: 0; }
+.music-title { font-size: 0.95rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-artist { margin-top: 2px; font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-progress { margin-top: 9px; }
+.music-progress input { width: 100%; margin: 0; accent-color: var(--accent); }
+.music-times { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.music-controls { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.music-ctrl { width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #eaf4ef; font-size: 0.9rem; cursor: pointer; }
+.music-ctrl.active { background: rgba(52,211,153,.24); color: #b8f5d9; }
+.music-play { width: 42px; height: 42px; background: var(--accent); color: #04110b; font-size: 1rem; }
+.music-head-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.music-lyrics { margin-top: 10px; padding: 10px 12px; max-height: 180px; overflow: auto; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.78rem; line-height: 1.7; color: var(--muted); white-space: pre-wrap; }
+.music-toolbar { display: flex; gap: 6px; align-items: center; margin-top: 12px; }
+.music-toolbar input { flex: 1; margin: 0; }
+.music-tab { border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); border-radius: 999px; padding: 6px 11px; font: inherit; font-size: 0.72rem; cursor: pointer; }
+.music-tab.active { background: rgba(52,211,153,.2); color: #b8f5d9; border-color: rgba(52,211,153,.35); }
+.music-list { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+.music-row { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px; border: 1px solid transparent; cursor: pointer; }
+.music-row:hover, .music-row.playing { background: var(--surface-2); border-color: var(--border); }
+.music-row-index { width: 22px; color: var(--muted); font-size: 0.72rem; text-align: right; }
+.music-row-main { flex: 1; min-width: 0; }
+.music-row-title { font-size: 0.8rem; font-weight: 600; overflow-wrap: anywhere; }
+.music-row-meta { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+.music-row-fav { border: 0; background: transparent; color: var(--muted); font-size: 1rem; cursor: pointer; }
+.music-row-fav.on { color: #fbbf24; }
+.notes-layout { display: grid; grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.4fr); gap: 12px; }
+@media (max-width: 640px) { .notes-layout { grid-template-columns: 1fr; } .music-player { align-items: flex-start; } }
+.notes-list-side input { width: 100%; box-sizing: border-box; margin: 0 0 8px; }
+.notes-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow: auto; }
+.note-item { padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); cursor: pointer; }
+.note-item.active { border-color: var(--accent-line); background: var(--surface-3); }
+.note-item-title { font-size: 0.8rem; font-weight: 600; overflow-wrap: anywhere; }
+.note-item-meta { font-size: 0.67rem; color: var(--muted); margin-top: 3px; }
+.note-editor { display: flex; flex-direction: column; gap: 8px; }
+.note-editor input, .note-editor textarea { margin: 0; }
+.note-checklist { display: flex; flex-direction: column; gap: 5px; }
+.checklist-row { display: flex; align-items: center; gap: 6px; }
+.checklist-row input[type="text"] { flex: 1; margin: 0; padding: 7px 8px; font-size: 0.78rem; }
+.checklist-row button { border: 0; background: transparent; color: var(--danger); cursor: pointer; }
+.note-meta-row { display: flex; align-items: center; gap: 10px; }
+.note-meta-row input[type="text"] { flex: 1; margin: 0; }
+.check-inline { display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+.reminders-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.reminder-card { display: flex; gap: 8px; align-items: flex-start; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.reminder-card.done { opacity: 0.6; }
+.reminder-main { flex: 1; min-width: 0; }
+.reminder-title { font-size: 0.82rem; font-weight: 600; }
+.reminder-meta { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+.reminder-card button { border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.toolkit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 2px; }
+.toolkit-grid .card { margin: 0; }
+.toolkit-grid h2 { margin: 0 0 8px; font-size: 0.9rem; }
+.toolkit-grid .field { margin: 6px 0; }
+.toolkit-grid textarea, .toolkit-grid input, .toolkit-grid select { width: 100%; box-sizing: border-box; }
+.code-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+.code-toolbar input { flex: 1; min-width: 110px; margin: 0; padding: 7px 8px; font-size: 0.75rem; }
+.code-wrap { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #0e1316; }
+.code-lines { margin: 0; padding: 10px 8px; min-width: 38px; text-align: right; color: #5b6b63; background: #0b0f11; font: 0.76rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; user-select: none; overflow: hidden; }
+.code-wrap textarea { flex: 1; margin: 0; border: 0; border-radius: 0; padding: 10px; min-height: 260px; resize: vertical; background: transparent; color: #e5f0ea; font: 0.76rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; overflow: auto; }
+.qr-out { margin-top: 10px; }
+.qr-out img, .qr-img { display: block; width: min(240px, 70vw); height: auto; border-radius: 10px; background: #fff; padding: 8px; }
+.nebeng-info { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.nebeng-url { padding: 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); font: 0.78rem ui-monospace, monospace; overflow-wrap: anywhere; }
+.music-lyrics .lyric-line.active { color: #86efac; font-weight: 600; }
 /* ---------- cookies / guide ---------- */
 .cookie-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .cookie-note { margin-top: 10px; }
@@ -2591,6 +2699,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
         Dokumen
       </a>
+      <a class="nav-item" href="#/toolkit" data-nav="toolkit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94Z"/></svg>
+        Toolkit
+      </a>
 
       <div class="nav-label nav-gap">Lainnya</div>
       <a class="nav-item" href="#/storage" data-nav="storage">
@@ -2748,6 +2860,11 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
               <select id="abr"></select>
             </div>
           </div>
+          <details class="adv-details">
+            <summary>Opsi yt-dlp custom (power user)</summary>
+            <textarea id="ytdlpExtraArgs" rows="2" placeholder="Contoh: --limit-rate 2M --no-part" spellcheck="false"></textarea>
+            <p class="hint">Flag berbahaya (exec/plugin/output path) diblokir. Dipakai untuk probe + download.</p>
+          </details>
           <button id="go" class="btn" type="button">Download Sekarang</button>
         </section>
 
@@ -2761,7 +2878,36 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
           </div>
           <progress id="bar" max="100"></progress>
           <div class="job-actions"><button id="progCancel" class="btn ghost job-cancel" type="button" hidden>✕ Batalkan</button></div>
+          <details id="downloadLogBox" class="adv-details" hidden>
+            <summary>Log download</summary>
+            <pre id="downloadLog" class="tool-pre"></pre>
+            <button id="copyDownloadLog" class="btn ghost small-btn" type="button">Copy log</button>
+          </details>
           <div id="files" class="file-list"></div>
+        </section>
+
+        <section class="card" id="batchCard">
+          <div class="card-head">
+            <span class="step">≡</span>
+            <div class="card-head-main">
+              <div>
+                <h2>Batch &amp; Playlist</h2>
+                <p class="hint">Tempel beberapa URL (satu per baris) atau ambil daftar dari link playlist.</p>
+              </div>
+            </div>
+          </div>
+          <textarea id="batchUrls" rows="3" placeholder="https://www.youtube.com/watch?v=...&#10;https://vt.tiktok.com/..." spellcheck="false"></textarea>
+          <div class="batch-row">
+            <select id="batchKind">
+              <option value="video">Video</option>
+              <option value="audio">Audio (MP3)</option>
+              <option value="image">Gambar</option>
+            </select>
+            <button id="batchPlaylistBtn" class="btn ghost" type="button">Ambil dari playlist</button>
+            <button id="batchStartBtn" class="btn" type="button">Mulai batch</button>
+          </div>
+          <div id="batchStatus" class="hint"></div>
+          <div id="batchList" class="batch-list"></div>
         </section>
       </div>
 
@@ -3266,6 +3412,325 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         </div>
       </div>
 
+      <div id="view-toolkit" hidden>
+        <div class="doc-tabs toolkit-tabs" role="tablist" aria-label="Toolkit">
+          <button class="doc-tab active" data-toolkit-tab="files" type="button">Files</button>
+          <button class="doc-tab" data-toolkit-tab="media" type="button">Media</button>
+          <button class="doc-tab" data-toolkit-tab="music" type="button">Music</button>
+          <button class="doc-tab" data-toolkit-tab="notes" type="button">Notes</button>
+          <button class="doc-tab" data-toolkit-tab="network" type="button">Network</button>
+          <button class="doc-tab" data-toolkit-tab="code" type="button">Code</button>
+          <button class="doc-tab" data-toolkit-tab="share" type="button">Nebeng</button>
+        </div>
+
+        <div id="toolkit-files" class="toolkit-panel">
+          <section class="card">
+            <div class="card-head">
+              <span class="step">📁</span>
+              <div class="card-head-main">
+                <div><h2>Library &amp; File Manager</h2>
+                  <p class="hint">Kelola file lokal Scrapix: browse, rename, hapus, zip/extract, cari, duplikat, file besar.</p>
+                </div>
+                <button id="fmRefresh" class="section-tool-btn" type="button">Muat ulang</button>
+              </div>
+            </div>
+            <div class="toolkit-actions">
+              <button id="fmUpBtn" class="btn ghost" type="button">↑ Naik</button>
+              <button id="fmNewFolderBtn" class="btn ghost" type="button">Folder baru</button>
+              <button id="fmUploadBtn" class="btn ghost" type="button">Upload</button>
+              <input type="file" id="fmFileInput" class="visually-hidden" multiple>
+              <button id="fmCompressBtn" class="btn ghost" type="button">Zip pilihan</button>
+              <button id="fmDupBtn" class="btn ghost" type="button">Duplikat</button>
+              <button id="fmLargeBtn" class="btn ghost" type="button">File besar</button>
+            </div>
+            <div id="fmBreadcrumb" class="fm-breadcrumb"></div>
+            <div class="fm-search-row">
+              <input id="fmSearchInput" type="search" placeholder="Cari nama file di semua folder..." autocomplete="off">
+              <button id="fmSearchBtn" class="btn" type="button">Cari</button>
+            </div>
+            <div id="fmStatus" class="hint"></div>
+            <div id="fmList" class="fm-list"></div>
+          </section>
+          <section class="card" id="fmResultsCard" hidden>
+            <div class="card-head">
+              <span class="step">🔎</span>
+              <div class="card-head-main">
+                <div><h2 id="fmResultsTitle">Hasil</h2><p class="hint" id="fmResultsHint"></p></div>
+                <button id="fmResultsClose" class="section-tool-btn" type="button">Tutup</button>
+              </div>
+            </div>
+            <div id="fmResults" class="fm-results"></div>
+          </section>
+        </div>
+
+        <div id="toolkit-media" class="toolkit-panel" hidden>
+          <section class="card">
+            <div class="card-head">
+              <span class="step">🎛</span>
+              <div><h2>Alat Media &amp; Dokumen</h2>
+                <p class="hint">Kompres foto/video/PDF, trim audio/video, GIF, metadata, stiker WA — diproses lokal.</p>
+              </div>
+            </div>
+            <div class="toolkit-form">
+              <div class="field">
+                <label for="toolkitMediaOp">Operasi</label>
+                <select id="toolkitMediaOp">
+                  <option value="image_compress">Kompres foto</option>
+                  <option value="trim_media">Potong video/audio (trim)</option>
+                  <option value="extract_audio">Ambil audio (MP3)</option>
+                  <option value="video_gif">Video → GIF</option>
+                  <option value="video_compress">Kompres video</option>
+                  <option value="strip_metadata">Hapus metadata</option>
+                  <option value="pdf_compress">Kompres PDF</option>
+                  <option value="sticker_static">Stiker WA statis (WebP)</option>
+                  <option value="sticker_animated">Stiker WA animasi (WebP)</option>
+                </select>
+              </div>
+              <div class="convert-pick-row">
+                <button id="toolkitMediaPick" class="btn ghost" type="button">Pilih file</button>
+                <input type="file" id="toolkitMediaFile" class="visually-hidden">
+                <span id="toolkitMediaName" class="convert-summary">Belum ada file.</span>
+              </div>
+              <div id="toolkitMediaOptions" class="toolkit-option-grid">
+                <div class="field" data-opt="quality"><label for="toolkitMediaQuality">Kualitas (1–100)</label><input id="toolkitMediaQuality" type="number" min="1" max="100" value="75"></div>
+                <div class="field" data-opt="max_side"><label for="toolkitMediaMaxSide">Max sisi (px)</label><input id="toolkitMediaMaxSide" type="number" min="64" max="12000" value="1920"></div>
+                <div class="field" data-opt="format"><label for="toolkitMediaFormat">Format foto</label><select id="toolkitMediaFormat"><option value="jpg">JPG</option><option value="webp">WEBP</option><option value="png">PNG</option></select></div>
+                <div class="field" data-opt="start"><label for="toolkitMediaStart">Mulai (detik)</label><input id="toolkitMediaStart" type="number" min="0" step="0.1" value="0"></div>
+                <div class="field" data-opt="end"><label for="toolkitMediaEnd">Selesai (detik)</label><input id="toolkitMediaEnd" type="number" min="0" step="0.1" value="10"></div>
+                <div class="field" data-opt="target_mb"><label for="toolkitMediaTarget">Target MB (opsional)</label><input id="toolkitMediaTarget" type="number" min="0.1" step="0.1" placeholder="mis. 5"></div>
+              </div>
+              <button id="toolkitMediaRun" class="btn" type="button">Proses</button>
+              <div id="toolkitMediaProg" class="toolkit-progress" hidden>
+                <progress id="toolkitMediaBar" max="100"></progress>
+                <div class="batch-row">
+                  <span id="toolkitMediaStatus" class="hint"></span>
+                  <button id="toolkitMediaCancel" class="btn ghost small-btn" type="button">✕ Batalkan</button>
+                </div>
+                <div id="toolkitMediaFiles" class="file-list"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div id="toolkit-music" class="toolkit-panel" hidden>
+          <section class="card music-card">
+            <div class="card-head">
+              <span class="step">♫</span>
+              <div class="card-head-main">
+                <div><h2>Music Player</h2><p class="hint">Library lokal ala Spotify: playlist, favorit, lirik .lrc, shuffle/repeat.</p></div>
+                <div class="music-head-actions">
+                  <button id="musicUploadBtn" class="section-tool-btn" type="button">Upload lagu</button>
+                  <button id="musicRefreshBtn" class="section-tool-btn" type="button">Muat ulang</button>
+                  <input type="file" id="musicUploadInput" class="visually-hidden" accept="audio/*,.mp3,.m4a,.flac,.wav,.ogg,.opus" multiple>
+                </div>
+              </div>
+            </div>
+            <div class="music-player">
+              <div class="music-art" id="musicArt">♫</div>
+              <div class="music-main">
+                <div class="music-title" id="musicTitle">Belum ada lagu</div>
+                <div class="music-artist" id="musicArtist">Upload atau download audio lewat Scrapix</div>
+                <div class="music-progress">
+                  <input id="musicSeek" type="range" min="0" max="1000" value="0" aria-label="Posisi lagu">
+                  <div class="music-times"><span id="musicTime">0:00</span><span id="musicDuration">0:00</span></div>
+                </div>
+                <div class="music-controls">
+                  <button id="musicShuffle" class="music-ctrl" type="button" title="Shuffle">🔀</button>
+                  <button id="musicPrev" class="music-ctrl" type="button" title="Sebelumnya">⏮</button>
+                  <button id="musicPlay" class="music-ctrl music-play" type="button" title="Putar">▶</button>
+                  <button id="musicNext" class="music-ctrl" type="button" title="Berikutnya">⏭</button>
+                  <button id="musicRepeat" class="music-ctrl" type="button" title="Repeat">🔁</button>
+                  <button id="musicFav" class="music-ctrl" type="button" title="Favorit">☆</button>
+                </div>
+              </div>
+            </div>
+            <audio id="musicAudio" preload="metadata"></audio>
+            <div id="musicLyrics" class="music-lyrics" hidden></div>
+            <div class="music-toolbar">
+              <input id="musicSearch" type="search" placeholder="Cari lagu..." autocomplete="off">
+              <button id="musicTabAll" class="music-tab active" type="button">Semua</button>
+              <button id="musicTabFav" class="music-tab" type="button">Favorit</button>
+            </div>
+            <div id="musicList" class="music-list"></div>
+          </section>
+        </div>
+
+        <div id="toolkit-notes" class="toolkit-panel" hidden>
+          <section class="card">
+            <div class="card-head">
+              <span class="step">📝</span>
+              <div class="card-head-main">
+                <div><h2>Catatan</h2><p class="hint">Notes lokal ala Apple Notes: checklist, tag, pin, pencarian.</p></div>
+                <button id="noteNewBtn" class="section-tool-btn" type="button">＋ Baru</button>
+              </div>
+            </div>
+            <div class="notes-layout">
+              <div class="notes-list-side">
+                <input id="notesSearch" type="search" placeholder="Cari catatan..." autocomplete="off">
+                <div id="notesList" class="notes-list"></div>
+              </div>
+              <div class="note-editor">
+                <input id="noteTitle" type="text" maxlength="200" placeholder="Judul catatan">
+                <textarea id="noteBody" rows="5" maxlength="20000" placeholder="Tulis catatan..."></textarea>
+                <div id="noteChecklist" class="note-checklist"></div>
+                <div class="toolkit-actions">
+                  <button id="noteAddCheck" class="btn ghost small-btn" type="button">＋ Checklist</button>
+                  <button id="noteSaveBtn" class="btn" type="button">Simpan catatan</button>
+                  <button id="noteDeleteBtn" class="btn ghost small-btn" type="button" hidden>Hapus</button>
+                </div>
+                <div class="note-meta-row">
+                  <input id="noteTags" type="text" placeholder="Tag dipisah koma">
+                  <label class="check-inline"><input id="notePinned" type="checkbox"> Pin</label>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-head">
+              <span class="step">⏰</span>
+              <div><h2>Pengingat</h2><p class="hint">Reminder lokal dengan notifikasi Android saat jatuh tempo.</p></div>
+            </div>
+            <div class="toolkit-form">
+              <div class="field"><label for="reminderTitle">Judul</label><input id="reminderTitle" type="text" maxlength="200" placeholder="Mis. Bayar listrik"></div>
+              <div class="field"><label for="reminderNote">Catatan (opsional)</label><input id="reminderNote" type="text" maxlength="5000" placeholder="Detail..."></div>
+              <div class="toolkit-option-grid">
+                <div class="field"><label for="reminderDue">Tanggal &amp; jam</label><input id="reminderDue" type="datetime-local"></div>
+                <div class="field"><label for="reminderRepeat">Ulangi</label><select id="reminderRepeat"><option value="none">Tidak</option><option value="daily">Harian</option><option value="weekly">Mingguan</option><option value="monthly">Bulanan</option></select></div>
+              </div>
+              <button id="reminderAddBtn" class="btn" type="button">Tambah pengingat</button>
+              <div id="remindersList" class="reminders-list"></div>
+            </div>
+          </section>
+        </div>
+
+        <div id="toolkit-network" class="toolkit-panel" hidden>
+          <div class="toolkit-grid">
+            <section class="card">
+              <h2>Ping</h2>
+              <div class="field"><label for="netPingHost">Host</label><input id="netPingHost" type="text" value="8.8.8.8" spellcheck="false"></div>
+              <button id="netPingBtn" class="btn" type="button">Ping</button>
+              <pre id="netPingOut" class="tool-pre" hidden></pre>
+            </section>
+            <section class="card">
+              <h2>Cek Port</h2>
+              <div class="toolkit-option-grid">
+                <div class="field"><label for="netPortHost">Host</label><input id="netPortHost" type="text" value="127.0.0.1" spellcheck="false"></div>
+                <div class="field"><label for="netPortPort">Port</label><input id="netPortPort" type="number" min="1" max="65535" value="80"></div>
+              </div>
+              <button id="netPortBtn" class="btn" type="button">Cek port</button>
+              <pre id="netPortOut" class="tool-pre" hidden></pre>
+            </section>
+            <section class="card">
+              <h2>Wake-on-LAN</h2>
+              <div class="field"><label for="netWolMac">MAC address</label><input id="netWolMac" type="text" placeholder="AA:BB:CC:DD:EE:FF" spellcheck="false"></div>
+              <button id="netWolBtn" class="btn" type="button">Kirim magic packet</button>
+              <div id="netWolOut" class="hint"></div>
+            </section>
+            <section class="card">
+              <h2>HTTP Tester</h2>
+              <div class="field"><label for="httpUrl">URL</label><input id="httpUrl" type="url" placeholder="https://example.com" spellcheck="false"></div>
+              <div class="toolkit-option-grid">
+                <div class="field"><label for="httpMethod">Method</label><select id="httpMethod"><option>GET</option><option>POST</option><option>HEAD</option></select></div>
+                <div class="field"><label for="httpHeaders">Headers (Key: Value per baris)</label><textarea id="httpHeaders" rows="2"></textarea></div>
+              </div>
+              <div class="field"><label for="httpBody">Body (opsional)</label><textarea id="httpBody" rows="2"></textarea></div>
+              <button id="httpTestBtn" class="btn" type="button">Kirim request</button>
+              <pre id="httpTestOut" class="tool-pre" hidden></pre>
+            </section>
+            <section class="card">
+              <h2>Backup</h2>
+              <p class="hint">Zip folder Scrapix (downloads + file hasil) ke folder Backups. Bisa manual atau otomatis saat aplikasi dibuka.</p>
+              <button id="backupBtn" class="btn" type="button">Backup sekarang</button>
+              <label class="check-inline"><input id="backupAuto" type="checkbox"> Auto backup harian saat app dibuka</label>
+              <div id="backupOut" class="hint"></div>
+            </section>
+          </div>
+        </div>
+
+        <div id="toolkit-code" class="toolkit-panel" hidden>
+          <section class="card">
+            <div class="card-head">
+              <span class="step">⌨</span>
+              <div><h2>Code / Text Editor</h2><p class="hint">Buka &amp; simpan file teks di folder Scrapix. Path relatif terhadap root file manager.</p></div>
+            </div>
+            <div class="toolkit-actions">
+              <input id="codePath" type="text" placeholder="catatan.md" autocomplete="off" spellcheck="false">
+              <button id="codeOpenBtn" class="btn ghost" type="button">Buka</button>
+              <button id="codeSaveBtn" class="btn" type="button">Simpan</button>
+            </div>
+            <div class="code-toolbar">
+              <input id="codeFind" type="text" placeholder="Cari..." autocomplete="off">
+              <input id="codeReplace" type="text" placeholder="Ganti dengan..." autocomplete="off">
+              <button id="codeReplaceAllBtn" class="btn ghost small-btn" type="button">Ganti semua</button>
+              <span id="codeStatus" class="hint"></span>
+            </div>
+            <div class="code-wrap">
+              <pre id="codeLines" class="code-lines" aria-hidden="true">1</pre>
+              <textarea id="codeArea" rows="16" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            </div>
+          </section>
+          <div class="toolkit-grid">
+            <section class="card">
+              <h2>Hash</h2>
+              <textarea id="hashInput" rows="2" placeholder="Teks..."></textarea>
+              <div class="toolkit-actions">
+                <select id="hashAlgo"><option value="sha256">SHA-256</option><option value="sha1">SHA-1</option><option value="md5">MD5</option><option value="sha512">SHA-512</option></select>
+                <button id="hashBtn" class="btn" type="button">Hash</button>
+              </div>
+              <pre id="hashOut" class="tool-pre" hidden></pre>
+            </section>
+            <section class="card">
+              <h2>Base64</h2>
+              <textarea id="base64Input" rows="2" placeholder="Teks / base64..."></textarea>
+              <div class="toolkit-actions">
+                <button id="base64EncBtn" class="btn" type="button">Encode</button>
+                <button id="base64DecBtn" class="btn ghost" type="button">Decode</button>
+              </div>
+              <pre id="base64Out" class="tool-pre" hidden></pre>
+            </section>
+            <section class="card">
+              <h2>JSON</h2>
+              <textarea id="jsonInput" rows="3" placeholder='{"a":1}'></textarea>
+              <div class="toolkit-actions">
+                <button id="jsonFormatBtn" class="btn" type="button">Format</button>
+                <button id="jsonMinifyBtn" class="btn ghost" type="button">Minify</button>
+              </div>
+              <pre id="jsonOut" class="tool-pre" hidden></pre>
+            </section>
+            <section class="card">
+              <h2>QR Generator</h2>
+              <input id="qrInput" type="text" placeholder="Teks / link...">
+              <button id="qrBtn" class="btn" type="button">Buat QR</button>
+              <div id="qrOut" class="qr-out"></div>
+            </section>
+          </div>
+        </div>
+
+        <div id="toolkit-share" class="toolkit-panel" hidden>
+          <section class="card">
+            <div class="card-head">
+              <span class="step">📡</span>
+              <div><h2>Nebeng — Berbagi Lokal</h2>
+                <p class="hint">Bagikan file + chat lewat browser perangkat lain di Wi-Fi yang sama. Aktif hanya saat dinyalakan.</p>
+              </div>
+            </div>
+            <div class="toolkit-actions">
+              <button id="nebengStartBtn" class="btn" type="button">Nyalakan Nebeng</button>
+              <button id="nebengStopBtn" class="btn ghost" type="button" hidden>Matikan</button>
+            </div>
+            <div id="nebengInfo" class="nebeng-info" hidden>
+              <div class="field"><label>URL</label><div class="nebeng-url" id="nebengUrl"></div></div>
+              <div class="toolkit-actions">
+                <button id="nebengCopyUrl" class="btn ghost small-btn" type="button">Copy URL</button>
+                <span class="pill">PIN: <strong id="nebengPin"></strong></span>
+              </div>
+              <img id="nebengQr" class="qr-img" alt="QR Nebeng" hidden>
+              <p class="hint">Buka URL di HP/laptop lain, masukkan PIN, lalu upload/download file atau chat. File tersimpan di folder Nebeng.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+
       <div id="view-history" hidden>
         <section class="card">
           <div class="card-head">
@@ -3575,6 +4040,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     comic: ["Komik", "Baca manga, manhwa, dan manhua."],
     convert: ["Konverter", "Convert gambar, audio, video, PDF, dan DOCX secara lokal."],
     pdf: ["PDF Viewer", "Baca file PDF lokal tanpa upload."],
+    toolkit: ["Toolkit", "File manager, media tools, music player, notes, network, dan editor."],
     storage: ["Penyimpanan", "Kelola file, riwayat, dan cache lokal."],
     history: ["Riwayat", "Download dan konversi yang sudah selesai."],
     sites: ["Situs didukung", "Jenis konten yang bisa diambil dari tiap situs."],
@@ -3960,6 +4426,38 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     $("#qualCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
+  const YTDLP_ARGS_KEY = "scrapix-ytdlp-extra-args-v1";
+
+  function getYtdlpExtraArgs() {
+    const el = $("#ytdlpExtraArgs");
+    if (el) return String(el.value || "").trim();
+    try { return localStorage.getItem(YTDLP_ARGS_KEY) || ""; } catch { return ""; }
+  }
+
+  function initYtdlpExtraArgs() {
+    const el = $("#ytdlpExtraArgs");
+    if (!el) return;
+    try { el.value = localStorage.getItem(YTDLP_ARGS_KEY) || ""; } catch {}
+    el.addEventListener("input", () => {
+      try { localStorage.setItem(YTDLP_ARGS_KEY, String(el.value || "").trim()); } catch {}
+    });
+  }
+
+  function renderDownloadLog(job) {
+    const box = $("#downloadLogBox");
+    const pre = $("#downloadLog");
+    if (!box || !pre) return;
+    const logs = Array.isArray(job && job.logs) ? job.logs : [];
+    if (!logs.length && !(job && job.message)) {
+      box.hidden = true;
+      return;
+    }
+    const lines = logs.slice();
+    if (job && job.message && job.status === "error") lines.push("Error: " + job.message);
+    pre.textContent = lines.join("\n");
+    box.hidden = false;
+  }
+
   async function checkLink() {
     if (busy) return;
     showError("");
@@ -3977,7 +4475,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     btn.textContent = "Mengecek...";
     busy = true;
     try {
-      const info = await api("/api/probe", { url });
+      const info = await api("/api/probe", { url, extra_args: getYtdlpExtraArgs() });
       if (st.url !== url) return;
       st.info = info;
       renderPreview(info, site);
@@ -4129,6 +4627,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
   function renderJob(id, job) {
     const bar = $("#bar"), txt = $("#progText"), cancelBtn = $("#progCancel");
+    renderDownloadLog(job);
     if (job.status === "queued") {
       txt.textContent = "Antre...";
       updateJobCancel(cancelBtn, id, true, job);
@@ -4207,6 +4706,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     cancelBtn.hidden = true;
     $("#progCard").hidden = false;
     $("#files").replaceChildren();
+    const logBox = $("#downloadLogBox");
+    if (logBox) logBox.hidden = true;
     $("#progText").textContent = "Memulai...";
     $("#bar").removeAttribute("value");
     $("#progCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -4215,6 +4716,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       const thumbnail = st.info && st.info.thumbnail ? st.info.thumbnail : "";
       const { id } = await api("/api/download", {
         url: st.url, kind: st.kind, height, abr, title, thumbnail,
+        extra_args: getYtdlpExtraArgs(),
       });
       updateJobCancel(cancelBtn, id, true, null);
       await poll(id);
@@ -4234,6 +4736,183 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     const btn = $("#progCancel");
     cancelJobRequest(btn.dataset.jobId, btn);
   };
+
+  $("#copyDownloadLog").onclick = async () => {
+    const pre = $("#downloadLog");
+    const text = pre ? pre.textContent : "";
+    if (!text) return;
+    try {
+      if (window.ScrapixAndroid && typeof window.ScrapixAndroid.copyText === "function") {
+        window.ScrapixAndroid.copyText(text);
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.append(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showToast("Log disalin.");
+    } catch (e) {
+      showToast("Gagal menyalin log.", { ok: false });
+    }
+  };
+
+  async function expandBatchPlaylist() {
+    const btn = $("#batchPlaylistBtn");
+    const area = $("#batchUrls");
+    const status = $("#batchStatus");
+    const text = String(area ? area.value : "").trim() || String($("#url") ? $("#url").value : "").trim();
+    const first = text.split(/\s+/).find((u) => /^https?:\/\//i.test(u));
+    if (!first) {
+      showToast("Tempel link playlist dulu di kotak batch.", { ok: false });
+      return;
+    }
+    btn.disabled = true;
+    if (status) status.textContent = "Mengambil daftar playlist...";
+    try {
+      const data = await api("/api/playlist", { url: first });
+      const items = Array.isArray(data.items) ? data.items : [];
+      const urls = items.map((item) => item && item.url).filter(Boolean);
+      if (!urls.length) throw new Error("Playlist kosong.");
+      if (area) area.value = urls.join("\n");
+      if (status) status.textContent = urls.length + " item playlist dimuat.";
+      showToast(urls.length + " item playlist dimuat.");
+    } catch (e) {
+      if (status) status.textContent = "Gagal: " + e.message;
+      showToast("Gagal ambil playlist: " + e.message, { ok: false });
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function updateBatchControls() {
+    const btn = $("#batchStartBtn");
+    if (!btn) return;
+    btn.disabled = batchState.running;
+  }
+
+  const batchState = { running: false, entries: [] };
+
+  async function runBatchItem(entry, url, kind, extraArgs) {
+    try {
+      const { id } = await api("/api/download", {
+        url, kind, height: null, abr: null, title: "", thumbnail: "", extra_args: extraArgs,
+      });
+      entry.id = id;
+      entry.cancelBtn.hidden = false;
+      for (;;) {
+        const job = await api("/api/jobs/" + id);
+        if (job.status === "queued") {
+          entry.status.textContent = "Antre...";
+        } else if (job.status === "running") {
+          entry.status.textContent = job.total
+            ? "Mengunduh... " + fmtBytes(job.done) + " / " + fmtBytes(job.total)
+            : "Mengunduh... " + fmtBytes(job.done);
+        } else if (job.status === "done") {
+          entry.item.classList.remove("failed");
+          entry.item.classList.add("done");
+          entry.status.textContent = "Selesai — " + (job.files || []).map((f) => f.name).join(", ");
+          entry.cancelBtn.hidden = true;
+          const files = Array.isArray(job.files) ? job.files : [];
+          files.forEach((f, i) => {
+            entry.files.append(makeFileRow("/api/jobs/" + id + "/files/" + i, f));
+          });
+          return "done";
+        } else if (job.status === "cancelled") {
+          entry.item.classList.remove("failed", "done");
+          entry.status.textContent = "Dibatalkan";
+          entry.cancelBtn.hidden = true;
+          return "cancelled";
+        } else if (job.status === "error") {
+          entry.item.classList.remove("done");
+          entry.item.classList.add("failed");
+          entry.status.textContent = "Gagal: " + (job.message || "Error");
+          entry.cancelBtn.hidden = true;
+          return "error";
+        }
+        await new Promise((r) => setTimeout(r, 700));
+      }
+    } catch (e) {
+      entry.item.classList.add("failed");
+      entry.status.textContent = "Gagal: " + e.message;
+      entry.cancelBtn.hidden = true;
+      return "error";
+    }
+  }
+
+  async function startBatch() {
+    if (batchState.running) return;
+    const area = $("#batchUrls");
+    const status = $("#batchStatus");
+    const list = $("#batchList");
+    const urls = [...new Set(
+      String(area ? area.value : "")
+        .split(/\s+/)
+        .map((u) => u.trim())
+        .filter((u) => /^https?:\/\//i.test(u))
+    )];
+    if (!urls.length) {
+      showToast("Isi minimal satu URL di batch.", { ok: false });
+      return;
+    }
+    if (urls.length > 30) {
+      showToast("Maksimal 30 URL per batch.", { ok: false });
+      return;
+    }
+    const kind = $("#batchKind") ? $("#batchKind").value : "video";
+    const extraArgs = getYtdlpExtraArgs();
+    batchState.running = true;
+    batchState.entries = [];
+    updateBatchControls();
+    if (list) list.replaceChildren();
+    if (status) status.textContent = "0 / " + urls.length + " selesai";
+    let finished = 0;
+    const entries = urls.map((url) => {
+      const item = document.createElement("div");
+      item.className = "batch-item";
+      const main = document.createElement("div");
+      main.className = "batch-item-main";
+      const title = document.createElement("div");
+      title.textContent = url;
+      const st = document.createElement("div");
+      st.className = "batch-item-status";
+      st.textContent = "Queued";
+      main.append(title, st);
+      const cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "btn ghost small-btn";
+      cancelBtn.textContent = "✕";
+      cancelBtn.hidden = true;
+      cancelBtn.onclick = () => {
+        if (entry.id) api("/api/jobs/" + entry.id + "/cancel", {}).catch(() => {});
+      };
+      const files = document.createElement("div");
+      files.className = "file-list";
+      item.append(main, cancelBtn, files);
+      if (list) list.append(item);
+      const entry = { item, status: st, cancelBtn, files, id: "" };
+      batchState.entries.push(entry);
+      return { entry, url };
+    });
+    try {
+      await Promise.all(entries.map(async ({ entry, url }) => {
+        const result = await runBatchItem(entry, url, kind, extraArgs);
+        if (result === "done") finished += 1;
+        if (status) status.textContent = finished + " / " + urls.length + " selesai";
+      }));
+    } finally {
+      batchState.running = false;
+      updateBatchControls();
+      if (status) status.textContent = finished + " / " + urls.length + " selesai";
+      if (!$("#view-history").hidden) loadHistory();
+    }
+  }
+
+  if ($("#batchStartBtn")) $("#batchStartBtn").onclick = startBatch;
+  if ($("#batchPlaylistBtn")) $("#batchPlaylistBtn").onclick = expandBatchPlaylist;
 
   function qualityLabel(entry) {
     if (entry.kind === "image") return "Gambar";
@@ -4362,6 +5041,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (h.startsWith("#/cookies")) return "cookies";
     if (h.startsWith("#/anime")) return "anime";
     if (h.startsWith("#/comic")) return "comic";
+    if (h.startsWith("#/toolkit")) return "toolkit";
     if (h.startsWith("#/convert")) return "convert";
     if (h.startsWith("#/pdf") || h.startsWith("#/docx")) return "pdf";
     return "downloader";
@@ -4396,7 +5076,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     }
     const pdfReadMatch = (location.hash || "").match(/^#\/pdf\/read\/([A-Za-z0-9_-]+)/i);
     const docxReadMatch = (location.hash || "").match(/^#\/docx\/read\/([A-Za-z0-9_-]+)/i);
-    for (const name of ["downloader", "history", "storage", "sites", "cookies", "convert", "pdf", "anime", "comic"]) {
+    for (const name of ["downloader", "history", "storage", "sites", "cookies", "convert", "pdf", "anime", "comic", "toolkit"]) {
       $("#view-" + name).hidden = name !== view;
     }
     const meta = VIEW_META[view];
@@ -4412,6 +5092,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     showError("");
     if (view === "history") loadHistory();
     if (view === "storage") loadStorage();
+    if (view === "toolkit") activateToolkitTab(toolkitState.tab);
     if (view === "pdf") {
       handlePdfRoute(pdfReadMatch);
       handleDocxRoute(docxReadMatch);
@@ -11786,6 +12467,1612 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     });
   }
 
+  /* ---- Toolkit: files/library, media, music, notes, network, code, Nebeng ---- */
+  const toolkitState = {
+    tab: "files",
+    fmPath: "",
+    fmEntries: [],
+    fmSelected: new Set(),
+    mediaFile: null,
+    mediaJobId: "",
+    music: {
+      tracks: [], currentPath: "", filtered: [], favs: new Set(),
+      shuffle: false, repeat: "none", filter: "all", lrc: [], lrcLines: [],
+      loading: false,
+    },
+    notes: { items: [], activeId: "", editing: null },
+    reminders: { items: [], timer: 0 },
+    nebeng: { running: false, status: null },
+  };
+
+  function toolkitEl(selector) {
+    return document.querySelector(selector);
+  }
+
+  function toolkitMime(ext) {
+    const map = {
+      jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp",
+      gif: "image/gif", mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav",
+      flac: "audio/flac", ogg: "audio/ogg", opus: "audio/ogg",
+      mp4: "video/mp4", webm: "video/webm", pdf: "application/pdf",
+      docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      zip: "application/zip", txt: "text/plain", json: "application/json",
+      lrc: "text/plain",
+    };
+    return map[String(ext || "").toLowerCase()] || "application/octet-stream";
+  }
+
+  function toolkitParentPath(path) {
+    const value = String(path || "").replace(/\/+$/, "");
+    if (!value || !value.includes("/")) return "";
+    return value.slice(0, value.lastIndexOf("/"));
+  }
+
+  function toolkitBaseName(path) {
+    const value = String(path || "").replace(/\/+$/, "");
+    return value.slice(value.lastIndexOf("/") + 1);
+  }
+
+  async function toolkitDownloadEntry(entry) {
+    const url = "/api/files/download?path=" + encodeURIComponent(entry.path);
+    const abs = new URL(url, location.origin).href;
+    const ext = String(entry.ext || toolkitBaseName(entry.name).split(".").pop() || "");
+    if (hasAndroidBridge()) {
+      try {
+        await saveViaAndroid(abs, entry.name || "file", toolkitMime(ext));
+        showToast("File tersimpan.");
+        return;
+      } catch (e) {
+        if (e && e.cancelled) return;
+        showToast(e.message || "Gagal menyimpan file.", { ok: false });
+        return;
+      }
+    }
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = entry.name || "file";
+    document.body.append(a);
+    a.click();
+    a.remove();
+  }
+
+  function fmRenderBreadcrumb() {
+    const nav = $("#fmBreadcrumb");
+    const path = toolkitState.fmPath || "";
+    if (!nav) return;
+    const parts = path ? path.split("/").filter(Boolean) : [];
+    const nodes = [];
+    const rootBtn = document.createElement("button");
+    rootBtn.type = "button";
+    rootBtn.className = "fm-crumb" + (parts.length ? "" : " current");
+    rootBtn.textContent = "Scrapix";
+    rootBtn.onclick = () => fmLoad("");
+    nodes.push(rootBtn);
+    let acc = "";
+    parts.forEach((part, index) => {
+      acc = acc ? acc + "/" + part : part;
+      const sep = document.createElement("span");
+      sep.textContent = "/";
+      sep.style.color = "var(--muted)";
+      nodes.push(sep);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fm-crumb" + (index === parts.length - 1 ? " current" : "");
+      btn.textContent = part;
+      const target = acc;
+      btn.onclick = () => { if (index !== parts.length - 1) fmLoad(target); };
+      nodes.push(btn);
+    });
+    nav.replaceChildren(...nodes);
+  }
+
+  function fmRenderList() {
+    const list = $("#fmList");
+    const status = $("#fmStatus");
+    const entries = toolkitState.fmEntries || [];
+    if (!list) return;
+    if (status) {
+      status.textContent = entries.length
+        ? entries.length + " item di folder ini" + (toolkitState.fmSelected.size ? " · " + toolkitState.fmSelected.size + " dipilih" : "")
+        : "Folder kosong.";
+    }
+    if (!entries.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "Folder kosong. Upload file atau buat folder baru.";
+      list.replaceChildren(empty);
+      return;
+    }
+    const rows = entries.map((entry) => {
+      const row = document.createElement("div");
+      row.className = "fm-row";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = toolkitState.fmSelected.has(entry.path);
+      cb.onchange = () => {
+        if (cb.checked) toolkitState.fmSelected.add(entry.path);
+        else toolkitState.fmSelected.delete(entry.path);
+        fmRenderList();
+      };
+      row.append(cb);
+      const icon = document.createElement("div");
+      icon.className = "fm-row-icon";
+      icon.textContent = entry.is_dir ? "📁" : (["jpg","jpeg","png","webp","gif"].includes(entry.ext) ? "🖼" : ["mp3","m4a","wav","flac","ogg","opus","aac"].includes(entry.ext) ? "♫" : ["mp4","webm","mkv","mov"].includes(entry.ext) ? "🎬" : entry.ext === "pdf" ? "📕" : entry.ext === "docx" ? "📘" : "📄");
+      const main = document.createElement("div");
+      main.className = "fm-row-main";
+      const name = document.createElement("div");
+      name.className = "fm-row-name";
+      name.textContent = entry.name + (entry.is_dir ? "/" : "");
+      name.onclick = () => {
+        if (entry.is_dir) {
+          toolkitState.fmSelected.clear();
+          fmLoad(entry.path);
+        } else {
+          fmOpenOrDownload(entry);
+        }
+      };
+      const meta = document.createElement("div");
+      meta.className = "fm-row-meta";
+      meta.textContent = entry.is_dir ? "Folder" : fmtBytes(entry.size || 0) + " · " + (entry.ext || "file");
+      main.append(name, meta);
+      const actions = document.createElement("div");
+      actions.className = "fm-row-actions";
+      if (entry.is_dir) {
+        const open = document.createElement("button");
+        open.type = "button";
+        open.textContent = "Buka";
+        open.onclick = () => { toolkitState.fmSelected.clear(); fmLoad(entry.path); };
+        actions.append(open);
+      } else {
+        const dl = document.createElement("button");
+        dl.type = "button";
+        dl.textContent = "Simpan";
+        dl.onclick = () => toolkitDownloadEntry(entry);
+        actions.append(dl);
+        if (toolkitIsTextFile(entry)) {
+          const edit = document.createElement("button");
+          edit.type = "button";
+          edit.textContent = "Edit";
+          edit.onclick = () => {
+            const pathEl = $("#codePath");
+            if (pathEl) pathEl.value = entry.path;
+            activateToolkitTab("code");
+            codeOpenFile();
+          };
+          actions.append(edit);
+        }
+        if (/\.(zip|tar|gz|tgz)$/i.test(entry.name || "")) {
+          const ex = document.createElement("button");
+          ex.type = "button";
+          ex.textContent = "Extract";
+          ex.onclick = () => fmExtractEntry(entry);
+          actions.append(ex);
+        }
+      }
+      const ren = document.createElement("button");
+      ren.type = "button";
+      ren.textContent = "Rename";
+      ren.onclick = () => fmRenameEntry(entry);
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "danger";
+      del.textContent = "Hapus";
+      del.onclick = () => fmDeleteEntry(entry);
+      actions.append(ren, del);
+      row.append(icon, main, actions);
+      return row;
+    });
+    list.replaceChildren(...rows);
+  }
+
+  function toolkitIsTextFile(entry) {
+    const ok = new Set(["txt","md","json","xml","yaml","yml","js","mjs","ts","tsx","jsx","html","htm","css","scss","py","sh","bash","ini","cfg","conf","csv","log","srt","lrc","sql","java","kt","kts","c","h","cpp","rs"]);
+    return ok.has(String(entry.ext || "").toLowerCase()) && Number(entry.size || 0) <= 2_000_000;
+  }
+
+  async function fmOpenOrDownload(entry) {
+    if (!entry) return;
+    if (toolkitIsTextFile(entry)) {
+      const pathEl = $("#codePath");
+      if (pathEl) pathEl.value = entry.path;
+      activateToolkitTab("code");
+      codeOpenFile();
+      return;
+    }
+    await toolkitDownloadEntry(entry);
+  }
+
+  async function fmLoad(path = "") {
+    try {
+      const data = await api("/api/files/list?path=" + encodeURIComponent(path || ""));
+      toolkitState.fmPath = data.path || path || "";
+      toolkitState.fmEntries = Array.isArray(data.entries) ? data.entries : [];
+      toolkitState.fmSelected.clear();
+      fmRenderBreadcrumb();
+      fmRenderList();
+    } catch (e) {
+      const status = $("#fmStatus");
+      if (status) status.textContent = "Gagal memuat: " + e.message;
+      showToast("Gagal memuat file: " + e.message, { ok: false });
+    }
+  }
+
+  function fmShowResults(title, hint, nodes) {
+    const card = $("#fmResultsCard");
+    const titleEl = $("#fmResultsTitle");
+    const hintEl = $("#fmResultsHint");
+    const body = $("#fmResults");
+    if (!card || !body) return;
+    if (titleEl) titleEl.textContent = title;
+    if (hintEl) hintEl.textContent = hint || "";
+    body.replaceChildren(...nodes);
+    card.hidden = false;
+    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function fmResultRow(entry, extraMeta) {
+    const row = document.createElement("div");
+    row.className = "fm-row";
+    const icon = document.createElement("div");
+    icon.className = "fm-row-icon";
+    icon.textContent = "📄";
+    const main = document.createElement("div");
+    main.className = "fm-row-main";
+    const name = document.createElement("div");
+    name.className = "fm-row-name";
+    name.textContent = entry.name || toolkitBaseName(entry.path);
+    name.onclick = () => {
+      const parent = toolkitParentPath(entry.path);
+      fmLoad(parent);
+      cardHideResults();
+    };
+    const meta = document.createElement("div");
+    meta.className = "fm-row-meta";
+    meta.textContent = (entry.path || "") + " · " + fmtBytes(entry.size || 0) + (extraMeta ? " · " + extraMeta : "");
+    main.append(name, meta);
+    const actions = document.createElement("div");
+    actions.className = "fm-row-actions";
+    const open = document.createElement("button");
+    open.type = "button";
+    open.textContent = "Folder";
+    open.onclick = () => { fmLoad(toolkitParentPath(entry.path)); cardHideResults(); };
+    const dl = document.createElement("button");
+    dl.type = "button";
+    dl.textContent = "Simpan";
+    dl.onclick = () => toolkitDownloadEntry(entry);
+    actions.append(open, dl);
+    row.append(icon, main, actions);
+    return row;
+  }
+
+  function cardHideResults() {
+    const card = $("#fmResultsCard");
+    if (card) card.hidden = true;
+  }
+
+  async function fmSearch() {
+    const q = String($("#fmSearchInput") ? $("#fmSearchInput").value : "").trim();
+    if (!q) {
+      showToast("Ketik nama file yang mau dicari.", { ok: false });
+      return;
+    }
+    try {
+      const data = await api("/api/files/search?q=" + encodeURIComponent(q));
+      const files = Array.isArray(data.files) ? data.files : [];
+      fmShowResults(
+        "Hasil pencarian: " + q,
+        files.length + " file cocok",
+        files.length ? files.map((e) => fmResultRow(e)) : [Object.assign(document.createElement("div"), { className: "empty", textContent: "Tidak ada file cocok." })],
+      );
+    } catch (e) {
+      showToast("Gagal mencari: " + e.message, { ok: false });
+    }
+  }
+
+  async function fmFindDuplicates() {
+    try {
+      const data = await api("/api/files/duplicates");
+      const groups = Array.isArray(data.groups) ? data.groups : [];
+      const nodes = [];
+      let wasted = 0;
+      groups.forEach((group) => {
+        const files = Array.isArray(group.files) ? group.files : [];
+        if (files.length < 2) return;
+        wasted += Number(group.size || 0) * (files.length - 1);
+        const wrap = document.createElement("div");
+        wrap.className = "fm-group";
+        const title = document.createElement("h3");
+        title.textContent = files.length + " file sama · " + fmtBytes(group.size || 0) + "each";
+        wrap.append(title);
+        files.forEach((file) => wrap.append(fmResultRow({ ...file, name: file.name || toolkitBaseName(file.path) })));
+        nodes.push(wrap);
+      });
+      fmShowResults(
+        "File duplikat",
+        groups.length ? "Potensi ruang terpakai ulang: " + fmtBytes(wasted) : "Tidak ada duplikat.",
+        nodes.length ? nodes : [Object.assign(document.createElement("div"), { className: "empty", textContent: "Tidak ada file duplikat." })],
+      );
+    } catch (e) {
+      showToast("Gagal scan duplikat: " + e.message, { ok: false });
+    }
+  }
+
+  async function fmFindLarge() {
+    try {
+      const data = await api("/api/files/large?min_mb=10");
+      const files = Array.isArray(data.files) ? data.files : [];
+      fmShowResults(
+        "File besar (≥ 10 MB)",
+        files.length + " file",
+        files.length ? files.map((e) => fmResultRow(e)) : [Object.assign(document.createElement("div"), { className: "empty", textContent: "Tidak ada file ≥ 10 MB." })],
+      );
+    } catch (e) {
+      showToast("Gagal scan file besar: " + e.message, { ok: false });
+    }
+  }
+
+  async function fmMkdir() {
+    const name = window.prompt("Nama folder baru:");
+    if (!name || !name.trim()) return;
+    try {
+      await api("/api/files/mkdir", { path: toolkitState.fmPath, name: name.trim() });
+      await fmLoad(toolkitState.fmPath);
+    } catch (e) {
+      showToast("Gagal buat folder: " + e.message, { ok: false });
+    }
+  }
+
+  async function fmRenameEntry(entry) {
+    const name = window.prompt("Nama baru:", entry.name);
+    if (!name || !name.trim() || name.trim() === entry.name) return;
+    try {
+      await api("/api/files/rename", { path: entry.path, new_name: name.trim() });
+      await fmLoad(toolkitState.fmPath);
+    } catch (e) {
+      showToast("Gagal rename: " + e.message, { ok: false });
+    }
+  }
+
+  async function fmDeleteEntry(entry) {
+    if (!window.confirm("Hapus \"" + entry.name + "\"?")) return;
+    try {
+      await api("/api/files/delete", { paths: [entry.path] });
+      await fmLoad(toolkitState.fmPath);
+    } catch (e) {
+      showToast("Gagal hapus: " + e.message, { ok: false });
+    }
+  }
+
+  async function fmExtractEntry(entry) {
+    try {
+      showToast("Mengekstrak " + entry.name + "...");
+      const data = await api("/api/files/extract", { path: entry.path });
+      showToast("Diekstrak ke " + (data.dest || "folder tujuan") + " (" + ((data.files || []).length) + " file).");
+      await fmLoad(toolkitState.fmPath);
+    } catch (e) {
+      showToast("Gagal extract: " + e.message, { ok: false });
+    }
+  }
+
+  async function fmCompressSelected() {
+    const paths = [...toolkitState.fmSelected];
+    if (!paths.length) {
+      showToast("Centang file/folder yang mau di-zip dulu.", { ok: false });
+      return;
+    }
+    const name = window.prompt("Nama arsip zip:", "arsip.zip");
+    if (!name || !name.trim()) return;
+    try {
+      const data = await api("/api/files/compress", { paths, name: name.trim() });
+      showToast("Zip dibuat: " + (data.path || name));
+      await fmLoad(toolkitState.fmPath);
+    } catch (e) {
+      showToast("Gagal membuat zip: " + e.message, { ok: false });
+    }
+  }
+
+  async function fmUploadFiles(files) {
+    if (!files || !files.length) return;
+    const fd = new FormData();
+    fd.append("path", toolkitState.fmPath || "");
+    for (const file of files) fd.append("files", file, file.name);
+    try {
+      const res = await fetch("/api/files/upload", {
+        method: "POST",
+        headers: { "X-Scrapix-Request": "1" },
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+      showToast(((data.files || []).length) + " file diupload.");
+      if (Array.isArray(data.errors) && data.errors.length) showToast(data.errors.join("; "), { ok: false, duration: 5000 });
+      await fmLoad(toolkitState.fmPath);
+    } catch (e) {
+      showToast("Gagal upload: " + e.message, { ok: false });
+    }
+  }
+
+  /* ---- media tools ---- */
+  const TOOLKIT_MEDIA_FIELDS = {
+    image_compress: ["quality", "max_side", "format"],
+    trim_media: ["start", "end"],
+    extract_audio: [],
+    video_gif: [],
+    video_compress: ["target_mb"],
+    strip_metadata: [],
+    pdf_compress: [],
+    sticker_static: [],
+    sticker_animated: [],
+  };
+
+  function toolkitUpdateMediaFields() {
+    const opEl = $("#toolkitMediaOp");
+    const op = opEl ? opEl.value : "image_compress";
+    const visible = new Set(TOOLKIT_MEDIA_FIELDS[op] || []);
+    document.querySelectorAll("#toolkitMediaOptions [data-opt]").forEach((el) => {
+      el.hidden = !visible.has(el.dataset.opt);
+    });
+    const opts = $("#toolkitMediaOptions");
+    if (opts) opts.hidden = visible.size === 0;
+    const accept = op === "image_compress" || op.startsWith("sticker")
+      ? (op === "sticker_animated" ? "image/*,video/*" : "image/*")
+      : op === "pdf_compress" ? "application/pdf"
+        : op === "trim_media" || op === "extract_audio" || op === "video_gif" || op === "video_compress"
+          ? "video/*,audio/*" : "image/*,video/*,audio/*,application/pdf";
+    const input = $("#toolkitMediaFile");
+    if (input) input.accept = accept;
+  }
+
+  async function toolkitRunMedia() {
+    const file = toolkitState.mediaFile;
+    if (!file) {
+      showToast("Pilih file dulu.", { ok: false });
+      return;
+    }
+    const op = $("#toolkitMediaOp").value;
+    const fd = new FormData();
+    fd.append("file", file, file.name);
+    fd.append("op", op);
+    const fieldMap = {
+      quality: "#toolkitMediaQuality", max_side: "#toolkitMediaMaxSide",
+      format: "#toolkitMediaFormat", start: "#toolkitMediaStart",
+      end: "#toolkitMediaEnd", target_mb: "#toolkitMediaTarget",
+    };
+    for (const key of TOOLKIT_MEDIA_FIELDS[op] || []) {
+      const el = $(fieldMap[key]);
+      if (el && el.value !== "") fd.append(key, el.value);
+    }
+    const runBtn = $("#toolkitMediaRun");
+    const prog = $("#toolkitMediaProg");
+    const bar = $("#toolkitMediaBar");
+    const status = $("#toolkitMediaStatus");
+    const filesBox = $("#toolkitMediaFiles");
+    const cancelBtn = $("#toolkitMediaCancel");
+    if (runBtn) runBtn.disabled = true;
+    if (prog) prog.hidden = false;
+    if (filesBox) filesBox.replaceChildren();
+    if (status) status.textContent = "Mengunggah file...";
+    if (bar) bar.removeAttribute("value");
+    if (cancelBtn) cancelBtn.hidden = true;
+    try {
+      const res = await fetch("/api/tools/media", {
+        method: "POST",
+        headers: { "X-Scrapix-Request": "1" },
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+      const id = data.id;
+      toolkitState.mediaJobId = id;
+      if (cancelBtn) cancelBtn.hidden = false;
+      for (;;) {
+        const job = await api("/api/jobs/" + id);
+        if (status) status.textContent = job.status + (job.message ? " — " + job.message : "");
+        if (bar && job.total) {
+          bar.max = job.total;
+          bar.value = job.done || 0;
+        } else if (bar) {
+          bar.removeAttribute("value");
+        }
+        if (job.status === "done" || job.status === "error" || job.status === "cancelled") {
+          if (job.status === "done") {
+            const files = Array.isArray(job.files) ? job.files : [];
+            if (filesBox) files.forEach((f, i) => filesBox.append(makeFileRow("/api/jobs/" + id + "/files/" + i, f)));
+            if (status) status.textContent = "Selesai.";
+          } else if (job.status === "cancelled") {
+            if (status) status.textContent = "Dibatalkan.";
+          } else {
+            if (status) status.textContent = "Gagal: " + (job.message || "Error");
+          }
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 700));
+      }
+    } catch (e) {
+      if (status) status.textContent = "Gagal: " + e.message;
+    } finally {
+      toolkitState.mediaJobId = "";
+      if (runBtn) runBtn.disabled = false;
+      if (cancelBtn) cancelBtn.hidden = true;
+    }
+  }
+
+  /* ---- music player ---- */
+  function musicFmtTime(seconds) {
+    const s = Math.max(0, Math.floor(Number(seconds) || 0));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  function musicLoadFavs() {
+    try {
+      const raw = localStorage.getItem("scrapix-music-favs-v1");
+      const list = raw ? JSON.parse(raw) : [];
+      toolkitState.music.favs = new Set(Array.isArray(list) ? list : []);
+    } catch { toolkitState.music.favs = new Set(); }
+  }
+
+  function musicSaveFavs() {
+    try {
+      localStorage.setItem("scrapix-music-favs-v1", JSON.stringify([...toolkitState.music.favs]));
+    } catch {}
+  }
+
+  function musicGetFiltered() {
+    const q = String($("#musicSearch") ? $("#musicSearch").value : "").trim().toLowerCase();
+    const filter = toolkitState.music.filter;
+    return toolkitState.music.tracks.filter((track) => {
+      if (filter === "fav" && !toolkitState.music.favs.has(track.path)) return false;
+      if (!q) return true;
+      return (track.title + " " + track.artist + " " + track.name).toLowerCase().includes(q);
+    });
+  }
+
+  function musicRenderList() {
+    const list = $("#musicList");
+    if (!list) return;
+    const tracks = musicGetFiltered();
+    toolkitState.music.filtered = tracks;
+    const currentPath = toolkitState.music.currentPath;
+    const nodes = tracks.map((track, index) => {
+      const row = document.createElement("div");
+      row.className = "music-row" + (track.path === currentPath ? " playing" : "");
+      row.onclick = () => musicPlayTrack(track);
+      const idx = document.createElement("div");
+      idx.className = "music-row-index";
+      idx.textContent = track.path === currentPath ? "▶" : String(index + 1);
+      const main = document.createElement("div");
+      main.className = "music-row-main";
+      const title = document.createElement("div");
+      title.className = "music-row-title";
+      title.textContent = track.title || track.name;
+      const meta = document.createElement("div");
+      meta.className = "music-row-meta";
+      meta.textContent = [track.artist || "Artis tidak diketahui", fmtBytes(track.size || 0), track.has_lyrics ? "LRC" : ""].filter(Boolean).join(" · ");
+      main.append(title, meta);
+      const fav = document.createElement("button");
+      fav.type = "button";
+      fav.className = "music-row-fav" + (toolkitState.music.favs.has(track.path) ? " on" : "");
+      fav.textContent = toolkitState.music.favs.has(track.path) ? "★" : "☆";
+      fav.onclick = (e) => {
+        e.stopPropagation();
+        if (toolkitState.music.favs.has(track.path)) toolkitState.music.favs.delete(track.path);
+        else toolkitState.music.favs.add(track.path);
+        musicSaveFavs();
+        musicRenderList();
+        musicUpdateNowPlayingUi();
+      };
+      row.append(idx, main, fav);
+      return row;
+    });
+    if (!nodes.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "Belum ada lagu. Upload audio atau download MP3 lewat Scrapix.";
+      list.replaceChildren(empty);
+      return;
+    }
+    list.replaceChildren(...nodes);
+  }
+
+  async function musicLoadLibrary() {
+    if (toolkitState.music.loading) return;
+    toolkitState.music.loading = true;
+    try {
+      const data = await api("/api/music/list");
+      toolkitState.music.tracks = Array.isArray(data.tracks) ? data.tracks : [];
+      musicRenderList();
+    } catch (e) {
+      showToast("Gagal memuat music library: " + e.message, { ok: false });
+    } finally {
+      toolkitState.music.loading = false;
+    }
+  }
+
+  function musicParseLrc(text) {
+    const lines = [];
+    String(text || "").split(/\r?\n/).forEach((line) => {
+      const stamps = [...line.matchAll(/\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g)];
+      if (!stamps.length) {
+        if (line.trim()) lines.push({ t: -1, text: line.trim() });
+        return;
+      }
+      const content = line.replace(/\[[^\]]+\]/g, "").trim();
+      stamps.forEach((m) => {
+        const ms = (parseInt(m[3] || "0", 10) / Math.pow(10, (m[3] || "0").length)) * 1000;
+        lines.push({ t: parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + ms / 1000, text: content });
+      });
+    });
+    return lines;
+  }
+
+  function musicRenderLyrics() {
+    const box = $("#musicLyrics");
+    if (!box) return;
+    const lines = toolkitState.music.lrcLines;
+    if (!lines.length) {
+      box.hidden = true;
+      box.replaceChildren();
+      return;
+    }
+    box.hidden = false;
+    box.replaceChildren(...lines.map((line, i) => {
+      const div = document.createElement("div");
+      div.className = "lyric-line";
+      div.dataset.index = String(i);
+      div.textContent = line.text || "♪";
+      return div;
+    }));
+  }
+
+  function musicUpdateLyricHighlight() {
+    const audio = $("#musicAudio");
+    const box = $("#musicLyrics");
+    if (!audio || !box || box.hidden) return;
+    const t = audio.currentTime || 0;
+    const lines = toolkitState.music.lrcLines;
+    if (!lines.length) return;
+    let active = -1;
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].t <= t) active = i;
+    }
+    box.querySelectorAll(".lyric-line").forEach((el, i) => {
+      el.classList.toggle("active", i === active);
+    });
+    if (active >= 0) {
+      const el = box.querySelector('.lyric-line[data-index="' + active + '"]');
+      if (el && box.scrollHeight > box.clientHeight) {
+        box.scrollTop = Math.max(0, el.offsetTop - box.clientHeight / 3);
+      }
+    }
+  }
+
+  function musicUpdateNowPlayingUi() {
+    const music = toolkitState.music;
+    const track = music.tracks.find((t) => t.path === music.currentPath);
+    const titleEl = $("#musicTitle");
+    const artistEl = $("#musicArtist");
+    const playBtn = $("#musicPlay");
+    const favBtn = $("#musicFav");
+    const audio = $("#musicAudio");
+    if (titleEl) titleEl.textContent = track ? (track.title || track.name) : "Belum ada lagu";
+    if (artistEl) artistEl.textContent = track ? (track.artist || "Artis tidak diketahui") : "Upload atau download audio lewat Scrapix";
+    if (playBtn) playBtn.textContent = audio && !audio.paused ? "⏸" : "▶";
+    if (favBtn) {
+      const on = track && music.favs.has(track.path);
+      favBtn.textContent = on ? "★" : "☆";
+      favBtn.classList.toggle("active", !!on);
+    }
+    const shuffleBtn = $("#musicShuffle");
+    if (shuffleBtn) shuffleBtn.classList.toggle("active", music.shuffle);
+    const repeatBtn = $("#musicRepeat");
+    if (repeatBtn) {
+      repeatBtn.classList.toggle("active", music.repeat !== "none");
+      repeatBtn.title = music.repeat === "one" ? "Ulangi satu lagu" : music.repeat === "all" ? "Ulangi semua" : "Repeat";
+    }
+    if (audio) {
+      if (audio.duration && Number.isFinite(audio.duration)) {
+        const dur = $("#musicDuration");
+        if (dur) dur.textContent = musicFmtTime(audio.duration);
+      }
+      if (document.paused === undefined) {}
+    }
+  }
+
+  function musicSetLrc(text) {
+    toolkitState.music.lrc = text || "";
+    toolkitState.music.lrcLines = text ? musicParseLrc(text) : [];
+    musicRenderLyrics();
+  }
+
+  async function musicPlayTrack(track) {
+    if (!track) return;
+    const audio = $("#musicAudio");
+    if (!audio) return;
+    toolkitState.music.currentPath = track.path;
+    audio.src = "/api/files/raw?path=" + encodeURIComponent(track.path);
+    audio.load();
+    musicSetLrc("");
+    try { await audio.play(); } catch (e) {}
+    musicUpdateNowPlayingUi();
+    musicRenderList();
+    try {
+      if (navigator.mediaSession && navigator.mediaSession.metadata) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title || track.name,
+          artist: track.artist || "Scrapix",
+        });
+      }
+    } catch {}
+    if (track.has_lyrics) {
+      api("/api/music/lyrics?path=" + encodeURIComponent(track.path))
+        .then((data) => {
+          if (toolkitState.music.currentPath === track.path) musicSetLrc(data.lyrics || "");
+        })
+        .catch(() => {});
+    }
+  }
+
+  function musicFilteredIndex() {
+    return toolkitState.music.filtered.findIndex((t) => t.path === toolkitState.music.currentPath);
+  }
+
+  function musicNextTrack(auto = false) {
+    const list = toolkitState.music.filtered.length ? toolkitState.music.filtered : toolkitState.music.tracks;
+    if (!list.length) return;
+    const music = toolkitState.music;
+    if (auto && music.repeat === "one") {
+      const audio = $("#musicAudio");
+      if (audio) { audio.currentTime = 0; audio.play().catch(() => {}); }
+      return;
+    }
+    let idx = musicFilteredIndex();
+    if (music.shuffle) {
+      if (list.length === 1) idx = 0;
+      else {
+        let next = idx;
+        while (next === idx) next = Math.floor(Math.random() * list.length);
+        idx = next;
+      }
+    } else {
+      idx += 1;
+      if (idx >= list.length) {
+        if (auto && music.repeat === "none") {
+          const audio = $("#musicAudio");
+          if (audio) audio.pause();
+          musicUpdateNowPlayingUi();
+          return;
+        }
+        idx = 0;
+      }
+    }
+    musicPlayTrack(list[idx]);
+  }
+
+  function musicPrevTrack() {
+    const audio = $("#musicAudio");
+    const list = toolkitState.music.filtered.length ? toolkitState.music.filtered : toolkitState.music.tracks;
+    if (!list.length) return;
+    if (audio && audio.currentTime > 3) {
+      audio.currentTime = 0;
+      return;
+    }
+    let idx = musicFilteredIndex();
+    idx = idx <= 0 ? list.length - 1 : idx - 1;
+    musicPlayTrack(list[idx]);
+  }
+
+  function setupMusicEvents() {
+    musicLoadFavs();
+    const audio = $("#musicAudio");
+    if (!audio) return;
+    if (toolkitState.music.repeat === "none") {
+      // default
+    }
+    audio.addEventListener("timeupdate", () => {
+      const seek = $("#musicSeek");
+      if (seek && audio.duration && Number.isFinite(audio.duration)) {
+        seek.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
+      }
+      const timeEl = $("#musicTime");
+      if (timeEl) timeEl.textContent = musicFmtTime(audio.currentTime);
+      musicUpdateLyricHighlight();
+    });
+    audio.addEventListener("loadedmetadata", () => {
+      const dur = $("#musicDuration");
+      if (dur) dur.textContent = musicFmtTime(audio.duration);
+    });
+    audio.addEventListener("play", musicUpdateNowPlayingUi);
+    audio.addEventListener("pause", musicUpdateNowPlayingUi);
+    audio.addEventListener("ended", () => musicNextTrack(true));
+    if ("mediaSession" in navigator) {
+      try {
+        navigator.mediaSession.setActionHandler("play", () => audio.play().catch(() => {}));
+        navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+        navigator.mediaSession.setActionHandler("previoustrack", musicPrevTrack);
+        navigator.mediaSession.setActionHandler("nexttrack", () => musicNextTrack(false));
+      } catch {}
+    }
+  }
+
+  /* ---- notes + reminders ---- */
+  function noteRenderChecklist() {
+    const box = $("#noteChecklist");
+    if (!box) return;
+    const list = toolkitState.notes.editing ? toolkitState.notes.editing.checklist : [];
+    box.replaceChildren(...list.map((item, index) => {
+      const row = document.createElement("div");
+      row.className = "checklist-row";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!item.done;
+      cb.onchange = () => { item.done = cb.checked; };
+      const text = document.createElement("input");
+      text.type = "text";
+      text.value = item.text || "";
+      text.placeholder = "Checklist item...";
+      text.oninput = () => { item.text = text.value; };
+      const del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "✕";
+      del.onclick = () => { list.splice(index, 1); noteRenderChecklist(); };
+      row.append(cb, text, del);
+      return row;
+    }));
+  }
+
+  function noteLoadEditor(note) {
+    toolkitState.notes.activeId = note ? note.id : "";
+    toolkitState.notes.editing = note
+      ? JSON.parse(JSON.stringify(note))
+      : { title: "", body: "", checklist: [], tags: [], pinned: false, color: "" };
+    const title = $("#noteTitle");
+    const body = $("#noteBody");
+    const tags = $("#noteTags");
+    const pinned = $("#notePinned");
+    const delBtn = $("#noteDeleteBtn");
+    if (title) title.value = toolkitState.notes.editing.title || "";
+    if (body) body.value = toolkitState.notes.editing.body || "";
+    if (tags) tags.value = (toolkitState.notes.editing.tags || []).join(", ");
+    if (pinned) pinned.checked = !!toolkitState.notes.editing.pinned;
+    if (delBtn) delBtn.hidden = !note;
+    noteRenderChecklist();
+  }
+
+  function noteRenderList() {
+    const list = $("#notesList");
+    if (!list) return;
+    const q = String($("#notesSearch") ? $("#notesSearch").value : "").trim().toLowerCase();
+    const items = toolkitState.notes.items.filter((note) => {
+      if (!q) return true;
+      return [note.title, note.body, ...(note.tags || []), ...((note.checklist || []).map((c) => c.text))].join(" ").toLowerCase().includes(q);
+    });
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "Belum ada catatan.";
+      list.replaceChildren(empty);
+      return;
+    }
+    list.replaceChildren(...items.map((note) => {
+      const div = document.createElement("div");
+      div.className = "note-item" + (note.id === toolkitState.notes.activeId ? " active" : "");
+      div.onclick = () => noteLoadEditor(note);
+      const title = document.createElement("div");
+      title.className = "note-item-title";
+      title.textContent = (note.pinned ? "📌 " : "") + (note.title || "Tanpa judul");
+      const meta = document.createElement("div");
+      meta.className = "note-item-meta";
+      meta.textContent = [
+        formatDate(Math.floor((note.updated_at || 0) / 1000)),
+        (note.tags || []).map((t) => "#" + t).join(" "),
+        (note.checklist || []).length ? (note.checklist || []).length + " checklist" : "",
+      ].filter(Boolean).join(" · ");
+      div.append(title, meta);
+      return div;
+    }));
+  }
+
+  async function notesLoad() {
+    try {
+      const [notesData, remindersData] = await Promise.all([
+        api("/api/notes"), api("/api/reminders"),
+      ]);
+      toolkitState.notes.items = Array.isArray(notesData.notes) ? notesData.notes : [];
+      toolkitState.reminders.items = Array.isArray(remindersData.reminders) ? remindersData.reminders : [];
+      if (!toolkitState.notes.editing) {
+        if (toolkitState.notes.items.length) noteLoadEditor(toolkitState.notes.items[0]);
+        else noteLoadEditor(null);
+      }
+      noteRenderList();
+      reminderRenderList();
+    } catch (e) {
+      showToast("Gagal memuat catatan: " + e.message, { ok: false });
+    }
+  }
+
+  async function noteSave() {
+    const editing = toolkitState.notes.editing || { checklist: [] };
+    editing.title = String($("#noteTitle") ? $("#noteTitle").value : "").trim();
+    editing.body = String($("#noteBody") ? $("#noteBody").value : "");
+    editing.tags = String($("#noteTags") ? $("#noteTags").value : "").split(",").map((t) => t.trim()).filter(Boolean).slice(0, 20);
+    editing.pinned = !!($("#notePinned") && $("#notePinned").checked);
+    editing.checklist = (editing.checklist || []).filter((item) => String(item.text || "").trim());
+    if (toolkitState.notes.activeId) editing.id = toolkitState.notes.activeId;
+    try {
+      const data = await api("/api/notes", editing);
+      showToast("Catatan disimpan.");
+      toolkitState.notes.activeId = data.note.id;
+      toolkitState.notes.editing = JSON.parse(JSON.stringify(data.note));
+      await notesLoad();
+      noteLoadEditor(data.note);
+    } catch (e) {
+      showToast("Gagal simpan catatan: " + e.message, { ok: false });
+    }
+  }
+
+  async function noteDelete() {
+    const id = toolkitState.notes.activeId;
+    if (!id) return;
+    if (!window.confirm("Hapus catatan ini?")) return;
+    try {
+      await api("/api/notes/" + encodeURIComponent(id), {}, "DELETE");
+      toolkitState.notes.activeId = "";
+      toolkitState.notes.editing = null;
+      await notesLoad();
+      noteLoadEditor(toolkitState.notes.items[0] || null);
+    } catch (e) {
+      showToast("Gagal hapus catatan: " + e.message, { ok: false });
+    }
+  }
+
+  function reminderRepeatLabel(value) {
+    return { daily: "Harian", weekly: "Mingguan", monthly: "Bulanan" }[value] || "";
+  }
+
+  function reminderRenderList() {
+    const list = $("#remindersList");
+    if (!list) return;
+    const items = toolkitState.reminders.items || [];
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "Belum ada pengingat.";
+      list.replaceChildren(empty);
+      return;
+    }
+    list.replaceChildren(...items.map((rem) => {
+      const card = document.createElement("div");
+      card.className = "reminder-card" + (rem.done ? " done" : "");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!rem.done;
+      cb.onchange = async () => {
+        try {
+          await api("/api/reminders", { ...rem, done: cb.checked });
+          await notesLoad();
+        } catch (e) { showToast("Gagal update pengingat: " + e.message, { ok: false }); }
+      };
+      const main = document.createElement("div");
+      main.className = "reminder-main";
+      const title = document.createElement("div");
+      title.className = "reminder-title";
+      title.textContent = rem.title || "Pengingat";
+      const meta = document.createElement("div");
+      meta.className = "reminder-meta";
+      const due = rem.due_at ? new Date(rem.due_at) : null;
+      meta.textContent = [due ? due.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "", reminderRepeatLabel(rem.repeat), rem.note || ""].filter(Boolean).join(" · ");
+      main.append(title, meta);
+      const del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "✕";
+      del.onclick = async () => {
+        try {
+          await api("/api/reminders/" + encodeURIComponent(rem.id), {}, "DELETE");
+          await notesLoad();
+        } catch (e) { showToast("Gagal hapus pengingat: " + e.message, { ok: false }); }
+      };
+      card.append(cb, main, del);
+      return card;
+    }));
+  }
+
+  async function reminderAdd() {
+    const title = String($("#reminderTitle") ? $("#reminderTitle").value : "").trim();
+    const dueRaw = String($("#reminderDue") ? $("#reminderDue").value : "").trim();
+    if (!title) {
+      showToast("Isi judul pengingat dulu.", { ok: false });
+      return;
+    }
+    if (!dueRaw) {
+      showToast("Pilih tanggal & jam pengingat.", { ok: false });
+      return;
+    }
+    const due = new Date(dueRaw).getTime();
+    if (!Number.isFinite(due) || due <= 0) {
+      showToast("Tanggal pengingat tidak valid.", { ok: false });
+      return;
+    }
+    try {
+      await api("/api/reminders", {
+        title,
+        note: String($("#reminderNote") ? $("#reminderNote").value : "").trim(),
+        due_at: due,
+        repeat: $("#reminderRepeat") ? $("#reminderRepeat").value : "none",
+        done: false,
+      });
+      if ($("#reminderTitle")) $("#reminderTitle").value = "";
+      if ($("#reminderNote")) $("#reminderNote").value = "";
+      showToast("Pengingat ditambahkan.");
+      await notesLoad();
+    } catch (e) {
+      showToast("Gagal tambah pengingat: " + e.message, { ok: false });
+    }
+  }
+
+  function reminderRemindedMap() {
+    try {
+      const raw = localStorage.getItem("scrapix-reminded-v1");
+      const val = raw ? JSON.parse(raw) : {};
+      return val && typeof val === "object" ? val : {};
+    } catch { return {}; }
+  }
+
+  function reminderSaveRemindedMap(map) {
+    try { localStorage.setItem("scrapix-reminded-v1", JSON.stringify(map)); } catch {}
+  }
+
+  async function reminderCheckDue() {
+    const items = toolkitState.reminders.items || [];
+    if (!items.length) return;
+    const now = Date.now();
+    const reminded = reminderRemindedMap();
+    let changed = false;
+    for (const rem of items) {
+      if (rem.done || !rem.due_at || rem.due_at > now) continue;
+      const mark = reminderRemindedMap();
+      if (Number(mark[rem.id]) === Number(rem.due_at)) continue;
+      mark[rem.id] = rem.due_at;
+      reminderSaveRemindedMap(mark);
+      const title = rem.title || "Pengingat";
+      const message = rem.note || "Sudah waktunya!";
+      showToast("⏰ " + title + (rem.note ? " — " + rem.note : ""), { duration: 6000 });
+      try {
+        if (window.ScrapixAndroid && typeof window.ScrapixAndroid.notifyLocal === "function") {
+          if (typeof window.ScrapixAndroid.requestNotificationPermission === "function") {
+            window.ScrapixAndroid.requestNotificationPermission();
+          }
+          window.ScrapixAndroid.notifyLocal(title, message);
+        } else if (window.Notification && Notification.permission === "granted") {
+          new Notification(title, { body: message });
+        }
+      } catch {}
+      try {
+        if (rem.repeat && rem.repeat !== "none") {
+          const d = new Date(rem.due_at);
+          if (rem.repeat === "daily") d.setDate(d.getDate() + 1);
+          else if (rem.repeat === "weekly") d.setDate(d.getDate() + 7);
+          else if (rem.repeat === "monthly") d.setMonth(d.getMonth() + 1);
+          await api("/api/reminders", { ...rem, due_at: d.getTime() });
+          changed = true;
+        }
+      } catch {}
+    }
+    if (changed) await notesLoad();
+  }
+
+  function startReminderPolling() {
+    if (toolkitState.reminders.timer) return;
+    toolkitState.reminders.timer = setInterval(() => {
+      reminderCheckDue().catch(() => {});
+    }, 15000);
+    reminderCheckDue().catch(() => {});
+  }
+
+  /* ---- network + backup ---- */
+  async function toolkitPing() {
+    const out = $("#netPingOut");
+    if (out) { out.hidden = false; out.textContent = "Ping..."; }
+    try {
+      const data = await api("/api/tools/ping", { host: $("#netPingHost").value.trim(), count: 3 });
+      if (out) out.textContent = (data.reachable ? "Reachable" : "Tidak reachable") + "\n" + (data.output || "");
+    } catch (e) {
+      if (out) out.textContent = "Gagal: " + e.message;
+    }
+  }
+
+  async function toolkitCheckPort() {
+    const out = $("#netPortOut");
+    if (out) { out.hidden = false; out.textContent = "Mengecek port..."; }
+    try {
+      const data = await api("/api/tools/port", {
+        host: $("#netPortHost").value.trim(),
+        port: Number($("#netPortPort").value),
+      });
+      if (out) out.textContent = data.open
+        ? "Port TERBUKA" + (data.latency_ms != null ? " · " + data.latency_ms + " ms" : "")
+        : "Port tertutup / tidak bisa konek" + (data.error ? " — " + data.error : "");
+    } catch (e) {
+      if (out) out.textContent = "Gagal: " + e.message;
+    }
+  }
+
+  async function toolkitWol() {
+    const out = $("#netWolOut");
+    try {
+      await api("/api/tools/wol", { mac: $("#netWolMac").value.trim() });
+      if (out) out.textContent = "Magic packet terkirim.";
+    } catch (e) {
+      if (out) out.textContent = "Gagal: " + e.message;
+    }
+  }
+
+  async function toolkitHttpTest() {
+    const out = $("#httpTestOut");
+    if (out) { out.hidden = false; out.textContent = "Mengirim request..."; }
+    try {
+      const data = await api("/api/tools/http", {
+        url: $("#httpUrl").value.trim(),
+        method: $("#httpMethod").value,
+        headers: $("#httpHeaders").value,
+        body: $("#httpBody").value,
+      });
+      if (out) {
+        out.textContent = "HTTP " + data.status + " · " + data.elapsed_ms + " ms\n" +
+          Object.entries(data.headers || {}).map(([k, v]) => k + ": " + v).join("\n") +
+          "\n\n" + (data.body || "");
+      }
+    } catch (e) {
+      if (out) out.textContent = "Gagal: " + e.message;
+    }
+  }
+
+  const AUTO_BACKUP_KEY = "scrapix-auto-backup-v1";
+
+  function autoBackupPrefs() {
+    try {
+      const raw = localStorage.getItem(AUTO_BACKUP_KEY);
+      const val = raw ? JSON.parse(raw) : null;
+      return val && typeof val === "object" ? val : { enabled: false, last: 0 };
+    } catch { return { enabled: false, last: 0 }; }
+  }
+
+  function saveAutoBackupPrefs(prefs) {
+    try { localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(prefs || {})); } catch {}
+  }
+
+  async function maybeAutoBackup(force = false) {
+    const prefs = autoBackupPrefs();
+    if (!prefs.enabled) return;
+    if (!force && Date.now() - Number(prefs.last || 0) < 24 * 3600 * 1000) return;
+    try {
+      const data = await api("/api/tools/backup", {});
+      saveAutoBackupPrefs({ ...prefs, last: Date.now() });
+      const out = $("#backupOut");
+      if (out) out.textContent = "Auto backup: " + data.path + " · " + fmtBytes(data.size || 0);
+    } catch {}
+  }
+
+  async function toolkitBackup() {
+    const out = $("#backupOut");
+    if (out) out.textContent = "Membuat backup zip...";
+    try {
+      const data = await api("/api/tools/backup", {});
+      if (out) out.textContent = "Backup dibuat: " + data.path + " · " + fmtBytes(data.size || 0) + " · " + data.files + " file";
+      const prefs = autoBackupPrefs();
+      saveAutoBackupPrefs({ ...prefs, last: Date.now() });
+      showToast("Backup selesai: " + data.name);
+    } catch (e) {
+      if (out) out.textContent = "Gagal backup: " + e.message;
+    }
+  }
+
+  function setupAutoBackup() {
+    const cb = $("#backupAuto");
+    if (cb) {
+      cb.checked = !!autoBackupPrefs().enabled;
+      cb.addEventListener("change", () => {
+        const prefs = autoBackupPrefs();
+        saveAutoBackupPrefs({ ...prefs, enabled: cb.checked });
+        if (cb.checked) maybeAutoBackup(false);
+      });
+    }
+    setTimeout(() => { maybeAutoBackup(false).catch(() => {}); }, 1600);
+  }
+
+  /* ---- code editor + tools ---- */
+  function codeUpdateLines() {
+    const area = $("#codeArea");
+    const lines = $("#codeLines");
+    if (!area || !lines) return;
+    const count = Math.max(1, area.value.split("\n").length);
+    lines.textContent = Array.from({ length: count }, (_, i) => String(i + 1)).join("\n");
+    lines.scrollTop = area.scrollTop;
+  }
+
+  async function codeOpenFile() {
+    const pathEl = $("#codePath");
+    const status = $("#codeStatus");
+    const path = String(pathEl ? pathEl.value : "").trim();
+    if (!path) {
+      showToast("Isi path file dulu.", { ok: false });
+      return;
+    }
+    try {
+      const data = await api("/api/files/text?path=" + encodeURIComponent(path));
+      const area = $("#codeArea");
+      if (area) area.value = data.content || "";
+      codeUpdateLines();
+      if (status) status.textContent = "Dibuka: " + (data.path || path);
+    } catch (e) {
+      if (status) status.textContent = "Gagal buka: " + e.message;
+      showToast("Gagal buka file: " + e.message, { ok: false });
+    }
+  }
+
+  async function codeSaveFile() {
+    const pathEl = $("#codePath");
+    const area = $("#codeArea");
+    const status = $("#codeStatus");
+    const path = String(pathEl ? pathEl.value : "").trim();
+    if (!path) {
+      showToast("Isi path file dulu.", { ok: false });
+      return;
+    }
+    try {
+      await api("/api/files/write", { path, content: area ? area.value : "" });
+      if (status) status.textContent = "Tersimpan: " + path;
+      showToast("File tersimpan.");
+    } catch (e) {
+      if (status) status.textContent = "Gagal simpan: " + e.message;
+      showToast("Gagal simpan: " + e.message, { ok: false });
+    }
+  }
+
+  function codeReplaceAll() {
+    const area = $("#codeArea");
+    const find = String($("#codeFind") ? $("#codeFind").value : "");
+    const repl = String($("#codeReplace") ? $("#codeReplace").value : "");
+    if (!area || !find) {
+      showToast("Isi teks yang dicari dulu.", { ok: false });
+      return;
+    }
+    const count = area.value.split(find).length - 1;
+    area.value = area.value.split(find).join(repl);
+    codeUpdateLines();
+    const status = $("#codeStatus");
+    if (status) status.textContent = count + " kemunculan diganti.";
+  }
+
+  async function toolkitHash() {
+    const out = $("#hashOut");
+    try {
+      const data = await api("/api/tools/hash", { text: $("#hashInput").value, algo: $("#hashAlgo").value });
+      if (out) { out.hidden = false; out.textContent = data.hex; }
+    } catch (e) { if (out) { out.hidden = false; out.textContent = "Gagal: " + e.message; } }
+  }
+
+  async function toolkitBase64(mode) {
+    const out = $("#base64Out");
+    try {
+      const data = await api("/api/tools/base64", { text: $("#base64Input").value, mode });
+      if (out) { out.hidden = false; out.textContent = data.output; }
+    } catch (e) { if (out) { out.hidden = false; out.textContent = "Gagal: " + e.message; } }
+  }
+
+  async function toolkitJson(mode) {
+    const out = $("#jsonOut");
+    try {
+      const data = await api("/api/tools/json", { text: $("#jsonInput").value, mode });
+      if (out) { out.hidden = false; out.textContent = data.output; }
+      if (mode !== "validate" && data.valid === false) showToast("JSON tidak valid: " + (data.error || ""), { ok: false });
+    } catch (e) { if (out) { out.hidden = false; out.textContent = "Gagal: " + e.message; } }
+  }
+
+  async function toolkitQr() {
+    const out = $("#qrOut");
+    const text = String($("#qrInput") ? $("#qrInput").value : "").trim();
+    if (!text) {
+      showToast("Isi teks/URL dulu.", { ok: false });
+      return;
+    }
+    try {
+      const data = await api("/api/tools/qr", { text });
+      if (out) {
+        const img = document.createElement("img");
+        img.src = data.data_url;
+        img.alt = "QR";
+        out.replaceChildren(img);
+      }
+    } catch (e) {
+      showToast("Gagal buat QR: " + e.message, { ok: false });
+    }
+  }
+
+  /* ---- Nebeng ---- */
+  function nebengRender(status) {
+    toolkitState.nebeng.status = status;
+    const running = !!(status && status.running);
+    toolkitState.nebeng.running = running;
+    const startBtn = $("#nebengStartBtn");
+    const stopBtn = $("#nebengStopBtn");
+    const info = $("#nebengInfo");
+    if (startBtn) startBtn.hidden = running;
+    if (stopBtn) stopBtn.hidden = !running;
+    if (info) info.hidden = !running;
+    if (running) {
+      if ($("#nebengUrl")) $("#nebengUrl").textContent = status.url || "";
+      if ($("#nebengPin")) $("#nebengPin").textContent = status.pin || "";
+      const qr = $("#nebengQr");
+      if (qr) {
+        if (status.qr) {
+          qr.src = status.qr;
+          qr.hidden = false;
+        } else {
+          qr.hidden = true;
+        }
+      }
+    }
+  }
+
+  async function nebengLoadStatus() {
+    try {
+      const status = await api("/api/nebeng/status");
+      nebengRender(status);
+    } catch (e) {
+      showToast("Gagal cek Nebeng: " + e.message, { ok: false });
+    }
+  }
+
+  async function nebengStart() {
+    const btn = $("#nebengStartBtn");
+    if (btn) btn.disabled = true;
+    try {
+      const status = await api("/api/nebeng/start", {});
+      nebengRender(status);
+      showToast("Nebeng aktif.");
+    } catch (e) {
+      showToast("Gagal menyalakan Nebeng: " + e.message, { ok: false });
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function nebengStop() {
+    try {
+      const status = await api("/api/nebeng/stop", {});
+      nebengRender(status);
+      showToast("Nebeng dimatikan.");
+    } catch (e) {
+      showToast("Gagal mematikan Nebeng: " + e.message, { ok: false });
+    }
+  }
+
+  /* ---- toolkit tab activation + event wiring ---- */
+  function activateToolkitTab(tab) {
+    const allowed = ["files", "media", "music", "notes", "network", "code", "share"];
+    const next = allowed.includes(tab) ? tab : "files";
+    toolkitState.tab = next;
+    document.querySelectorAll("[data-toolkit-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.toolkitTab === next);
+    });
+    document.querySelectorAll(".toolkit-panel").forEach((panel) => {
+      panel.hidden = panel.id !== "toolkit-" + next;
+    });
+    if (next === "files") {
+      if (!toolkitState.fmEntries.length) fmLoad(toolkitState.fmPath);
+    } else if (next === "media") {
+      toolkitUpdateMediaFields();
+    } else if (next === "music") {
+      musicLoadLibrary();
+    } else if (next === "notes") {
+      notesLoad().then(startReminderPolling);
+    } else if (next === "code") {
+      codeUpdateLines();
+    } else if (next === "share") {
+      nebengLoadStatus();
+    }
+  }
+
+  document.querySelectorAll("[data-toolkit-tab]").forEach((btn) => {
+    btn.onclick = () => activateToolkitTab(btn.dataset.toolkitTab);
+  });
+
+  // Files/library events
+  if ($("#fmRefresh")) $("#fmRefresh").onclick = () => fmLoad(toolkitState.fmPath);
+  if ($("#fmUpBtn")) $("#fmUpBtn").onclick = () => fmLoad(toolkitParentPath(toolkitState.fmPath));
+  if ($("#fmNewFolderBtn")) $("#fmNewFolderBtn").onclick = fmMkdir;
+  if ($("#fmUploadBtn")) $("#fmUploadBtn").onclick = () => { if ($("#fmFileInput")) $("#fmFileInput").click(); };
+  if ($("#fmFileInput")) $("#fmFileInput").addEventListener("change", () => {
+    const files = [...$("#fmFileInput").files];
+    $("#fmFileInput").value = "";
+    fmUploadFiles(files);
+  });
+  if ($("#fmCompressBtn")) $("#fmCompressBtn").onclick = fmCompressSelected;
+  if ($("#fmDupBtn")) $("#fmDupBtn").onclick = fmFindDuplicates;
+  if ($("#fmLargeBtn")) $("#fmLargeBtn").onclick = fmFindLarge;
+  if ($("#fmSearchBtn")) $("#fmSearchBtn").onclick = fmSearch;
+  if ($("#fmSearchInput")) $("#fmSearchInput").addEventListener("keydown", (e) => { if (e.key === "Enter") fmSearch(); });
+  if ($("#fmResultsClose")) $("#fmResultsClose").onclick = cardHideResults;
+
+  // Media events
+  if ($("#toolkitMediaOp")) $("#toolkitMediaOp").addEventListener("change", toolkitUpdateMediaFields);
+  if ($("#toolkitMediaPick")) $("#toolkitMediaPick").onclick = () => { if ($("#toolkitMediaFile")) $("#toolkitMediaFile").click(); };
+  if ($("#toolkitMediaFile")) $("#toolkitMediaFile").addEventListener("change", () => {
+    const file = $("#toolkitMediaFile").files[0];
+    toolkitState.mediaFile = file || null;
+    const nameEl = $("#toolkitMediaName");
+    if (nameEl) nameEl.textContent = file ? file.name + " · " + fmtBytes(file.size || 0) : "Belum ada file.";
+  });
+  if ($("#toolkitMediaRun")) $("#toolkitMediaRun").onclick = toolkitRunMedia;
+  if ($("#toolkitMediaCancel")) $("#toolkitMediaCancel").onclick = () => {
+    if (toolkitState.mediaJobId) api("/api/jobs/" + toolkitState.mediaJobId + "/cancel", {}).catch(() => {});
+  };
+
+  // Music events
+  setupMusicEvents();
+  if ($("#musicRefreshBtn")) $("#musicRefreshBtn").onclick = () => musicLoadLibrary();
+  if ($("#musicUploadBtn")) $("#musicUploadBtn").onclick = () => { if ($("#musicUploadInput")) $("#musicUploadInput").click(); };
+  if ($("#musicUploadInput")) $("#musicUploadInput").addEventListener("change", async () => {
+    const files = [...$("#musicUploadInput").files];
+    $("#musicUploadInput").value = "";
+    if (!files.length) return;
+    const fd = new FormData();
+    fd.append("path", "Music");
+    files.forEach((f) => fd.append("files", f, f.name));
+    try {
+      const res = await fetch("/api/files/upload", {
+        method: "POST", headers: { "X-Scrapix-Request": "1" }, body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+      showToast(((data.files || []).length) + " lagu diupload.");
+      await musicLoadLibrary();
+    } catch (e) {
+      showToast("Gagal upload lagu: " + e.message, { ok: false });
+    }
+  });
+  if ($("#musicPlay")) $("#musicPlay").onclick = () => {
+    const audio = $("#musicAudio");
+    if (!audio) return;
+    if (!audio.src) {
+      const list = toolkitState.music.filtered.length ? toolkitState.music.filtered : toolkitState.music.tracks;
+      if (list.length) musicPlayTrack(list[0]);
+      return;
+    }
+    if (audio.paused) audio.play().catch(() => {});
+    else audio.pause();
+  };
+  if ($("#musicNext")) $("#musicNext").onclick = () => musicNextTrack(false);
+  if ($("#musicPrev")) $("#musicPrev").onclick = musicPrevTrack;
+  if ($("#musicShuffle")) $("#musicShuffle").onclick = () => {
+    toolkitState.music.shuffle = !toolkitState.music.shuffle;
+    musicUpdateNowPlayingUi();
+  };
+  if ($("#musicRepeat")) $("#musicRepeat").onclick = () => {
+    const order = ["none", "all", "one"];
+    const idx = order.indexOf(toolkitState.music.repeat);
+    toolkitState.music.repeat = order[(idx + 1) % order.length];
+    musicUpdateNowPlayingUi();
+  };
+  if ($("#musicFav")) $("#musicFav").onclick = () => {
+    const music = toolkitState.music;
+    if (!music.currentPath) return;
+    if (music.favs.has(music.currentPath)) music.favs.delete(music.currentPath);
+    else music.favs.add(music.currentPath);
+    musicSaveFavs();
+    musicRenderList();
+    musicUpdateNowPlayingUi();
+  };
+  if ($("#musicSeek")) {
+    $("#musicSeek").addEventListener("input", () => {
+      const audio = $("#musicAudio");
+      if (audio && audio.duration && Number.isFinite(audio.duration)) {
+        audio.currentTime = (Number($("#musicSeek").value) / 1000) * audio.duration;
+      }
+    });
+  }
+  if ($("#musicSearch")) $("#musicSearch").addEventListener("input", musicRenderList);
+  if ($("#musicTabAll")) $("#musicTabAll").onclick = () => {
+    toolkitState.music.filter = "all";
+    $("#musicTabAll").classList.add("active");
+    $("#musicTabFav").classList.remove("active");
+    musicRenderList();
+  };
+  if ($("#musicTabFav")) $("#musicTabFav").onclick = () => {
+    toolkitState.music.filter = "fav";
+    $("#musicTabFav").classList.add("active");
+    $("#musicTabAll").classList.remove("active");
+    musicRenderList();
+  };
+
+  // Notes/reminders events
+  if ($("#noteNewBtn")) $("#noteNewBtn").onclick = () => {
+    toolkitState.notes.activeId = "";
+    toolkitState.notes.editing = { title: "", body: "", checklist: [], tags: [], pinned: false, color: "" };
+    noteLoadEditor(null);
+    noteRenderList();
+    if ($("#noteTitle")) $("#noteTitle").focus();
+  };
+  if ($("#noteAddCheck")) $("#noteAddCheck").onclick = () => {
+    if (!toolkitState.notes.editing) toolkitState.notes.editing = { checklist: [] };
+    if (!Array.isArray(toolkitState.notes.editing.checklist)) toolkitState.notes.editing.checklist = [];
+    toolkitState.notes.editing.checklist.push({ text: "", done: false });
+    noteRenderChecklist();
+  };
+  if ($("#noteSaveBtn")) $("#noteSaveBtn").onclick = noteSave;
+  if ($("#noteDeleteBtn")) $("#noteDeleteBtn").onclick = noteDelete;
+  if ($("#notesSearch")) $("#notesSearch").addEventListener("input", noteRenderList);
+  if ($("#reminderAddBtn")) $("#reminderAddBtn").onclick = reminderAdd;
+
+  // Network/backup events
+  if ($("#netPingBtn")) $("#netPingBtn").onclick = toolkitPing;
+  if ($("#netPortBtn")) $("#netPortBtn").onclick = toolkitCheckPort;
+  if ($("#netWolBtn")) $("#netWolBtn").onclick = toolkitWol;
+  if ($("#httpTestBtn")) $("#httpTestBtn").onclick = toolkitHttpTest;
+  if ($("#backupBtn")) $("#backupBtn").onclick = toolkitBackup;
+
+  // Code/tools events
+  if ($("#codeOpenBtn")) $("#codeOpenBtn").onclick = codeOpenFile;
+  if ($("#codeSaveBtn")) $("#codeSaveBtn").onclick = codeSaveFile;
+  if ($("#codeReplaceAllBtn")) $("#codeReplaceAllBtn").onclick = codeReplaceAll;
+  if ($("#codeArea")) {
+    $("#codeArea").addEventListener("input", codeUpdateLines);
+    $("#codeArea").addEventListener("scroll", () => {
+      const lines = $("#codeLines");
+      if (lines) lines.scrollTop = $("#codeArea").scrollTop;
+    });
+  }
+  if ($("#hashBtn")) $("#hashBtn").onclick = toolkitHash;
+  if ($("#base64EncBtn")) $("#base64EncBtn").onclick = () => toolkitBase64("encode");
+  if ($("#base64DecBtn")) $("#base64DecBtn").onclick = () => toolkitBase64("decode");
+  if ($("#jsonFormatBtn")) $("#jsonFormatBtn").onclick = () => toolkitJson("format");
+  if ($("#jsonMinifyBtn")) $("#jsonMinifyBtn").onclick = () => toolkitJson("minify");
+  if ($("#qrBtn")) $("#qrBtn").onclick = toolkitQr;
+
+  // Nebeng events
+  if ($("#nebengStartBtn")) $("#nebengStartBtn").onclick = nebengStart;
+  if ($("#nebengStopBtn")) $("#nebengStopBtn").onclick = nebengStop;
+  if ($("#nebengCopyUrl")) $("#nebengCopyUrl").onclick = () => {
+    const url = $("#nebengUrl") ? $("#nebengUrl").textContent : "";
+    const pin = $("#nebengPin") ? $("#nebengPin").textContent : "";
+    const text = "Nebeng Scrapix: " + url + " (PIN " + pin + ")";
+    if (window.ScrapixAndroid && typeof window.ScrapixAndroid.copyText === "function") {
+      window.ScrapixAndroid.copyText(text);
+      showToast("URL + PIN disalin.");
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => showToast("URL + PIN disalin.")).catch(() => {});
+    }
+  };
+
+  function initToolkitAndShare() {
+    initYtdlpExtraArgs();
+    toolkitUpdateMediaFields();
+    codeUpdateLines();
+    startReminderPolling();
+    setupAutoBackup();
+  }
+
+  window.__scrapixSharedText = (text) => {
+    const value = String(text || "");
+    const url = (value.match(/https?:\/\/[^\s<>"']+/i) || [""])[0];
+    if (!url) {
+      showToast("Teks dibagikan, tapi tidak ada link yang ditemukan.", { ok: false });
+      return;
+    }
+    if (location.hash !== "#/" && location.hash !== "") {
+      location.hash = "#/";
+    }
+    setTimeout(() => {
+      const input = $("#url");
+      if (!input) return;
+      input.value = url;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      showToast("Link dari share siap dicek.");
+      if ($("#check") && !$("#check").disabled) $("#check").click();
+    }, 280);
+  };
+
+
   /* ---- per-section history drawer ---- */
   function buildHistoryCard(entry) {
     const item = document.createElement("div");
@@ -12924,6 +15211,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
   setupLoginUi();
   initAnimePlayerPrefs();
+  initToolkitAndShare();
   loadReadingState();
   route();
 

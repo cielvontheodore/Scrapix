@@ -172,6 +172,15 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun notifyLocal(title: String?, message: String?) {
+            postDownloadNotification(
+                (title ?: "Scrapix").take(100),
+                (message ?: "").take(500),
+                true,
+            )
+        }
+
+        @JavascriptInterface
         fun getCacheBytes(): Long {
             val appData = File(applicationInfo.dataDir, "app_webview/Default")
             return directoryBytes(cacheDir) +
@@ -305,6 +314,7 @@ class MainActivity : Activity() {
     private val pdfInboxExecutor = Executors.newSingleThreadExecutor()
     private var webAppReady = false
     private var pdfInboxPending = false
+    private var pendingSharedText: String? = null
 
     @Volatile
     private var serverError: String? = null
@@ -319,6 +329,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.fullscreenClose).setOnClickListener { exitFullscreen() }
         configureWebView()
         handleIncomingPdfIntent(intent)
+        handleIncomingShareIntent(intent)
         startBackend()
     }
 
@@ -850,6 +861,33 @@ class MainActivity : Activity() {
         )
     }
 
+    private fun extractSharedText(intent: Intent?): String? {
+        if (intent == null || intent.action != Intent.ACTION_SEND) return null
+        val type = intent.type ?: ""
+        if (!type.startsWith("text/")) return null
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim() ?: return null
+        return text.take(4000).ifEmpty { null }
+    }
+
+    private fun handleIncomingShareIntent(intent: Intent?) {
+        val text = extractSharedText(intent) ?: return
+        pendingSharedText = text
+        deliverSharedTextIfReady()
+    }
+
+    private fun deliverSharedTextIfReady() {
+        val text = pendingSharedText ?: return
+        if (!webAppReady || isFinishing || isDestroyed || !::webView.isInitialized) return
+        pendingSharedText = null
+        val js = "window.__scrapixSharedText && window.__scrapixSharedText(" +
+            JSONObject.quote(text) + ")"
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
+                webView.evaluateJavascript(js, null)
+            }
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     private fun configureWebView() {
         webView.setBackgroundColor(Color.parseColor("#0a0a0b"))
@@ -878,6 +916,7 @@ class MainActivity : Activity() {
                 if (!url.isNullOrEmpty() && url.startsWith(baseUrl)) {
                     webAppReady = true
                     notifyPdfInboxIfReady()
+                    deliverSharedTextIfReady()
                 }
             }
         }
@@ -1080,6 +1119,7 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleIncomingPdfIntent(intent)
+        handleIncomingShareIntent(intent)
     }
 
     @Deprecated("Deprecated in Java")
