@@ -1273,6 +1273,9 @@ def test_files_section_markup(client):
     for tab in ("media", "notes", "network", "code"):
         assert f'data-toolkit-tab="{tab}"' in html
     assert "/api/fm/list" in html and "/api/fm/upload" in html
+    assert "/api/fm/counts" in html and "/api/fm/thumb" in html
+    assert "/api/fm/hash" in html and "/api/fm/locate" in html and "/api/fm/disk" in html
+    assert 'id="fxLoadingBar"' in html and 'id="fx-fldr-base"' in html
     assert "fxEnterView" in html and "fxSuspendView" in html
 
 

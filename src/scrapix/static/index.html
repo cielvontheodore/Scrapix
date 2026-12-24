@@ -2991,7 +2991,9 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 }
 /* ---------- Files section (v2) ---------- */
 body.view-files .page { max-width: 1180px; }
+.fx-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .fx-shell {
+  position: relative;
   border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
   background: linear-gradient(180deg, #0f1112, #0c0d0e);
   box-shadow: 0 22px 55px rgba(0, 0, 0, .35);
@@ -3105,6 +3107,26 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
 .fx-status b { color: #b9c7c0; font-weight: 600; }
 .fx-fab { display: none; }
 .fx-bottom-bar { display: none; }
+.fx-loading-bar { position: absolute; top: 0; left: 0; right: 0; height: 2px; overflow: hidden; background: rgba(34,197,94,.14); z-index: 6; pointer-events: none; }
+.fx-loading-bar::after { content: ""; position: absolute; top: 0; bottom: 0; width: 34%; border-radius: 99px; background: var(--accent); animation: fx-indeterminate .9s ease-in-out infinite; }
+@keyframes fx-indeterminate { 0% { transform: translateX(-120%); } 100% { transform: translateX(360%); } }
+.fx-rows.is-loading { opacity: .64; }
+.fx-loading-state { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 44px 16px; color: var(--muted); font-size: 12px; }
+.fx-spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.16); border-top-color: var(--accent); border-radius: 50%; display: inline-block; flex: none; animation: fx-spin .7s linear infinite; }
+@keyframes fx-spin { to { transform: rotate(360deg); } }
+.fx-load-more { width: 100%; margin: 10px 0 4px; padding: 10px; border: 1px dashed var(--border); border-radius: 10px; background: transparent; color: #b9c7c0; font: inherit; font-size: 11.5px; cursor: pointer; }
+.fx-load-more:hover { background: var(--surface-2); color: #fff; }
+.fx-rows.grid .fx-load-more { grid-column: 1 / -1; }
+.fx-result-group { padding: 3px 0 7px; }
+.fx-result-title { padding: 7px 5px 4px; font-size: 10.5px; color: var(--muted); font-weight: 650; }
+.fx-result-path { margin-left: auto; min-width: 0; max-width: 48%; font-size: 10px; color: var(--muted-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-sheet-loading { display: flex; align-items: center; gap: 10px; padding: 24px 10px; color: var(--muted); font-size: 12px; }
+.fx-sheet-empty { padding: 26px 10px; text-align: center; color: var(--muted-2); font-size: 12px; line-height: 1.5; }
+.fx-hash-box { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; min-width: 0; }
+.fx-hash-value { color: #dfe8e3; text-align: right; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
+.fx-mini-btn { border: 1px solid var(--border); background: var(--surface-2); color: #dce6e1; font: inherit; font-size: 10px; font-weight: 600; padding: 4px 8px; border-radius: 7px; cursor: pointer; }
+.fx-mini-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.fx-mini-btn:disabled { opacity: .6; cursor: default; }
 /* grid view */
 .fx-rows.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 8px; padding: 14px; align-content: start; }
 .fx-rows.grid + .fx-status { margin-top: auto; }
@@ -3158,7 +3180,9 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
 .fx-preview-card { width: min(100%, 760px); max-height: 88vh; display: flex; flex-direction: column; border-radius: 16px; border: 1px solid rgba(255,255,255,.12); background: #121714; box-shadow: 0 24px 65px rgba(0,0,0,.6); overflow: hidden; }
 .fx-preview-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
 .fx-preview-title { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fx-preview-body { flex: 1; min-height: 120px; overflow: auto; padding: 12px; display: grid; place-items: center; background: #0b0e0c; }
+.fx-preview-body { position: relative; flex: 1; min-height: 120px; overflow: auto; padding: 12px; display: grid; place-items: center; background: #0b0e0c; }
+.fx-preview-loading { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 16px; background: rgba(11,14,12,.82); color: var(--muted); font-size: 11px; text-align: center; }
+.fx-preview-loading.soft { background: rgba(11,14,12,.32); }
 .fx-preview-body img, .fx-preview-body video { max-width: 100%; max-height: 64vh; border-radius: 10px; }
 .fx-preview-body audio { width: min(100%, 420px); }
 .fx-preview-body pre { width: 100%; margin: 0; padding: 12px; border-radius: 10px; background: #0a0c0b; color: #d8e4de; font: 11px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -4843,7 +4867,20 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       </div>
 
       <div id="view-files" hidden>
+        <svg class="fx-sprite" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="fxfg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffc247"/>
+              <stop offset="1" stop-color="#f59e0b"/>
+            </linearGradient>
+            <symbol id="fx-fldr-base" viewBox="0 0 48 44">
+              <path d="M4 7.5A3.5 3.5 0 0 1 7.5 4h12.2c1.1 0 2.1.5 2.8 1.4L24.8 8H40.5A3.5 3.5 0 0 1 44 11.5v24A4.5 4.5 0 0 1 39.5 40h-31A4.5 4.5 0 0 1 4 35.5v-28Z" fill="#d97706" opacity=".9"/>
+              <path d="M4 12.5A3.5 3.5 0 0 1 7.5 9h33A3.5 3.5 0 0 1 44 12.5v23A4.5 4.5 0 0 1 39.5 40h-31A4.5 4.5 0 0 1 4 35.5v-23Z" fill="url(#fxfg)"/>
+            </symbol>
+          </defs>
+        </svg>
         <section class="fx-shell">
+          <div class="fx-loading-bar" id="fxLoadingBar" hidden></div>
           <div class="fx-toolbar">
             <div class="fx-normal-toolbar">
               <button class="fx-tool-icon" id="fxBackBtn" type="button" title="Kembali" aria-label="Kembali">
@@ -14632,7 +14669,12 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
     zipIcon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M10 7v1M10 10v1M10 13v1"/></svg>',
     video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>',
-    apk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>'
+    apk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>',
+    hash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/></svg>',
+    duplicate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    large: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+    drive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h.01M11 15h6"/></svg>'
   };
   const FX_BADGES = {
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
@@ -14648,21 +14690,39 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   };
   const FX_COMMON_FOLDERS = ["Download", "Documents", "Pictures", "Music", "Movies", "DCIM", "Android"];
   const FX_TEXT_EXTS = ["txt", "md", "json", "js", "css", "html", "htm", "xml", "csv", "log", "lrc", "py", "kt", "java", "sh", "yml", "yaml", "ini", "conf"];
-  const FX_IMAGE_EXTS = ["jpg", "jpeg", "png", "webp", "gif", "bmp", "svg", "heic"];
+  const FX_IMAGE_EXTS = ["jpg", "jpeg", "png", "webp", "gif", "bmp", "svg", "heic", "avif"];
   const FX_AUDIO_EXTS = ["mp3", "m4a", "wav", "ogg", "opus", "flac", "aac"];
-  const FX_VIDEO_EXTS = ["mp4", "webm", "mkv", "mov", "avi"];
+  const FX_VIDEO_EXTS = ["mp4", "webm", "mkv", "mov", "avi", "m4v", "3gp"];
   const FX_ARCHIVE_EXTS = ["zip", "rar", "7z", "tar", "gz"];
+  const FX_PAGE_SIZE = 200;
+  const FX_HASH_AUTO_BYTES = 8 * 1024 * 1024;
 
   const fxState = {
     active: false, loading: false, roots: [], root: null, path: "",
-    entries: [], searchMode: false, searchQuery: "", searchEntries: [],
+    entries: [], searchMode: false, searchQuery: "", searchEntries: [], searchAll: false,
+    searchTruncated: false, searchScanned: 0,
     quick: [], selection: new Set(), entryMap: new Map(),
     sortKey: "name", sortDir: 1, hidden: false, view: "list",
     clipboard: null, stats: {}, androidGranted: true, hasNative: false,
     pendingLocation: null, uploadBusy: false, lastError: "",
+    listCache: new Map(), countsCache: new Map(), statsCache: new Map(),
+    listSeq: 0, listAbort: null, countsAbort: null, searchSeq: 0, searchAbort: null,
     searchTimer: 0, longPressTimer: 0, longPressFired: false, pointerStart: null,
-    dialogSave: null,
+    suppressClickUntil: 0, dialogSave: null, renderLimit: FX_PAGE_SIZE, renderKey: "",
+    previewSeq: 0, sheetSeq: 0, infoAbort: null,
   };
+
+  function fxAbort(ctrl) {
+    if (!ctrl) return;
+    try { ctrl.abort(); } catch {}
+  }
+
+  async function fxFetchJson(url, opts) {
+    const res = await fetch(url, opts);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+    return data;
+  }
 
   function fxPad2(n) { return String(n).padStart(2, "0"); }
 
@@ -14670,12 +14730,6 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     const d = new Date(Number(ms) || Date.now());
     if (Number.isNaN(d.getTime())) return "-";
     return fxPad2(d.getDate()) + "/" + fxPad2(d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(-2) + " " + fxPad2(d.getHours()) + ":" + fxPad2(d.getMinutes());
-  }
-
-  function fxDateOnly(ms) {
-    const d = new Date(Number(ms) || Date.now());
-    if (Number.isNaN(d.getTime())) return "-";
-    return fxPad2(d.getDate()) + "/" + fxPad2(d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(-2);
   }
 
   function fxJoin(a, b) {
@@ -14694,6 +14748,12 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     const value = String(path || "").replace(/\/+$/g, "");
     const index = value.lastIndexOf("/");
     return index >= 0 ? value.slice(index + 1) : value;
+  }
+
+  function fxExtOf(name) {
+    const base = String(name || "");
+    const dot = base.lastIndexOf(".");
+    return dot > 0 ? base.slice(dot + 1).toLowerCase() : "";
   }
 
   function fxCurrentRoot() {
@@ -14715,7 +14775,8 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
 
   function fxFileMeta(entry) {
     const kind = fxEntryKind(entry);
-    const labels = { apk: "APK", pdf: "PDF", image: String(entry.ext || "IMG").toUpperCase(), audio: String(entry.ext || "AUDIO").toUpperCase(), video: String(entry.ext || "VIDEO").toUpperCase(), zip: String(entry.ext || "ARSIP").toUpperCase(), doc: fxBaseName(entry.name).includes(".") ? String(entry.ext || "TEKS").toUpperCase() : "TEKS", file: String(entry.ext || "FILE").toUpperCase() };
+    const ext = String(entry.ext || "").toUpperCase();
+    const labels = { apk: "APK", pdf: "PDF", image: ext || "IMG", audio: ext || "AUDIO", video: ext || "VIDEO", zip: ext || "ARSIP", doc: ext || "TEKS", file: ext || "FILE" };
     return labels[kind] || "FILE";
   }
 
@@ -14725,6 +14786,19 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       return entry.child_count === 0 ? "Empty" : entry.child_count + " items";
     }
     return fmtBytes(Number(entry.size) || 0) + " · " + fxFileMeta(entry);
+  }
+
+  function fxEntryFromRel(rootId, rel, size, mtime) {
+    const name = fxBaseName(rel);
+    return {
+      name,
+      path: rel,
+      is_dir: false,
+      size: Number(size) || 0,
+      mtime_ms: Number(mtime) || Date.now(),
+      ext: fxExtOf(name),
+      child_count: null,
+    };
   }
 
   function fxFolderBadgeKind(name) {
@@ -14743,7 +14817,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
 
   function fxFolderIconMarkup(name) {
     const badge = FX_BADGES[fxFolderBadgeKind(name)] || FX_BADGES.folder;
-    return '<span class="fx-folder"><svg class="fx-folder-base" viewBox="0 0 48 44" aria-hidden="true"><defs><linearGradient id="fxfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc247"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M4 7.5A3.5 3.5 0 0 1 7.5 4h12.2c1.1 0 2.1.5 2.8 1.4L24.8 8H40.5A3.5 3.5 0 0 1 44 11.5v24A4.5 4.5 0 0 1 39.5 40h-31A4.5 4.5 0 0 1 4 35.5v-28Z" fill="#d97706" opacity=".9"/><path d="M4 12.5A3.5 3.5 0 0 1 7.5 9h33A3.5 3.5 0 0 1 44 12.5v23A4.5 4.5 0 0 1 39.5 40h-31A4.5 4.5 0 0 1 4 35.5v-23Z" fill="url(#fxfg)"/></svg><span class="fx-folder-badge">' + badge + '</span></span>';
+    return '<span class="fx-folder"><svg class="fx-folder-base" viewBox="0 0 48 44" aria-hidden="true"><use href="#fx-fldr-base"/></svg><span class="fx-folder-badge">' + badge + '</span></span>';
   }
 
   function fxFileIconMarkup(entry) {
@@ -14787,10 +14861,10 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   }
 
   function fxRootSubtitle(root) {
-    const stats = fxState.stats[root.id];
+    const disk = fxState.stats[root.id];
     if (root.id === "app") return "files/downloads";
     if (root.id === "storage") {
-      if (stats && stats.disk_total > 0) return fmtBytes(stats.disk_used) + " / " + fmtBytes(stats.disk_total);
+      if (disk && disk.disk_total > 0) return fmtBytes(disk.disk_used) + " / " + fmtBytes(disk.disk_total);
       return "Penyimpanan internal";
     }
     return root.path || root.label;
@@ -14807,6 +14881,85 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       if (data && typeof data === "object") return data;
     } catch {}
     return null;
+  }
+
+  function fxCacheGetList(rootId, path) {
+    const cached = fxState.listCache.get(rootId + "|" + path);
+    if (!cached) return null;
+    if (Date.now() - cached.ts > 30000) {
+      fxState.listCache.delete(rootId + "|" + path);
+      return null;
+    }
+    return cached.entries;
+  }
+
+  function fxCacheSetList(rootId, path, entries) {
+    const key = rootId + "|" + path;
+    fxState.listCache.delete(key);
+    fxState.listCache.set(key, { ts: Date.now(), entries });
+    while (fxState.listCache.size > 40) {
+      const first = fxState.listCache.keys().next().value;
+      fxState.listCache.delete(first);
+    }
+  }
+
+  function fxCacheGetCount(rootId, path) {
+    const item = fxState.countsCache.get(rootId + "|" + path);
+    if (!item) return undefined;
+    if (Date.now() - item.ts > 30000) {
+      fxState.countsCache.delete(rootId + "|" + path);
+      return undefined;
+    }
+    return item.value;
+  }
+
+  function fxCacheSetCount(rootId, path, value) {
+    const key = rootId + "|" + path;
+    fxState.countsCache.delete(key);
+    fxState.countsCache.set(key, { ts: Date.now(), value });
+    while (fxState.countsCache.size > 1000) {
+      const first = fxState.countsCache.keys().next().value;
+      fxState.countsCache.delete(first);
+    }
+  }
+
+  function fxClearCaches() {
+    fxState.listCache.clear();
+    fxState.countsCache.clear();
+    fxState.statsCache.clear();
+  }
+
+  function fxSetLoading(on) {
+    fxState.loading = !!on;
+    const bar = $("#fxLoadingBar");
+    if (bar) bar.hidden = !on;
+    const rows = $("#fxRows");
+    if (rows) rows.classList.toggle("is-loading", !!on && rows.children.length > 0);
+  }
+
+  function fxRenderLoadingState(text) {
+    const rows = $("#fxRows");
+    if (!rows) return;
+    rows.classList.remove("grid", "is-loading");
+    rows.replaceChildren();
+    const wrap = document.createElement("div");
+    wrap.className = "fx-empty fx-loading-state";
+    const spinner = document.createElement("span");
+    spinner.className = "fx-spinner";
+    const label = document.createElement("span");
+    label.textContent = text || "Memuat...";
+    wrap.append(spinner, label);
+    rows.appendChild(wrap);
+    fxState.entryMap = new Map();
+  }
+
+  async function fxLoadDisk(rootId) {
+    if (!rootId) return;
+    try {
+      const data = await api("/api/fm/disk?root=" + encodeURIComponent(rootId));
+      fxState.stats[rootId] = data;
+      if (fxState.active) fxRenderRoots();
+    } catch {}
   }
 
   async function fxLoadRoots() {
@@ -14830,16 +14983,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     fxState.root = chosen.root || "";
     fxState.path = typeof chosen.path === "string" ? chosen.path : "";
     fxRenderRoots();
-    fxLoadStats(fxState.root);
-  }
-
-  async function fxLoadStats(rootId) {
-    if (!rootId) return;
-    try {
-      const data = await api("/api/fm/stats?root=" + encodeURIComponent(rootId) + "&path=");
-      fxState.stats[rootId] = data;
-      if (fxState.active) fxRenderRoots();
-    } catch {}
+    fxState.roots.forEach((root) => fxLoadDisk(root.id));
   }
 
   function fxRenderRoots() {
@@ -14854,15 +14998,15 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "fx-root-item" + (root.id === current ? " active" : "");
-        btn.innerHTML = fxRootIcon(root) + '<span class="fx-root-main">' + '<span>' + fxEscape(root.label) + '</span>' + '<span class="fx-root-sub">' + fxEscape(fxRootSubtitle(root) + (allowed ? "" : " · perlu izin")) + '</span></span>';
+        btn.innerHTML = fxRootIcon(root) + '<span class="fx-root-main"><span>' + fxEscape(root.label) + '</span><span class="fx-root-sub">' + fxEscape(fxRootSubtitle(root) + (allowed ? "" : " · perlu izin")) + '</span></span>';
         btn.onclick = () => fxSelectRoot(root.id);
         wrap.append(btn);
-        const stats = fxState.stats[root.id];
-        if (root.id === current && stats && stats.disk_total > 0) {
+        const disk = fxState.stats[root.id];
+        if (root.id === current && disk && disk.disk_total > 0) {
           const bar = document.createElement("div");
           bar.className = "fx-storage-bar";
           const fill = document.createElement("i");
-          fill.style.width = Math.min(100, Math.max(0, (stats.disk_used / stats.disk_total) * 100)) + "%";
+          fill.style.width = Math.min(100, Math.max(0, (disk.disk_used / disk.disk_total) * 100)) + "%";
           bar.append(fill);
           wrap.append(bar);
         }
@@ -14924,6 +15068,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   function fxCurrentDisplayTitle() {
     const root = fxCurrentRoot();
     if (!root) return "Files";
+    if (fxState.searchMode) return "Pencarian";
     if (fxState.path) return fxBaseName(fxState.path);
     return root.id === "storage" ? "0" : root.label;
   }
@@ -14931,6 +15076,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   function fxCurrentDisplayPath() {
     const root = fxCurrentRoot();
     if (!root) return "";
+    if (fxState.searchMode) return (fxState.searchQuery || "") + (fxState.searchAll ? " · semua penyimpanan" : " · folder ini");
     return root.path + (fxState.path ? "/" + fxState.path : "");
   }
 
@@ -14996,8 +15142,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       const bDir = b.is_dir ? 0 : 1;
       if (aDir !== bDir) return aDir - bDir;
       if (key === "name") {
-        const cmp = String(a.name || "").toLowerCase().localeCompare(String(b.name || "").toLowerCase());
-        return cmp * dir;
+        return String(a.name || "").toLowerCase().localeCompare(String(b.name || "").toLowerCase()) * dir;
       }
       const av = fxSortValue(a, key);
       const bv = fxSortValue(b, key);
@@ -15007,14 +15152,36 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     });
   }
 
+  function fxVisibleEntries() {
+    const source = fxState.searchMode ? fxState.searchEntries : fxState.entries;
+    if (fxState.searchMode) {
+      if (fxState.hidden || String(fxState.searchQuery || "").startsWith(".")) return source.slice();
+      return source.filter((e) => !String(e.name || "").startsWith("."));
+    }
+    return fxState.hidden ? source.slice() : source.filter((e) => !String(e.name || "").startsWith("."));
+  }
+
+  function fxRenderKey() {
+    if (fxState.searchMode) return fxState.root + "|search|" + (fxState.searchAll ? "*" : fxState.path) + "|" + fxState.searchQuery;
+    return fxState.root + "|" + fxState.path;
+  }
+
   function fxRenderRows() {
     const rowsEl = $("#fxRows");
     if (!rowsEl) return;
-    const source = fxState.searchMode ? fxState.searchEntries : fxState.entries;
-    const visible = fxState.hidden ? source : source.filter((e) => !String(e.name || "").startsWith("."));
-    const sorted = fxState.searchMode ? visible.slice().sort((a, b) => String(a.path || "").toLowerCase().localeCompare(String(b.path || "").toLowerCase())) : fxSortEntries(visible);
+    const key = fxRenderKey();
+    if (key !== fxState.renderKey) {
+      fxState.renderKey = key;
+      fxState.renderLimit = FX_PAGE_SIZE;
+    }
+    const visible = fxVisibleEntries();
+    const sorted = fxState.searchMode
+      ? visible.slice().sort((a, b) => String(a.path || "").toLowerCase().localeCompare(String(b.path || "").toLowerCase()))
+      : fxSortEntries(visible);
     fxState.entryMap = new Map();
+    sorted.forEach((entry) => fxState.entryMap.set(entry.path, entry));
     rowsEl.classList.toggle("grid", fxState.view === "grid");
+    rowsEl.classList.remove("is-loading");
     const head = $("#fxListHead");
     if (head) head.hidden = fxState.view === "grid";
     const totalSize = fxState.entries.reduce((sum, e) => sum + (e.is_dir ? 0 : Number(e.size) || 0), 0);
@@ -15022,28 +15189,46 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     const fileCount = fxState.entries.length - dirCount;
     const left = $("#fxStatusLeft");
     if (left) {
-      if (fxState.searchMode) left.innerHTML = '<b>' + visible.length + ' hasil</b> untuk “' + fxEscape(fxState.searchQuery) + '”';
-      else left.innerHTML = '<b>' + fxState.entries.length + ' item</b> · ' + dirCount + ' folder · ' + fileCount + ' file' + (totalSize ? ' · ' + fmtBytes(totalSize) : '');
+      if (fxState.searchMode) {
+        let text = '<b>' + sorted.length + ' hasil</b> untuk “' + fxEscape(fxState.searchQuery) + '” · ' + (fxState.searchAll ? "semua penyimpanan" : "folder ini");
+        if (fxState.searchTruncated) text += " · hasil dibatasi";
+        left.innerHTML = text;
+      } else {
+        left.innerHTML = '<b>' + fxState.entries.length + ' item</b> · ' + dirCount + ' folder · ' + fileCount + ' file' + (totalSize ? ' · ' + fmtBytes(totalSize) : '');
+      }
     }
     const right = $("#fxStatusRight");
     if (right) right.textContent = fxState.selection.size ? fxState.selection.size + " dipilih" : "Urut " + fxSortLabel();
     if (!sorted.length) {
       const empty = document.createElement("div");
       empty.className = "fx-empty";
-      if (fxState.searchMode) empty.textContent = "Tidak ada file yang cocok dengan pencarian.";
+      if (fxState.searchMode) empty.textContent = "Tidak ada file atau folder yang cocok dengan pencarian.";
       else if (fxState.root === "storage" && !fxRootAllowed("storage")) empty.textContent = "Akses penyimpanan belum diizinkan.";
       else empty.textContent = "Folder kosong.";
       rowsEl.replaceChildren(empty);
       fxUpdateSelectionUi();
       return;
     }
-    rowsEl.replaceChildren(...sorted.map((entry) => fxBuildRow(entry)));
+    const slice = sorted.slice(0, fxState.renderLimit);
+    const nodes = slice.map((entry) => fxBuildRow(entry));
+    if (sorted.length > slice.length) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "fx-load-more";
+      more.textContent = "Tampilkan " + (sorted.length - slice.length) + " item lainnya";
+      more.onclick = () => {
+        fxState.renderLimit += FX_PAGE_SIZE;
+        fxRenderRows();
+      };
+      nodes.push(more);
+    }
+    rowsEl.replaceChildren(...nodes);
     fxUpdateSelectionUi();
+    if (!fxState.searchMode) fxQueueCounts(slice);
   }
 
   function fxBuildRow(entry) {
     const selected = fxState.selection.has(entry.path);
-    fxState.entryMap.set(entry.path, entry);
     const row = document.createElement("div");
     row.className = "fx-row" + (selected ? " selected" : "");
     row.dataset.path = entry.path;
@@ -15063,11 +15248,17 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     name.textContent = entry.name;
     const sub = document.createElement("div");
     sub.className = "fx-row-sub";
+    const cachedCount = entry.is_dir && !fxState.searchMode ? fxCacheGetCount(fxState.root, entry.path) : undefined;
+    if (cachedCount !== undefined && (entry.child_count === null || entry.child_count === undefined)) {
+      entry.child_count = cachedCount;
+    }
     sub.textContent = fxState.searchMode ? entry.path : fxEntryMetaLine(entry);
     main.append(name, sub);
     const size = document.createElement("span");
     size.className = "fx-row-size";
-    size.textContent = entry.is_dir ? (entry.child_count === null || entry.child_count === undefined ? "-" : entry.child_count + " item") : fmtBytes(Number(entry.size) || 0);
+    size.textContent = entry.is_dir
+      ? (entry.child_count === null || entry.child_count === undefined ? "-" : entry.child_count + " item")
+      : fmtBytes(Number(entry.size) || 0);
     const type = document.createElement("span");
     type.className = "fx-row-type";
     type.textContent = entry.is_dir ? "Folder" : fxFileMeta(entry);
@@ -15083,6 +15274,69 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     return row;
   }
 
+  function fxUpdateRowCountDom(path, count) {
+    if (count === null || count === undefined) return;
+    const entry = fxState.entryMap.get(path) || fxState.entries.find((e) => e.path === path);
+    if (!entry) return;
+    entry.child_count = count;
+    const cached = fxCacheGetList(fxState.root, fxState.path);
+    if (cached) {
+      const hit = cached.find((e) => e.path === path);
+      if (hit) hit.child_count = count;
+    }
+    const rows = document.querySelectorAll("#fxRows .fx-row");
+    rows.forEach((row) => {
+      if (row.dataset.path !== path) return;
+      const sub = row.querySelector(".fx-row-sub");
+      if (sub && !fxState.searchMode) sub.textContent = fxEntryMetaLine(entry);
+      const size = row.querySelector(".fx-row-size");
+      if (size) size.textContent = count + " item";
+    });
+  }
+
+  let fxCountsRunning = 0;
+  async function fxQueueCounts(renderedEntries) {
+    fxAbort(fxState.countsAbort);
+    const ctrl = new AbortController();
+    fxState.countsAbort = ctrl;
+    const rootId = fxState.root;
+    const seq = fxState.listSeq;
+    const missing = [];
+    renderedEntries.forEach((entry) => {
+      if (!entry.is_dir) return;
+      const cached = fxCacheGetCount(rootId, entry.path);
+      if (cached !== undefined) {
+        if (entry.child_count === null || entry.child_count === undefined) {
+          entry.child_count = cached;
+          fxUpdateRowCountDom(entry.path, cached);
+        }
+        return;
+      }
+      if (entry.child_count === null || entry.child_count === undefined) missing.push(entry.path);
+    });
+    if (!missing.length) return;
+    const runId = ++fxCountsRunning;
+    for (let i = 0; i < missing.length; i += 40) {
+      if (ctrl.signal.aborted || seq !== fxState.listSeq || runId !== fxCountsRunning) return;
+      const batch = missing.slice(i, i + 40);
+      const url = "/api/fm/counts?root=" + encodeURIComponent(rootId) + batch.map((p) => "&path=" + encodeURIComponent(p)).join("");
+      try {
+        const data = await fxFetchJson(url, { signal: ctrl.signal });
+        if (ctrl.signal.aborted || seq !== fxState.listSeq) return;
+        const counts = data && data.counts ? data.counts : {};
+        batch.forEach((path) => {
+          if (!Object.prototype.hasOwnProperty.call(counts, path)) return;
+          const value = counts[path];
+          fxCacheSetCount(rootId, path, value);
+          if (typeof value === "number") fxUpdateRowCountDom(path, value);
+        });
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        return;
+      }
+    }
+  }
+
   function fxUpdateSelectionUi() {
     const selecting = fxState.selection.size > 0;
     document.body.classList.toggle("fx-selecting", selecting);
@@ -15095,7 +15349,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     const selCount = $("#fxSelCount");
     if (selCount) selCount.textContent = count + " dipilih";
     const selSize = $("#fxSelSize");
-    if (selSize) selSize.textContent = count ? total ? fmtBytes(total) + " · " + count + " item" : count + " item" : "";
+    if (selSize) selSize.textContent = count ? (total ? fmtBytes(total) + " · " + count + " item" : count + " item") : "";
     const mobCount = $("#fxMobSelCount");
     if (mobCount) mobCount.textContent = count + " dipilih";
     const mobSub = $("#fxMobSelSub");
@@ -15110,7 +15364,6 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
         if (text) text.textContent = fxState.clipboard.paths.length + " item siap " + (fxState.clipboard.mode === "move" ? "dipindah" : "disalin") + " · tekan Tempel di sini";
       }
     }
-    // keep row selected classes in sync
     document.querySelectorAll("#fxRows .fx-row").forEach((row) => {
       const on = fxState.selection.has(row.dataset.path);
       row.classList.toggle("selected", on);
@@ -15130,12 +15383,31 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     fxUpdateSelectionUi();
   }
 
+  function fxSetQuickFromEntries(entries) {
+    if (fxState.path) {
+      fxState.quick = [];
+      return;
+    }
+    const dirNames = entries.filter((e) => e.is_dir).map((e) => e.name);
+    const common = FX_COMMON_FOLDERS.filter((name) => dirNames.includes(name));
+    fxState.quick = common.length ? common : dirNames.slice(0, 7);
+  }
+
   function fxNavigateRoot(rootId, path) {
+    clearTimeout(fxState.searchTimer);
+    fxState.searchTimer = 0;
+    fxAbort(fxState.listAbort);
+    fxAbort(fxState.searchAbort);
+    fxAbort(fxState.countsAbort);
     fxState.root = rootId;
     fxState.path = path || "";
     fxState.selection.clear();
     fxState.searchMode = false;
     fxState.searchQuery = "";
+    fxState.searchEntries = [];
+    fxState.searchTruncated = false;
+    fxState.quick = [];
+    fxState.entries = [];
     if ($("#fxSearchInput")) $("#fxSearchInput").value = "";
     if ($("#fxMobSearchInput")) $("#fxMobSearchInput").value = "";
     if ($("#fxMobileSearch")) $("#fxMobileSearch").hidden = true;
@@ -15143,7 +15415,6 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     fxRenderRoots();
     fxRenderAddress();
     fxLoadFolder();
-    fxLoadStats(rootId);
   }
 
   function fxSelectRoot(rootId) {
@@ -15152,13 +15423,20 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     fxNavigateRoot(rootId, "");
   }
 
-  async function fxLoadFolder() {
+  async function fxLoadFolder(opts) {
     if (!fxState.active || !fxState.root) return;
+    const options = opts || {};
     const root = fxCurrentRoot();
     if (!root) return;
     if (!fxRootAllowed(fxState.root)) {
+      fxAbort(fxState.listAbort);
+      fxAbort(fxState.searchAbort);
+      fxAbort(fxState.countsAbort);
+      fxState.listSeq++;
       fxState.entries = [];
+      fxState.searchEntries = [];
       fxState.quick = [];
+      fxSetLoading(false);
       fxRenderRoots();
       fxRenderAddress();
       fxRenderRows();
@@ -15168,43 +15446,79 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     }
     const gate = $("#fxPermGate");
     if (gate) gate.hidden = fxState.root !== "storage" || fxRootAllowed("storage");
-    fxState.loading = true;
-    fxRenderAddress();
-    try {
-      if (fxState.searchMode && fxState.searchQuery) {
-        const data = await api("/api/fm/search?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(fxState.path) + "&q=" + encodeURIComponent(fxState.searchQuery) + "&limit=100");
-        fxState.searchEntries = Array.isArray(data.entries) ? data.entries : [];
-        fxState.entries = [];
+    fxAbort(fxState.listAbort);
+    fxAbort(fxState.searchAbort);
+    fxAbort(fxState.countsAbort);
+    const seq = ++fxState.listSeq;
+    const searchMode = fxState.searchMode && !!fxState.searchQuery;
+    const controller = new AbortController();
+    if (searchMode) fxState.searchAbort = controller;
+    else fxState.listAbort = controller;
+    let url = "";
+    let cached = null;
+    if (searchMode) {
+      const scopePath = fxState.searchAll ? "" : fxState.path;
+      url = "/api/fm/search?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(scopePath) + "&q=" + encodeURIComponent(fxState.searchQuery) + "&limit=100";
+      if (!options.keepCurrent) {
+        fxState.searchEntries = [];
+        fxState.searchTruncated = false;
+        fxState.entryMap = new Map();
+        fxRenderLoadingState("Mencari...");
+      }
+    } else {
+      url = "/api/fm/list?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(fxState.path);
+      if (!options.forceRefresh) cached = fxCacheGetList(fxState.root, fxState.path);
+      if (cached) {
+        fxState.entries = cached;
+        fxSetQuickFromEntries(cached);
+        fxRenderRoots();
+        fxRenderAddress();
         fxRenderRows();
-        return;
-      }
-      const data = await api("/api/fm/list?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(fxState.path));
-      fxState.entries = Array.isArray(data.entries) ? data.entries : [];
-      fxState.path = typeof data.path === "string" ? data.path : fxState.path;
-      fxSaveLastLocation();
-      if (!fxState.path) {
-        const dirNames = fxState.entries.filter((e) => e.is_dir).map((e) => e.name);
-        const common = FX_COMMON_FOLDERS.filter((name) => dirNames.includes(name));
-        fxState.quick = common.length ? common : dirNames.slice(0, 7);
-      } else {
+      } else if (!options.keepCurrent || !fxState.entries.length) {
+        fxState.entries = [];
         fxState.quick = [];
+        fxState.entryMap = new Map();
+        fxRenderAddress();
+        fxRenderLoadingState("Memuat folder...");
       }
-      fxRenderRoots();
-      fxRenderAddress();
-      fxRenderRows();
+    }
+    fxSetLoading(true);
+    try {
+      const data = await fxFetchJson(url, { signal: controller.signal });
+      if (seq !== fxState.listSeq || !fxState.active) return;
+      if (searchMode) {
+        fxState.searchEntries = Array.isArray(data.entries) ? data.entries : [];
+        fxState.searchTruncated = !!data.truncated;
+        fxState.searchScanned = Number(data.scanned) || 0;
+        fxRenderRows();
+      } else {
+        fxState.entries = Array.isArray(data.entries) ? data.entries : [];
+        if (typeof data.path === "string") fxState.path = data.path;
+        fxCacheSetList(fxState.root, fxState.path, fxState.entries);
+        fxSaveLastLocation();
+        fxSetQuickFromEntries(fxState.entries);
+        fxRenderRoots();
+        fxRenderAddress();
+        fxRenderRows();
+      }
     } catch (e) {
-      fxState.lastError = e.message || "Gagal memuat folder.";
+      if (e && e.name === "AbortError") return;
+      if (seq !== fxState.listSeq) return;
+      fxState.lastError = (e && e.message) || "Gagal memuat folder.";
       if (fxState.root === "storage" && !fxRootAllowed("storage")) {
         const gateEl = $("#fxPermGate");
         if (gateEl) gateEl.hidden = false;
       } else {
-        showToast("Gagal memuat folder: " + (e.message || "error"), { ok: false });
-        fxState.entries = [];
-        fxState.quick = [];
-        fxRenderRows();
+        showToast((searchMode ? "Gagal mencari: " : "Gagal memuat folder: ") + ((e && e.message) || "error"), { ok: false });
+        if (searchMode) {
+          fxState.searchEntries = [];
+          fxRenderRows();
+        } else if (!fxState.entries.length) {
+          fxRenderRows();
+        }
       }
     } finally {
-      fxState.loading = false;
+      if (seq === fxState.listSeq) fxSetLoading(false);
     }
   }
 
@@ -15226,30 +15540,74 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     else fxOpenPreview(entry);
   }
 
-  function fxRootPathForPreview(entry) {
+  function fxRawUrl(entry) {
     return "/api/fm/raw?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(entry.path);
+  }
+
+  function fxThumbUrl(entry, width) {
+    return "/api/fm/thumb?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(entry.path) + "&w=" + (width || 1600);
   }
 
   function fxDownloadUrl(entry) {
     return "/api/fm/download?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(entry.path);
   }
 
-  function fxCloseOverlays() {
-    const scrim = $("#fxScrim");
-    const sheet = $("#fxSheet");
-    const dialog = $("#fxDialog");
+  function fxClosePreview() {
+    fxState.previewSeq++;
     const preview = $("#fxPreview");
-    if (scrim) scrim.hidden = true;
-    if (sheet) sheet.hidden = true;
-    if (dialog) dialog.hidden = true;
+    const body = $("#fxPreviewBody");
+    if (body) {
+      body.querySelectorAll("video,audio").forEach((media) => {
+        try { media.pause(); } catch {}
+        try { media.removeAttribute("src"); media.load(); } catch {}
+      });
+      body.replaceChildren();
+    }
     if (preview) preview.hidden = true;
   }
 
   function fxCloseSheet() {
+    fxState.sheetSeq++;
+    fxAbort(fxState.infoAbort);
+    fxState.infoAbort = null;
     const scrim = $("#fxScrim");
     const sheet = $("#fxSheet");
     if (scrim) scrim.hidden = true;
     if (sheet) sheet.hidden = true;
+  }
+
+  function fxCloseOverlays() {
+    fxCloseSheet();
+    const dialog = $("#fxDialog");
+    if (dialog) dialog.hidden = true;
+    fxState.dialogSave = null;
+    fxClosePreview();
+  }
+
+  function fxSheetAlive(token) {
+    const sheet = $("#fxSheet");
+    return token === fxState.sheetSeq && sheet && !sheet.hidden;
+  }
+
+  function fxShowSheet(buildContent) {
+    fxCloseSheet();
+    const sheet = $("#fxSheet");
+    const content = $("#fxSheetContent");
+    const scrim = $("#fxScrim");
+    if (!sheet || !content || !scrim) return 0;
+    content.replaceChildren();
+    buildContent(content);
+    sheet.hidden = false;
+    scrim.hidden = false;
+    return fxState.sheetSeq;
+  }
+
+  function fxFillSheet(token, buildContent) {
+    if (!fxSheetAlive(token)) return;
+    const content = $("#fxSheetContent");
+    if (!content) return;
+    content.replaceChildren();
+    buildContent(content);
   }
 
   function fxSheetHeader(entry) {
@@ -15258,7 +15616,10 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     const icon = document.createElement("span");
     icon.innerHTML = entry && entry.is_dir ? fxFolderIconMarkup(entry.name) : (entry ? fxFileIconMarkup(entry) : FX_ICON.folder);
     const iconEl = icon.firstElementChild;
-    if (entry && !entry.is_dir && iconEl) iconEl.style.width = "42px", iconEl.style.height = "40px";
+    if (entry && !entry.is_dir && iconEl) {
+      iconEl.style.width = "42px";
+      iconEl.style.height = "40px";
+    }
     const text = document.createElement("div");
     text.style.cssText = "min-width:0;flex:1";
     const name = document.createElement("div");
@@ -15279,17 +15640,6 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     btn.innerHTML = iconSvg + '<span>' + fxEscape(label) + '</span>';
     btn.onclick = onClick;
     return btn;
-  }
-
-  function fxShowSheet(buildContent) {
-    const sheet = $("#fxSheet");
-    const content = $("#fxSheetContent");
-    const scrim = $("#fxScrim");
-    if (!sheet || !content || !scrim) return;
-    content.replaceChildren();
-    buildContent(content);
-    sheet.hidden = false;
-    scrim.hidden = false;
   }
 
   function fxOpenSheetEntry(entry) {
@@ -15320,7 +15670,8 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
           try {
             await api("/api/fm/rename", { root: fxState.root, path: entry.path, new_name: name });
             showToast("Nama diperbarui.");
-            fxLoadFolder();
+            fxClearCaches();
+            fxLoadFolder({ forceRefresh: true, keepCurrent: true });
           } catch (e) { showToast(e.message || "Gagal mengganti nama.", { ok: false }); }
         }, true);
       }));
@@ -15334,10 +15685,12 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       }));
       list.appendChild(fxActionItem("Info", FX_ICON.info, () => {
         fxCloseSheet();
-        fxShowInfo(entry.path);
+        fxShowInfo(entry);
       }));
-      list.appendChild(document.createElement("div")).className = "fx-sheet-sep";
-      list.appendChild(fxActionItem("Hapus", fxState.entries.length ? FX_ICON.trash : FX_ICON.trash, () => {
+      const sep = document.createElement("div");
+      sep.className = "fx-sheet-sep";
+      list.appendChild(sep);
+      list.appendChild(fxActionItem("Hapus", FX_ICON.trash, () => {
         fxCloseSheet();
         fxDeletePaths([entry.path]);
       }, { danger: true }));
@@ -15404,7 +15757,8 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       });
       fxState.clipboard = null;
       showToast(clip.mode === "move" ? "Item dipindahkan." : "Item disalin.");
-      fxLoadFolder();
+      fxClearCaches();
+      fxLoadFolder({ forceRefresh: true, keepCurrent: true });
     } catch (e) {
       showToast(e.message || "Gagal menempel item.", { ok: false });
     }
@@ -15427,8 +15781,8 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     }
     const entry = entries[0];
     try {
-      const info = await api("/api/fm/info?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(entry.path));
-      const abs = info.abs_path || "";
+      const loc = await fxFetchJson("/api/fm/locate?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(entry.path));
+      const abs = (loc && loc.abs_path) || "";
       if (window.ScrapixAndroid && typeof window.ScrapixAndroid.fmShareFile === "function" && abs) {
         const ok = window.ScrapixAndroid.fmShareFile(abs);
         if (ok) { showToast("Membuka menu bagikan..."); return; }
@@ -15436,7 +15790,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       const ok = await copyToClipboard(abs || entry.path);
       showToast(ok ? "Path file disalin." : "Gagal membagikan file.", { ok: ok });
     } catch (e) {
-      showToast(e.message || "Gagal membagikan file.", { ok: false });
+      showToast((e && e.message) || "Gagal membagikan file.", { ok: false });
     }
   }
 
@@ -15451,9 +15805,10 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       await api("/api/fm/delete", { root: fxState.root, paths });
       fxClearSelection();
       showToast(paths.length + " item dihapus.");
-      fxLoadFolder();
+      fxClearCaches();
+      fxLoadFolder({ forceRefresh: true, keepCurrent: true });
     } catch (e) {
-      showToast(e.message || "Gagal menghapus item.", { ok: false });
+      showToast((e && e.message) || "Gagal menghapus item.", { ok: false });
     }
   }
 
@@ -15464,13 +15819,15 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   async function fxZipSelection() {
     const paths = [...fxState.selection];
     if (!paths.length) return;
+    showToast("Membuat arsip zip...");
     try {
       const data = await api("/api/fm/compress", { root: fxState.root, path: fxState.path, paths, name: "arsip" });
       fxClearSelection();
       showToast("Arsip dibuat: " + (data.entry && data.entry.name ? data.entry.name : "arsip.zip"));
-      fxLoadFolder();
+      fxClearCaches();
+      fxLoadFolder({ forceRefresh: true, keepCurrent: true });
     } catch (e) {
-      showToast(e.message || "Gagal membuat zip.", { ok: false });
+      showToast((e && e.message) || "Gagal membuat zip.", { ok: false });
     }
   }
 
@@ -15483,97 +15840,233 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   }
 
   function fxSelectAll() {
-    const source = fxState.searchMode ? fxState.searchEntries : fxState.entries;
-    const visible = fxState.hidden ? source : source.filter((e) => !String(e.name || "").startsWith("."));
+    const visible = fxVisibleEntries();
     fxState.selection = new Set(visible.map((e) => e.path));
     fxUpdateSelectionUi();
   }
 
-  async function fxShowInfo(path) {
-    try {
-      const info = await api("/api/fm/info?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(path));
-      fxShowSheet((content) => {
-        const title = document.createElement("div");
-        title.className = "fx-sheet-title";
-        title.textContent = "Info " + (info.name || "item");
-        content.appendChild(title);
-        const wrap = document.createElement("div");
-        wrap.className = "fx-sheet-info";
-        const rows = [
-          ["Nama", info.name || "-"],
-          ["Path", info.path || "-"],
-          ["Tipe", info.is_dir ? "Folder" : fxFileMeta(info)],
-          ["Ukuran", info.is_dir ? "-" : fmtBytes(Number(info.size) || 0)],
-          ["Diubah", fxFormatDate(info.mtime_ms)],
-        ];
-        if (info.is_dir) rows.push(["Jumlah item", info.child_count == null ? "-" : String(info.child_count)]);
-        if (info.sha256) rows.push(["SHA-256", info.sha256]);
-        rows.forEach(([label, value]) => {
-          const row = document.createElement("div");
-          row.className = "fx-info-row";
-          row.innerHTML = '<span>' + fxEscape(label) + '</span><span>' + fxEscape(value) + '</span>';
-          wrap.appendChild(row);
-        });
-        content.appendChild(wrap);
-        const list = document.createElement("div");
-        list.className = "fx-sheet-list";
-        list.appendChild(fxActionItem("Tutup", FX_ICON.check, fxCloseSheet));
-        content.appendChild(list);
-      });
-    } catch (e) {
-      showToast(e.message || "Gagal memuat info.", { ok: false });
+  function fxInfoRow(label, value) {
+    const row = document.createElement("div");
+    row.className = "fx-info-row";
+    const left = document.createElement("span");
+    left.textContent = label;
+    const right = document.createElement("span");
+    right.textContent = value;
+    row.append(left, right);
+    return row;
+  }
+
+  function fxShowInfo(entryArg) {
+    let entry = entryArg;
+    if (typeof entryArg === "string") {
+      entry = fxState.entryMap.get(entryArg) || fxState.entries.find((e) => e.path === entryArg) || fxState.searchEntries.find((e) => e.path === entryArg) || null;
     }
+    if (!entry) {
+      showToast("Item tidak ditemukan.", { ok: false });
+      return;
+    }
+    const rootId = fxState.root;
+    const entryPath = entry.path;
+    fxShowSheet((content) => {
+      const title = document.createElement("div");
+      title.className = "fx-sheet-title";
+      title.textContent = "Info " + (entry.name || "item");
+      content.appendChild(title);
+      const wrap = document.createElement("div");
+      wrap.className = "fx-sheet-info";
+      wrap.appendChild(fxInfoRow("Nama", entry.name || "-"));
+      wrap.appendChild(fxInfoRow("Path", entry.path || "-"));
+      wrap.appendChild(fxInfoRow("Tipe", entry.is_dir ? "Folder" : fxFileMeta(entry)));
+      wrap.appendChild(fxInfoRow("Ukuran", entry.is_dir ? "-" : fmtBytes(Number(entry.size) || 0)));
+      wrap.appendChild(fxInfoRow("Diubah", fxFormatDate(entry.mtime_ms)));
+      let countValueEl = null;
+      if (entry.is_dir) {
+        const row = fxInfoRow("Jumlah item", "-");
+        countValueEl = row.lastChild;
+        const cached = fxCacheGetCount(rootId, entry.path);
+        if (entry.child_count !== null && entry.child_count !== undefined) countValueEl.textContent = String(entry.child_count);
+        else if (cached !== undefined && cached !== null) countValueEl.textContent = String(cached);
+        else {
+          countValueEl.textContent = "Menghitung...";
+          const ctrl = new AbortController();
+          fxState.infoAbort = ctrl;
+          fxFetchJson("/api/fm/counts?root=" + encodeURIComponent(rootId) + "&path=" + encodeURIComponent(entry.path), { signal: ctrl.signal })
+            .then((data) => {
+              const value = data && data.counts ? data.counts[entry.path] : undefined;
+              if (typeof value === "number") {
+                fxCacheSetCount(rootId, entry.path, value);
+                fxUpdateRowCountDom(entry.path, value);
+                countValueEl.textContent = String(value);
+              } else {
+                countValueEl.textContent = "-";
+              }
+            })
+            .catch(() => { if (countValueEl) countValueEl.textContent = "-"; });
+        }
+        wrap.appendChild(row);
+      } else {
+        const row = document.createElement("div");
+        row.className = "fx-info-row";
+        const left = document.createElement("span");
+        left.textContent = "SHA-256";
+        const box = document.createElement("div");
+        box.className = "fx-hash-box";
+        const valueEl = document.createElement("span");
+        valueEl.className = "fx-hash-value";
+        valueEl.textContent = "-";
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "fx-mini-btn";
+        copyBtn.textContent = "Salin hash";
+        copyBtn.hidden = true;
+        box.append(valueEl, copyBtn);
+        row.append(left, box);
+        wrap.appendChild(row);
+        const startHash = () => {
+          copyBtn.hidden = true;
+          valueEl.textContent = "Menghitung SHA-256...";
+          const ctrl = new AbortController();
+          fxState.infoAbort = ctrl;
+          fxFetchJson("/api/fm/hash?root=" + encodeURIComponent(rootId) + "&path=" + encodeURIComponent(entryPath), { signal: ctrl.signal })
+            .then((data) => {
+              const sha = data && data.sha256 ? data.sha256 : "";
+              if (!sha) throw new Error("Hash kosong");
+              valueEl.textContent = sha;
+              copyBtn.textContent = "Salin hash";
+              copyBtn.hidden = false;
+              copyBtn.onclick = async () => {
+                const ok = await copyToClipboard(sha);
+                showToast(ok ? "SHA-256 disalin." : "Gagal menyalin SHA-256.", { ok: ok });
+              };
+            })
+            .catch((err) => {
+              if (err && err.name === "AbortError") return;
+              valueEl.textContent = "Gagal menghitung SHA-256.";
+              copyBtn.hidden = true;
+            });
+        };
+        if (Number(entry.size) > FX_HASH_AUTO_BYTES) {
+          valueEl.textContent = "File besar — hitung manual";
+          copyBtn.hidden = false;
+          copyBtn.textContent = "Hitung SHA-256";
+          copyBtn.onclick = startHash;
+        } else {
+          startHash();
+        }
+      }
+      content.appendChild(wrap);
+      const list = document.createElement("div");
+      list.className = "fx-sheet-list";
+      list.appendChild(fxActionItem("Tutup", FX_ICON.check, fxCloseSheet));
+      content.appendChild(list);
+    });
   }
 
   async function fxOpenPreview(entry) {
     const title = $("#fxPreviewTitle");
     const body = $("#fxPreviewBody");
     const preview = $("#fxPreview");
-    if (!preview || !body) return;
-    if (title) title.textContent = entry.name;
+    if (!preview || !body || !entry) return;
+    const token = ++fxState.previewSeq;
+    if (title) title.textContent = entry.name || "Preview";
+    body.querySelectorAll("video,audio").forEach((media) => {
+      try { media.pause(); } catch {}
+      try { media.removeAttribute("src"); media.load(); } catch {}
+    });
     body.replaceChildren();
+    preview.hidden = false;
     const ext = String(entry.ext || "").toLowerCase();
-    const rawUrl = fxRootPathForPreview(entry);
-    const msg = document.createElement("div");
-    msg.className = "fx-preview-msg";
-    if (FX_IMAGE_EXTS.includes(ext) && ext !== "svg" && ext !== "heic") {
+    const rawUrl = fxRawUrl(entry);
+    const makeLoading = (text, soft) => {
+      const overlay = document.createElement("div");
+      overlay.className = "fx-preview-loading" + (soft ? " soft" : "");
+      const spinner = document.createElement("span");
+      spinner.className = "fx-spinner";
+      const label = document.createElement("span");
+      label.textContent = text || "Memuat preview...";
+      overlay.append(spinner, label);
+      body.appendChild(overlay);
+      return overlay;
+    };
+    const stillAlive = () => token === fxState.previewSeq && !preview.hidden;
+    const showMessage = (text) => {
+      if (!stillAlive()) return;
+      body.replaceChildren();
+      const msg = document.createElement("div");
+      msg.className = "fx-preview-msg";
+      msg.textContent = text;
+      body.appendChild(msg);
+    };
+    if (FX_IMAGE_EXTS.includes(ext) && ext !== "svg" && ext !== "heic" && ext !== "avif") {
       const img = document.createElement("img");
-      img.alt = entry.name;
-      img.src = rawUrl;
-      img.onerror = () => { body.replaceChildren(); msg.textContent = "Preview gambar gagal dimuat."; body.appendChild(msg); };
+      img.alt = entry.name || "Preview";
+      img.decoding = "async";
+      let triedRaw = false;
+      const loading = makeLoading("Memuat foto...", false);
+      const clear = () => { if (loading && loading.parentNode) loading.remove(); };
+      img.onload = () => { if (stillAlive()) clear(); };
+      img.onerror = () => {
+        if (!stillAlive()) return;
+        if (!triedRaw) {
+          triedRaw = true;
+          img.src = rawUrl;
+          return;
+        }
+        clear();
+        showMessage("Preview gambar gagal dimuat.");
+      };
+      img.src = fxThumbUrl(entry, 1600);
       body.appendChild(img);
     } else if (FX_AUDIO_EXTS.includes(ext)) {
       const audio = document.createElement("audio");
       audio.controls = true;
+      audio.preload = "metadata";
+      const loading = makeLoading("Memuat audio...", true);
+      const clear = () => { if (loading && loading.parentNode) loading.remove(); };
+      audio.onloadedmetadata = () => { if (stillAlive()) clear(); };
+      audio.onerror = () => { if (stillAlive()) { clear(); showMessage("Audio gagal dimuat."); } };
       audio.src = rawUrl;
       body.appendChild(audio);
     } else if (FX_VIDEO_EXTS.includes(ext)) {
       const video = document.createElement("video");
       video.controls = true;
+      video.playsInline = true;
+      video.setAttribute("playsinline", "");
+      video.preload = "metadata";
+      video.poster = fxThumbUrl(entry, 1280);
+      const loading = makeLoading("Memuat video...", true);
+      const clear = () => { if (loading && loading.parentNode) loading.remove(); };
+      video.onloadeddata = () => { if (stillAlive()) clear(); };
+      video.oncanplay = () => { if (stillAlive()) clear(); };
+      video.onerror = () => { if (stillAlive()) { clear(); showMessage("Video gagal diputar di perangkat ini. Coba Download atau Bagikan."); } };
       video.src = rawUrl;
       body.appendChild(video);
     } else if (FX_TEXT_EXTS.includes(ext)) {
+      const loading = makeLoading("Memuat teks...", false);
       try {
         const res = await fetch(rawUrl, { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const text = await res.text();
+        if (!stillAlive()) return;
+        if (loading.parentNode) loading.remove();
         const pre = document.createElement("pre");
         pre.textContent = text.length > 250000 ? text.slice(0, 250000) + "\n\n… (terpotong)" : text;
         body.appendChild(pre);
       } catch (e) {
-        msg.textContent = "Gagal memuat preview: " + (e.message || "error");
-        body.appendChild(msg);
+        if (e && e.name === "AbortError") return;
+        if (stillAlive()) showMessage("Gagal memuat preview: " + ((e && e.message) || "error"));
       }
     } else if (ext === "pdf") {
       const iframe = document.createElement("iframe");
       iframe.src = rawUrl;
-      iframe.title = entry.name;
+      iframe.title = entry.name || "PDF";
+      const loading = makeLoading("Memuat PDF...", false);
+      iframe.onload = () => { if (stillAlive() && loading.parentNode) loading.remove(); };
+      iframe.onerror = () => { if (stillAlive()) showMessage("PDF gagal dimuat."); };
       body.appendChild(iframe);
     } else {
-      msg.textContent = "Preview belum didukung untuk tipe ini. Gunakan Download atau Bagikan.";
-      body.appendChild(msg);
+      showMessage("Preview belum didukung untuk tipe ini. Gunakan Download atau Bagikan.");
     }
-    preview.hidden = false;
   }
 
   function fxShowSortSheet() {
@@ -15598,7 +16091,9 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
           },
         ));
       });
-      list.appendChild(document.createElement("div")).className = "fx-sheet-sep";
+      const sep = document.createElement("div");
+      sep.className = "fx-sheet-sep";
+      list.appendChild(sep);
       list.appendChild(fxActionItem("Naik / A–Z", FX_ICON.sort, () => {
         fxState.sortDir = 1;
         fxCloseSheet();
@@ -15615,6 +16110,262 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     });
   }
 
+  function fxShowDuplicatesSheet() {
+    const rootId = fxState.root;
+    const basePath = fxState.path;
+    const token = fxShowSheet((content) => {
+      const title = document.createElement("div");
+      title.className = "fx-sheet-title";
+      title.textContent = "Cari duplikat";
+      content.appendChild(title);
+      const loading = document.createElement("div");
+      loading.className = "fx-sheet-loading";
+      const sp = document.createElement("span");
+      sp.className = "fx-spinner";
+      const txt = document.createElement("span");
+      txt.textContent = "Memindai file duplikat...";
+      loading.append(sp, txt);
+      content.appendChild(loading);
+    });
+    fxFetchJson("/api/fm/duplicates?root=" + encodeURIComponent(rootId) + "&path=" + encodeURIComponent(basePath))
+      .then((data) => {
+        fxFillSheet(token, (content) => {
+          const title = document.createElement("div");
+          title.className = "fx-sheet-title";
+          title.textContent = "File duplikat";
+          content.appendChild(title);
+          const groups = Array.isArray(data.groups) ? data.groups : [];
+          if (!groups.length) {
+            const empty = document.createElement("div");
+            empty.className = "fx-sheet-empty";
+            empty.textContent = "Tidak ada file duplikat di folder ini.";
+            content.appendChild(empty);
+          } else {
+            const wrap = document.createElement("div");
+            wrap.className = "fx-sheet-info";
+            groups.slice(0, 40).forEach((group) => {
+              const groupEl = document.createElement("div");
+              groupEl.className = "fx-result-group";
+              const heading = document.createElement("div");
+              heading.className = "fx-result-title";
+              const files = Array.isArray(group.files) ? group.files : [];
+              heading.textContent = files.length + " file sama · " + fmtBytes(Number(group.size) || 0);
+              groupEl.appendChild(heading);
+              files.slice(0, 10).forEach((rel) => {
+                const fileEntry = fxEntryFromRel(rootId, rel, group.size);
+                const btn = fxActionItem(rel, FX_ICON.file, () => {
+                  fxCloseSheet();
+                  fxOpenPreview(fileEntry);
+                });
+                const span = btn.querySelector("span");
+                if (span) span.style.overflowWrap = "anywhere";
+                groupEl.appendChild(btn);
+              });
+              if (files.length > 10) {
+                const more = document.createElement("div");
+                more.className = "fx-result-title";
+                more.textContent = "+" + (files.length - 10) + " file lain";
+                groupEl.appendChild(more);
+              }
+              wrap.appendChild(groupEl);
+            });
+            content.appendChild(wrap);
+          }
+          const list = document.createElement("div");
+          list.className = "fx-sheet-list";
+          list.appendChild(fxActionItem("Tutup", FX_ICON.check, fxCloseSheet));
+          content.appendChild(list);
+        });
+      })
+      .catch((err) => {
+        fxFillSheet(token, (content) => {
+          const title = document.createElement("div");
+          title.className = "fx-sheet-title";
+          title.textContent = "File duplikat";
+          content.appendChild(title);
+          const empty = document.createElement("div");
+          empty.className = "fx-sheet-empty";
+          empty.textContent = "Gagal mencari duplikat: " + ((err && err.message) || "error");
+          content.appendChild(empty);
+          const list = document.createElement("div");
+          list.className = "fx-sheet-list";
+          list.appendChild(fxActionItem("Tutup", FX_ICON.check, fxCloseSheet));
+          content.appendChild(list);
+        });
+      });
+  }
+
+  function fxShowLargeSheet() {
+    const rootId = fxState.root;
+    const basePath = fxState.path;
+    const token = fxShowSheet((content) => {
+      const title = document.createElement("div");
+      title.className = "fx-sheet-title";
+      title.textContent = "File besar (≥ 10 MB)";
+      content.appendChild(title);
+      const loading = document.createElement("div");
+      loading.className = "fx-sheet-loading";
+      const sp = document.createElement("span");
+      sp.className = "fx-spinner";
+      const txt = document.createElement("span");
+      txt.textContent = "Mencari file besar...";
+      loading.append(sp, txt);
+      content.appendChild(loading);
+    });
+    fxFetchJson("/api/fm/large?root=" + encodeURIComponent(rootId) + "&path=" + encodeURIComponent(basePath) + "&min_mb=10&limit=100")
+      .then((data) => {
+        fxFillSheet(token, (content) => {
+          const title = document.createElement("div");
+          title.className = "fx-sheet-title";
+          title.textContent = "File besar (≥ 10 MB)";
+          content.appendChild(title);
+          const entries = Array.isArray(data.entries) ? data.entries : [];
+          if (!entries.length) {
+            const empty = document.createElement("div");
+            empty.className = "fx-sheet-empty";
+            empty.textContent = "Tidak ada file ≥ 10 MB di folder ini.";
+            content.appendChild(empty);
+          } else {
+            const list = document.createElement("div");
+            list.className = "fx-sheet-list";
+            entries.forEach((item) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "fx-sheet-item";
+              const icon = document.createElement("span");
+              icon.innerHTML = fxFileIconMarkup(item);
+              const iconEl = icon.firstElementChild;
+              if (iconEl) {
+                iconEl.style.width = "34px";
+                iconEl.style.height = "34px";
+              }
+              const text = document.createElement("span");
+              text.style.cssText = "min-width:0;flex:1;text-align:left";
+              const name = document.createElement("span");
+              name.style.cssText = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+              name.textContent = item.name;
+              const sub = document.createElement("span");
+              sub.className = "fx-result-path";
+              sub.style.cssText = "display:block;max-width:none;margin-left:0;text-align:left;margin-top:2px";
+              sub.textContent = fmtBytes(Number(item.size) || 0) + " · " + item.path;
+              text.append(name, sub);
+              if (iconEl) btn.append(iconEl);
+              btn.append(text);
+              btn.onclick = () => {
+                fxCloseSheet();
+                fxOpenPreview(item);
+              };
+              list.appendChild(btn);
+            });
+            content.appendChild(list);
+          }
+          const list = document.createElement("div");
+          list.className = "fx-sheet-list";
+          list.appendChild(fxActionItem("Tutup", FX_ICON.check, fxCloseSheet));
+          content.appendChild(list);
+        });
+      })
+      .catch((err) => {
+        fxFillSheet(token, (content) => {
+          const title = document.createElement("div");
+          title.className = "fx-sheet-title";
+          title.textContent = "File besar (≥ 10 MB)";
+          content.appendChild(title);
+          const empty = document.createElement("div");
+          empty.className = "fx-sheet-empty";
+          empty.textContent = "Gagal mencari file besar: " + ((err && err.message) || "error");
+          content.appendChild(empty);
+          const list = document.createElement("div");
+          list.className = "fx-sheet-list";
+          list.appendChild(fxActionItem("Tutup", FX_ICON.check, fxCloseSheet));
+          content.appendChild(list);
+        });
+      });
+  }
+
+  async function fxShowStorageInfoSheet() {
+    const rootId = fxState.root;
+    const basePath = fxState.path;
+    const token = fxShowSheet((content) => {
+      const title = document.createElement("div");
+      title.className = "fx-sheet-title";
+      title.textContent = "Info penyimpanan";
+      content.appendChild(title);
+      const wrap = document.createElement("div");
+      wrap.className = "fx-sheet-info";
+      const folderRow = fxInfoRow("Folder", basePath || fxCurrentDisplayTitle());
+      wrap.appendChild(folderRow);
+      const diskRow = fxInfoRow("Penyimpanan", "Memuat...");
+      diskRow.dataset.fxField = "disk";
+      wrap.appendChild(diskRow);
+      const filesRow = fxInfoRow("Total file", "Menghitung...");
+      filesRow.dataset.fxField = "files";
+      wrap.appendChild(filesRow);
+      const dirsRow = fxInfoRow("Total folder", "Menghitung...");
+      dirsRow.dataset.fxField = "dirs";
+      wrap.appendChild(dirsRow);
+      const sizeRow = fxInfoRow("Ukuran folder", "Menghitung...");
+      sizeRow.dataset.fxField = "bytes";
+      wrap.appendChild(sizeRow);
+      const freeRow = fxInfoRow("Bebas", "-");
+      freeRow.dataset.fxField = "free";
+      wrap.appendChild(freeRow);
+      const note = document.createElement("div");
+      note.className = "fx-sheet-sub";
+      note.style.padding = "6px 3px 2px";
+      note.textContent = "Ukuran folder dihitung di background; folder besar bisa dibatasi.";
+      wrap.appendChild(note);
+      content.appendChild(wrap);
+      const list = document.createElement("div");
+      list.className = "fx-sheet-list";
+      list.appendChild(fxActionItem("Tutup", FX_ICON.check, fxCloseSheet));
+      content.appendChild(list);
+    });
+    const updateField = (field, value) => {
+      if (!fxSheetAlive(token)) return;
+      const content = $("#fxSheetContent");
+      if (!content) return;
+      const row = content.querySelector('[data-fx-field="' + field + '"]');
+      if (row && row.lastChild) row.lastChild.textContent = value;
+    };
+    try {
+      const disk = await fxFetchJson("/api/fm/disk?root=" + encodeURIComponent(rootId) + "&path=" + encodeURIComponent(basePath));
+      fxState.stats[rootId] = { ...(fxState.stats[rootId] || {}), ...disk };
+      updateField("disk", disk.disk_total ? fmtBytes(disk.disk_used) + " / " + fmtBytes(disk.disk_total) : "-");
+      updateField("free", disk.disk_total ? fmtBytes(disk.disk_free) : "-");
+    } catch {
+      updateField("disk", "-");
+      updateField("free", "-");
+    }
+    const cacheKey = rootId + "|" + basePath;
+    const cachedStats = fxState.statsCache.get(cacheKey);
+    const applyStats = (stats) => {
+      if (!stats) return;
+      updateField("files", String(stats.files || 0) + (stats.truncated ? "+" : ""));
+      updateField("dirs", String(stats.dirs || 0) + (stats.truncated ? "+" : ""));
+      updateField("bytes", fmtBytes(Number(stats.bytes) || 0) + (stats.truncated ? "+" : ""));
+      if (stats.disk_total) {
+        updateField("disk", fmtBytes(stats.disk_used) + " / " + fmtBytes(stats.disk_total));
+        updateField("free", fmtBytes(stats.disk_free));
+      }
+    };
+    if (cachedStats && Date.now() - cachedStats.ts < 30000) {
+      applyStats(cachedStats.data);
+      return;
+    }
+    try {
+      const stats = await fxFetchJson("/api/fm/stats?root=" + encodeURIComponent(rootId) + "&path=" + encodeURIComponent(basePath));
+      fxState.statsCache.set(cacheKey, { ts: Date.now(), data: stats });
+      applyStats(stats);
+    } catch (e) {
+      if (fxSheetAlive(token)) {
+        updateField("files", "Gagal");
+        updateField("dirs", "-");
+        updateField("bytes", "-");
+      }
+    }
+  }
+
   function fxShowMenuSheet() {
     fxShowSheet((content) => {
       const title = document.createElement("div");
@@ -15628,6 +16379,14 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
         if (fxState.selection.size) fxClearSelection();
         else fxSelectAll();
       }));
+      list.appendChild(fxActionItem(fxState.searchAll ? "Cari di folder ini saja" : "Cari di seluruh penyimpanan", FX_ICON.globe, () => {
+        fxState.searchAll = !fxState.searchAll;
+        fxCloseSheet();
+        if (fxState.searchMode && fxState.searchQuery) {
+          fxRenderAddress();
+          fxLoadFolder();
+        } else showToast(fxState.searchAll ? "Pencarian akan mencakup seluruh penyimpanan." : "Pencarian akan mencakup folder ini.");
+      }));
       list.appendChild(fxActionItem("Urutkan...", FX_ICON.sort, () => { fxCloseSheet(); fxShowSortSheet(); }));
       list.appendChild(fxActionItem(fxState.hidden ? "Sembunyikan file tersembunyi" : "Tampilkan file tersembunyi", FX_ICON.hidden, () => {
         fxState.hidden = !fxState.hidden;
@@ -15636,41 +16395,17 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       }));
       list.appendChild(fxActionItem("Muat ulang", FX_ICON.refresh, () => {
         fxCloseSheet();
-        fxLoadFolder();
-        fxLoadStats(fxState.root);
+        fxState.listCache.delete(fxState.root + "|" + fxState.path);
+        fxState.countsCache.clear();
+        fxLoadDisk(fxState.root);
+        fxLoadFolder({ forceRefresh: true, keepCurrent: true });
       }));
-      list.appendChild(fxActionItem("Info penyimpanan", FX_ICON.info, async () => {
-        fxCloseSheet();
-        try {
-          const stats = await api("/api/fm/stats?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(fxState.path));
-          fxShowSheet((inner) => {
-            const t = document.createElement("div");
-            t.className = "fx-sheet-title";
-            t.textContent = "Info penyimpanan";
-            inner.appendChild(t);
-            const wrap = document.createElement("div");
-            wrap.className = "fx-sheet-info";
-            [
-              ["Folder", fxState.path || fxCurrentDisplayTitle()],
-              ["Total file", String(stats.files || 0)],
-              ["Total folder", String(stats.dirs || 0)],
-              ["Ukuran folder", fmtBytes(stats.bytes || 0)],
-              ["Terpakai", stats.disk_total ? fmtBytes(stats.disk_used) + " / " + fmtBytes(stats.disk_total) : "-"],
-              ["Bebas", stats.disk_total ? fmtBytes(stats.disk_free) : "-"],
-            ].forEach(([label, value]) => {
-              const row = document.createElement("div");
-              row.className = "fx-info-row";
-              row.innerHTML = '<span>' + fxEscape(label) + '</span><span>' + fxEscape(value) + '</span>';
-              wrap.appendChild(row);
-            });
-            inner.appendChild(wrap);
-            const lst = document.createElement("div");
-            lst.className = "fx-sheet-list";
-            lst.appendChild(fxActionItem("Tutup", FX_ICON.check, fxCloseSheet));
-            inner.appendChild(lst);
-          });
-        } catch (e) { showToast(e.message || "Gagal memuat info penyimpanan.", { ok: false }); }
-      }));
+      const sep = document.createElement("div");
+      sep.className = "fx-sheet-sep";
+      list.appendChild(sep);
+      list.appendChild(fxActionItem("Cari duplikat", FX_ICON.duplicate, () => { fxCloseSheet(); fxShowDuplicatesSheet(); }));
+      list.appendChild(fxActionItem("File besar (≥ 10 MB)", FX_ICON.large, () => { fxCloseSheet(); fxShowLargeSheet(); }));
+      list.appendChild(fxActionItem("Info penyimpanan", FX_ICON.drive, () => { fxCloseSheet(); fxShowStorageInfoSheet(); }));
       content.appendChild(list);
     });
   }
@@ -15682,8 +16417,9 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       try {
         await api("/api/fm/mkdir", { root: fxState.root, path: fxState.path, name });
         showToast("Folder dibuat.");
-        fxLoadFolder();
-      } catch (e) { showToast(e.message || "Gagal membuat folder.", { ok: false }); }
+        fxClearCaches();
+        fxLoadFolder({ forceRefresh: true, keepCurrent: true });
+      } catch (e) { showToast((e && e.message) || "Gagal membuat folder.", { ok: false }); }
     });
   }
 
@@ -15708,18 +16444,14 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
       showToast((data.entries || []).length + " file diunggah.");
-      fxLoadFolder();
+      fxClearCaches();
+      fxLoadFolder({ forceRefresh: true, keepCurrent: true });
     } catch (e) {
-      showToast("Gagal upload: " + (e.message || "error"), { ok: false });
+      showToast("Gagal upload: " + ((e && e.message) || "error"), { ok: false });
     } finally {
       fxState.uploadBusy = false;
       if (btn) btn.disabled = false;
     }
-  }
-
-  function fxPickedFiles(files) {
-    fxCloseSheet();
-    fxUploadFiles(files);
   }
 
   function fxOpenFabSheet() {
@@ -15739,11 +16471,6 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     });
   }
 
-  function fxShowPermissionGate() {
-    const gate = $("#fxPermGate");
-    if (gate) gate.hidden = false;
-  }
-
   async function fxRequestAccess() {
     try {
       if (window.ScrapixAndroid && typeof window.ScrapixAndroid.fmRequestStorageAccess === "function") {
@@ -15753,7 +16480,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       } else {
         showToast("Izin penyimpanan hanya diperlukan di Android.", { ok: false });
       }
-    } catch (e) {
+    } catch {
       showToast("Gagal membuka pengaturan izin.", { ok: false });
     }
   }
@@ -15776,31 +16503,29 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
 
   function fxApplySearch(value) {
     const query = String(value || "").trim();
+    const changed = query !== fxState.searchQuery;
     fxState.searchQuery = query;
     fxState.searchMode = !!query;
     fxState.selection.clear();
     if (!query) {
       fxState.searchEntries = [];
+      fxState.searchTruncated = false;
       fxLoadFolder();
       return;
     }
-    fxLoadFolder();
-  }
-
-  function fxSelectRowForMobile(entry, event) {
-    if (fxState.view === "grid") return;
-    if (window.matchMedia("(max-width: 899px)").matches) {
-      if (event) event.preventDefault();
-      fxOpenSheetEntry(entry);
-      return;
+    if (changed) {
+      fxState.searchEntries = [];
+      fxState.searchTruncated = false;
     }
-    fxOpenFolderEntry(entry);
+    fxRenderAddress();
+    fxLoadFolder();
   }
 
   function fxBindEvents() {
     const rows = $("#fxRows");
     if (!rows) return;
     rows.addEventListener("click", (event) => {
+      if (event.target.closest(".fx-load-more")) return;
       const row = event.target.closest(".fx-row");
       if (!row) return;
       const path = row.dataset.path;
@@ -15818,6 +16543,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       fxOpenFolderEntry(entry);
     });
     rows.addEventListener("dblclick", (event) => {
+      if (event.target.closest(".fx-load-more")) return;
       const row = event.target.closest(".fx-row");
       if (!row || fxState.selection.size > 0) return;
       const entry = fxState.entryMap.get(row.dataset.path);
@@ -15834,6 +16560,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       if (event.pointerType === "mouse") return;
       const row = event.target.closest(".fx-row");
       if (!row || fxState.selection.size > 0) return;
+      if (event.target.closest(".fx-row-check") || event.target.closest(".fx-row-more")) return;
       const path = row.dataset.path;
       fxState.pointerStart = { x: event.clientX, y: event.clientY };
       clearTimeout(fxState.longPressTimer);
@@ -15888,7 +16615,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     wire("#fxPermBtn", fxRequestAccess);
     wire("#fxDialogCancel", () => { const d = $("#fxDialog"); if (d) d.hidden = true; fxState.dialogSave = null; });
     wire("#fxDialogSave", fxDialogConfirm);
-    wire("#fxPreviewClose", () => { const p = $("#fxPreview"); if (p) p.hidden = true; const b = $("#fxPreviewBody"); if (b) b.replaceChildren(); });
+    wire("#fxPreviewClose", fxClosePreview);
     wire("#fxMobSearchBtn", () => {
       const bar = $("#fxMobileSearch");
       if (!bar) return;
@@ -15903,25 +16630,57 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       if ($("#fxSearchInput")) $("#fxSearchInput").value = "";
       fxApplySearch("");
     });
+    const previewEl = $("#fxPreview");
+    if (previewEl) {
+      previewEl.addEventListener("click", (event) => {
+        if (event.target === previewEl) fxClosePreview();
+      });
+    }
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      const preview = $("#fxPreview");
+      if (preview && !preview.hidden) {
+        event.preventDefault();
+        fxClosePreview();
+        return;
+      }
+      const sheet = $("#fxSheet");
+      if (sheet && !sheet.hidden) {
+        event.preventDefault();
+        fxCloseSheet();
+      }
+    });
     const searchInput = $("#fxSearchInput");
     if (searchInput) {
       searchInput.addEventListener("input", () => {
         clearTimeout(fxState.searchTimer);
-        fxState.searchTimer = setTimeout(() => fxApplySearch(searchInput.value), 380);
+        fxState.searchTimer = setTimeout(() => fxApplySearch(searchInput.value), 350);
       });
       searchInput.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") { event.preventDefault(); clearTimeout(fxState.searchTimer); fxApplySearch(searchInput.value); }
-        if (event.key === "Escape") { searchInput.value = ""; fxApplySearch(""); }
+        if (event.key === "Enter") {
+          event.preventDefault();
+          clearTimeout(fxState.searchTimer);
+          fxApplySearch(searchInput.value);
+        }
+        if (event.key === "Escape") {
+          clearTimeout(fxState.searchTimer);
+          searchInput.value = "";
+          fxApplySearch("");
+        }
       });
     }
     const mobSearch = $("#fxMobSearchInput");
     if (mobSearch) {
       mobSearch.addEventListener("input", () => {
         clearTimeout(fxState.searchTimer);
-        fxState.searchTimer = setTimeout(() => fxApplySearch(mobSearch.value), 380);
+        fxState.searchTimer = setTimeout(() => fxApplySearch(mobSearch.value), 350);
       });
       mobSearch.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") { event.preventDefault(); clearTimeout(fxState.searchTimer); fxApplySearch(mobSearch.value); }
+        if (event.key === "Enter") {
+          event.preventDefault();
+          clearTimeout(fxState.searchTimer);
+          fxApplySearch(mobSearch.value);
+        }
       });
     }
     const uploadInput = $("#fxUploadInput");
@@ -15949,8 +16708,12 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
         fxRefreshAccess(true);
         if (fxState.androidGranted && !before) {
           fxRenderRoots();
-          if (fxState.root === "storage" || !fxState.root) fxLoadFolder();
-          else if (fxState.root === "app") fxRenderRows();
+          if (fxState.root === "storage" || !fxState.root) {
+            fxClearCaches();
+            fxLoadFolder({ forceRefresh: true, keepCurrent: true });
+          } else if (fxState.root === "app") {
+            fxRenderRows();
+          }
         }
       }
     });
@@ -15958,25 +16721,29 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   }
 
   async function fxEnterView() {
-    if (!fxState.active) fxState.active = true;
     fxRefreshAccess(false);
+    if (!fxState.active) fxState.active = true;
     try {
       await fxLoadRoots();
       if (fxState.root) fxRenderRoots();
       fxRenderAddress();
       await fxLoadFolder();
     } catch (e) {
-      showToast("Gagal memuat File Manager: " + (e.message || "error"), { ok: false });
+      showToast("Gagal memuat File Manager: " + ((e && e.message) || "error"), { ok: false });
     }
   }
 
   function fxSuspendView() {
     clearTimeout(fxState.searchTimer);
     clearTimeout(fxState.longPressTimer);
+    fxAbort(fxState.listAbort);
+    fxAbort(fxState.searchAbort);
+    fxAbort(fxState.countsAbort);
+    fxAbort(fxState.infoAbort);
     fxState.active = false;
+    fxSetLoading(false);
     fxCloseOverlays();
   }
-
 
   /* ---- music player ---- */
   const MUSIC_SVG_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>';
