@@ -42,7 +42,7 @@ Kebutuhan build:
 cd android
 ./scripts/fetch-ffmpeg.sh          # download static FFmpeg 9.0.3 + libmp3lame arm64 -> jniLibs
 ./scripts/fetch-quickjs.sh         # download QuickJS-ng 0.19.0 arm64 -> jniLibs (yt-dlp EJS)
-./scripts/fetch-rustfm.sh          # download Rust scrapix-fm 0.1.1 arm64 -> jniLibs (engine Files)
+./scripts/fetch-rustfm.sh          # download Rust scrapix-fm 0.1.2 arm64 -> jniLibs (engine Files)
 ./gradlew assembleDebug            # APK: app/build/outputs/apk/debug/app-debug.apk
 ./gradlew assembleRelease          # unsigned release (butuh signing config sendiri)
 adb install -r app/build/outputs/apk/debug/app-debug.apk
@@ -58,13 +58,13 @@ QuickJS-ng 0.19.0 arm64 diambil dari release `quickjs-android-0.19.0` (dibutuhka
 `yt-dlp-ejs` untuk solver JS challenge YouTube; dipasang sebagai `libquickjs.so` dan
 dipakai lewat `SCRAPIX_QUICKJS`).
 
-Rust engine **`scrapix-fm` 0.1.1** (`rust/scrapix_fm`, JSON CLI) diambil dari release
-`rustfm-android-0.1.1` sebagai `libscrapix_fm.so` (hanya butuh `libdl`/`libc`, 16 KB page
+Rust engine **`scrapix-fm` 0.1.2** (`rust/scrapix_fm`, JSON CLI) diambil dari release
+`rustfm-android-0.1.2` sebagai `libscrapix_fm.so` (hanya butuh `libdl`/`libc`, 16 KB page
 aligned, stripped) dan dipasang di `nativeLibraryDir` lalu diekspos lewat env
 `SCRAPIX_RUST_FM`. Engine ini menangani list hemat stat (child count lazy lewat command
-`counts`), search file+folder dengan batas waktu, duplicates, file besar, hash SHA-256,
-dan stats untuk Files v2; kalau binary tidak ada, `fm_service.py` otomatis fallback ke
-Python. File manager juga menerima env `SCRAPIX_STORAGE_ROOT` (`/storage/emulated/0`)
+`counts`), search fuzzy ala fzf (subsequence + multi-kata/path, file+folder, batas waktu
+5 detik), duplicates, file besar, hash SHA-256, dan stats untuk Files v2; kalau binary
+tidak ada, `fm_service.py` otomatis fallback ke Python. File manager juga menerima env `SCRAPIX_STORAGE_ROOT` (`/storage/emulated/0`)
 untuk root penyimpanan internal dan `SCRAPIX_FM_CACHE` (`filesDir/cache/fm`) untuk cache
 thumbnail/poster Pillow/FFmpeg.
 

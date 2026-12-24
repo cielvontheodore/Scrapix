@@ -185,15 +185,17 @@ The sidebar (desktop) / burger drawer (phone) opens:
     **Mobile** bergaya file manager native: toolbar judul + path, root pills, daftar
     atau grid, FAB untuk folder baru/upload, long-press multi-select dengan bottom
     action bar, serta bottom sheet untuk aksi file.
-  - Aksi: browse, cari di folder atau seluruh penyimpanan (file + folder), buat folder,
-    rename, hapus (konfirmasi), copy/move lewat clipboard internal + bar **Tempel di
-    sini**, compress zip, upload multipart, preview gambar/audio/video/teks/PDF, info
-    file dengan **SHA-256** async, download, dan bagikan lewat share sheet Android
-    (`ShareFileProvider`, tanpa hash file).
+  - Aksi: browse, cari **fuzzy ala fzf** (subsequence, multi-kata/path seperti
+    `download catatan`, hasil diurutkan relevansi) yang default-nya mencakup **seluruh
+    penyimpanan** (file + folder) dengan opsi menu untuk membatasi ke folder aktif,
+    buat folder, rename, hapus (konfirmasi), copy/move lewat clipboard internal + bar
+    **Tempel di sini**, compress zip, upload multipart, preview gambar/audio/video/
+    teks/PDF, info file dengan **SHA-256** async, download, dan bagikan lewat share
+    sheet Android (`ShareFileProvider`, tanpa hash file).
   - Performa: daftar folder langsung tampil dengan cache sesi + cache server, jumlah
     item folder dihitung lazy (batch + cache, tidak scan semua subfolder saat list),
-    navigasi folder tidak memanggil stats rekursif, pencarian punya batas waktu dan
-    melewati folder terlarang (`Android/data`, `Android/obb`, `.thumbnails`), preview
+    navigasi folder tidak memanggil stats rekursif, pencarian punya batas waktu 5 detik
+    dan melewati folder terlarang (`Android/data`, `Android/obb`, `.thumbnails`), preview
     foto memakai thumbnail **Pillow** dan video memakai poster **FFmpeg** yang
     di-cache, SHA-256 dihitung terpisah di background/manual untuk file besar, sheet
     Info/Info penyimpanan/menu titik tiga terbuka instan, serta tap area luar kartu
