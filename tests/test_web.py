@@ -1267,6 +1267,75 @@ def test_music_section_markup(client):
     assert 'id="view-music"' in html
     assert 'data-nav="music"' in html
     assert 'data-toolkit-tab="music"' not in html
+    assert 'id="musicDlInput"' in html
+    assert 'id="musicLibraryView"' in html
+    assert 'id="musicMini"' in html
+    assert 'id="musicNowSheet"' in html
+    assert 'id="musicPlaylistSheet"' in html
     assert 'id="musicCover"' in html
     assert 'id="musicPlayAllBtn"' in html
     assert "musicPlayQueue" in html
+    music_view = html[html.index('id="view-music"'):html.index('id="view-toolkit"')]
+    for emoji in ("▶", "⏸", "★", "☆", "♪", "🎵", "🎶", "🔀", "🔁", "❤️", "📁"):
+        assert emoji not in music_view
+    assert "/api/music/search" in html and "/api/music/playlists" in html
+
+
+def test_music_store_api_favorites_and_playlists(client):
+    assert client.get("/api/music/favorites").get_json()["favorites"] == []
+    r = post(client, "/api/music/favorites", {"favorites": ["Music/A.mp3", "Music/A.mp3", "Music/B.mp3"]})
+    assert r.status_code == 200
+    assert r.get_json()["favorites"] == ["Music/A.mp3", "Music/B.mp3"]
+    lib = client.get("/api/music/list").get_json()
+    assert lib["favorites"] == ["Music/A.mp3", "Music/B.mp3"]
+
+    r = post(client, "/api/music/playlists", {"name": "Chill", "description": "Santai", "tracks": ["Music/A.mp3"]})
+    assert r.status_code == 200
+    playlist = r.get_json()["playlist"]
+    assert playlist["name"] == "Chill" and playlist["tracks"] == ["Music/A.mp3"]
+    playlist_id = playlist["id"]
+
+    r = post(client, "/api/music/playlists", {"id": playlist_id, "name": "Chill Malam", "tracks": ["Music/A.mp3", "Music/B.mp3"]})
+    updated = r.get_json()["playlist"]
+    assert updated["id"] == playlist_id and updated["name"] == "Chill Malam"
+    assert updated["tracks"] == ["Music/A.mp3", "Music/B.mp3"]
+    assert updated["created_at"] == playlist["created_at"]
+    assert len(client.get("/api/music/playlists").get_json()["playlists"]) == 1
+
+    assert client.delete(f"/api/music/playlists/{playlist_id}", json={}).status_code == 200
+    assert client.delete(f"/api/music/playlists/{playlist_id}", json={}).status_code == 404
+    assert post(client, "/api/music/playlists", {"name": "x" * 121}).status_code == 400
+
+
+def test_music_search_and_download_api(client, monkeypatch):
+    calls = {}
+
+    def fake_search(query, limit=12):
+        calls["search"] = (query, limit)
+        return [{"url": "https://www.youtube.com/watch?v=abc12345678", "title": "Lagu",
+                 "uploader": "Artis", "duration": 200, "thumbnail": "https://i.ytimg.com/x.jpg"}]
+
+    monkeypatch.setattr(dl, "search_music", fake_search)
+    r = post(client, "/api/music/search", {"query": "lagu", "limit": 20})
+    assert r.status_code == 200 and r.get_json()["results"][0]["title"] == "Lagu"
+    assert calls["search"] == ("lagu", 20)
+    assert post(client, "/api/music/search", {"query": "  "}).status_code == 400
+
+    def fake_download(url, stage, **kwargs):
+        calls["download"] = (url, stage, kwargs)
+        (stage / "Lagu.mp3").write_bytes(b"mp3")
+
+    monkeypatch.setattr(dl, "download_media", fake_download)
+    assert post(client, "/api/music/download", {"url": "https://example.com/v"}).status_code == 400
+    assert post(client, "/api/music/download", {"url": "ftp://youtube.com/v"}).status_code == 400
+    r = post(client, "/api/music/download", {
+        "url": "https://youtube.com/watch?v=abc12345678", "abr": 192,
+        "title": "Lagu", "thumbnail": "https://i.ytimg.com/x.jpg",
+    })
+    assert r.status_code == 202
+    job = wait_done(client, r.get_json()["id"])
+    assert job["status"] == "done"
+    download = calls["download"]
+    assert download[0].endswith("abc12345678") and download[2]["kind"] == "audio" and download[2]["abr"] == 192
+    lib = client.get("/api/music/list").get_json()
+    assert lib["tracks"][0]["path"] == "Music/Lagu.mp3"

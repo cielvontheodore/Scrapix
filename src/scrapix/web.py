@@ -16,7 +16,7 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import requests
 from flask import Flask, Response, abort, jsonify, request, send_file, send_from_directory
@@ -34,6 +34,7 @@ from . import docx_edit
 from . import downloader as dl
 from . import file_tools
 from . import nebeng
+from . import music_store
 from . import notes_store
 from . import pdf_edit
 from .cancel import JobCancelled
@@ -217,14 +218,16 @@ def _int_or_none(value, lo: int, hi: int) -> int | None:
     return n
 
 
-def _commit_stage(stage: Path, outdir: Path) -> list[Path]:
+def _commit_stage(stage: Path, outdir: Path, dest_subdir: str = "") -> list[Path]:
     moved: list[Path] = []
     if not stage.is_dir():
         return moved
     outdir.mkdir(parents=True, exist_ok=True)
+    dest_base = (outdir / dest_subdir) if dest_subdir else outdir
+    dest_base.mkdir(parents=True, exist_ok=True)
     for src in sorted(p for p in stage.rglob("*") if p.is_file()):
         rel = src.relative_to(stage)
-        dest = outdir / rel
+        dest = dest_base / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         if dest.exists():
             stem, suffix = dest.stem, dest.suffix
@@ -402,6 +405,7 @@ def create_app(
     )
     docx_library = DocxStore(docx_store_path)
     tools_notes = notes_store.NotesStore(history_path.parent / "notes.json")
+    tools_music = music_store.MusicStore(history_path.parent / "music.json")
     nebeng_server = nebeng.NebengServer(outdir / "Nebeng")
     history_lock = threading.Lock()
     cli_cookies = Path(cookies).expanduser() if cookies else None
@@ -689,6 +693,7 @@ def create_app(
     def run_job(
         job: Job, url: str, kind: str, height: int | None, abr: int | None,
         title: str = "", thumbnail: str = "", extra_args: str = "",
+        dest_subdir: str = "",
     ) -> None:
         if not _begin_job(job):
             return
@@ -740,7 +745,7 @@ def create_app(
                 )
             if cancel():
                 raise JobCancelled()
-            files = _commit_stage(stage, outdir)
+            files = _commit_stage(stage, outdir, dest_subdir)
             job.files = files
             job.log("Selesai: " + (", ".join(p.name for p in files) or "tanpa file"))
             record_history(
@@ -2215,14 +2220,115 @@ def create_app(
         pool.submit(run_media_tool_job, job, op, src, options, workdir)
         return jsonify(id=job.id), 202
 
+    def _youtube_url(raw) -> str:
+        url = raw.strip() if isinstance(raw, str) else ""
+        if not url.startswith(("http://", "https://")):
+            raise ValueError("Link YouTube harus diawali http:// atau https://")
+        parsed = urlparse(url)
+        host = (parsed.hostname or "").lower()
+        if not (host == "youtu.be" or host == "youtube.com" or host.endswith(".youtube.com")):
+            raise ValueError("Hanya link YouTube yang didukung untuk Music.")
+        return url
+
+    def _music_library() -> dict:
+        return {
+            "tracks": file_tools.music_list(outdir),
+            "favorites": tools_music.favorites(),
+            "playlists": tools_music.playlists(),
+        }
+
     @app.get("/api/music/list")
     def music_list():
         try:
-            return jsonify(tracks=file_tools.music_list(outdir))
+            return jsonify(**_music_library())
         except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+        except music_store.MusicStoreError as exc:
             abort(400, str(exc))
         except OSError as exc:
             abort(500, str(exc))
+
+    @app.get("/api/music/favorites")
+    def music_favorites_get():
+        return jsonify(favorites=tools_music.favorites())
+
+    @app.post("/api/music/favorites")
+    def music_favorites_set():
+        data = request.get_json(silent=True) or {}
+        try:
+            favorites = tools_music.set_favorites(data.get("favorites"))
+        except music_store.MusicStoreError as exc:
+            abort(400, str(exc))
+        return jsonify(favorites=favorites)
+
+    @app.get("/api/music/playlists")
+    def music_playlists_list():
+        return jsonify(playlists=tools_music.playlists())
+
+    @app.post("/api/music/playlists")
+    def music_playlists_save():
+        data = request.get_json(silent=True) or {}
+        try:
+            playlist = tools_music.save_playlist(data)
+        except music_store.MusicStoreError as exc:
+            abort(400, str(exc))
+        return jsonify(playlist=playlist)
+
+    @app.delete("/api/music/playlists/<playlist_id>")
+    def music_playlists_delete(playlist_id: str):
+        try:
+            deleted = tools_music.delete_playlist(playlist_id)
+        except music_store.MusicStoreError as exc:
+            abort(400, str(exc))
+        if not deleted:
+            abort(404, "Playlist tidak ditemukan")
+        return jsonify(ok=True)
+
+    @app.post("/api/music/search")
+    def music_search():
+        data = request.get_json(silent=True) or {}
+        query = data.get("query")
+        if not isinstance(query, str) or not query.strip():
+            abort(400, "Masukkan judul lagu untuk dicari.")
+        limit = _int_or_none(data.get("limit"), 1, 30) or 12
+        try:
+            results = dl.search_music(query, limit=limit)
+        except dl.DownloadFailed as exc:
+            return jsonify(error=_short(str(exc))), 422
+        return jsonify(results=results)
+
+    @app.post("/api/music/download")
+    def music_download():
+        data = request.get_json(silent=True) or {}
+        try:
+            url = _youtube_url(data.get("url"))
+        except ValueError as exc:
+            abort(400, str(exc))
+        abr = _int_or_none(data.get("abr"), 64, 320) or 192
+        raw_title = data.get("title")
+        title = raw_title.strip()[:200] if isinstance(raw_title, str) else ""
+        raw_thumb = data.get("thumbnail")
+        thumbnail = (
+            raw_thumb.strip()[:2000]
+            if isinstance(raw_thumb, str)
+            and raw_thumb.strip().startswith(("http://", "https://"))
+            else ""
+        )
+        job = Job(id=uuid.uuid4().hex[:12])
+        with lock:
+            jobs[job.id] = job
+            while len(jobs) > MAX_JOBS:
+                old = next(
+                    (k for k, j in jobs.items() if j.status in ("done", "error", "cancelled")),
+                    None,
+                )
+                if old is None:
+                    break
+                del jobs[old]
+        pool.submit(
+            run_job, job, url, "audio", None, abr, title, thumbnail, "", "Music"
+        )
+        return jsonify(id=job.id), 202
 
     @app.get("/api/music/lyrics")
     def music_lyrics():
