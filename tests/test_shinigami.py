@@ -1,6 +1,6 @@
 import pytest
 
-from scrapix import comic
+from scrapix.comic_base import ComicError
 from scrapix import comic_shinigami as sg
 
 MID = "caf1c938-7512-4850-9b60-9c15f9dca173"
@@ -55,7 +55,7 @@ def test_detail_pages_and_error(monkeypatch):
     monkeypatch.setattr(sg, "_api_get", lambda path, params=None: {"retcode": 0, "data": manga_item()})
     d = sg.detail(MID)
     assert d["id"] == MID and d["last_chapter"] == "258"
-    with pytest.raises(comic.ComicError, match="tidak valid"):
+    with pytest.raises(ComicError, match="tidak valid"):
         sg.detail("../bad")
 
     monkeypatch.setattr(sg, "_api_get", lambda path, params=None: {
@@ -74,7 +74,7 @@ def test_detail_pages_and_error(monkeypatch):
     ]
     assert pages["headers"]["Referer"] == "https://shinigami.id/"
     monkeypatch.setattr(sg, "_api_get", lambda path, params=None: {"data": {"chapter": {"path": "/x/", "data": []}}})
-    with pytest.raises(comic.ComicError, match="tidak punya gambar"):
+    with pytest.raises(ComicError, match="tidak punya gambar"):
         sg.chapter_pages("chapter-y-123")
 
 

@@ -64,7 +64,7 @@ def test_reading_state_persists_across_restarts(tmp_path):
         "anime_history": [],
         "comic_history": [],
         "prefs": {
-            "comic_source": "mangadex",
+            "comic_source": "shinigami",
             "comic_reader_mode": "auto",
             "anime_skip_seconds": 10,
             "anime_controls_timeout": 3,
@@ -115,11 +115,31 @@ def test_reading_state_persists_across_restarts(tmp_path):
     assert state["prefs"]["anime_subtitle_size"] == 135
 
 
+def test_reading_migrates_removed_comic_sources(tmp_path):
+    reading_path = tmp_path / "reading.json"
+    reading_path.write_text(json.dumps({
+        "prefs": {"comic_source": "mangadex", "comic_reader_mode": "vertical"},
+        "comic_history": [
+            {"key": "a", "mangaId": "a", "chapterId": "c", "source": "mangadex"},
+            {"key": "b", "mangaId": "b", "chapterId": "c", "source": "comick"},
+            {"key": "c", "mangaId": "c", "chapterId": "c", "source": "shinigami"},
+            {"key": "d", "mangaId": "d", "chapterId": "c"},
+        ],
+    }), encoding="utf-8")
+    client = make_app(tmp_path).test_client()
+    state = client.get("/api/reading").get_json()
+    assert state["prefs"]["comic_source"] == "shinigami"
+    assert state["prefs"]["comic_reader_mode"] == "vertical"
+    assert [entry["key"] for entry in state["comic_history"]] == ["c"]
+
+
 def test_reading_state_validation_and_clear(tmp_path):
     client = make_app(tmp_path).test_client()
     assert client.put("/api/reading/anime", json={"history": "nope"}).status_code == 400
     assert client.put("/api/reading/comic", json={"history": {}}).status_code == 400
     assert client.put("/api/reading/prefs", json={"comic_source": "bad"}).status_code == 400
+    assert client.put("/api/reading/prefs", json={"comic_source": "mangadex"}).status_code == 400
+    assert client.put("/api/reading/prefs", json={"comic_source": "comick"}).status_code == 400
     assert client.put("/api/reading/prefs", json={"comic_reader_mode": "bad"}).status_code == 400
     assert client.put("/api/reading/prefs", json={"anime_skip_seconds": 1}).status_code == 400
     assert client.put("/api/reading/prefs", json={"anime_skip_seconds": 61}).status_code == 400
@@ -146,7 +166,7 @@ def test_reading_state_validation_and_clear(tmp_path):
     assert client.get("/api/reading").get_json()["anime_history"] == []
 
     client.put("/api/reading/anime", json={"history": [{"key": "a", "showId": "s", "episode": "1"}]})
-    client.put("/api/reading/comic", json={"history": [{"key": "c", "mangaId": "m", "chapterId": "c"}]})
+    client.put("/api/reading/comic", json={"history": [{"key": "c", "mangaId": "m", "chapterId": "c", "source": "shinigami"}]})
     r = client.delete("/api/reading/anime", headers={"Content-Type": "application/json"})
     assert r.status_code == 200 and r.get_json()["removed"] == 1
     state = client.get("/api/reading").get_json()
@@ -350,7 +370,7 @@ def test_cancel_comic_job_cleans_files(tmp_path, monkeypatch):
     monkeypatch.setattr(comic_download, "download_chapter_pdf", slow_comic)
     client = make_app(tmp_path).test_client()
     r = post(client, "/api/comic/download", {
-        "source": "mangadex", "chapter_id": "ch1", "title": "Komik - Ch. 1",
+        "source": "shinigami", "chapter_id": "ch1", "title": "Komik - Ch. 1",
     })
     assert r.status_code == 202
     job_id = r.get_json()["id"]
@@ -419,7 +439,7 @@ def test_storage_summary_scoped_cleanup_and_pdf_clear(tmp_path, monkeypatch):
     )
     assert r.status_code == 200
     client.put("/api/reading/anime", json={"history": [{"key": "s::1", "showId": "s", "episode": "1"}]})
-    client.put("/api/reading/comic", json={"history": [{"key": "m::c", "mangaId": "m", "chapterId": "c"}]})
+    client.put("/api/reading/comic", json={"history": [{"key": "m::c", "mangaId": "m", "chapterId": "c", "source": "shinigami"}]})
     inbox = tmp_path / "pdf_inbox"
     inbox.mkdir(exist_ok=True)
     (inbox / "leftover.pdf").write_bytes(pdf)

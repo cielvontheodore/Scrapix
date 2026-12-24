@@ -10,10 +10,10 @@ from pathlib import Path
 MAX_ANIME_ENTRIES = 200
 MAX_COMIC_ENTRIES = 300
 MAX_SECTION_BYTES = 512 * 1024
-COMIC_SOURCES = ("mangadex", "comick", "shinigami")
+COMIC_SOURCES = ("shinigami", "komikindo", "komikcast")
 COMIC_READER_MODES = ("auto", "vertical", "paged")
 DEFAULT_PREFS = {
-    "comic_source": "mangadex",
+    "comic_source": "shinigami",
     "comic_reader_mode": "auto",
     "anime_skip_seconds": 10,
     "anime_controls_timeout": 3,
@@ -114,6 +114,11 @@ class ReadingStore:
             value = raw.get(key)
             if isinstance(value, list):
                 items = [item for item in value if isinstance(item, dict)]
+                if key == "comic_history":
+                    items = [
+                        item for item in items
+                        if str(item.get("source") or "").lower() in COMIC_SOURCES
+                    ]
                 data[key] = items[:limit]
         prefs = raw.get("prefs")
         if isinstance(prefs, dict):

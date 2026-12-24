@@ -66,8 +66,8 @@ def test_config_lists_sites(client):
     assert 320 in cfg["audio_bitrates"]
     assert any(op["id"] == "pdf_to_docx" for op in cfg["convert_ops"])
     assert cfg["anime_provider"].startswith("Miruro")
-    assert cfg["comic_provider"] == "MangaDex + Comick + Shinigami"
-    assert [c["id"] for c in cfg["comic_sources"]] == ["mangadex", "comick", "shinigami"]
+    assert cfg["comic_provider"] == "Shinigami + KomikIndo + KomikCast"
+    assert [c["id"] for c in cfg["comic_sources"]] == ["shinigami", "komikindo", "komikcast"]
 
 
 def test_probe_ok_and_error(client, monkeypatch):
@@ -379,8 +379,9 @@ def test_convert_upload_and_validation(client, monkeypatch):
 
 
 def test_comic_endpoints_cache_and_image_proxy(client, monkeypatch):
-    from scrapix import comic as comic_mod
+    from scrapix import comic_shinigami as sg
     from scrapix import web as web_mod
+    from scrapix.comic_base import ComicError
 
     calls = []
 
@@ -388,17 +389,17 @@ def test_comic_endpoints_cache_and_image_proxy(client, monkeypatch):
         calls.append(1)
         if len(calls) == 1:
             return {
-                "provider": "MangaDex",
+                "provider": "Shinigami",
                 "spotlight": [{
                     "id": "m1", "title": "Solo",
-                    "cover": "https://uploads.mangadex.org/covers/m1/file.jpg.512.jpg",
-                    "cover_small": "https://uploads.mangadex.org/covers/m1/file.jpg.256.jpg",
+                    "cover": "https://cdn.shinigami.gg/cover.jpg",
+                    "cover_small": "https://cdn.shinigami.gg/cover_small.jpg",
                 }],
-                "sections": [{"id": "manhwa", "title": "Manhwa", "items": []}],
+                "sections": [{"id": "trending", "title": "Lagi Ramai", "items": []}],
             }
-        raise comic_mod.ComicError("down")
+        raise ComicError("down")
 
-    monkeypatch.setattr(comic_mod, "home", fake_home)
+    monkeypatch.setattr(sg, "home", fake_home)
     r = client.get("/api/comic/home")
     assert r.status_code == 200 and r.get_json()["stale"] is False
     cover_url = r.get_json()["spotlight"][0]["cover"]
@@ -410,37 +411,37 @@ def test_comic_endpoints_cache_and_image_proxy(client, monkeypatch):
     assert r.get_json()["spotlight"][0]["cover"].startswith("/api/comic/image/")
 
     monkeypatch.setattr(
-        comic_mod, "search",
+        sg, "search",
         lambda q, kind="": [{
             "id": "m1", "title": "Solo", "kind": kind or "manga",
-            "cover": "https://uploads.mangadex.org/covers/m1/file.jpg.512.jpg",
+            "cover": "https://cdn.shinigami.gg/cover.jpg",
         }],
     )
     sr = client.get("/api/comic/search?q=solo&kind=manhwa").get_json()["results"][0]
     assert sr["kind"] == "manhwa" and sr["cover"].startswith("/api/comic/image/")
     assert client.get("/api/comic/search?kind=bad").status_code == 400
     monkeypatch.setattr(
-        comic_mod, "detail",
+        sg, "detail",
         lambda mid: {
             "id": mid, "title": "Solo",
-            "cover": "https://uploads.mangadex.org/covers/m1/file.jpg.512.jpg",
+            "cover": "https://cdn.shinigami.gg/cover.jpg",
         },
     )
     dr = client.get("/api/comic/detail/m1").get_json()["comic"]
     assert dr["cover"].startswith("/api/comic/image/")
 
-    monkeypatch.setattr(comic_mod, "chapters", lambda mid, lang="": {
-        "manga_id": mid, "language": "en", "requested_language": "id",
-        "languages": ["en"], "chapters": [{"id": "c1", "chapter": "1"}],
+    monkeypatch.setattr(sg, "chapters", lambda mid, lang="": {
+        "manga_id": mid, "language": "id", "requested_language": "id",
+        "languages": ["id"], "chapters": [{"id": "c1", "chapter": "1"}],
     })
     assert client.get("/api/comic/chapters/m1?lang=id").get_json()["chapters"][0]["id"] == "c1"
 
     monkeypatch.setattr(
-        comic_mod, "chapter_pages",
+        sg, "chapter_pages",
         lambda cid: {
             "chapter_id": cid,
-            "pages": ["https://node.test/data-saver/hash/p1.jpg"],
-            "headers": {"Referer": "https://mangadex.org/"},
+            "pages": ["https://cdn.shinigami.gg/chapter/p1.jpg"],
+            "headers": {"Referer": "https://shinigami.id/"},
         },
     )
     r = client.get("/api/comic/chapter/c1")
@@ -468,13 +469,12 @@ def test_comic_endpoints_cache_and_image_proxy(client, monkeypatch):
     img = client.get(page_url)
     assert img.status_code == 200 and img.data == b"jpeg!"
     assert img.mimetype == "image/jpeg"
-    assert image_calls[0][1]["Referer"] == "https://mangadex.org/"
+    assert image_calls[0][1]["Referer"] == "https://shinigami.id/"
     cover_img = client.get(cover_url)
     assert cover_img.status_code == 200 and cover_img.data == b"jpeg!"
-    assert image_calls[-1][0] == "https://uploads.mangadex.org/covers/m1/file.jpg.512.jpg"
-    assert image_calls[-1][1]["Referer"] == "https://mangadex.org/"
+    assert image_calls[-1][0] == "https://cdn.shinigami.gg/cover.jpg"
+    assert image_calls[-1][1]["Referer"] == "https://shinigami.id/"
     assert client.get("/api/comic/image/unknown").status_code == 404
-
 
 def test_anime_home_endpoint_caches_and_falls_back_to_stale(client, monkeypatch):
     from scrapix import anime as anime_mod
@@ -505,7 +505,7 @@ def test_anime_home_endpoint_caches_and_falls_back_to_stale(client, monkeypatch)
 
 
 def test_comic_multi_source_shinigami_proxy(client, monkeypatch):
-    from scrapix import comic as comic_mod
+    from scrapix.comic_base import ComicError
     from scrapix import comic_shinigami
     from scrapix import web as web_mod
 
@@ -570,56 +570,72 @@ def test_comic_multi_source_shinigami_proxy(client, monkeypatch):
 
     monkeypatch.setattr(
         comic_shinigami, "chapter_pages",
-        lambda cid: (_ for _ in ()).throw(comic_mod.ComicError("Shinigami tidak punya gambar untuk chapter ini.")),
+        lambda cid: (_ for _ in ()).throw(ComicError("Shinigami tidak punya gambar untuk chapter ini.")),
     )
     assert client.get("/api/comic/chapter/ch-1?source=shinigami").status_code == 400
 
 
-def test_comic_multi_source_comick_proxy(client, monkeypatch):
-    from scrapix import comic as comic_mod
-    from scrapix import comic_comick
+def test_comic_sources_komikindo_komikcast_proxy(client, monkeypatch):
+    from scrapix import comic_komikcast as kc
+    from scrapix import comic_komikindo as ki
     from scrapix import web as web_mod
+    from scrapix.comic_base import ComicError
 
-    item = {
-        "id": "xu2nKanZ",
-        "title": "Sono Bisque Doll",
-        "cover": "https://meo.comick.pictures/YgYxzR.jpg",
-        "cover_small": "https://meo.comick.pictures/YgYxzR.jpg",
+    ki_item = {
+        "id": "solo-leveling", "title": "Solo Leveling",
+        "cover": "https://komikindo.sh/wp-content/cover.jpg",
+        "cover_small": "https://komikindo.sh/wp-content/cover.jpg",
     }
-    monkeypatch.setattr(comic_comick, "search", lambda q, kind="": [item])
-    monkeypatch.setattr(comic_comick, "detail", lambda mid: item)
-    monkeypatch.setattr(comic_comick, "chapters", lambda mid, lang="": {
-        "manga_id": mid, "language": "en", "requested_language": "en",
-        "languages": ["en", "id"], "chapters": [
-            {"id": "ch1", "chapter": "1", "title": "Awal", "volume": "", "language": "en",
-             "pages": 0, "published_at": "2025-01-01", "external": False, "group": "Grup"},
-        ],
+    kc_item = {
+        "id": "magic-emperor", "title": "Magic Emperor",
+        "cover": "https://cvr.voratoon.me/cover.webp",
+        "cover_small": "https://cvr.voratoon.me/cover.webp",
+    }
+    monkeypatch.setattr(ki, "search", lambda q, kind="": [ki_item])
+    monkeypatch.setattr(ki, "detail", lambda mid: ki_item)
+    monkeypatch.setattr(ki, "chapters", lambda mid, lang="": {
+        "manga_id": mid, "language": "id", "requested_language": "id",
+        "languages": ["id"], "chapters": [{"id": "solo-leveling-chapter-1", "chapter": "1"}],
     })
-    monkeypatch.setattr(comic_comick, "chapter_pages", lambda cid: {
+    monkeypatch.setattr(ki, "chapter_pages", lambda cid: {
         "chapter_id": cid,
-        "pages": ["https://meo.comick.pictures/page1.jpg"],
-        "headers": dict(comic_comick.COVER_HEADERS),
+        "pages": ["https://bukansiapasiapa.lol/media/p1.jpg"],
+        "headers": dict(ki.IMAGE_HEADERS),
+    })
+    monkeypatch.setattr(kc, "search", lambda q, kind="": [kc_item])
+    monkeypatch.setattr(kc, "detail", lambda mid: kc_item)
+    monkeypatch.setattr(kc, "chapters", lambda mid, lang="": {
+        "manga_id": mid, "language": "id", "requested_language": "id",
+        "languages": ["id"], "chapters": [{"id": "magic-emperor::1", "chapter": "1"}],
+    })
+    monkeypatch.setattr(kc, "chapter_pages", lambda cid: {
+        "chapter_id": cid,
+        "pages": ["https://cdn.voratoon.com/wp-content/img/p1.jpg"],
+        "headers": dict(kc.IMAGE_HEADERS),
     })
 
-    r = client.get("/api/comic/search?q=sono&source=comick")
+    r = client.get("/api/comic/search?q=solo&source=komikindo")
     assert r.status_code == 200
     found = r.get_json()["results"][0]
-    assert found["title"] == "Sono Bisque Doll"
+    assert found["title"] == "Solo Leveling"
     assert found["cover"].startswith("/api/comic/image/")
-    detail = client.get("/api/comic/detail/xu2nKanZ?source=comick").get_json()["comic"]
+    detail = client.get("/api/comic/detail/solo-leveling?source=komikindo").get_json()["comic"]
     assert detail["cover"].startswith("/api/comic/image/")
-    chapters = client.get("/api/comic/chapters/xu2nKanZ?lang=en&source=comick").get_json()
-    assert chapters["chapters"][0]["id"] == "ch1"
-    page = client.get("/api/comic/chapter/ch1?source=comick").get_json()["pages"][0]["url"]
+    chapters = client.get("/api/comic/chapters/solo-leveling?source=komikindo").get_json()
+    assert chapters["chapters"][0]["id"] == "solo-leveling-chapter-1"
+    page = client.get("/api/comic/chapter/solo-leveling-chapter-1?source=komikindo").get_json()["pages"][0]["url"]
     assert page.startswith("/api/comic/image/")
-    assert client.get("/api/comic/search?source=nope").status_code == 400
 
-    # Comick error from provider must map cleanly (no image pages).
-    def empty_pages(cid):
-        raise comic_mod.ComicError("Comick tidak punya gambar untuk chapter ini.")
-    monkeypatch.setattr(comic_comick, "chapter_pages", empty_pages)
-    r = client.get("/api/comic/chapter/ch1?source=comick")
-    assert r.status_code == 400 and "tidak punya gambar" in r.get_json()["error"]
+    r = client.get("/api/comic/search?q=magic&source=komikcast")
+    assert r.status_code == 200
+    kc_found = r.get_json()["results"][0]
+    assert kc_found["title"] == "Magic Emperor"
+    assert kc_found["cover"].startswith("/api/comic/image/")
+    kc_page = client.get("/api/comic/chapter/magic-emperor::1?source=komikcast").get_json()["pages"][0]["url"]
+    assert kc_page.startswith("/api/comic/image/")
+
+    assert client.get("/api/comic/search?source=mangadex").status_code == 400
+    assert client.get("/api/comic/search?source=comick").status_code == 400
 
     class FakeImage:
         status_code = 200
@@ -640,10 +656,18 @@ def test_comic_multi_source_comick_proxy(client, monkeypatch):
     monkeypatch.setattr(web_mod.requests, "get", fake_get)
     img = client.get(found["cover"])
     assert img.status_code == 200 and img.data == b"img!"
-    assert calls[0][0] == "https://meo.comick.pictures/YgYxzR.jpg"
-    assert calls[0][1]["Referer"] == "https://comick.dev/"
-    assert calls[0][1]["User-Agent"].startswith("Mozilla/")
+    assert calls[0][0] == "https://komikindo.sh/wp-content/cover.jpg"
+    assert calls[0][1]["Referer"] == "https://komikindo.sh/"
+    kc_cover = client.get(kc_found["cover"])
+    assert kc_cover.status_code == 200 and kc_cover.data == b"img!"
+    assert calls[-1][0] == "https://cvr.voratoon.me/cover.webp"
+    assert calls[-1][1]["Referer"] == "https://14.voratoon.com/"
 
+    def empty_pages(cid):
+        raise ComicError("KomikCast tidak punya gambar untuk chapter ini.")
+    monkeypatch.setattr(kc, "chapter_pages", empty_pages)
+    r = client.get("/api/comic/chapter/magic-emperor::1?source=komikcast")
+    assert r.status_code == 400 and "tidak punya gambar" in r.get_json()["error"]
 
 def test_anime_search_play_proxy_and_download(client, monkeypatch):
     from scrapix import anime as anime_mod

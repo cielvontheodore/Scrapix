@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 import requests
 
-from .comic import ComicError
+from .comic_base import ComicError
 
 PROVIDER_LABEL = "Shinigami"
 BASE = "https://api.shinigami.io"

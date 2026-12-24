@@ -8,7 +8,7 @@ import requests
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
 
-from . import comic as comic_mod
+from .comic_base import ComicError, UA
 from .cancel import JobCancelled, check_cancel
 
 MAX_PAGE_BYTES = 40 * 1024 * 1024
@@ -58,15 +58,15 @@ def download_chapter_pdf(
     check_cancel(cancel)
     try:
         data = provider.chapter_pages(chapter_id)
-    except comic_mod.ComicError:
+    except ComicError:
         raise
     urls = [
         url for url in (data.get("pages") or [])
         if isinstance(url, str) and url.startswith(("http://", "https://"))
     ]
     if not urls:
-        raise comic_mod.ComicError("Chapter tidak punya halaman.")
-    headers = {"User-Agent": comic_mod.UA, "Accept": "image/avif,image/webp,image/*,*/*;q=0.8"}
+        raise ComicError("Chapter tidak punya halaman.")
+    headers = {"User-Agent": UA, "Accept": "image/avif,image/webp,image/*,*/*;q=0.8"}
     headers.update(data.get("headers") or {})
     outdir.mkdir(parents=True, exist_ok=True)
     target = outdir / filename

@@ -23,9 +23,10 @@ from werkzeug.exceptions import HTTPException
 
 from . import __version__
 from . import anime as anime_mod
-from . import comic as comic_mod
-from . import comic_comick
+from . import comic_base
 from . import comic_download
+from . import comic_komikcast
+from . import comic_komikindo
 from . import comic_shinigami
 from . import converter as cv
 from . import downloader as dl
@@ -45,20 +46,20 @@ DEFAULT_PDF_STORE = Path.home() / ".config" / "scrapix" / "pdfs"
 MAX_HISTORY = 100
 MAX_PDF_IMPORT_FILES = 50
 COMIC_SOURCE_CONFIG = {
-    "mangadex": {
-        "label": comic_mod.PROVIDER_LABEL,
-        "module": comic_mod,
-        "headers": {"Referer": "https://mangadex.org/"},
-    },
-    "comick": {
-        "label": comic_comick.PROVIDER_LABEL,
-        "module": comic_comick,
-        "headers": dict(comic_comick.COVER_HEADERS),
-    },
     "shinigami": {
         "label": comic_shinigami.PROVIDER_LABEL,
         "module": comic_shinigami,
         "headers": dict(comic_shinigami.IMAGE_HEADERS),
+    },
+    "komikindo": {
+        "label": comic_komikindo.PROVIDER_LABEL,
+        "module": comic_komikindo,
+        "headers": dict(comic_komikindo.IMAGE_HEADERS),
+    },
+    "komikcast": {
+        "label": comic_komikcast.PROVIDER_LABEL,
+        "module": comic_komikcast,
+        "headers": dict(comic_komikcast.IMAGE_HEADERS),
     },
 }
 
@@ -904,7 +905,7 @@ def create_app(
 
         try:
             if config is None:
-                raise comic_mod.ComicError("Sumber komik tidak valid.")
+                raise comic_base.ComicError("Sumber komik tidak valid.")
             stage.mkdir(parents=True, exist_ok=True)
             filename = comic_download.safe_pdf_name(title)
             _with_cancel(
@@ -916,7 +917,7 @@ def create_app(
                 raise JobCancelled()
             moved = _commit_stage(stage, outdir)
             if not moved:
-                raise comic_mod.ComicError("PDF komik tidak dihasilkan.")
+                raise comic_base.ComicError("PDF komik tidak dihasilkan.")
             job.files = moved
             record_history(
                 job, "", "comic", None, None, title, source, "Komik",
@@ -927,7 +928,7 @@ def create_app(
             _drop_stage(stage)
             job.files = []
             job.finish("cancelled", "Dibatalkan")
-        except (comic_mod.ComicError, comic_download.ComicDownloadError) as e:
+        except (comic_base.ComicError, comic_download.ComicDownloadError) as e:
             _drop_stage(stage)
             job.files = []
             job.finish("error", _short(str(e)))
@@ -1171,9 +1172,9 @@ def create_app(
             abort(404, "File tidak ada")
         return send_file(job.files[index], as_attachment=True)
 
-    # ---- comics (MangaDex + Comick) ----
+    # ---- comics (Shinigami + KomikIndo + KomikCast) ----
     def comic_provider():
-        source = (request.args.get("source") or "mangadex").strip().lower()
+        source = (request.args.get("source") or "shinigami").strip().lower()
         config = COMIC_SOURCE_CONFIG.get(source)
         if config is None:
             abort(400, "Sumber komik tidak valid")
@@ -1240,7 +1241,7 @@ def create_app(
                     return jsonify(localize_comic_home(cached["data"], source))
         try:
             data = provider.home()
-        except comic_mod.ComicError as exc:
+        except comic_base.ComicError as exc:
             with comic_home_lock:
                 cached = comic_home_cache.get(source)
             if cached:
@@ -1260,7 +1261,7 @@ def create_app(
             abort(400, "Kategori komik tidak valid")
         try:
             results = provider.search(query, kind)
-        except comic_mod.ComicError as exc:
+        except comic_base.ComicError as exc:
             return jsonify(error=_short(str(exc))), comic_error_status(exc)
         return jsonify(results=[
             localize_comic_item(item, source)
@@ -1273,7 +1274,7 @@ def create_app(
         source, config = comic_provider()
         try:
             data = config["module"].detail(manga_id)
-        except comic_mod.ComicError as exc:
+        except comic_base.ComicError as exc:
             return jsonify(error=_short(str(exc))), comic_error_status(exc)
         return jsonify(comic=localize_comic_item(data, source))
 
@@ -1283,7 +1284,7 @@ def create_app(
         lang = (request.args.get("lang") or "").strip().lower()
         try:
             data = config["module"].chapters(manga_id, lang)
-        except comic_mod.ComicError as exc:
+        except comic_base.ComicError as exc:
             return jsonify(error=_short(str(exc))), comic_error_status(exc)
         return jsonify(data)
 
@@ -1292,7 +1293,7 @@ def create_app(
         source, config = comic_provider()
         try:
             data = config["module"].chapter_pages(chapter_id)
-        except comic_mod.ComicError as exc:
+        except comic_base.ComicError as exc:
             return jsonify(error=_short(str(exc))), comic_error_status(exc)
         pages = []
         try:
@@ -1310,11 +1311,11 @@ def create_app(
     @app.post("/api/comic/download")
     def comic_download_start():
         data = request.get_json(silent=True) or {}
-        source = str(data.get("source") or "mangadex").strip().lower()
+        source = str(data.get("source") or "shinigami").strip().lower()
         if source not in COMIC_SOURCE_CONFIG:
             abort(400, "Sumber komik tidak valid")
         chapter_id = str(data.get("chapter_id") or "").strip()
-        if not chapter_id or len(chapter_id) > 200:
+        if not chapter_id or len(chapter_id) > 240:
             abort(400, "Pilih chapter dulu")
         raw_title = data.get("title")
         title = raw_title.strip()[:180] if isinstance(raw_title, str) and raw_title.strip() else "Komik"
@@ -1345,7 +1346,7 @@ def create_app(
             entry = comic_tokens.get(token)
         if not entry or entry["expires"] < time.time():
             abort(404, "Gambar tidak ditemukan atau sudah kedaluwarsa")
-        headers = {"User-Agent": comic_mod.UA}
+        headers = {"User-Agent": comic_base.UA}
         headers.update(entry.get("headers") or {})
         try:
             upstream = requests.get(
