@@ -2575,10 +2575,19 @@ def create_app(
         try:
             status = dict(nebeng_server.status())
         except Exception as exc:
-            return {"running": False, "error": str(exc)}
+            return {"running": False, "error": str(exc), "members": []}
         result = {}
         for key, value in status.items():
             result[key] = str(value) if isinstance(value, Path) else value
+        if result.get("running"):
+            try:
+                result["members"] = json.loads(
+                    json.dumps(nebeng_server.members(None))
+                )
+            except Exception:
+                result["members"] = []
+        else:
+            result["members"] = []
         if result.get("running") and result.get("url") and not result.get("qr"):
             try:
                 result["qr"] = file_tools.qr_data_url(str(result["url"]))
