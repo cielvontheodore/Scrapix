@@ -1411,14 +1411,35 @@ class MainActivity : Activity() {
         handleIncomingShareIntent(intent)
     }
 
+    private var backPending = false
+
+    @Suppress("DEPRECATION")
+    private fun fallbackSystemBack() {
+        if (::webView.isInitialized && webView.canGoBack()) {
+            webView.goBack()
+        } else {
+            super.onBackPressed()
+        }
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (fullscreenView != null) {
             exitFullscreen()
-        } else if (::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            super.onBackPressed()
+            return
+        }
+        if (!::webView.isInitialized) {
+            fallbackSystemBack()
+            return
+        }
+        if (backPending || isFinishing || isDestroyed) return
+        backPending = true
+        webView.evaluateJavascript(
+            "(function(){try{return window.__scrapixHandleBack ? window.__scrapixHandleBack() : false}catch(e){return false}})()"
+        ) { result ->
+            backPending = false
+            if (result == "true") return@evaluateJavascript
+            if (!isFinishing && !isDestroyed) fallbackSystemBack()
         }
     }
 

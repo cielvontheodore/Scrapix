@@ -1277,6 +1277,8 @@ def test_files_section_markup(client):
     assert "/api/fm/hash" in html and "/api/fm/locate" in html and "/api/fm/disk" in html
     assert 'id="fxLoadingBar"' in html and 'id="fx-fldr-base"' in html
     assert "fxEnterView" in html and "fxSuspendView" in html
+    assert "__scrapixHandleBack" in html and "fxGoBackFolder" in html
+    assert "canStartMenuSwipe" in html and "hasHorizontalScrollAncestor" in html
 
 
 def test_nebeng_section_markup(client):

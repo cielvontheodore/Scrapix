@@ -3463,6 +3463,8 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     inset: 0;
     z-index: 55;
     background: rgba(0, 0, 0, 0.55);
+    opacity: 1;
+    transition: opacity 0.2s ease;
   }
   .menu-btn, .menu-close { display: grid; }
   .mobile-brand { display: flex; }
@@ -6383,17 +6385,39 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     return "downloader";
   }
 
+  function resetMenuInlineStyles() {
+    const sidebar = $("#sidebar");
+    const backdrop = $("#backdrop");
+    if (sidebar) {
+      sidebar.style.transition = "";
+      sidebar.style.transform = "";
+      sidebar.style.visibility = "";
+    }
+    if (backdrop) {
+      backdrop.style.transition = "";
+      backdrop.style.opacity = "";
+    }
+  }
+
   function openMenu() {
-    $("#sidebar").classList.add("open");
-    $("#backdrop").hidden = false;
-    $("#menuBtn").setAttribute("aria-expanded", "true");
+    resetMenuInlineStyles();
+    const sidebar = $("#sidebar");
+    const backdrop = $("#backdrop");
+    if (sidebar) sidebar.classList.add("open");
+    if (backdrop) backdrop.hidden = false;
+    const menuBtn = $("#menuBtn");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "true");
     document.body.classList.add("menu-open");
   }
 
   function closeMenu() {
-    $("#sidebar").classList.remove("open");
-    $("#backdrop").hidden = true;
-    $("#menuBtn").setAttribute("aria-expanded", "false");
+    resetMenuInlineStyles();
+    const sidebar = $("#sidebar");
+    const backdrop = $("#backdrop");
+    if (sidebar) sidebar.classList.remove("open");
+    if (backdrop) backdrop.hidden = true;
+    const menuBtn = $("#menuBtn");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
     document.body.classList.remove("menu-open");
   }
 
@@ -14707,6 +14731,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     pendingLocation: null, uploadBusy: false, lastError: "",
     listCache: new Map(), countsCache: new Map(), statsCache: new Map(),
     listSeq: 0, listAbort: null, countsAbort: null, searchSeq: 0, searchAbort: null,
+    navStack: [],
     searchTimer: 0, longPressTimer: 0, longPressFired: false, pointerStart: null,
     suppressClickUntil: 0, dialogSave: null, renderLimit: FX_PAGE_SIZE, renderKey: "",
     previewSeq: 0, sheetSeq: 0, infoAbort: null,
@@ -15391,14 +15416,36 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     fxState.quick = common.length ? common : dirNames.slice(0, 7);
   }
 
-  function fxNavigateRoot(rootId, path) {
+  function fxNavigateRoot(rootId, path, opts) {
+    const options = opts || {};
+    const nextPath = path || "";
+    if (!options.fromHistory && fxState.active && fxState.root) {
+      const currentRoot = fxState.root;
+      const currentPath = fxState.path || "";
+      if (currentRoot !== rootId || currentPath !== nextPath) {
+        let existingIndex = -1;
+        for (let i = fxState.navStack.length - 1; i >= 0; i -= 1) {
+          const item = fxState.navStack[i];
+          if (item.root === rootId && item.path === nextPath) {
+            existingIndex = i;
+            break;
+          }
+        }
+        if (existingIndex >= 0) {
+          fxState.navStack.splice(existingIndex);
+        } else {
+          fxState.navStack.push({ root: currentRoot, path: currentPath });
+          if (fxState.navStack.length > 100) fxState.navStack.shift();
+        }
+      }
+    }
     clearTimeout(fxState.searchTimer);
     fxState.searchTimer = 0;
     fxAbort(fxState.listAbort);
     fxAbort(fxState.searchAbort);
     fxAbort(fxState.countsAbort);
     fxState.root = rootId;
-    fxState.path = path || "";
+    fxState.path = nextPath;
     fxState.selection.clear();
     fxState.searchMode = false;
     fxState.searchQuery = "";
@@ -16520,6 +16567,68 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     fxLoadFolder();
   }
 
+  function fxGoBackFolder() {
+    if (fxState.navStack.length) {
+      const loc = fxState.navStack.pop();
+      fxNavigateRoot(loc.root, loc.path, { fromHistory: true });
+      return true;
+    }
+    if (fxState.path) {
+      fxNavigateRoot(fxState.root, fxParent(fxState.path), { fromHistory: true });
+      return true;
+    }
+    return false;
+  }
+
+  function fxHandleAndroidBack() {
+    const preview = $("#fxPreview");
+    if (preview && !preview.hidden) {
+      fxClosePreview();
+      return true;
+    }
+    const dialog = $("#fxDialog");
+    if (dialog && !dialog.hidden) {
+      dialog.hidden = true;
+      fxState.dialogSave = null;
+      return true;
+    }
+    const sheet = $("#fxSheet");
+    if (sheet && !sheet.hidden) {
+      fxCloseSheet();
+      return true;
+    }
+    const historyDrawer = $("#historyDrawer");
+    if (historyDrawer && historyDrawer.classList.contains("open") && typeof closeHistory === "function") {
+      closeHistory();
+      return true;
+    }
+    const sidebar = $("#sidebar");
+    if (sidebar && sidebar.classList.contains("open")) {
+      closeMenu();
+      return true;
+    }
+    if (viewName() === "files") {
+      if (document.body.classList.contains("fx-selecting")) {
+        fxClearSelection();
+        return true;
+      }
+      const mobileSearch = $("#fxMobileSearch");
+      if (fxState.searchMode) {
+        if ($("#fxSearchInput")) $("#fxSearchInput").value = "";
+        if ($("#fxMobSearchInput")) $("#fxMobSearchInput").value = "";
+        if (mobileSearch) mobileSearch.hidden = true;
+        fxApplySearch("");
+        return true;
+      }
+      if (mobileSearch && !mobileSearch.hidden) {
+        mobileSearch.hidden = true;
+        return true;
+      }
+      if (fxGoBackFolder()) return true;
+    }
+    return false;
+  }
+
   function fxUpdateSearchPlaceholders() {
     const text = fxState.searchAll ? "Cari di seluruh penyimpanan..." : "Cari di folder ini...";
     const desktop = $("#fxSearchInput");
@@ -16532,6 +16641,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   }
 
   function fxBindEvents() {
+    window.__scrapixHandleBack = fxHandleAndroidBack;
     const rows = $("#fxRows");
     if (!rows) return;
     fxUpdateSearchPlaceholders();
@@ -16596,9 +16706,19 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       });
     });
     const wire = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
-    wire("#fxBackBtn", () => fxState.path ? fxNavigateRoot(fxState.root, fxParent(fxState.path)) : null);
+    const fxBackAction = () => {
+      if (fxState.searchMode) {
+        if ($("#fxSearchInput")) $("#fxSearchInput").value = "";
+        if ($("#fxMobSearchInput")) $("#fxMobSearchInput").value = "";
+        if ($("#fxMobileSearch")) $("#fxMobileSearch").hidden = true;
+        fxApplySearch("");
+        return;
+      }
+      fxGoBackFolder();
+    };
+    wire("#fxBackBtn", fxBackAction);
     wire("#fxUpBtn", () => fxState.path ? fxNavigateRoot(fxState.root, fxParent(fxState.path)) : null);
-    wire("#fxMobBack", () => fxState.path ? fxNavigateRoot(fxState.root, fxParent(fxState.path)) : null);
+    wire("#fxMobBack", fxBackAction);
     wire("#fxNewFolderBtn", fxCreateFolderPrompt);
     wire("#fxUploadBtn", () => { const input = $("#fxUploadInput"); if (input) input.click(); });
     wire("#fxViewListBtn", () => fxSetViewMode("list"));
@@ -16734,6 +16854,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   async function fxEnterView() {
     fxRefreshAccess(false);
     fxUpdateSearchPlaceholders();
+    fxState.navStack = [];
     if (!fxState.active) fxState.active = true;
     try {
       await fxLoadRoots();
@@ -16753,6 +16874,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     fxAbort(fxState.countsAbort);
     fxAbort(fxState.infoAbort);
     fxState.active = false;
+    fxState.navStack = [];
     fxSetLoading(false);
     fxCloseOverlays();
   }
@@ -20876,49 +20998,98 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   });
   window.addEventListener("hashchange", route);
 
-  /* ---- edge swipe => burger menu (mobile) ---- */
+  /* ---- swipe => burger menu (mobile, from anywhere) ---- */
   const menuSwipe = {
-    tracking: false, closing: false, axis: null,
-    startX: 0, startY: 0, triggered: false,
+    tracking: false, closing: false, axis: null, dragging: false,
+    startX: 0, startY: 0, startTime: 0, lastX: 0, lastTime: 0, lastDx: 0,
+    width: 0, velocityX: 0,
   };
 
-  function canStartMenuEdgeSwipe(target) {
-    if ($("#sidebar").classList.contains("open")) return false;
+  function menuSwipeReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function menuSwipeResetVisuals() {
+    resetMenuInlineStyles();
+  }
+
+  function menuSwipeAbort() {
+    const closing = menuSwipe.closing;
+    const dragging = menuSwipe.dragging;
+    menuSwipeResetVisuals();
+    if (!closing && dragging) {
+      const backdrop = $("#backdrop");
+      if (backdrop) backdrop.hidden = true;
+    }
+    menuSwipe.tracking = false;
+    menuSwipe.closing = false;
+    menuSwipe.axis = null;
+    menuSwipe.dragging = false;
+    menuSwipe.lastDx = 0;
+    menuSwipe.velocityX = 0;
+  }
+
+  function hasHorizontalScrollAncestor(el) {
+    let node = el;
+    while (node && node !== document.body && node !== document.documentElement) {
+      if (node.nodeType === 1) {
+        const style = window.getComputedStyle(node);
+        const overflowX = style.overflowX;
+        if ((overflowX === "auto" || overflowX === "scroll") && node.scrollWidth > node.clientWidth + 8) {
+          return true;
+        }
+      }
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function canStartMenuSwipe(target) {
+    const sidebar = $("#sidebar");
+    if (sidebar && sidebar.classList.contains("open")) return false;
     if (!$("#comicReader").hidden || !$("#pdfReader").hidden) return false;
     if ($("#docxViewer") && !$("#docxViewer").hidden) return false;
     if (animeState.fullscreen || document.fullscreenElement) return false;
     if ($("#historyDrawer").classList.contains("open")) return false;
+    const preview = $("#fxPreview");
+    if (preview && !preview.hidden) return false;
+    const sheet = $("#fxSheet");
+    if (sheet && !sheet.hidden) return false;
+    const dialog = $("#fxDialog");
+    if (dialog && !dialog.hidden) return false;
+    if (document.body.classList.contains("fx-selecting")) return false;
     if (target && target.closest &&
-        target.closest("button, input, select, textarea, a, [role='button'], [contenteditable]")) {
+        target.closest("button, input, select, textarea, a, [role='button'], [contenteditable], [data-no-menu-swipe]")) {
       return false;
     }
+    if (target && hasHorizontalScrollAncestor(target)) return false;
     return true;
   }
 
   document.addEventListener("touchstart", (event) => {
     if (event.touches.length !== 1) {
-      menuSwipe.tracking = false;
+      menuSwipeAbort();
       return;
     }
     const touch = event.touches[0];
-    const sidebarOpen = $("#sidebar").classList.contains("open");
-    if (sidebarOpen) {
-      menuSwipe.tracking = true;
-      menuSwipe.closing = true;
-      menuSwipe.axis = null;
-      menuSwipe.startX = touch.clientX;
-      menuSwipe.startY = touch.clientY;
-      menuSwipe.triggered = false;
-      return;
-    }
-    if (touch.clientX > 26) return;
-    if (!canStartMenuEdgeSwipe(event.target)) return;
+    const sidebar = $("#sidebar");
+    if (!sidebar) return;
+    const sidebarOpen = sidebar.classList.contains("open");
+    if (!sidebarOpen && !canStartMenuSwipe(event.target)) return;
+    const now = Date.now();
+    const rectWidth = sidebar.getBoundingClientRect().width || 0;
     menuSwipe.tracking = true;
-    menuSwipe.closing = false;
+    menuSwipe.closing = sidebarOpen;
     menuSwipe.axis = null;
+    menuSwipe.dragging = false;
     menuSwipe.startX = touch.clientX;
     menuSwipe.startY = touch.clientY;
-    menuSwipe.triggered = false;
+    menuSwipe.startTime = now;
+    menuSwipe.lastX = touch.clientX;
+    menuSwipe.lastTime = now;
+    menuSwipe.lastDx = 0;
+    menuSwipe.velocityX = 0;
+    menuSwipe.width = rectWidth || Math.min(282, window.innerWidth * 0.86);
   }, { passive: true });
 
   document.addEventListener("touchmove", (event) => {
@@ -20926,37 +21097,97 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     const touch = event.touches[0];
     const dx = touch.clientX - menuSwipe.startX;
     const dy = touch.clientY - menuSwipe.startY;
+    const now = Date.now();
     if (!menuSwipe.axis) {
-      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-      if (Math.abs(dx) < Math.abs(dy) * 1.2) {
-        menuSwipe.tracking = false;
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.15) {
+        menuSwipeAbort();
+        return;
+      }
+      if (!menuSwipe.closing && dx < 0) {
+        menuSwipeAbort();
         return;
       }
       menuSwipe.axis = dx >= 0 ? "right" : "left";
     }
+    const dtMove = now - menuSwipe.lastTime;
+    if (dtMove > 0) {
+      const instant = (touch.clientX - menuSwipe.lastX) / dtMove;
+      menuSwipe.velocityX = menuSwipe.velocityX * 0.7 + instant * 0.3;
+    }
+    menuSwipe.lastX = touch.clientX;
+    menuSwipe.lastTime = now;
+    menuSwipe.lastDx = dx;
     if (menuSwipe.closing) {
-      if (menuSwipe.axis === "left" && dx <= -50) {
-        if (event.cancelable) event.preventDefault();
-        menuSwipe.tracking = false;
-        closeMenu();
+      if (menuSwipe.axis !== "left") return;
+      if (event.cancelable) event.preventDefault();
+      menuSwipe.dragging = true;
+      if (!menuSwipeReducedMotion()) {
+        const sidebar = $("#sidebar");
+        const backdrop = $("#backdrop");
+        const width = menuSwipe.width || Math.min(282, window.innerWidth * 0.86);
+        const offset = Math.max(-width, Math.min(0, dx));
+        if (sidebar) {
+          sidebar.style.transition = "none";
+          sidebar.style.transform = "translateX(" + offset + "px)";
+          sidebar.style.visibility = "visible";
+        }
+        if (backdrop) {
+          backdrop.style.transition = "none";
+          backdrop.hidden = false;
+          backdrop.style.opacity = String(Math.max(0, 1 + offset / width));
+        }
       }
       return;
     }
-    if (menuSwipe.axis === "right") {
-      if (event.cancelable) event.preventDefault();
-      if (dx >= 64 && !menuSwipe.triggered) {
-        menuSwipe.triggered = true;
-        menuSwipe.tracking = false;
-        openMenu();
+    if (menuSwipe.axis !== "right") return;
+    if (event.cancelable) event.preventDefault();
+    menuSwipe.dragging = true;
+    if (!menuSwipeReducedMotion()) {
+      const sidebar = $("#sidebar");
+      const backdrop = $("#backdrop");
+      const width = menuSwipe.width || Math.min(282, window.innerWidth * 0.86);
+      const offset = Math.min(0, dx - width);
+      if (sidebar) {
+        sidebar.style.transition = "none";
+        sidebar.style.transform = "translateX(" + offset + "px)";
+        sidebar.style.visibility = "visible";
+      }
+      if (backdrop) {
+        const progress = Math.min(1, Math.max(0, dx / Math.max(1, width)));
+        backdrop.style.transition = "none";
+        backdrop.hidden = false;
+        backdrop.style.opacity = String(progress);
       }
     }
   }, { passive: false });
 
   document.addEventListener("touchend", () => {
+    if (!menuSwipe.tracking) return;
+    const dx = menuSwipe.lastDx;
+    const velocity = menuSwipe.velocityX;
+    const width = menuSwipe.width || Math.min(282, window.innerWidth * 0.86);
+    const closing = menuSwipe.closing;
+    const dragging = menuSwipe.dragging;
     menuSwipe.tracking = false;
+    menuSwipe.closing = false;
+    menuSwipe.axis = null;
+    menuSwipe.dragging = false;
+    menuSwipe.lastDx = 0;
+    menuSwipe.velocityX = 0;
+    if (!dragging) return;
+    menuSwipeResetVisuals();
+    if (closing) {
+      if (dx <= -36 || dx <= -width * 0.22 || velocity <= -0.35) closeMenu();
+      else openMenu();
+      return;
+    }
+    if (dx >= 42 || dx >= width * 0.28 || velocity >= 0.35) openMenu();
+    else closeMenu();
   }, { passive: true });
+
   document.addEventListener("touchcancel", () => {
-    menuSwipe.tracking = false;
+    menuSwipeAbort();
   }, { passive: true });
 
   let deferredInstall = null;
