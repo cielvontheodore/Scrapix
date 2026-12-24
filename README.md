@@ -174,6 +174,19 @@ The sidebar (desktop) / burger drawer (phone) opens:
     `MediaPlayer` + `MediaSession` + notifikasi **MediaStyle** (kontrol prev/play-pause/
     next + lock screen, tetap jalan saat app di background); desktop fallback ke
     HTMLAudio + MediaSession browser.
+  - Download YouTube memakai **QuickJS-ng** yang dibundle untuk solver JS yt-dlp
+    (`SCRAPIX_QUICKJS` + `yt-dlp-ejs`) dan retry otomatis bila YouTube merespons
+    403 (client alternatif lalu force IPv4), jadi tidak terkunci ke client `visionos`
+    tanpa JS runtime.
+- **Update APK** — tombol **Cek update** di bagian bawah sidebar/burger menu:
+  - Backend `GET /api/update/check` membaca release GitHub `android-latest`
+    (cache 5 menit; cek manual bypass cache) dan membandingkan commit build APK (`BuildConfig.BUILD_COMMIT`
+    dari git saat build) dengan commit di body release.
+  - Di Android, `UpdateManager` download APK via HTTPS (progress real-time ke UI,
+    verifikasi SHA-256 bila tersedia, validasi package name), lalu membuka system
+    installer lewat `UpdateFileProvider`; kalau izin “Install unknown apps” belum
+    aktif, app membuka Settings untuk mengizinkan Scrapix. Tidak ada silent install.
+  - Di browser/desktop tombol membuka halaman release GitHub.
 - **Toolkit** — satu menu berisi 6 tab:
   - **Files / Library** — file manager lokal Scrapix (browse, upload, buat folder,
     rename, hapus, compress zip, extract zip/tar/tar.gz/gz dengan proteksi

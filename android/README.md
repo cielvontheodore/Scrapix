@@ -38,6 +38,7 @@ Kebutuhan build:
 ```bash
 cd android
 ./scripts/fetch-ffmpeg.sh          # download static FFmpeg 9.0.3 + libmp3lame arm64 -> jniLibs
+./scripts/fetch-quickjs.sh         # download QuickJS-ng 0.19.0 arm64 -> jniLibs (yt-dlp EJS)
 ./gradlew assembleDebug            # APK: app/build/outputs/apk/debug/app-debug.apk
 ./gradlew assembleRelease          # unsigned release (butuh signing config sendiri)
 adb install -r app/build/outputs/apk/debug/app-debug.apk
@@ -49,6 +50,9 @@ FFmpeg diambil dari build static LGPL 9.0.3 milik Scrapix (`ffmpeg-android-9.0.3
 di-build dengan NDK r28c/API 28, 16 KB page aligned, **libmp3lame 3.100 enabled**);
 hanya butuh library sistem (`libm`, `libandroid`, `libcamera2ndk`, `libmediandk`,
 `libz`, `libdl`, `libc`) — tidak butuh `libc++_shared.so`.
+QuickJS-ng 0.19.0 arm64 diambil dari release `quickjs-android-0.19.0` (dibutuhkan
+`yt-dlp-ejs` untuk solver JS challenge YouTube; dipasang sebagai `libquickjs.so` dan
+dipakai lewat `SCRAPIX_QUICKJS`).
 
 ## Ambil APK dari GitHub Actions
 
@@ -120,6 +124,9 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    `downloader.audio_output_codec()` memeriksa `ffmpeg -encoders`; kalau suatu build tidak
    punya `libmp3lame`/`libshine`, download audio & konversi MP3 otomatis fallback ke
    M4A/AAC. Karena dijalankan dari native lib dir, aturan W^X Android 10+ tidak kena.
+   QuickJS di `nativeLibraryDir/libquickjs.so` dipakai yt-dlp lewat `js_runtimes`;
+   download YouTube juga retry otomatis bila 403 (ganti player client lalu paksa IPv4)
+   dan pesan error diberi saran cookies/koneksi.
    Probe foto TikTok memakai metadata gallery-dl (`probe_photo`, DataJob, tanpa download).
 7. Riwayat menyimpan `thumbnail` + entry lama tanpa thumbnail fallback ke file gambar
    pertama (`/api/history/<id>/files/0?inline=1`) atau icon jenis; daftar file ada di
@@ -357,6 +364,16 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       upload/download file base64 + chat memory) + QR dari `qr_data_url`; dependency
       `qrcode` ditambahkan ke Chaquopy/pyproject. UI tab **Nebeng**.
     - Backup manual/auto harian (saat app dibuka) zip ke `outdir/Backups`.
+    - **Update APK** (`UpdateManager.kt` + `UpdateFileProvider.kt`): tombol
+      **Cek update** di bawah sidebar memanggil `GET /api/update/check` (GitHub release
+      `android-latest`, cache 5 menit + refresh manual, commit build dari `BuildConfig.BUILD_COMMIT`
+      yang dikirim ke `main_server.py`). Di Android APK didownload ke
+      `filesDir/updates/Scrapix-update.apk` dengan progress via
+      `window.__scrapixUpdateState`, verifikasi SHA-256 + package name, lalu dibuka
+      lewat FileProvider/system installer (izin `REQUEST_INSTALL_PACKAGES`; user
+      diarahkan ke Settings “Install unknown apps” bila belum aktif). Browser desktop
+      membuka halaman release GitHub. Build CI menjalankan `fetch-quickjs.sh` dan
+      memasang `yt-dlp-ejs`.
     - Catatan: file manager memakai root output app (`filesDir/downloads`) +
       upload via SAF/picker; belum browsing seluruh `/storage/emulated/0` tanpa
       MANAGE_EXTERNAL_STORAGE. Music sudah native foreground service
