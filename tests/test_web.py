@@ -1274,8 +1274,10 @@ def test_files_section_markup(client):
     assert 'id="toolkit-media"' not in html
     assert 'data-toolkit-tab="notes"' not in html
     assert 'id="toolkit-notes"' not in html
-    for tab in ("network", "code"):
-        assert f'data-toolkit-tab="{tab}"' in html
+    assert 'data-toolkit-tab="network"' not in html
+    assert 'data-toolkit-tab="code"' not in html
+    assert 'id="toolkit-code"' not in html
+    assert 'id="toolkit-network"' in html
     assert "sticker_static" not in html and "Stiker WA" not in html
     assert "/api/fm/list" in html and "/api/fm/upload" in html
     assert "/api/fm/counts" in html and "/api/fm/thumb" in html
@@ -1317,6 +1319,26 @@ def test_compress_section_markup(client):
     assert 'data-toolkit-tab="media"' not in html and 'id="toolkit-media"' not in html
 
 
+def test_code_section_markup(client):
+    html = client.get("/").get_data(as_text=True)
+    assert 'data-nav="code"' in html and 'href="#/code"' in html
+    assert 'id="view-code"' in html and 'id="codeShell"' in html
+    assert 'id="codeExplorer"' in html and 'id="codeTree"' in html
+    assert 'id="codeRootSelect"' in html and 'id="codeEditor"' in html
+    assert 'id="codeTabScroll"' in html and 'id="codeSaveBtn"' in html
+    assert 'id="codeSearchBar"' in html and 'id="codeFindInput"' in html
+    assert 'id="codeTermuxBtn"' in html and 'id="codeTermuxOverlay"' in html
+    assert 'id="codePreviewOverlay"' in html and 'id="codeQuickOverlay"' in html
+    assert "/vendor/codemirror/codemirror.min.js" in html
+    assert "/vendor/codemirror/mode/python/python.min.js" in html
+    assert "/vendor/codemirror/addon/searchcursor.min.js" in html
+    assert "/api/fm/text" in html
+    assert "codeEnterView" in html and "codeSuspendView" in html
+    assert 'id="toolkit-code"' not in html and 'id="codeArea"' not in html
+    assert 'id="hashInput"' in html and 'id="qrInput"' in html
+    assert "codeRunInTermux" in html and "termuxRunCommand" in html
+
+
 def test_nebeng_section_markup(client):
     html = client.get("/").get_data(as_text=True)
     assert 'data-nav="nebeng"' in html
@@ -1328,11 +1350,10 @@ def test_nebeng_section_markup(client):
     assert 'id="nebengShareBtn"' in html and 'id="nebengOpenBtn"' in html
     assert 'data-toolkit-tab="share"' not in html
     assert 'id="toolkit-share"' not in html
-    for tab in ("network", "code"):
-        assert f'data-toolkit-tab="{tab}"' in html
     assert 'data-toolkit-tab="files"' not in html
     assert 'data-toolkit-tab="media"' not in html
     assert 'data-toolkit-tab="notes"' not in html
+    assert 'data-toolkit-tab="code"' not in html
     assert 'nebengEnterView' in html and 'nebengSuspendView' in html
 
 

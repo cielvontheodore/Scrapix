@@ -7,6 +7,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/vendor/codemirror/codemirror.min.css">
 <title>Scrapix</title>
 <style>
 @font-face {
@@ -2390,11 +2391,6 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 .toolkit-grid h2 { margin: 0 0 8px; font-size: 0.9rem; }
 .toolkit-grid .field { margin: 6px 0; }
 .toolkit-grid textarea, .toolkit-grid input, .toolkit-grid select { width: 100%; box-sizing: border-box; }
-.code-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
-.code-toolbar input { flex: 1; min-width: 110px; margin: 0; padding: 7px 8px; font-size: 0.75rem; }
-.code-wrap { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #0e1316; }
-.code-lines { margin: 0; padding: 10px 8px; min-width: 38px; text-align: right; color: #5b6b63; background: #0b0f11; font: 0.76rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; user-select: none; overflow: hidden; }
-.code-wrap textarea { flex: 1; margin: 0; border: 0; border-radius: 0; padding: 10px; min-height: 260px; resize: vertical; background: transparent; color: #e5f0ea; font: 0.76rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; overflow: auto; }
 .qr-out { margin-top: 10px; }
 .qr-out img, .qr-img { display: block; width: min(240px, 70vw); height: auto; border-radius: 10px; background: #fff; padding: 8px; }
 /* ---------- Nebeng section ---------- */
@@ -3284,6 +3280,216 @@ body.view-notes .page { max-width: 1180px; }
   .nt-modal { width: 100%; border-radius: 22px 22px 0 0; border-left: 0; border-right: 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
 
+/* ---------- Code section ---------- */
+body.view-code .page { max-width: 1180px; }
+body.view-code .page-head { margin-bottom: 14px; }
+.code-shell { position: relative; height: calc(100vh - 190px); min-height: 560px; display: grid; grid-template-columns: 232px minmax(0, 1fr); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: #0d1012; box-shadow: 0 22px 55px rgba(0,0,0,.32); }
+.code-explorer { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #0c0f11; border-right: 1px solid var(--border); }
+.code-exp-head { height: 40px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 7px 0 13px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.012); }
+.code-exp-title { font-size: 9.5px; font-weight: 750; letter-spacing: .11em; color: #7b828c; flex: 1; }
+.code-icon-btn { width: 26px; height: 26px; border: 0; border-radius: 7px; background: transparent; color: #8f98a3; display: grid; place-items: center; padding: 0; flex: none; cursor: pointer; }
+.code-icon-btn:hover { background: #1a1d21; color: #f1f3f5; }
+.code-icon-btn.active { background: var(--accent-soft); color: #86efac; }
+.code-icon-btn:disabled { opacity: .35; cursor: default; }
+.code-icon-btn svg { width: 14px; height: 14px; }
+.code-exp-root { padding: 8px 9px 6px; border-bottom: 1px solid rgba(255,255,255,.055); flex: none; }
+.code-root-row { display: flex; align-items: center; gap: 6px; height: 31px; padding: 0 7px; border-radius: 8px; border: 1px solid var(--border); background: #0a0d0e; }
+.code-root-row > svg { width: 13px; height: 13px; color: #86efac; flex: none; }
+.code-root-select { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: #cfd6de; font: inherit; font-size: 11px; font-weight: 600; padding: 0; cursor: pointer; }
+.code-root-select option { background: #101315; color: #eef1f4; }
+.code-exp-path { margin-top: 6px; font-size: 9.5px; color: #646c76; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.code-exp-tree { flex: 1; min-height: 0; overflow: auto; padding: 6px 6px 12px; }
+.code-tree-row { display: flex; align-items: center; gap: 5px; width: 100%; height: 27px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #b8c0ca; font: inherit; font-size: 11.5px; font-weight: 500; text-align: left; white-space: nowrap; cursor: pointer; }
+.code-tree-row:hover { background: rgba(255,255,255,.04); color: #eef1f4; }
+.code-tree-row.active { background: var(--accent-soft); border-color: rgba(34,197,94,.22); color: #effdf5; }
+.code-tree-row .twist { width: 12px; height: 12px; flex: none; color: #6d7580; display: grid; place-items: center; }
+.code-tree-row .twist svg { width: 10px; height: 10px; transition: transform .12s ease; }
+.code-tree-row.collapsed .twist svg { transform: rotate(-90deg); }
+.code-tree-row .fico { width: 14px; height: 14px; flex: none; display: grid; place-items: center; }
+.code-tree-row .fico svg { width: 13px; height: 13px; }
+.fico.folder { color: #e0b263; }
+.fico.js { color: #f1d36b; } .fico.html { color: #f08b5a; } .fico.css { color: #62a9f5; }
+.fico.py { color: #63c2a7; } .fico.md { color: #8b9cf5; } .fico.json { color: #d6b77a; }
+.fico.rs { color: #f0a27a; } .fico.sh { color: #a3e635; } .fico.unknown { color: #94a3b8; }
+.code-tree-name { overflow: hidden; text-overflow: ellipsis; }
+.code-tree-dirty { width: 6px; height: 6px; border-radius: 50%; background: #fbbf24; flex: none; margin-left: auto; }
+.code-tree-indent { display: inline-block; flex: none; }
+.code-tree-empty { padding: 20px 10px; text-align: center; color: #6f7781; font-size: 11px; line-height: 1.5; }
+.code-exp-foot { flex: none; padding: 8px 12px; border-top: 1px solid var(--border); font-size: 9.5px; color: #5f6771; display: flex; align-items: center; gap: 6px; }
+.code-exp-foot svg { width: 11px; height: 11px; color: #86efac; flex: none; }
+.code-editor-area { min-width: 0; min-height: 0; flex: 1; display: flex; flex-direction: column; background: #0d1012; }
+.code-tabbar { flex: none; height: 40px; display: flex; align-items: stretch; background: #0a0d0f; border-bottom: 1px solid var(--border); overflow: hidden; }
+.code-tab-scroll { flex: 1; min-width: 0; display: flex; align-items: stretch; overflow-x: auto; scrollbar-width: none; }
+.code-tab-scroll::-webkit-scrollbar { display: none; }
+.code-tab { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 0 10px 0 12px; min-width: 116px; max-width: 180px; color: #8b949e; background: #0a0d0f; border-right: 1px solid rgba(255,255,255,.055); font-size: 11.5px; font-weight: 550; white-space: nowrap; flex: none; cursor: pointer; user-select: none; }
+.code-tab:hover { color: #d3d9e0; background: #0d1012; }
+.code-tab.active { color: #f4f6f8; background: #0d1012; }
+.code-tab.active::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); }
+.code-tab .tico { width: 12px; height: 12px; display: grid; place-items: center; flex: none; color: #94a3b8; }
+.code-tab .tico svg { width: 12px; height: 12px; }
+.code-tab .tico.js { color: #f1d36b; } .code-tab .tico.html { color: #f08b5a; } .code-tab .tico.css { color: #62a9f5; }
+.code-tab .tico.py { color: #63c2a7; } .code-tab .tico.md { color: #8b9cf5; } .code-tab .tico.json { color: #d6b77a; }
+.code-tab-label { overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+.code-tab-dirty { width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; flex: none; }
+.code-tab-close { width: 18px; height: 18px; border: 0; border-radius: 5px; background: transparent; color: #6f7781; display: grid; place-items: center; padding: 0; flex: none; cursor: pointer; }
+.code-tab-close:hover { background: rgba(255,255,255,.08); color: #fff; }
+.code-tab-close svg { width: 10px; height: 10px; }
+.code-tabbar-actions { display: flex; align-items: center; gap: 2px; padding: 0 6px; border-left: 1px solid rgba(255,255,255,.055); flex: none; }
+.code-toolbar { flex: none; min-height: 38px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 13px; border-bottom: 1px solid rgba(255,255,255,.055); background: rgba(255,255,255,.012); }
+.code-crumbs { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; font-size: 10.5px; color: #707883; white-space: nowrap; overflow: hidden; }
+.code-crumbs svg { width: 11px; height: 11px; opacity: .6; flex: none; }
+.code-crumbs b { color: #cfd6de; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.code-toolbar-group { display: flex; align-items: center; gap: 2px; flex: none; }
+.code-toolbar-sep { width: 1px; height: 16px; background: rgba(255,255,255,.07); margin: 0 4px; flex: none; }
+.code-toolbar-spacer { display: none; }
+.code-save-btn { display: inline-flex; align-items: center; gap: 5px; height: 27px; padding: 0 9px; border-radius: 7px; border: 1px solid var(--accent-line); background: var(--accent-soft); color: #86efac; font: inherit; font-size: 10.5px; font-weight: 650; margin-left: 2px; flex: none; cursor: pointer; }
+.code-save-btn:hover { background: rgba(34,197,94,.18); }
+.code-save-btn:disabled { opacity: .4; cursor: default; }
+.code-save-btn svg { width: 12px; height: 12px; }
+.code-termux-btn { display: inline-flex; align-items: center; gap: 5px; height: 27px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--border); background: #121416; color: #cbd3db; font: inherit; font-size: 10.5px; font-weight: 600; flex: none; cursor: pointer; }
+.code-termux-btn:hover { border-color: var(--accent-line); color: #d9fbe8; background: rgba(34,197,94,.08); }
+.code-termux-btn:disabled { opacity: .4; cursor: default; }
+.code-termux-btn svg { width: 12px; height: 12px; }
+.code-searchbar { flex: none; display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: #0c1012; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.code-search-field { display: flex; align-items: center; gap: 6px; height: 29px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--border); background: #080a0b; min-width: 160px; flex: 1; max-width: 260px; margin: 0; }
+.code-search-field svg { width: 12px; height: 12px; color: #717a84; flex: none; }
+.code-search-field input { border: 0; outline: 0; background: transparent; color: #edf1f4; font-size: 11px; width: 100%; padding: 0; margin: 0; box-shadow: none; }
+.code-search-count { font-size: 10px; color: #717a84; margin: 0 3px; white-space: nowrap; }
+.code-search-toggle { width: 26px; height: 26px; border-radius: 6px; border: 0; background: transparent; color: #8b939e; display: grid; place-items: center; padding: 0; cursor: pointer; }
+.code-search-toggle:hover { background: #1a1d21; color: #fff; }
+.code-search-toggle svg { width: 13px; height: 13px; }
+.code-editor-main { position: relative; flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.code-editor-wrap { position: relative; flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+#codeEditor { flex: 1; min-height: 0; min-width: 0; height: 100%; }
+#codeEditor .CodeMirror { height: 100%; background: transparent; color: #dbe4ec; font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--code-font-size, 13px); line-height: 1.62; }
+.CodeMirror-gutters { background: #0d1012 !important; border-right: 0 !important; }
+.CodeMirror-linenumber { color: #49525c !important; padding: 0 10px 0 12px !important; font-size: .92em; }
+.CodeMirror-lines { padding: 10px 0 36px !important; }
+.CodeMirror-activeline-background { background: rgba(255,255,255,.035) !important; }
+.CodeMirror-activeline-gutter .CodeMirror-linenumber { color: #a6b0bb !important; }
+.CodeMirror-selected, .CodeMirror-focused .CodeMirror-selected { background: rgba(34,197,94,.16) !important; }
+.CodeMirror-cursor { border-left: 1.5px solid #86efac !important; }
+.CodeMirror-matchingbracket { color: #86efac !important; text-decoration: underline !important; }
+.CodeMirror-nonmatchingbracket { color: #fca5a5 !important; }
+.CodeMirror-scrollbar-filler, .CodeMirror-gutter-filler { background: transparent !important; }
+.cm-s-default .cm-keyword { color: #c792ea; } .cm-s-default .cm-atom { color: #f78c6c; } .cm-s-default .cm-number { color: #f78c6c; }
+.cm-s-default .cm-def { color: #82aaff; } .cm-s-default .cm-variable { color: #dbe4ec; } .cm-s-default .cm-variable-2 { color: #f2c7a0; }
+.cm-s-default .cm-variable-3, .cm-s-default .cm-type { color: #ffcb6b; } .cm-s-default .cm-property { color: #f2c7a0; }
+.cm-s-default .cm-operator { color: #89ddff; } .cm-s-default .cm-comment { color: #5c6773; font-style: italic; }
+.cm-s-default .cm-string { color: #a5d6a7; } .cm-s-default .cm-string-2 { color: #a5d6a7; } .cm-s-default .cm-meta { color: #8f98a8; }
+.cm-s-default .cm-qualifier { color: #ffcb6b; } .cm-s-default .cm-builtin { color: #82aaff; } .cm-s-default .cm-bracket { color: #8f98a8; }
+.cm-s-default .cm-tag { color: #f07178; } .cm-s-default .cm-attribute { color: #ffcb6b; } .cm-s-default .cm-header { color: #82aaff; font-weight: 700; }
+.cm-s-default .cm-link { color: #89ddff; } .cm-s-default .cm-url { color: #a5d6a7; } .cm-s-default .cm-hr { color: #5c6773; }
+.cm-s-default .cm-error { color: #fca5a5; }
+.code-empty { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 28px 20px; text-align: center; color: var(--muted); font-size: 11.5px; line-height: 1.5; background: #0d1012; }
+.code-empty-ico { width: 54px; height: 54px; border-radius: 15px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border); color: #8d949d; margin-bottom: 2px; }
+.code-empty-ico svg { width: 25px; height: 25px; }
+.code-empty b { font-size: 13.5px; color: #e7ebef; font-weight: 650; }
+.code-empty .code-btn { margin-top: 7px; }
+.code-statusbar { flex: none; height: 27px; display: flex; align-items: center; gap: 0; padding: 0 6px; background: #0a0d0f; border-top: 1px solid var(--border); color: #7e8791; font-size: 10px; white-space: nowrap; overflow: hidden; }
+.code-status-item { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; height: 100%; border-radius: 4px; background: transparent; border: 0; color: inherit; font: inherit; font-size: 10px; }
+button.code-status-item { cursor: pointer; }
+button.code-status-item:hover { background: var(--surface-2); color: #dfe4e9; }
+.code-status-item svg { width: 10px; height: 10px; }
+.code-status-spacer { flex: 1; }
+.code-status-saved { color: #86efac; }
+.code-status-saved svg { width: 10px; height: 10px; }
+.code-status-saved.dirty { color: #fbbf24; }
+.code-status-select { height: 21px; border: 0; background: transparent; color: #c9d1d9; font: inherit; font-size: 10px; font-weight: 600; outline: 0; cursor: pointer; padding: 0 2px; }
+.code-status-select option { background: #101315; color: #eef1f4; }
+.code-mobile-only { display: none !important; }
+.code-desktop-only { display: flex; }
+.code-exp-backdrop { display: none; }
+.code-btn { height: 36px; padding: 0 13px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: #dfe4e9; font: inherit; font-size: 11.5px; font-weight: 650; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.code-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.code-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.code-btn.primary:hover { background: var(--accent-hover); }
+.code-btn svg { width: 13px; height: 13px; }
+.code-input { width: 100%; height: 38px; border-radius: 9px; border: 1px solid var(--border); background: #0b0d0e; color: #edf0f3; padding: 0 10px; font: inherit; font-size: 12px; outline: 0; margin: 0; box-shadow: none; }
+.code-input:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px rgba(34,197,94,.08); }
+.code-overlay { position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,.62); backdrop-filter: blur(5px); display: grid; place-items: center; padding: 16px; }
+.code-modal { width: min(100%, 440px); max-height: 86vh; overflow: auto; border-radius: 17px; border: 1px solid var(--border-strong); background: linear-gradient(180deg, #181c19, #111513); box-shadow: 0 24px 70px rgba(0,0,0,.6); padding: 16px; }
+.code-modal h3 { margin: 0 0 6px; font-size: 14px; font-weight: 700; }
+.code-modal-sub { margin: 0 0 12px; font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+.code-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.code-prompt-modal { width: min(100%, 360px); }
+.code-prompt-modal .code-input { margin-top: 4px; }
+.code-action-modal { width: min(100%, 320px); padding: 12px; }
+.code-action-modal h3 { padding: 3px 5px 8px; }
+.code-action-list { display: flex; flex-direction: column; gap: 2px; }
+.code-action-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 9px; border: 0; border-radius: 10px; background: transparent; color: #e6ece9; font: inherit; font-size: 12px; font-weight: 550; text-align: left; cursor: pointer; }
+.code-action-item:hover { background: rgba(255,255,255,.055); }
+.code-action-item svg { width: 16px; height: 16px; color: #9fb0a7; flex: none; }
+.code-action-item.danger { color: #fca5a5; }
+.code-action-item.danger svg { color: #f87171; }
+.code-quick-modal { width: min(100%, 520px); padding: 12px; }
+.code-quick-head { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.code-quick-head > svg { width: 15px; height: 15px; color: #7d8792; flex: none; }
+.code-quick-head .code-input { flex: 1; height: 34px; }
+.code-quick-results { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; max-height: 360px; overflow: auto; }
+.code-quick-item { display: flex; align-items: center; gap: 8px; padding: 8px 8px; border: 0; border-radius: 8px; background: transparent; color: #d5dce3; font: inherit; font-size: 11.5px; text-align: left; cursor: pointer; width: 100%; }
+.code-quick-item:hover, .code-quick-item:focus { background: rgba(255,255,255,.055); color: #fff; }
+.code-quick-item .fico { width: 14px; height: 14px; display: grid; place-items: center; flex: none; }
+.code-quick-item .fico svg { width: 13px; height: 13px; }
+.code-quick-item small { margin-left: auto; font-size: 10px; color: var(--muted-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; padding-left: 10px; }
+.code-quick-empty { padding: 18px 8px; text-align: center; color: var(--muted-2); font-size: 11px; }
+.code-preview-modal { width: min(100%, 900px); height: min(86vh, 700px); padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.code-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 650; color: #e6ece9; flex: none; }
+.code-preview-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#codePreviewFrame { flex: 1; width: 100%; border: 0; background: #fff; min-height: 0; }
+.code-quick-item .fico.js { color: #f1d36b; } .code-quick-item .fico.html { color: #f08b5a; } .code-quick-item .fico.css { color: #62a9f5; }
+.code-quick-item .fico.py { color: #63c2a7; } .code-quick-item .fico.md { color: #8b9cf5; } .code-quick-item .fico.json { color: #d6b77a; }
+.code-termux-modal { width: min(100%, 470px); padding: 0; overflow: hidden; }
+.code-termux-head { display: flex; align-items: center; gap: 10px; padding: 14px 15px 12px; border-bottom: 1px solid var(--border); }
+.code-termux-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: #86efac; flex: none; }
+.code-termux-ico svg { width: 17px; height: 17px; }
+.code-termux-head > div { min-width: 0; flex: 1; }
+.code-termux-head h3 { margin: 0; }
+.code-termux-head p { margin: 2px 0 0; font-size: 10.5px; color: var(--muted); }
+.code-termux-body { padding: 14px 15px 16px; }
+.code-termux-note { margin: 0 0 12px; font-size: 11px; line-height: 1.55; color: var(--muted); }
+.code-termux-note b { color: #dfe5ea; font-weight: 650; }
+.code-termux-steps { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.code-termux-steps > div { display: flex; gap: 8px; align-items: flex-start; font-size: 11px; line-height: 1.5; color: #c2cad2; }
+.code-termux-steps > div > span { width: 18px; height: 18px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); color: #86efac; font-size: 9.5px; font-weight: 700; display: grid; place-items: center; flex: none; margin-top: 1px; }
+.code-termux-steps p { margin: 0; }
+.code-termux-steps code { display: block; margin-top: 4px; padding: 6px 7px; border-radius: 7px; background: #080a0b; border: 1px solid var(--border); color: #a5d6a7; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.code-termux-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.code-sheet-modal { width: min(100%, 340px); padding: 12px; }
+.code-sheet-modal h3 { padding: 3px 5px 8px; }
+
+@media (max-width: 1023px) {
+  body.view-code .page { max-width: none; }
+  .code-shell { display: flex; flex-direction: column; height: calc(100vh - 190px); min-height: 480px; border-radius: 15px; }
+  .code-explorer { position: fixed; z-index: 40; top: 0; left: 0; bottom: 0; width: min(300px, 86vw); border-right: 1px solid var(--border-strong); box-shadow: 20px 0 60px rgba(0,0,0,.55); transform: translateX(-105%); visibility: hidden; transition: transform .2s ease, visibility .2s ease; }
+  body.code-exp-open .code-explorer { transform: translateX(0); visibility: visible; }
+  body.code-exp-open .code-exp-backdrop { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.55); backdrop-filter: blur(3px); }
+  .code-exp-head { padding-top: env(safe-area-inset-top, 0px); height: calc(46px + env(safe-area-inset-top, 0px)); }
+  .code-exp-foot { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .code-mobile-only { display: grid !important; }
+  .code-desktop-only { display: none !important; }
+  .code-toolbar-group.code-mobile-only { display: flex !important; align-items: center; gap: 0; flex: none; }
+  .code-toolbar { padding: 0 5px; min-height: 39px; gap: 1px; }
+  .code-crumbs { display: none; }
+  .code-toolbar-spacer { display: block; flex: 1; }
+  .code-termux-btn { display: none; }
+  .code-tabbar { height: 39px; }
+  .code-tab { min-width: 118px; padding-left: 10px; }
+  .code-tabbar-actions { padding: 0 3px; }
+  .code-tabbar-actions .code-icon-btn { width: 28px; height: 28px; }
+  .code-searchbar { padding: 7px 8px; }
+  .code-search-field { max-width: none; }
+  .code-statusbar { padding: 0 3px; overflow: hidden; }
+  .code-statusbar > .code-status-item:nth-child(2), .code-statusbar > .code-status-item:nth-child(3), .code-statusbar > .code-status-item:nth-child(4), .code-statusbar > #codeStatusWrap, .code-statusbar > #codeStatusFont { display: none; }
+  .code-status-item { padding: 0 6px; }
+  .code-overlay { align-items: end; padding: 0; }
+  .code-modal { width: 100%; border-radius: 22px 22px 0 0; border-left: 0; border-right: 0; border-bottom: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .code-quick-modal { width: calc(100% - 24px); border-radius: 16px; margin-bottom: 10px; padding-bottom: 12px; }
+  .code-preview-modal { width: 100%; height: 86vh; border-radius: 18px 18px 0 0; }
+  .code-termux-modal { max-height: 86vh; }
+  .code-sheet-modal { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+}
+
 /* ---------- Files section (v2) ---------- */
 body.view-files .page { max-width: 1180px; }
 .fx-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -3831,6 +4037,10 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       <a class="nav-item" href="#/files" data-nav="files">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
         Files
+      </a>
+      <a class="nav-item" href="#/code" data-nav="code">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>
+        Code
       </a>
       <a class="nav-item" href="#/toolkit" data-nav="toolkit">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94Z"/></svg>
@@ -5193,11 +5403,6 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       </div>
 
       <div id="view-toolkit" hidden>
-        <div class="doc-tabs toolkit-tabs" role="tablist" aria-label="Toolkit">
-          <button class="doc-tab active" data-toolkit-tab="network" type="button">Network</button>
-          <button class="doc-tab" data-toolkit-tab="code" type="button">Code</button>
-        </div>
-
         <div id="toolkit-network" class="toolkit-panel">
           <div class="toolkit-grid">
             <section class="card">
@@ -5239,32 +5444,6 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
               <label class="check-inline"><input id="backupAuto" type="checkbox"> Auto backup harian saat app dibuka</label>
               <div id="backupOut" class="hint"></div>
             </section>
-          </div>
-        </div>
-
-        <div id="toolkit-code" class="toolkit-panel" hidden>
-          <section class="card">
-            <div class="card-head">
-              <span class="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M8 16h8"/></svg></span>
-              <div><h2>Code / Text Editor</h2><p class="hint">Buka &amp; simpan file teks di folder Scrapix. Path relatif terhadap root file manager.</p></div>
-            </div>
-            <div class="toolkit-actions">
-              <input id="codePath" type="text" placeholder="catatan.md" autocomplete="off" spellcheck="false">
-              <button id="codeOpenBtn" class="btn ghost" type="button">Buka</button>
-              <button id="codeSaveBtn" class="btn" type="button">Simpan</button>
-            </div>
-            <div class="code-toolbar">
-              <input id="codeFind" type="text" placeholder="Cari..." autocomplete="off">
-              <input id="codeReplace" type="text" placeholder="Ganti dengan..." autocomplete="off">
-              <button id="codeReplaceAllBtn" class="btn ghost small-btn" type="button">Ganti semua</button>
-              <span id="codeStatus" class="hint"></span>
-            </div>
-            <div class="code-wrap">
-              <pre id="codeLines" class="code-lines" aria-hidden="true">1</pre>
-              <textarea id="codeArea" rows="16" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
-            </div>
-          </section>
-          <div class="toolkit-grid">
             <section class="card">
               <h2>Hash</h2>
               <textarea id="hashInput" rows="2" placeholder="Teks..."></textarea>
@@ -5301,6 +5480,180 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
           </div>
         </div>
 
+
+
+      </div>
+
+      <div id="view-code" hidden>
+        <div class="code-shell" id="codeShell">
+          <div class="code-exp-backdrop" id="codeExpBackdrop"></div>
+          <aside class="code-explorer" id="codeExplorer">
+            <div class="code-exp-head">
+              <span class="code-exp-title">EXPLORER</span>
+              <button class="code-icon-btn" id="codeNewFileBtn" type="button" title="File baru" aria-label="File baru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg></button>
+              <button class="code-icon-btn" id="codeNewFolderBtn" type="button" title="Folder baru" aria-label="Folder baru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v6M9 14h6"/></svg></button>
+              <button class="code-icon-btn" id="codeRefreshTreeBtn" type="button" title="Muat ulang explorer" aria-label="Muat ulang explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+              <button class="code-icon-btn code-mobile-only" id="codeCloseExpBtn" type="button" title="Tutup explorer" aria-label="Tutup explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="code-exp-root">
+              <div class="code-root-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+                <select id="codeRootSelect" class="code-root-select" aria-label="Root penyimpanan"></select>
+              </div>
+              <div class="code-exp-path" id="codeExpPath">Folder Scrapix</div>
+            </div>
+            <div class="code-exp-tree" id="codeTree"></div>
+            <div class="code-exp-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Tersimpan lokal • UTF-8 • LF</div>
+          </aside>
+
+          <section class="code-editor-area">
+            <div class="code-tabbar">
+              <div class="code-tab-scroll" id="codeTabScroll"></div>
+              <div class="code-tabbar-actions">
+                <button class="code-icon-btn" id="codeQuickOpenBtn" type="button" title="Buka file cepat (Ctrl+P)" aria-label="Buka file cepat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg></button>
+                <button class="code-icon-btn" id="codeTabMenuBtn" type="button" title="Opsi tab" aria-label="Opsi tab"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
+              </div>
+            </div>
+
+            <div class="code-toolbar">
+              <button class="code-icon-btn code-mobile-only" id="codeOpenExpBtn" type="button" title="Explorer" aria-label="Buka explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v13H4z"/><path d="M4 10h16"/><path d="M8 14h3M8 17h6"/></svg></button>
+              <div class="code-crumbs" id="codeCrumbs"><span>Belum ada file</span></div>
+              <div class="code-toolbar-group code-desktop-only">
+                <button class="code-icon-btn" id="codeUndoBtn" type="button" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -5)"/></svg></button>
+                <button class="code-icon-btn" id="codeRedoBtn" type="button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 7 5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12h2" transform="translate(0 -5)"/></svg></button>
+                <span class="code-toolbar-sep"></span>
+                <button class="code-icon-btn" id="codeSearchBtn" type="button" title="Cari &amp; ganti (Ctrl+F)" aria-label="Cari dan ganti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+                <button class="code-icon-btn" id="codeWrapBtn" type="button" title="Word wrap" aria-label="Toggle word wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h12a3 3 0 0 1 0 6h-4"/><path d="m14 16-2 2 2 2"/></svg></button>
+                <button class="code-icon-btn" id="codePreviewBtn" type="button" title="Preview HTML" aria-label="Preview HTML"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                <button class="code-icon-btn" id="codeFontDownBtn" type="button" title="Perkecil font" aria-label="Perkecil font"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                <button class="code-icon-btn" id="codeFontUpBtn" type="button" title="Perbesar font" aria-label="Perbesar font"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
+              <div class="code-toolbar-group code-mobile-only">
+                <button class="code-icon-btn" id="codeMUndoBtn" type="button" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -5)"/></svg></button>
+                <button class="code-icon-btn" id="codeMRedoBtn" type="button" aria-label="Redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 7 5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12h2" transform="translate(0 -5)"/></svg></button>
+                <button class="code-icon-btn" id="codeMSearchBtn" type="button" aria-label="Cari"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+                <button class="code-icon-btn" id="codeMMoreBtn" type="button" aria-label="Menu lainnya"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
+              </div>
+              <span class="code-toolbar-spacer"></span>
+              <button class="code-termux-btn" id="codeTermuxBtn" type="button" title="Jalankan file di Termux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 4 4-4 4M12 16h7"/></svg><span>Termux</span></button>
+              <button class="code-save-btn" id="codeSaveBtn" type="button" title="Simpan (Ctrl+S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span>Simpan</span></button>
+            </div>
+
+            <div class="code-searchbar" id="codeSearchBar" hidden>
+              <label class="code-search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="codeFindInput" type="text" placeholder="Cari..." autocomplete="off" spellcheck="false"></label>
+              <label class="code-search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><path d="m11 5 2 2-2 2"/><path d="M20 17h-9"/><path d="m13 15-2 2 2 2"/></svg><input id="codeReplaceInput" type="text" placeholder="Ganti dengan..." autocomplete="off" spellcheck="false"></label>
+              <span class="code-search-count" id="codeSearchCount">0/0</span>
+              <button class="code-search-toggle" id="codePrevMatchBtn" type="button" title="Sebelumnya" aria-label="Hasil sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+              <button class="code-search-toggle" id="codeNextMatchBtn" type="button" title="Berikutnya" aria-label="Hasil berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              <button class="code-search-toggle" id="codeReplaceOneBtn" type="button" title="Ganti" aria-label="Ganti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h11"/><path d="m13 8 4 4-4 4"/></svg></button>
+              <button class="code-search-toggle" id="codeReplaceAllBtn" type="button" title="Ganti semua" aria-label="Ganti semua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M4 12h7M4 17h10"/><path d="m15 10 3 3-3 3"/></svg></button>
+              <button class="code-search-toggle" id="codeCloseSearchBtn" type="button" title="Tutup" aria-label="Tutup pencarian"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+
+            <div class="code-editor-main">
+              <div class="code-editor-wrap" id="codeEditorWrap">
+                <div id="codeEditor"></div>
+                <div class="code-empty" id="codeEmpty">
+                  <span class="code-empty-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></span>
+                  <b>Belum ada file terbuka</b>
+                  <span>Pilih file dari explorer atau buat file baru untuk mulai ngoding.</span>
+                  <button class="code-btn primary" id="codeEmptyNewBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>File baru</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="code-statusbar">
+              <span class="code-status-item" id="codeStatusPos">Ln 1, Col 1</span>
+              <span class="code-status-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Spasi: 2</span>
+              <span class="code-status-item">UTF-8</span>
+              <span class="code-status-item">LF</span>
+              <span class="code-status-spacer"></span>
+              <button class="code-status-item" id="codeStatusWrap" type="button" title="Word wrap">Wrap: off</button>
+              <button class="code-status-item" id="codeStatusFont" type="button" title="Ukuran font">13 px</button>
+              <span class="code-status-item code-status-saved" id="codeSavedState"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span id="codeSavedText">Tersimpan</span></span>
+              <select class="code-status-select" id="codeLangSelect" aria-label="Bahasa"></select>
+            </div>
+          </section>
+        </div>
+
+        <div class="code-overlay" id="codePromptOverlay" hidden>
+          <div class="code-modal code-prompt-modal" role="dialog" aria-modal="true" aria-labelledby="codePromptTitle">
+            <h3 id="codePromptTitle">File baru</h3>
+            <p class="code-modal-sub" id="codePromptSub">Nama file relatif terhadap folder yang dipilih.</p>
+            <input id="codePromptInput" class="code-input" type="text" maxlength="200" autocomplete="off" spellcheck="false">
+            <div class="code-modal-actions">
+              <button class="code-btn" id="codePromptCancel" type="button">Batal</button>
+              <button class="code-btn primary" id="codePromptOk" type="button">Simpan</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-overlay" id="codeActionOverlay" hidden>
+          <div class="code-modal code-action-modal" role="dialog" aria-modal="true">
+            <h3 id="codeActionTitle">Opsi</h3>
+            <div class="code-action-list" id="codeActionResult"></div>
+          </div>
+        </div>
+
+        <div class="code-overlay" id="codeQuickOverlay" hidden>
+          <div class="code-modal code-quick-modal" role="dialog" aria-modal="true" aria-label="Buka file cepat">
+            <div class="code-quick-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="codeQuickInput" class="code-input" type="text" placeholder="Ketik nama file..." autocomplete="off" spellcheck="false">
+              <button class="code-icon-btn" id="codeQuickCloseBtn" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="code-quick-results" id="codeQuickResults"></div>
+          </div>
+        </div>
+
+        <div class="code-overlay" id="codePreviewOverlay" hidden>
+          <div class="code-modal code-preview-modal" role="dialog" aria-modal="true" aria-label="Preview HTML">
+            <div class="code-preview-head">
+              <span id="codePreviewTitle">Preview</span>
+              <button class="code-icon-btn" id="codePreviewCloseBtn" type="button" aria-label="Tutup preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <iframe id="codePreviewFrame" title="Preview HTML" sandbox="allow-scripts allow-modals"></iframe>
+          </div>
+        </div>
+
+        <div class="code-overlay" id="codeSheetOverlay" hidden>
+          <div class="code-modal code-sheet-modal" role="dialog" aria-modal="true" aria-label="Menu editor">
+            <h3>Menu Editor</h3>
+            <div class="code-action-list" id="codeSheetActions">
+              <button class="code-action-item" type="button" data-code-sheet="termux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 4 4-4 4M12 16h7"/></svg><span>Jalankan di Termux</span></button>
+              <button class="code-action-item" type="button" data-code-sheet="termux-shell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg><span>Buka Termux di folder ini</span></button>
+              <button class="code-action-item" type="button" data-code-sheet="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview HTML</span></button>
+              <button class="code-action-item" type="button" data-code-sheet="wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h12a3 3 0 0 1 0 6h-4"/><path d="m14 16-2 2 2 2"/></svg><span>Toggle word wrap</span></button>
+              <button class="code-action-item" type="button" data-code-sheet="font-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Perbesar font</span></button>
+              <button class="code-action-item" type="button" data-code-sheet="font-down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg><span>Perkecil font</span></button>
+              <button class="code-action-item" type="button" data-code-sheet="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Tutup</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-overlay" id="codeTermuxOverlay" hidden>
+          <div class="code-modal code-termux-modal" role="dialog" aria-modal="true" aria-labelledby="codeTermuxTitle">
+            <div class="code-termux-head">
+              <span class="code-termux-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 4 4-4 4M12 16h7"/></svg></span>
+              <div><h3 id="codeTermuxTitle">Jalankan di Termux</h3><p id="codeTermuxStatus">Memeriksa Termux...</p></div>
+              <button class="code-icon-btn" id="codeTermuxCloseBtn" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="code-termux-body">
+              <p class="code-termux-note">Scrapix cuma ngirim perintah ke aplikasi <b>Termux</b>; Python, Node, Git, dan compiler tetap jalan di environment Termux asli. File harus ada di penyimpanan bersama (bukan folder private Scrapix).</p>
+              <div class="code-termux-steps">
+                <div><span>1</span><p>Install <b>Termux</b> dari F-Droid atau GitHub Releases (bukan Play Store lama).</p></div>
+                <div><span>2</span><p>Di Termux, izinkan perintah dari app lain:</p><code>mkdir -p ~/.termux &amp;&amp; echo allow-external-apps=true &gt;&gt; ~/.termux/termux.properties &amp;&amp; termux-reload-settings</code></div>
+                <div><span>3</span><p>Install runtime yang kamu butuh, misalnya:</p><code>pkg install python nodejs-lts git clang</code></div>
+                <div><span>4</span><p>Simpan file di root <b>Penyimpanan internal</b> lalu tekan <b>Jalankan di Termux</b> lagi.</p></div>
+              </div>
+              <div class="code-termux-actions">
+                <button class="code-btn" id="codeTermuxRetryBtn" type="button">Cek ulang</button>
+                <button class="code-btn" id="codeTermuxOpenBtn" type="button">Buka Termux</button>
+                <button class="code-btn primary" id="codeTermuxDownloadBtn" type="button">Halaman unduh Termux</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div id="view-files" hidden>
@@ -5779,6 +6132,23 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   </div>
 </div>
 
+<script src="/vendor/codemirror/codemirror.min.js"></script>
+<script src="/vendor/codemirror/mode/javascript/javascript.min.js"></script>
+<script src="/vendor/codemirror/mode/xml/xml.min.js"></script>
+<script src="/vendor/codemirror/mode/css/css.min.js"></script>
+<script src="/vendor/codemirror/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="/vendor/codemirror/mode/markdown/markdown.min.js"></script>
+<script src="/vendor/codemirror/mode/python/python.min.js"></script>
+<script src="/vendor/codemirror/mode/clike/clike.min.js"></script>
+<script src="/vendor/codemirror/mode/shell/shell.min.js"></script>
+<script src="/vendor/codemirror/mode/yaml/yaml.min.js"></script>
+<script src="/vendor/codemirror/mode/sql/sql.min.js"></script>
+<script src="/vendor/codemirror/mode/php/php.min.js"></script>
+<script src="/vendor/codemirror/addon/closebrackets.min.js"></script>
+<script src="/vendor/codemirror/addon/matchbrackets.min.js"></script>
+<script src="/vendor/codemirror/addon/comment.min.js"></script>
+<script src="/vendor/codemirror/addon/searchcursor.min.js"></script>
+<script src="/vendor/codemirror/addon/active-line.min.js"></script>
 <script src="/vendor/hls.min.js"></script>
 <script>
 (() => {
@@ -5811,8 +6181,9 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     notes: ["Notes", "Catatan, checklist, dan pengingat — tersimpan lokal di perangkat."],
     music: ["Music", "Download lagu YouTube, kelola playlist, dan putar lokal dengan notifikasi."],
     files: ["Files", "Kelola file di perangkat dan folder Scrapix."],
+    code: ["Code", "Editor kode lokal — file explorer, tab, syntax highlighting, dan pencarian."],
     nebeng: ["Nebeng", "Berbagi file dan chat lokal lewat Wi-Fi yang sama."],
-    toolkit: ["Toolkit", "Network tools dan editor teks."],
+    toolkit: ["Toolkit", "Network tools dan utilitas teks."],
     storage: ["Penyimpanan", "Kelola file, riwayat, dan cache lokal."],
     history: ["Riwayat", "Download dan konversi yang sudah selesai."],
     sites: ["Situs didukung", "Jenis konten yang bisa diambil dari tiap situs."],
@@ -6815,6 +7186,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     if (h.startsWith("#/comic")) return "comic";
     if (h.startsWith("#/music")) return "music";
     if (h.startsWith("#/files")) return "files";
+    if (h.startsWith("#/code")) return "code";
     if (h.startsWith("#/nebeng")) return "nebeng";
     if (h.startsWith("#/toolkit")) return "toolkit";
     if (h.startsWith("#/convert")) return "convert";
@@ -6866,6 +7238,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     else if (view === "pdf") suspendPdfView();
     else if (view === "compress") compressSuspendView();
     else if (view === "notes") notesSuspendView();
+    else if (view === "code") codeSuspendView();
     else if (view === "music") musicCloseAllSheets();
     else if (view === "files") fxSuspendView();
     else if (view === "nebeng") nebengSuspendView();
@@ -6880,12 +7253,13 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     }
     const pdfReadMatch = (location.hash || "").match(/^#\/pdf\/read\/([A-Za-z0-9_-]+)/i);
     const docxReadMatch = (location.hash || "").match(/^#\/docx\/read\/([A-Za-z0-9_-]+)/i);
-    for (const name of ["downloader", "history", "storage", "sites", "cookies", "convert", "pdf", "compress", "notes", "anime", "comic", "music", "files", "nebeng", "toolkit"]) {
+    for (const name of ["downloader", "history", "storage", "sites", "cookies", "convert", "pdf", "compress", "notes", "anime", "comic", "music", "files", "code", "nebeng", "toolkit"]) {
       $("#view-" + name).hidden = name !== view;
     }
     document.body.classList.toggle("view-files", view === "files");
     document.body.classList.toggle("view-compress", view === "compress");
     document.body.classList.toggle("view-notes", view === "notes");
+    document.body.classList.toggle("view-code", view === "code");
     const meta = VIEW_META[view];
     $("#pageTitle").textContent = meta[0];
     $("#pageSubtitle").textContent = meta[1];
@@ -6903,8 +7277,8 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     if (view === "compress") compressEnterView();
     if (view === "notes") notesEnterView();
     if (view === "files") fxEnterView();
+    if (view === "code") codeEnterView();
     if (view === "nebeng") nebengEnterView();
-    if (view === "toolkit") activateToolkitTab(toolkitState.tab);
     if (view === "pdf") {
       handlePdfRoute(pdfReadMatch);
       handleDocxRoute(docxReadMatch);
@@ -14281,7 +14655,6 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
 
   /* ---- Toolkit: files/library, media, music, notes, network, code, Nebeng ---- */
   const toolkitState = {
-    tab: "network",
     fmPath: "",
     fmEntries: [],
     fmSelected: new Set(),
@@ -14465,10 +14838,8 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
           edit.type = "button";
           edit.textContent = "Edit";
           edit.onclick = () => {
-            const pathEl = $("#codePath");
-            if (pathEl) pathEl.value = entry.path;
-            activateToolkitTab("code");
-            codeOpenFile();
+            codeState.pendingOpen = { root: "app", path: entry.path };
+            location.hash = "#/code";
           };
           actions.append(edit);
         }
@@ -14504,10 +14875,8 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   async function fmOpenOrDownload(entry) {
     if (!entry) return;
     if (toolkitIsTextFile(entry)) {
-      const pathEl = $("#codePath");
-      if (pathEl) pathEl.value = entry.path;
-      activateToolkitTab("code");
-      codeOpenFile();
+      codeState.pendingOpen = { root: "app", path: entry.path };
+      location.hash = "#/code";
       return;
     }
     await toolkitDownloadEntry(entry);
@@ -16541,6 +16910,1466 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   }
 
 
+  /* ---- Code section ---- */
+  const CODE_LANGUAGES = [
+    { key: "javascript", label: "JavaScript", mime: "text/javascript" },
+    { key: "typescript", label: "TypeScript", mime: "text/typescript" },
+    { key: "html", label: "HTML", mime: "htmlmixed" },
+    { key: "css", label: "CSS", mime: "text/css" },
+    { key: "json", label: "JSON", mime: "application/json" },
+    { key: "markdown", label: "Markdown", mime: "text/x-markdown" },
+    { key: "python", label: "Python", mime: "text/x-python" },
+    { key: "java", label: "Java", mime: "text/x-java" },
+    { key: "kotlin", label: "Kotlin", mime: "text/x-kotlin" },
+    { key: "cpp", label: "C / C++", mime: "text/x-c++src" },
+    { key: "csharp", label: "C#", mime: "text/x-csharp" },
+    { key: "shell", label: "Shell", mime: "text/x-sh" },
+    { key: "yaml", label: "YAML", mime: "text/x-yaml" },
+    { key: "sql", label: "SQL", mime: "text/x-sql" },
+    { key: "php", label: "PHP", mime: "application/x-httpd-php" },
+    { key: "xml", label: "XML", mime: "application/xml" },
+    { key: "plain", label: "Plain Text", mime: null }
+  ];
+  const CODE_EXT_LANG = {
+    js: "javascript", mjs: "javascript", cjs: "javascript", jsx: "javascript",
+    ts: "typescript", tsx: "typescript", html: "html", htm: "html", css: "css",
+    json: "json", md: "markdown", markdown: "markdown", py: "python", pyw: "python",
+    java: "java", kt: "kotlin", kts: "kotlin", c: "cpp", h: "cpp", cc: "cpp", cpp: "cpp",
+    hpp: "cpp", cs: "csharp", sh: "shell", bash: "shell", zsh: "shell", yml: "yaml",
+    yaml: "yaml", sql: "sql", php: "php", xml: "xml", svg: "xml"
+  };
+  const CODE_ICON_CLASS = {
+    js: "js", mjs: "js", cjs: "js", jsx: "js", ts: "js", tsx: "js", json: "json",
+    html: "html", htm: "html", css: "css", py: "py", pyw: "py", md: "md", markdown: "md",
+    rs: "rs", sh: "sh", bash: "sh", zsh: "sh", c: "rs", h: "rs", cpp: "rs", hpp: "rs",
+    java: "rs", kt: "rs", kts: "rs", sql: "json", yml: "json", yaml: "json", xml: "html", svg: "html"
+  };
+  const codeState = {
+    roots: [], root: "", rootInfo: null,
+    tree: new Map(), expanded: new Set(), loading: false,
+    tabs: [], activeKey: "", cm: null,
+    switchingDoc: false,
+    settings: { wrap: false, fontSize: 13, tabSize: 2 },
+    search: { open: false, matches: [], index: -1, query: "" },
+    prompt: null,
+    actionEntry: null,
+    quickTimer: 0, quickSeq: 0,
+    previewSeq: 0,
+    pendingOpen: null,
+  };
+
+  function codeLangByKey(key) {
+    return CODE_LANGUAGES.find((l) => l.key === key) || CODE_LANGUAGES[CODE_LANGUAGES.length - 1];
+  }
+
+  function codeLangFor(name) {
+    const ext = String(name || "").split(".").pop().toLowerCase();
+    return codeLangByKey(CODE_EXT_LANG[ext] || "plain");
+  }
+
+  function codeExt(name) {
+    return String(name || "").split(".").pop().toLowerCase();
+  }
+
+  function codeIconClass(name) {
+    const ext = codeExt(name);
+    return CODE_ICON_CLASS[ext] || "unknown";
+  }
+
+  function codeKey(root, path) {
+    return root + "|" + path;
+  }
+
+  function codeActiveTab() {
+    return codeState.tabs.find((t) => t.key === codeState.activeKey) || null;
+  }
+
+  function codeParentPath(path) {
+    const p = String(path || "").replace(/\/+$/g, "");
+    const i = p.lastIndexOf("/");
+    return i >= 0 ? p.slice(0, i) : "";
+  }
+
+  function codeJoinPath(dir, name) {
+    const left = String(dir || "").replace(/^\/+|\/+$/g, "");
+    const right = String(name || "").replace(/^\/+|\/+$/g, "");
+    return left && right ? left + "/" + right : (left || right);
+  }
+
+  function codeStorageAllowed(rootId) {
+    if (rootId !== "storage") return true;
+    try {
+      if (window.ScrapixAndroid && typeof window.ScrapixAndroid.fmStorageState === "function") {
+        const raw = window.ScrapixAndroid.fmStorageState();
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && typeof parsed.granted === "boolean") return parsed.granted;
+      }
+    } catch {}
+    return true;
+  }
+
+  function codeLoadSettings() {
+    try {
+      const raw = localStorage.getItem("scrapix-code-settings");
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === "object") {
+        if (typeof parsed.wrap === "boolean") codeState.settings.wrap = parsed.wrap;
+        if (Number.isFinite(Number(parsed.fontSize))) codeState.settings.fontSize = Math.max(10, Math.min(22, Number(parsed.fontSize)));
+        if (Number.isFinite(Number(parsed.tabSize))) codeState.settings.tabSize = Math.max(2, Math.min(8, Number(parsed.tabSize)));
+      }
+    } catch {}
+  }
+
+  function codeSaveSettings() {
+    try { localStorage.setItem("scrapix-code-settings", JSON.stringify(codeState.settings)); } catch {}
+  }
+
+  function codeEnsureEditor() {
+    if (codeState.cm || typeof CodeMirror !== "function") return;
+    const host = $("#codeEditor");
+    if (!host) return;
+    const cm = CodeMirror(host, {
+      value: "",
+      mode: null,
+      lineNumbers: true,
+      lineWrapping: !!codeState.settings.wrap,
+      indentUnit: " ".repeat(codeState.settings.tabSize),
+      tabSize: codeState.settings.tabSize,
+      indentWithTabs: false,
+      styleActiveLine: true,
+      matchBrackets: true,
+      autoCloseBrackets: true,
+      extraKeys: {
+        "Ctrl-S": () => codeSaveActive(),
+        "Cmd-S": () => codeSaveActive(),
+        "Ctrl-F": () => codeOpenSearch(),
+        "Cmd-F": () => codeOpenSearch(),
+        "Ctrl-H": () => codeOpenSearch(),
+        "Cmd-H": () => codeOpenSearch(),
+        "Ctrl-P": () => codeOpenQuick(),
+        "Cmd-P": () => codeOpenQuick(),
+        "Ctrl-/": "toggleComment",
+        "Cmd-/": "toggleComment",
+      },
+    });
+    codeState.cm = cm;
+    cm.on("change", () => codeOnDocChange());
+    cm.on("cursorActivity", () => codeUpdateCursor());
+    cm.on("scroll", () => {
+      const tab = codeActiveTab();
+      if (tab) {
+        const info = cm.getScrollInfo();
+        tab.scrollTop = info.top;
+        tab.scrollLeft = info.left;
+      }
+    });
+    codeApplySettings();
+  }
+
+  function codeApplySettings() {
+    const cm = codeState.cm;
+    const settings = codeState.settings;
+    if (cm) {
+      cm.setOption("lineWrapping", !!settings.wrap);
+      cm.setOption("tabSize", settings.tabSize);
+      cm.setOption("indentUnit", " ".repeat(settings.tabSize));
+      cm.refresh();
+    }
+    const host = $("#codeEditor");
+    if (host) host.style.setProperty("--code-font-size", settings.fontSize + "px");
+    const wrapBtn = $("#codeWrapBtn");
+    if (wrapBtn) wrapBtn.classList.toggle("active", !!settings.wrap);
+    const statusWrap = $("#codeStatusWrap");
+    if (statusWrap) statusWrap.textContent = settings.wrap ? "Wrap: on" : "Wrap: off";
+    const statusFont = $("#codeStatusFont");
+    if (statusFont) statusFont.textContent = settings.fontSize + " px";
+    codeSaveSettings();
+  }
+
+  function codeSetWrap(value) {
+    codeState.settings.wrap = !!value;
+    codeApplySettings();
+  }
+
+  function codeChangeFont(delta) {
+    codeState.settings.fontSize = Math.max(10, Math.min(22, codeState.settings.fontSize + delta));
+    codeApplySettings();
+  }
+
+  function codeUpdateSavedState() {
+    const tab = codeActiveTab();
+    const box = $("#codeSavedState");
+    const text = $("#codeSavedText");
+    if (!tab) {
+      if (box) box.classList.remove("dirty");
+      if (text) text.textContent = "Belum ada file";
+      const saveBtn = $("#codeSaveBtn");
+      if (saveBtn) saveBtn.disabled = true;
+      return;
+    }
+    const dirty = !!tab.dirty;
+    if (box) box.classList.toggle("dirty", dirty);
+    if (text) text.textContent = dirty ? "Belum tersimpan" : "Tersimpan";
+    const saveBtn = $("#codeSaveBtn");
+    if (saveBtn) saveBtn.disabled = false;
+  }
+
+  function codeUpdateCursor() {
+    const cm = codeState.cm;
+    const tab = codeActiveTab();
+    const el = $("#codeStatusPos");
+    if (!cm || !tab) {
+      if (el) el.textContent = "Ln 1, Col 1";
+      return;
+    }
+    const pos = cm.getCursor();
+    tab.cursor = pos;
+    if (el) el.textContent = "Ln " + (pos.line + 1) + ", Col " + (pos.ch + 1);
+  }
+
+  function codeUpdatePreviewButton() {
+    const tab = codeActiveTab();
+    const btn = $("#codePreviewBtn");
+    if (!btn) return;
+    const ext = tab ? codeExt(tab.name) : "";
+    btn.disabled = !(ext === "html" || ext === "htm");
+  }
+
+  function codeUpdateMeta() {
+    const tab = codeActiveTab();
+    const crumbs = $("#codeCrumbs");
+    if (crumbs) {
+      if (!tab) crumbs.innerHTML = "<span>Belum ada file</span>";
+      else {
+        const parts = String(tab.path).split("/").filter(Boolean);
+        crumbs.innerHTML = parts.map((part, i) => (i === parts.length - 1 ? "<b>" + fxEscape(part) + "</b>" : "<span>" + fxEscape(part) + "</span>")).join('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>');
+        // rebuild properly for separator svg between parts
+      }
+    }
+    const langSel = $("#codeLangSelect");
+    if (langSel) {
+      if (!langSel.options.length) {
+        langSel.innerHTML = CODE_LANGUAGES.map((l) => '<option value="' + l.key + '">' + fxEscape(l.label) + "</option>").join("");
+      }
+      langSel.value = tab ? tab.langKey : "plain";
+    }
+    codeUpdatePreviewButton();
+  }
+
+  function codeRenderCrumbs(tab) {
+    const crumbs = $("#codeCrumbs");
+    if (!crumbs) return;
+    if (!tab) {
+      crumbs.replaceChildren();
+      const span = document.createElement("span");
+      span.textContent = "Belum ada file";
+      crumbs.appendChild(span);
+      return;
+    }
+    crumbs.replaceChildren();
+    const parts = String(tab.path).split("/").filter(Boolean);
+    parts.forEach((part, index) => {
+      if (index > 0) {
+        const sep = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        sep.setAttribute("viewBox", "0 0 24 24");
+        sep.setAttribute("fill", "none");
+        sep.setAttribute("stroke", "currentColor");
+        sep.setAttribute("stroke-width", "2");
+        sep.setAttribute("stroke-linecap", "round");
+        sep.setAttribute("stroke-linejoin", "round");
+        sep.setAttribute("aria-hidden", "true");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "m9 6 6 6-6 6");
+        sep.appendChild(path);
+        crumbs.appendChild(sep);
+      }
+      const el = document.createElement(index === parts.length - 1 ? "b" : "span");
+      el.textContent = part;
+      crumbs.appendChild(el);
+    });
+  }
+
+  function codeRenderTabs() {
+    const box = $("#codeTabScroll");
+    if (!box) return;
+    box.replaceChildren();
+    codeState.tabs.forEach((tab) => {
+      const el = document.createElement("div");
+      el.className = "code-tab" + (tab.key === codeState.activeKey ? " active" : "");
+      el.dataset.tabKey = tab.key;
+      const ico = document.createElement("span");
+      ico.className = "tico " + codeIconClass(tab.name);
+      ico.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>';
+      const label = document.createElement("span");
+      label.className = "code-tab-label";
+      label.textContent = tab.name;
+      el.append(ico, label);
+      if (tab.dirty) {
+        const dot = document.createElement("span");
+        dot.className = "code-tab-dirty";
+        el.appendChild(dot);
+      }
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "code-tab-close";
+      close.dataset.closeTab = tab.key;
+      close.setAttribute("aria-label", "Tutup " + tab.name);
+      close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      el.appendChild(close);
+      el.addEventListener("click", (event) => {
+        if (event.target.closest("[data-close-tab]")) return;
+        codeActivateTab(tab.key);
+      });
+      close.addEventListener("click", (event) => {
+        event.stopPropagation();
+        codeCloseTab(tab.key);
+      });
+      box.appendChild(el);
+    });
+    const active = box.querySelector(".code-tab.active");
+    if (active && typeof active.scrollIntoView === "function") {
+      active.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }
+
+  function codeRenderTree() {
+    const box = $("#codeTree");
+    if (!box) return;
+    box.replaceChildren();
+    if (!codeState.tree.has("")) {
+      const empty = document.createElement("div");
+      empty.className = "code-tree-empty";
+      empty.textContent = codeState.loading ? "Memuat folder..." : "Folder kosong.";
+      box.appendChild(empty);
+      return;
+    }
+    const rootEntries = codeState.tree.get("");
+    if (!rootEntries || !rootEntries.length) {
+      const empty = document.createElement("div");
+      empty.className = "code-tree-empty";
+      empty.textContent = "Folder kosong.";
+      box.appendChild(empty);
+      return;
+    }
+    const activeTab = codeActiveTab();
+    const walk = (entries, depth) => {
+      entries.forEach((entry) => {
+        const isDir = !!entry.is_dir;
+        const path = entry.path;
+        const expanded = isDir && codeState.expanded.has(path);
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "code-tree-row" + (isDir && !expanded ? " collapsed" : "") + (!isDir && activeTab && activeTab.root === codeState.root && activeTab.path === path ? " active" : "");
+        row.dataset.codePath = path;
+        row.dataset.codeDir = isDir ? "1" : "0";
+        row.dataset.codeName = entry.name;
+        row.title = path;
+        const indent = document.createElement("span");
+        indent.className = "code-tree-indent";
+        indent.style.width = (depth * 12) + "px";
+        row.appendChild(indent);
+        const twist = document.createElement("span");
+        twist.className = "twist";
+        if (isDir) twist.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+        row.appendChild(twist);
+        const ico = document.createElement("span");
+        ico.className = "fico " + (isDir ? "folder" : codeIconClass(entry.name));
+        ico.innerHTML = isDir
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>';
+        row.appendChild(ico);
+        const name = document.createElement("span");
+        name.className = "code-tree-name";
+        name.textContent = entry.name;
+        row.appendChild(name);
+        if (!isDir && codeState.tabs.some((t) => t.root === codeState.root && t.path === path && t.dirty)) {
+          const dot = document.createElement("span");
+          dot.className = "code-tree-dirty";
+          row.appendChild(dot);
+        }
+        box.appendChild(row);
+        if (isDir && expanded) {
+          const kids = codeState.tree.get(path);
+          if (kids) walk(kids, depth + 1);
+          else {
+            const loading = document.createElement("div");
+            loading.className = "code-tree-empty";
+            loading.style.padding = "6px 10px";
+            loading.textContent = "Memuat...";
+            box.appendChild(loading);
+          }
+        }
+      });
+    };
+    walk(rootEntries, 0);
+  }
+
+  async function codeLoadDir(rel, force) {
+    const r = String(rel || "");
+    if (!force && codeState.tree.has(r)) return codeState.tree.get(r);
+    const data = await api("/api/fm/list?root=" + encodeURIComponent(codeState.root) + "&path=" + encodeURIComponent(r));
+    const entries = Array.isArray(data.entries) ? data.entries.slice() : [];
+    entries.sort((a, b) => (Number(!!b.is_dir) - Number(!!a.is_dir)) || String(a.name || "").localeCompare(String(b.name || ""), "id", { sensitivity: "base" }));
+    codeState.tree.set(r, entries);
+    return entries;
+  }
+
+  async function codeReloadDir(rel) {
+    const r = String(rel || "");
+    codeState.tree.delete(r);
+    try { await codeLoadDir(r, true); } catch (e) {
+      showToast("Gagal memuat folder: " + ((e && e.message) || "error"), { ok: false });
+    }
+    codeState.expanded.add(r);
+    codeRenderTree();
+  }
+
+  async function codeLoadRoots() {
+    const data = await api("/api/fm/roots");
+    codeState.roots = Array.isArray(data.roots) ? data.roots : [];
+    const sel = $("#codeRootSelect");
+    if (!sel) return;
+    sel.replaceChildren();
+    codeState.roots.forEach((root) => {
+      const opt = document.createElement("option");
+      opt.value = root.id;
+      opt.textContent = root.label;
+      sel.appendChild(opt);
+    });
+    let saved = "";
+    try { saved = localStorage.getItem("scrapix-code-root") || ""; } catch {}
+    const ids = codeState.roots.map((r) => r.id);
+    const chosen = ids.includes(saved) ? saved : (ids.includes("app") ? "app" : (ids[0] || ""));
+    if (!chosen) {
+      $("#codeExpPath").textContent = "Tidak ada folder";
+      return;
+    }
+    sel.value = chosen;
+    await codeSetRoot(chosen);
+  }
+
+  async function codeSetRoot(rootId) {
+    const info = codeState.roots.find((r) => r.id === rootId) || null;
+    if (!info) return;
+    if (!codeStorageAllowed(rootId)) {
+      showToast("Akses penyimpanan belum aktif — buka Files untuk memberi izin All files access.", { ok: false });
+      const sel = $("#codeRootSelect");
+      if (sel) sel.value = codeState.root || "";
+      return;
+    }
+    codeState.root = rootId;
+    codeState.rootInfo = info;
+    try { localStorage.setItem("scrapix-code-root", rootId); } catch {}
+    const sel = $("#codeRootSelect");
+    if (sel) sel.value = rootId;
+    const pathEl = $("#codeExpPath");
+    if (pathEl) pathEl.textContent = info.path || info.label;
+    codeState.tree.clear();
+    codeState.expanded.clear();
+    codeState.loading = true;
+    codeRenderTree();
+    try {
+      await codeLoadDir("", true);
+    } catch (e) {
+      codeState.loading = false;
+      codeRenderTree();
+      showToast("Gagal memuat root: " + ((e && e.message) || "error"), { ok: false });
+      return;
+    }
+    codeState.loading = false;
+    codeRenderTree();
+  }
+
+  async function codeToggleDir(path) {
+    if (codeState.expanded.has(path)) {
+      codeState.expanded.delete(path);
+      codeRenderTree();
+      return;
+    }
+    codeState.expanded.add(path);
+    codeRenderTree();
+    try {
+      await codeLoadDir(path, false);
+    } catch (e) {
+      codeState.expanded.delete(path);
+      showToast("Gagal membuka folder: " + ((e && e.message) || "error"), { ok: false });
+    }
+    codeRenderTree();
+  }
+
+  function codeExpandAncestors(path) {
+    const parts = String(path || "").split("/").filter(Boolean);
+    let acc = "";
+    parts.slice(0, -1).forEach((part) => {
+      acc = codeJoinPath(acc, part);
+      codeState.expanded.add(acc);
+    });
+  }
+
+  async function codeOpenFile(path, opts) {
+    const root = codeState.root;
+    if (!root) return false;
+    const key = codeKey(root, path);
+    if (codeState.tabs.some((t) => t.key === key)) {
+      codeActivateTab(key);
+      document.body.classList.remove("code-exp-open");
+      return true;
+    }
+    try {
+      const data = await api("/api/fm/text?root=" + encodeURIComponent(root) + "&path=" + encodeURIComponent(path));
+      codeEnsureEditor();
+      if (!codeState.cm) throw new Error("Editor belum siap.");
+      const name = data.name || codeParentPath(path) && path.split("/").pop() || path;
+      const lang = codeLangFor(name);
+      const doc = CodeMirror.Doc(data.content || "", lang.mime || null);
+      const tab = {
+        key, root, path: data.path || path, name, absPath: data.abs_path || "",
+        langKey: lang.key, lang, doc, savedContent: data.content || "", dirty: false,
+        cursor: { line: 0, ch: 0 }, scrollTop: 0, scrollLeft: 0,
+      };
+      codeState.tabs.push(tab);
+      codeActivateTab(key);
+      document.body.classList.remove("code-exp-open");
+      return true;
+    } catch (e) {
+      showToast("Gagal membuka file: " + ((e && e.message) || "error"), { ok: false });
+      return false;
+    }
+  }
+
+  function codeActivateTab(key) {
+    const tab = codeState.tabs.find((t) => t.key === key);
+    if (!tab) return;
+    codeEnsureEditor();
+    const cm = codeState.cm;
+    if (!cm) return;
+    const previous = codeActiveTab();
+    if (previous && previous.key !== key) {
+      previous.cursor = cm.getCursor();
+      const info = cm.getScrollInfo();
+      previous.scrollTop = info.top;
+      previous.scrollLeft = info.left;
+    }
+    codeState.activeKey = key;
+    codeState.switchingDoc = true;
+    try {
+      cm.swapDoc(tab.doc);
+      cm.setOption("mode", tab.lang.mime || null);
+    } finally {
+      codeState.switchingDoc = false;
+    }
+    cm.setOption("lineWrapping", !!codeState.settings.wrap);
+    cm.setOption("tabSize", codeState.settings.tabSize);
+    cm.setOption("indentUnit", " ".repeat(codeState.settings.tabSize));
+    try { cm.setCursor(tab.cursor || { line: 0, ch: 0 }); } catch {}
+    try { cm.scrollTo(tab.scrollLeft || null, tab.scrollTop || 0); } catch {}
+    const empty = $("#codeEmpty");
+    if (empty) empty.hidden = true;
+    codeState.search.matches = [];
+    codeState.search.index = -1;
+    codeRenderTabs();
+    codeRenderTree();
+    codeRenderCrumbs(tab);
+    codeUpdateMeta();
+    codeUpdateCursor();
+    codeUpdateSavedState();
+    requestAnimationFrame(() => {
+      if (codeState.cm && codeActiveTab() && codeActiveTab().key === key) {
+        codeState.cm.refresh();
+        codeState.cm.focus();
+      }
+    });
+  }
+
+  function codeClearActive() {
+    codeState.activeKey = "";
+    const cm = codeState.cm;
+    if (cm) {
+      codeState.switchingDoc = true;
+      try {
+        cm.swapDoc(CodeMirror.Doc("", null));
+        cm.setOption("mode", null);
+      } finally {
+        codeState.switchingDoc = false;
+      }
+    }
+    const empty = $("#codeEmpty");
+    if (empty) empty.hidden = false;
+    codeRenderTabs();
+    codeRenderTree();
+    codeRenderCrumbs(null);
+    codeUpdateMeta();
+    codeUpdateCursor();
+    codeUpdateSavedState();
+  }
+
+  function codeCloseTab(key) {
+    const tab = codeState.tabs.find((t) => t.key === key);
+    if (!tab) return;
+    if (tab.dirty) {
+      if (!window.confirm("Tutup " + tab.name + "? Perubahan belum disimpan.")) return;
+    }
+    const index = codeState.tabs.findIndex((t) => t.key === key);
+    codeState.tabs.splice(index, 1);
+    if (codeState.activeKey === key) {
+      const next = codeState.tabs[index] || codeState.tabs[index - 1] || null;
+      codeState.activeKey = "";
+      if (next) codeActivateTab(next.key);
+      else codeClearActive();
+    } else {
+      codeRenderTabs();
+      codeRenderTree();
+    }
+  }
+
+  function codeOnDocChange() {
+    if (codeState.switchingDoc) return;
+    const cm = codeState.cm;
+    const tab = codeActiveTab();
+    if (!cm || !tab) return;
+    const dirty = cm.getValue() !== tab.savedContent;
+    if (dirty !== tab.dirty) {
+      tab.dirty = dirty;
+      codeRenderTabs();
+      codeRenderTree();
+    }
+    codeUpdateSavedState();
+  }
+
+  async function codeSaveActive(opts) {
+    const tab = codeActiveTab();
+    const cm = codeState.cm;
+    if (!tab || !cm) {
+      showToast("Tidak ada file yang terbuka.", { ok: false });
+      return null;
+    }
+    const content = cm.getValue();
+    try {
+      const data = await api("/api/fm/text", { root: tab.root, path: tab.path, content });
+      tab.savedContent = content;
+      if (data && data.file && data.file.abs_path) tab.absPath = data.file.abs_path;
+      tab.dirty = cm.getValue() !== tab.savedContent;
+      codeRenderTabs();
+      codeRenderTree();
+      codeUpdateSavedState();
+      if (!opts || !opts.silent) showToast("File tersimpan.");
+      return (data && data.file) || { abs_path: tab.absPath, path: tab.path };
+    } catch (e) {
+      showToast("Gagal menyimpan: " + ((e && e.message) || "error"), { ok: false });
+      return null;
+    }
+  }
+
+  function codeOnTreeClick(event) {
+    const row = event.target.closest(".code-tree-row");
+    if (!row) return;
+    const path = row.dataset.codePath;
+    const isDir = row.dataset.codeDir === "1";
+    if (isDir) codeToggleDir(path);
+    else codeOpenFile(path);
+  }
+
+  function codeOnTreeContext(event) {
+    const row = event.target.closest(".code-tree-row");
+    if (!row) return;
+    event.preventDefault();
+    codeOpenRowActions(row.dataset.codePath, row.dataset.codeName, row.dataset.codeDir === "1");
+  }
+
+  function codePromptClose() {
+    const overlay = $("#codePromptOverlay");
+    if (overlay) overlay.hidden = true;
+    codeState.prompt = null;
+  }
+
+  function codePromptOpen(title, sub, value, onSave) {
+    const overlay = $("#codePromptOverlay");
+    const titleEl = $("#codePromptTitle");
+    const subEl = $("#codePromptSub");
+    const input = $("#codePromptInput");
+    if (!overlay || !input) return;
+    if (titleEl) titleEl.textContent = title;
+    if (subEl) subEl.textContent = sub || "";
+    input.value = value || "";
+    codeState.prompt = typeof onSave === "function" ? onSave : null;
+    overlay.hidden = false;
+    setTimeout(() => {
+      input.focus();
+      input.select();
+    }, 20);
+  }
+
+  function codePromptConfirm() {
+    const input = $("#codePromptInput");
+    const cb = codeState.prompt;
+    if (!input) return;
+    const value = input.value.trim();
+    if (!value) {
+      showToast("Nama tidak boleh kosong.", { ok: false });
+      return;
+    }
+    if (value === "." || value === ".." || /[\/\\]/.test(value) || /[\x00-\x1f]/.test(value)) {
+      showToast("Nama tidak valid.", { ok: false });
+      return;
+    }
+    codePromptClose();
+    if (typeof cb === "function") cb(value);
+  }
+
+  function codeActiveDir() {
+    const tab = codeActiveTab();
+    return tab ? codeParentPath(tab.path) : "";
+  }
+
+  function codeNewFilePrompt() {
+    if (!codeState.root) return;
+    const dir = codeActiveDir();
+    codePromptOpen("File baru", "Folder: " + (dir ? "/" + dir : "/"), "", async (name) => {
+      const path = codeJoinPath(dir, name);
+      try {
+        let exists = false;
+        try {
+          const listing = await api("/api/fm/list?root=" + encodeURIComponent(codeState.root) + "&path=" + encodeURIComponent(dir));
+          const entries = Array.isArray(listing.entries) ? listing.entries : [];
+          exists = entries.some((e) => e && e.name === name);
+        } catch {}
+        if (exists) {
+          showToast("File dengan nama itu sudah ada.", { ok: false });
+          return;
+        }
+        await api("/api/fm/text", { root: codeState.root, path, content: "" });
+        codeExpandAncestors(path);
+        await codeReloadDir(dir);
+        await codeOpenFile(path);
+        showToast("File dibuat.");
+      } catch (e) {
+        showToast("Gagal membuat file: " + ((e && e.message) || "error"), { ok: false });
+      }
+    });
+  }
+
+  function codeNewFolderPrompt() {
+    if (!codeState.root) return;
+    const dir = codeActiveDir();
+    codePromptOpen("Folder baru", "Folder: " + (dir ? "/" + dir : "/"), "", async (name) => {
+      try {
+        await api("/api/fm/mkdir", { root: codeState.root, path: dir, name });
+        codeExpandAncestors(codeJoinPath(dir, name));
+        await codeReloadDir(dir);
+        showToast("Folder dibuat.");
+      } catch (e) {
+        showToast("Gagal membuat folder: " + ((e && e.message) || "error"), { ok: false });
+      }
+    });
+  }
+
+  function codeOpenRowActions(path, name, isDir) {
+    const overlay = $("#codeActionOverlay");
+    const title = $("#codeActionTitle");
+    const box = $("#codeActionResult");
+    if (!overlay || !box) return;
+    if (title) title.textContent = name || "Opsi";
+    const item = (label, icon, onClick, danger) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "code-action-item" + (danger ? " danger" : "");
+      btn.innerHTML = icon + "<span>" + fxEscape(label) + "</span>";
+      btn.addEventListener("click", onClick);
+      return btn;
+    };
+    box.replaceChildren(
+      item("Ubah nama", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>', () => {
+        overlay.hidden = true;
+        codePromptOpen("Ubah nama", "Nama baru untuk " + (isDir ? "folder" : "file"), name, async (newName) => {
+          if (newName === name) return;
+          try {
+            await api("/api/fm/rename", { root: codeState.root, path, new_name: newName });
+            const newPath = codeJoinPath(codeParentPath(path), newName);
+            codeRenameTabs(codeState.root, path, newPath);
+            const parent = codeParentPath(path);
+            codeState.tree.delete(parent);
+            await codeReloadDir(parent);
+            codeRenderTabs();
+            codeRenderTree();
+            codeUpdateMeta();
+            codeRenderCrumbs(codeActiveTab());
+            showToast("Nama diperbarui.");
+          } catch (e) {
+            showToast("Gagal mengganti nama: " + ((e && e.message) || "error"), { ok: false });
+          }
+        });
+      }),
+      item("Hapus", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>', async () => {
+        overlay.hidden = true;
+        if (!window.confirm("Hapus " + name + "?")) return;
+        try {
+          await api("/api/fm/delete", { root: codeState.root, paths: [path] });
+          codeRemoveTabsForPath(codeState.root, path);
+          const parent = codeParentPath(path);
+          codeState.tree.delete(parent);
+          await codeReloadDir(parent);
+          showToast("Item dihapus.");
+        } catch (e) {
+          showToast("Gagal menghapus: " + ((e && e.message) || "error"), { ok: false });
+        }
+      }, true),
+      item("Batal", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>', () => { overlay.hidden = true; })
+    );
+    overlay.hidden = false;
+  }
+
+  function codeRenameTabs(root, oldPath, newPath) {
+    const oldActiveKey = codeState.activeKey;
+    let newActiveKey = oldActiveKey;
+    codeState.tabs.forEach((tab) => {
+      if (tab.root !== root) return;
+      if (tab.path === oldPath || tab.path.startsWith(oldPath + "/")) {
+        const suffix = tab.path.slice(oldPath.length);
+        const oldKey = tab.key;
+        tab.path = newPath + suffix;
+        tab.name = tab.path.split("/").pop();
+        tab.key = codeKey(root, tab.path);
+        tab.lang = codeLangFor(tab.name);
+        tab.langKey = tab.lang.key;
+        if (oldActiveKey === oldKey) newActiveKey = tab.key;
+      }
+    });
+    codeState.activeKey = newActiveKey;
+    const active = codeActiveTab();
+    if (active && codeState.cm) {
+      try {
+        codeState.switchingDoc = true;
+        codeState.cm.setOption("mode", active.lang.mime || null);
+      } finally {
+        codeState.switchingDoc = false;
+      }
+    }
+  }
+
+  function codeRemoveTabsForPath(root, path) {
+    const removedKeys = [];
+    codeState.tabs = codeState.tabs.filter((tab) => {
+      const match = tab.root === root && (tab.path === path || tab.path.startsWith(path + "/"));
+      if (match) removedKeys.push(tab.key);
+      return !match;
+    });
+    if (removedKeys.includes(codeState.activeKey)) {
+      const next = codeState.tabs[0] || null;
+      codeState.activeKey = "";
+      if (next) codeActivateTab(next.key);
+      else codeClearActive();
+    } else {
+      codeRenderTabs();
+      codeRenderTree();
+    }
+  }
+
+  function codeOpenSearch() {
+    const bar = $("#codeSearchBar");
+    if (!bar) return;
+    bar.hidden = false;
+    const btn = $("#codeSearchBtn");
+    if (btn) btn.classList.add("active");
+    const input = $("#codeFindInput");
+    if (input) {
+      const sel = codeState.cm ? codeState.cm.getSelection() : "";
+      if (sel && sel.length < 120 && !sel.includes("\n")) input.value = sel;
+      input.focus();
+      input.select();
+      codeSearchUpdate();
+    }
+  }
+
+  function codeCloseSearch() {
+    const bar = $("#codeSearchBar");
+    if (bar) bar.hidden = true;
+    const btn = $("#codeSearchBtn");
+    if (btn) btn.classList.remove("active");
+    codeState.search.open = false;
+    codeState.search.matches = [];
+    codeState.search.index = -1;
+    if (codeState.cm) codeState.cm.focus();
+  }
+
+  function codeSearchUpdate(jump) {
+    const cm = codeState.cm;
+    const input = $("#codeFindInput");
+    const query = input ? input.value : "";
+    codeState.search.open = true;
+    codeState.search.query = query;
+    codeState.search.matches = [];
+    codeState.search.index = -1;
+    const countEl = $("#codeSearchCount");
+    if (!cm || !codeActiveTab() || !query) {
+      if (countEl) countEl.textContent = "0/0";
+      if (cm) cm.setSelection(cm.getCursor());
+      return;
+    }
+    const matches = [];
+    const cursor = cm.getSearchCursor(query, { line: 0, ch: 0 }, { caseFold: true });
+    let guard = 0;
+    while (cursor.findNext() && guard < 5000) {
+      matches.push({ from: cursor.from(), to: cursor.to() });
+      guard += 1;
+    }
+    codeState.search.matches = matches;
+    if (countEl) countEl.textContent = matches.length ? "1/" + matches.length : "0/0";
+    if (matches.length) {
+      const pos = cm.getCursor("from");
+      let index = matches.findIndex((m) => CodeMirror.cmpPos(m.from, pos) >= 0);
+      if (index < 0) index = 0;
+      codeState.search.index = index;
+      codeSearchSelect(index);
+    }
+  }
+
+  function codeSearchSelect(index) {
+    const cm = codeState.cm;
+    const matches = codeState.search.matches;
+    if (!cm || !matches.length) return;
+    const match = matches[((index % matches.length) + matches.length) % matches.length];
+    codeState.search.index = ((index % matches.length) + matches.length) % matches.length;
+    cm.setSelection(match.from, match.to);
+    cm.scrollIntoView({ from: match.from, to: match.to }, 80);
+    const countEl = $("#codeSearchCount");
+    if (countEl) countEl.textContent = (codeState.search.index + 1) + "/" + matches.length;
+  }
+
+  function codeSearchStep(dir) {
+    const input = $("#codeFindInput");
+    const query = input ? input.value : "";
+    if (!query) return;
+    if (query !== codeState.search.query || !codeState.search.matches.length) {
+      codeSearchUpdate();
+      return;
+    }
+    codeSearchSelect(codeState.search.index + dir);
+  }
+
+  function codeSearchReplaceOne() {
+    const cm = codeState.cm;
+    const tab = codeActiveTab();
+    if (!cm || !tab) return;
+    const find = $("#codeFindInput");
+    const replace = $("#codeReplaceInput");
+    const query = find ? find.value : "";
+    if (!query) return;
+    if (query !== codeState.search.query || !codeState.search.matches.length) codeSearchUpdate();
+    const matches = codeState.search.matches;
+    if (!matches.length) return;
+    let index = codeState.search.index;
+    if (index < 0) index = 0;
+    const match = matches[index];
+    cm.replaceRange(replace ? replace.value : "", match.from, match.to);
+    codeSearchUpdate();
+    if (codeState.search.matches.length) {
+      codeSearchSelect(Math.min(index, codeState.search.matches.length - 1));
+    }
+  }
+
+  function codeSearchReplaceAll() {
+    const cm = codeState.cm;
+    const tab = codeActiveTab();
+    if (!cm || !tab) return;
+    const query = $("#codeFindInput") ? $("#codeFindInput").value : "";
+    const replacement = $("#codeReplaceInput") ? $("#codeReplaceInput").value : "";
+    if (!query) {
+      showToast("Isi teks yang dicari dulu.", { ok: false });
+      return;
+    }
+    const matches = [];
+    const cursor = cm.getSearchCursor(query, { line: 0, ch: 0 }, { caseFold: true });
+    let guard = 0;
+    while (cursor.findNext() && guard < 5000) {
+      matches.push({ from: cursor.from(), to: cursor.to() });
+      guard += 1;
+    }
+    if (!matches.length) {
+      showToast("Tidak ada kemunculan.", { ok: false });
+      return;
+    }
+    cm.operation(() => {
+      for (let i = matches.length - 1; i >= 0; i -= 1) {
+        cm.replaceRange(replacement, matches[i].from, matches[i].to);
+      }
+    });
+    codeSearchUpdate();
+    showToast(matches.length + " kemunculan diganti.");
+  }
+
+  function codeOpenQuick() {
+    const overlay = $("#codeQuickOverlay");
+    const input = $("#codeQuickInput");
+    const results = $("#codeQuickResults");
+    if (!overlay || !input) return;
+    if (!codeState.root) return;
+    overlay.hidden = false;
+    input.value = "";
+    if (results) {
+      results.replaceChildren();
+      const hint = document.createElement("div");
+      hint.className = "code-quick-empty";
+      hint.textContent = "Ketik untuk mencari file di root ini...";
+      results.appendChild(hint);
+    }
+    setTimeout(() => input.focus(), 20);
+  }
+
+  function codeCloseQuick() {
+    const overlay = $("#codeQuickOverlay");
+    if (overlay) overlay.hidden = true;
+  }
+
+  async function codeQuickSearch() {
+    const input = $("#codeQuickInput");
+    const results = $("#codeQuickResults");
+    if (!input || !results) return;
+    const query = input.value.trim();
+    const seq = ++codeState.quickSeq;
+    if (!query) {
+      results.replaceChildren();
+      const hint = document.createElement("div");
+      hint.className = "code-quick-empty";
+      hint.textContent = "Ketik untuk mencari file di root ini...";
+      results.appendChild(hint);
+      return;
+    }
+    try {
+      const data = await api("/api/fm/search?root=" + encodeURIComponent(codeState.root) + "&path=&q=" + encodeURIComponent(query) + "&limit=60");
+      if (seq !== codeState.quickSeq) return;
+      const entries = (Array.isArray(data.entries) ? data.entries : []).filter((e) => e && !e.is_dir);
+      results.replaceChildren();
+      if (!entries.length) {
+        const empty = document.createElement("div");
+        empty.className = "code-quick-empty";
+        empty.textContent = "Tidak ada file yang cocok.";
+        results.appendChild(empty);
+        return;
+      }
+      entries.forEach((entry) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "code-quick-item";
+        const ico = document.createElement("span");
+        ico.className = "fico " + codeIconClass(entry.name);
+        ico.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>';
+        const name = document.createElement("span");
+        name.textContent = entry.name;
+        const pathEl = document.createElement("small");
+        pathEl.textContent = entry.path;
+        btn.append(ico, name, pathEl);
+        btn.addEventListener("click", async () => {
+          codeCloseQuick();
+          await codeOpenFile(entry.path);
+        });
+        results.appendChild(btn);
+      });
+    } catch (e) {
+      if (seq !== codeState.quickSeq) return;
+      results.replaceChildren();
+      const err = document.createElement("div");
+      err.className = "code-quick-empty";
+      err.textContent = "Gagal mencari: " + ((e && e.message) || "error");
+      results.appendChild(err);
+    }
+  }
+
+  function codeOpenPreview() {
+    const tab = codeActiveTab();
+    if (!tab) {
+      showToast("Buka file dulu.", { ok: false });
+      return;
+    }
+    const ext = codeExt(tab.name);
+    if (ext !== "html" && ext !== "htm") {
+      showToast("Preview HTML hanya untuk file .html / .htm.", { ok: false });
+      return;
+    }
+    const overlay = $("#codePreviewOverlay");
+    const frame = $("#codePreviewFrame");
+    const title = $("#codePreviewTitle");
+    if (!overlay || !frame) return;
+    if (title) title.textContent = "Preview · " + tab.name;
+    frame.srcdoc = codeState.cm ? codeState.cm.getValue() : "";
+    overlay.hidden = false;
+  }
+
+  function codeClosePreview() {
+    const overlay = $("#codePreviewOverlay");
+    const frame = $("#codePreviewFrame");
+    if (overlay) overlay.hidden = true;
+    if (frame) frame.srcdoc = "";
+  }
+
+  function codeCloseSheet() {
+    const overlay = $("#codeSheetOverlay");
+    if (overlay) overlay.hidden = true;
+  }
+
+  function codeOpenSheet() {
+    const overlay = $("#codeSheetOverlay");
+    if (overlay) overlay.hidden = false;
+  }
+
+  function codeCloseTermuxHelp() {
+    const overlay = $("#codeTermuxOverlay");
+    if (overlay) overlay.hidden = true;
+  }
+
+  function codeTermuxOpenHelp(status) {
+    const overlay = $("#codeTermuxOverlay");
+    const statusEl = $("#codeTermuxStatus");
+    if (statusEl) statusEl.textContent = status || "Ikuti langkah berikut";
+    if (overlay) overlay.hidden = false;
+  }
+
+  function codeOpenExternal(url) {
+    try {
+      if (window.ScrapixAndroid && typeof window.ScrapixAndroid.openExternal === "function") {
+        if (window.ScrapixAndroid.openExternal(url)) return;
+      }
+    } catch {}
+    try { window.open(url, "_blank", "noopener"); } catch {}
+  }
+
+  function codeNativeBridge() {
+    const bridge = window.ScrapixAndroid;
+    if (!bridge || typeof bridge.termuxRunCommand !== "function") return null;
+    return bridge;
+  }
+
+  function codeShellQuote(value) {
+    return "'" + String(value).replace(/'/g, "'\\''") + "'";
+  }
+
+  function codeRootIsPrivateForTermux() {
+    const bridge = codeNativeBridge();
+    if (!bridge) return false;
+    if (codeState.root === "app") return true;
+    const path = codeState.rootInfo ? String(codeState.rootInfo.path || "") : "";
+    return path.startsWith("/data/") || path.startsWith("/data/user/");
+  }
+
+  function codeTermuxCwdFromTab(tab) {
+    const abs = tab && tab.absPath ? String(tab.absPath).replace(/\\/g, "/") : "";
+    if (abs && abs.indexOf("/") >= 0) return { cwd: codeAbsDir(abs), filename: abs.split("/").pop() };
+    const base = codeState.rootInfo && codeState.rootInfo.path ? String(codeState.rootInfo.path).replace(/\\/g, "/") : "";
+    if (!base) return null;
+    const rel = tab ? tab.path : "";
+    const full = rel ? base.replace(/\/+$/g, "") + "/" + rel.replace(/^\/+/g, "") : base;
+    return { cwd: codeAbsDir(full), filename: full.split("/").pop() };
+  }
+
+  function codeAbsDir(absPath) {
+    const value = String(absPath || "").replace(/\\/g, "/").replace(/\/+$/g, "");
+    const idx = value.lastIndexOf("/");
+    return idx > 0 ? value.slice(0, idx) : "/";
+  }
+
+  async function codeRunInTermux(shellOnly) {
+    const bridge = codeNativeBridge();
+    if (!bridge) {
+      codeTermuxOpenHelp("Fitur Termux tersedia di APK Android + aplikasi Termux.");
+      return;
+    }
+    let available = false;
+    try { available = typeof bridge.termuxAvailable === "function" ? !!bridge.termuxAvailable() : false; } catch { available = false; }
+    if (!available) {
+      codeTermuxOpenHelp("Termux belum terpasang di perangkat ini.");
+      return;
+    }
+    if (codeRootIsPrivateForTermux()) {
+      showToast("File di folder private Scrapix tidak bisa diakses Termux. Pindah ke root Penyimpanan internal.", { ok: false, duration: 5000 });
+      return;
+    }
+    let tab = codeActiveTab();
+    if (tab && !shellOnly) {
+      const saved = await codeSaveActive({ silent: true });
+      if (!saved) return;
+      tab = codeActiveTab();
+    }
+    const target = codeTermuxCwdFromTab(tab);
+    if (!target || !target.cwd) {
+      showToast("Buka file atau pilih root dulu.", { ok: false });
+      return;
+    }
+    let command = "exec bash -l";
+    if (!shellOnly) {
+      const ext = codeExt(target.filename || (tab && tab.name) || "");
+      const runners = { py: "python", js: "node", mjs: "node", cjs: "node", sh: "bash", bash: "bash", rb: "ruby", php: "php", lua: "lua" };
+      const runner = runners[ext];
+      if (!runner) {
+        showToast("Belum ada runner otomatis untuk ." + ext + " — membuka shell di folder.", { duration: 4500 });
+      } else {
+        command = runner + " " + codeShellQuote(target.filename || (tab && tab.name) || "");
+      }
+    }
+    let ok = false;
+    try {
+      ok = !!bridge.termuxRunCommand(command, target.cwd, false);
+    } catch {
+      ok = false;
+    }
+    if (ok) {
+      codeCloseSheet();
+      codeCloseTermuxHelp();
+      showToast("Menjalankan di Termux...");
+    } else {
+      codeCloseSheet();
+      codeTermuxOpenHelp("Gagal mengirim perintah. Pastikan allow-external-apps=true sudah aktif di Termux.");
+    }
+  }
+
+  function codeOpenTermuxShell() {
+    return codeRunInTermux(true);
+  }
+
+  function codeCloseAllOverlays() {
+    codePromptClose();
+    codeCloseSearch();
+    codeClosePreview();
+    codeCloseQuick();
+    codeCloseTermuxHelp();
+    const action = $("#codeActionOverlay");
+    if (action) action.hidden = true;
+    codeCloseSheet();
+    const overlays = ["#codePromptOverlay", "#codeActionOverlay", "#codeQuickOverlay", "#codePreviewOverlay", "#codeSheetOverlay", "#codeTermuxOverlay"];
+    overlays.forEach((id) => { const el = $(id); if (el) el.hidden = true; });
+    document.body.classList.remove("code-exp-open");
+  }
+
+  function codeSuspendView() {
+    codeCloseAllOverlays();
+    clearTimeout(codeState.quickTimer);
+  }
+
+  async function codeEnterView() {
+    document.body.classList.remove("code-exp-open");
+    codeEnsureEditor();
+    codeApplySettings();
+    try {
+      if (!codeState.roots.length) await codeLoadRoots();
+      else {
+        codeRenderTabs();
+        codeRenderTree();
+        codeRenderCrumbs(codeActiveTab());
+        codeUpdateMeta();
+        codeUpdateCursor();
+        codeUpdateSavedState();
+      }
+    } catch (e) {
+      showToast("Gagal memuat editor kode: " + ((e && e.message) || "error"), { ok: false });
+    }
+    if (codeState.pendingOpen) {
+      const pending = codeState.pendingOpen;
+      codeState.pendingOpen = null;
+      if (pending.root && pending.root !== codeState.root) {
+        const sel = $("#codeRootSelect");
+        if (sel) sel.value = pending.root;
+        await codeSetRoot(pending.root);
+      }
+      if (codeState.root && pending.path) await codeOpenFile(pending.path);
+    }
+    requestAnimationFrame(() => { if (codeState.cm) codeState.cm.refresh(); });
+  }
+
+  function codeBindEvents() {
+    const view = $("#view-code");
+    if (!view) return;
+    codeLoadSettings();
+    const tree = $("#codeTree");
+    if (tree) {
+      tree.addEventListener("click", codeOnTreeClick);
+      tree.addEventListener("contextmenu", codeOnTreeContext);
+    }
+    const rootSel = $("#codeRootSelect");
+    if (rootSel) rootSel.addEventListener("change", () => codeSetRoot(rootSel.value));
+    const bind = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
+    bind("#codeNewFileBtn", codeNewFilePrompt);
+    bind("#codeNewFolderBtn", codeNewFolderPrompt);
+    bind("#codeRefreshTreeBtn", async () => {
+      if (!codeState.root) return;
+      codeState.tree.clear();
+      codeState.expanded.clear();
+      await codeSetRoot(codeState.root);
+    });
+    bind("#codeOpenExpBtn", () => document.body.classList.add("code-exp-open"));
+    bind("#codeCloseExpBtn", () => document.body.classList.remove("code-exp-open"));
+    bind("#codeExpBackdrop", () => document.body.classList.remove("code-exp-open"));
+    bind("#codeEmptyNewBtn", codeNewFilePrompt);
+    bind("#codeUndoBtn", () => codeState.cm && codeState.cm.undo());
+    bind("#codeRedoBtn", () => codeState.cm && codeState.cm.redo());
+    bind("#codeMUndoBtn", () => codeState.cm && codeState.cm.undo());
+    bind("#codeMRedoBtn", () => codeState.cm && codeState.cm.redo());
+    bind("#codeSearchBtn", codeOpenSearch);
+    bind("#codeMSearchBtn", codeOpenSearch);
+    bind("#codeCloseSearchBtn", codeCloseSearch);
+    bind("#codePrevMatchBtn", () => codeSearchStep(-1));
+    bind("#codeNextMatchBtn", () => codeSearchStep(1));
+    bind("#codeReplaceOneBtn", codeSearchReplaceOne);
+    bind("#codeReplaceAllBtn", codeSearchReplaceAll);
+    bind("#codeWrapBtn", () => codeSetWrap(!codeState.settings.wrap));
+    bind("#codeStatusWrap", () => codeSetWrap(!codeState.settings.wrap));
+    bind("#codeFontUpBtn", () => codeChangeFont(1));
+    bind("#codeFontDownBtn", () => codeChangeFont(-1));
+    bind("#codePreviewBtn", codeOpenPreview);
+    bind("#codePreviewCloseBtn", codeClosePreview);
+    bind("#codeSaveBtn", () => codeSaveActive());
+    bind("#codeTermuxBtn", () => codeRunInTermux(false));
+    bind("#codeMMoreBtn", codeOpenSheet);
+    bind("#codeTabMenuBtn", codeOpenSheet);
+    bind("#codeQuickOpenBtn", codeOpenQuick);
+    bind("#codeQuickCloseBtn", codeCloseQuick);
+    bind("#codePromptCancel", codePromptClose);
+    bind("#codePromptOk", codePromptConfirm);
+    bind("#codeTermuxCloseBtn", codeCloseTermuxHelp);
+    bind("#codeTermuxRetryBtn", () => {
+      const bridge = codeNativeBridge();
+      let available = false;
+      try { available = bridge && typeof bridge.termuxAvailable === "function" && !!bridge.termuxAvailable(); } catch {}
+      const statusEl = $("#codeTermuxStatus");
+      if (statusEl) statusEl.textContent = available ? "Termux terdeteksi. Tutup panduan lalu tekan tombol Termux lagi." : "Termux masih belum terdeteksi.";
+    });
+    bind("#codeTermuxOpenBtn", codeOpenTermuxShell);
+    bind("#codeTermuxDownloadBtn", () => codeOpenExternal("https://github.com/termux/termux-app/releases"));
+    bind("#codeFindInput", () => {});
+    const findInput = $("#codeFindInput");
+    if (findInput) {
+      findInput.addEventListener("input", () => codeSearchUpdate());
+      findInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          codeSearchStep(event.shiftKey ? -1 : 1);
+        }
+        if (event.key === "Escape") {
+          event.preventDefault();
+          codeCloseSearch();
+        }
+      });
+    }
+    const quickInput = $("#codeQuickInput");
+    if (quickInput) {
+      quickInput.addEventListener("input", () => {
+        clearTimeout(codeState.quickTimer);
+        codeState.quickTimer = setTimeout(() => { codeQuickSearch(); }, 220);
+      });
+      quickInput.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          codeCloseQuick();
+        }
+        if (event.key === "Enter") {
+          event.preventDefault();
+          const first = $("#codeQuickResults .code-quick-item");
+          if (first) first.click();
+        }
+      });
+    }
+    const promptInput = $("#codePromptInput");
+    if (promptInput) {
+      promptInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          codePromptConfirm();
+        }
+        if (event.key === "Escape") {
+          event.preventDefault();
+          codePromptClose();
+        }
+      });
+    }
+    const langSel = $("#codeLangSelect");
+    if (langSel) {
+      langSel.addEventListener("change", () => {
+        const tab = codeActiveTab();
+        if (!tab) return;
+        const lang = codeLangByKey(langSel.value);
+        tab.lang = lang;
+        tab.langKey = lang.key;
+        if (codeState.cm) codeState.cm.setOption("mode", lang.mime || null);
+        codeUpdateMeta();
+      });
+    }
+    document.querySelectorAll("[data-code-sheet]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.codeSheet;
+        if (action === "termux") { codeCloseSheet(); codeRunInTermux(false); }
+        else if (action === "termux-shell") { codeCloseSheet(); codeOpenTermuxShell(); }
+        else if (action === "preview") { codeCloseSheet(); codeOpenPreview(); }
+        else if (action === "wrap") { codeCloseSheet(); codeSetWrap(!codeState.settings.wrap); }
+        else if (action === "font-up") { codeCloseSheet(); codeChangeFont(1); }
+        else if (action === "font-down") { codeCloseSheet(); codeChangeFont(-1); }
+        else if (action === "close") codeCloseSheet();
+      });
+    });
+    const previewOverlay = $("#codePreviewOverlay");
+    if (previewOverlay) previewOverlay.addEventListener("click", (event) => {
+      if (event.target === previewOverlay) codeClosePreview();
+    });
+    const quickOverlay = $("#codeQuickOverlay");
+    if (quickOverlay) quickOverlay.addEventListener("click", (event) => {
+      if (event.target === quickOverlay) codeCloseQuick();
+    });
+    const termuxOverlay = $("#codeTermuxOverlay");
+    if (termuxOverlay) termuxOverlay.addEventListener("click", (event) => {
+      if (event.target === termuxOverlay) codeCloseTermuxHelp();
+    });
+    const actionOverlay = $("#codeActionOverlay");
+    if (actionOverlay) actionOverlay.addEventListener("click", (event) => {
+      if (event.target === actionOverlay) actionOverlay.hidden = true;
+    });
+    const sheetOverlay = $("#codeSheetOverlay");
+    if (sheetOverlay) sheetOverlay.addEventListener("click", (event) => {
+      if (event.target === sheetOverlay) codeCloseSheet();
+    });
+    const promptOverlay = $("#codePromptOverlay");
+    if (promptOverlay) promptOverlay.addEventListener("click", (event) => {
+      if (event.target === promptOverlay) codePromptClose();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || viewName() !== "code") return;
+      const openOverlays = ["#codePromptOverlay", "#codeActionOverlay", "#codeQuickOverlay", "#codePreviewOverlay", "#codeSheetOverlay", "#codeTermuxOverlay"];
+      for (const id of openOverlays) {
+        const el = $(id);
+        if (el && !el.hidden) {
+          event.preventDefault();
+          codeCloseAllOverlays();
+          return;
+        }
+      }
+      if (document.body.classList.contains("code-exp-open")) {
+        event.preventDefault();
+        document.body.classList.remove("code-exp-open");
+        return;
+      }
+      if (codeState.search.open) {
+        event.preventDefault();
+        codeCloseSearch();
+      }
+    });
+  }
+
+  function codeHandleBack() {
+    const openOverlays = ["#codePromptOverlay", "#codeActionOverlay", "#codeQuickOverlay", "#codePreviewOverlay", "#codeSheetOverlay", "#codeTermuxOverlay"];
+    for (const id of openOverlays) {
+      const el = $(id);
+      if (el && !el.hidden) {
+        codeCloseAllOverlays();
+        return true;
+      }
+    }
+    if (document.body.classList.contains("code-exp-open")) {
+      document.body.classList.remove("code-exp-open");
+      return true;
+    }
+    if (codeState.search.open) {
+      codeCloseSearch();
+      return true;
+    }
+    return false;
+  }
+
+
   /* ---- Files v2 (section #/files) ---- */
   const FX_ICON = {
     play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>',
@@ -18511,6 +20340,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
         return true;
       }
     }
+    if (viewName() === "code" && typeof codeHandleBack === "function" && codeHandleBack()) return true;
     return false;
   }
 
@@ -20862,70 +22692,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     setTimeout(() => { maybeAutoBackup(false).catch(() => {}); }, 1600);
   }
 
-  /* ---- code editor + tools ---- */
-  function codeUpdateLines() {
-    const area = $("#codeArea");
-    const lines = $("#codeLines");
-    if (!area || !lines) return;
-    const count = Math.max(1, area.value.split("\n").length);
-    lines.textContent = Array.from({ length: count }, (_, i) => String(i + 1)).join("\n");
-    lines.scrollTop = area.scrollTop;
-  }
-
-  async function codeOpenFile() {
-    const pathEl = $("#codePath");
-    const status = $("#codeStatus");
-    const path = String(pathEl ? pathEl.value : "").trim();
-    if (!path) {
-      showToast("Isi path file dulu.", { ok: false });
-      return;
-    }
-    try {
-      const data = await api("/api/files/text?path=" + encodeURIComponent(path));
-      const area = $("#codeArea");
-      if (area) area.value = data.content || "";
-      codeUpdateLines();
-      if (status) status.textContent = "Dibuka: " + (data.path || path);
-    } catch (e) {
-      if (status) status.textContent = "Gagal buka: " + e.message;
-      showToast("Gagal buka file: " + e.message, { ok: false });
-    }
-  }
-
-  async function codeSaveFile() {
-    const pathEl = $("#codePath");
-    const area = $("#codeArea");
-    const status = $("#codeStatus");
-    const path = String(pathEl ? pathEl.value : "").trim();
-    if (!path) {
-      showToast("Isi path file dulu.", { ok: false });
-      return;
-    }
-    try {
-      await api("/api/files/write", { path, content: area ? area.value : "" });
-      if (status) status.textContent = "Tersimpan: " + path;
-      showToast("File tersimpan.");
-    } catch (e) {
-      if (status) status.textContent = "Gagal simpan: " + e.message;
-      showToast("Gagal simpan: " + e.message, { ok: false });
-    }
-  }
-
-  function codeReplaceAll() {
-    const area = $("#codeArea");
-    const find = String($("#codeFind") ? $("#codeFind").value : "");
-    const repl = String($("#codeReplace") ? $("#codeReplace").value : "");
-    if (!area || !find) {
-      showToast("Isi teks yang dicari dulu.", { ok: false });
-      return;
-    }
-    const count = area.value.split(find).length - 1;
-    area.value = area.value.split(find).join(repl);
-    codeUpdateLines();
-    const status = $("#codeStatus");
-    if (status) status.textContent = count + " kemunculan diganti.";
-  }
-
+  /* ---- tools ---- */
   async function toolkitHash() {
     const out = $("#hashOut");
     try {
@@ -21222,26 +22989,6 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     }
   }
 
-  /* ---- toolkit tab activation + event wiring ---- */
-  function activateToolkitTab(tab) {
-    const allowed = ["network", "code"];
-    const next = allowed.includes(tab) ? tab : "network";
-    toolkitState.tab = next;
-    document.querySelectorAll("[data-toolkit-tab]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.toolkitTab === next);
-    });
-    document.querySelectorAll(".toolkit-panel").forEach((panel) => {
-      panel.hidden = panel.id !== "toolkit-" + next;
-    });
-    if (next === "code") {
-      codeUpdateLines();
-    }
-  }
-
-  document.querySelectorAll("[data-toolkit-tab]").forEach((btn) => {
-    btn.onclick = () => activateToolkitTab(btn.dataset.toolkitTab);
-  });
-
   // Files/library events
   if ($("#fmRefresh")) $("#fmRefresh").onclick = () => fmLoad(toolkitState.fmPath);
   if ($("#fmUpBtn")) $("#fmUpBtn").onclick = () => fmLoad(toolkitParentPath(toolkitState.fmPath));
@@ -21259,9 +23006,10 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   if ($("#fmSearchInput")) $("#fmSearchInput").addEventListener("keydown", (e) => { if (e.key === "Enter") fmSearch(); });
   if ($("#fmResultsClose")) $("#fmResultsClose").onclick = cardHideResults;
 
-  // Kompres & Notes section events
+  // Kompres, Notes & Code section events
   compressBindEvents();
   notesBindEvents();
+  codeBindEvents();
 
   // App update events
   if ($("#updateBtn")) $("#updateBtn").onclick = appUpdateCheck;
@@ -21483,17 +23231,6 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   if ($("#httpTestBtn")) $("#httpTestBtn").onclick = toolkitHttpTest;
   if ($("#backupBtn")) $("#backupBtn").onclick = toolkitBackup;
 
-  // Code/tools events
-  if ($("#codeOpenBtn")) $("#codeOpenBtn").onclick = codeOpenFile;
-  if ($("#codeSaveBtn")) $("#codeSaveBtn").onclick = codeSaveFile;
-  if ($("#codeReplaceAllBtn")) $("#codeReplaceAllBtn").onclick = codeReplaceAll;
-  if ($("#codeArea")) {
-    $("#codeArea").addEventListener("input", codeUpdateLines);
-    $("#codeArea").addEventListener("scroll", () => {
-      const lines = $("#codeLines");
-      if (lines) lines.scrollTop = $("#codeArea").scrollTop;
-    });
-  }
   if ($("#hashBtn")) $("#hashBtn").onclick = toolkitHash;
   if ($("#base64EncBtn")) $("#base64EncBtn").onclick = () => toolkitBase64("encode");
   if ($("#base64DecBtn")) $("#base64DecBtn").onclick = () => toolkitBase64("decode");
@@ -21518,7 +23255,6 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
 
   function initToolkitAndShare() {
     initYtdlpExtraArgs();
-    codeUpdateLines();
     startReminderPolling();
     setupAutoBackup();
   }
@@ -22581,6 +24317,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     startX: 0, startY: 0, startTime: 0, lastX: 0, lastTime: 0, lastDx: 0,
     width: 0, velocityX: 0,
   };
+  let menuSwipeSuppressClickUntil = 0;
 
   function menuSwipeReducedMotion() {
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -22634,9 +24371,8 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     if (sheet && !sheet.hidden) return false;
     const dialog = $("#fxDialog");
     if (dialog && !dialog.hidden) return false;
-    if (document.body.classList.contains("fx-selecting")) return false;
     if (target && target.closest &&
-        target.closest("button, input, select, textarea, a, [role='button'], [contenteditable], [data-no-menu-swipe]")) {
+        target.closest("input, select, textarea, label, [contenteditable], [role='slider'], [data-no-menu-swipe]")) {
       return false;
     }
     if (target && hasHorizontalScrollAncestor(target)) return false;
@@ -22676,15 +24412,16 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     const dy = touch.clientY - menuSwipe.startY;
     const now = Date.now();
     if (!menuSwipe.axis) {
-      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-      if (Math.abs(dx) < Math.abs(dy) * 1.15) {
+      if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+      if (Math.abs(dy) > 7 && Math.abs(dy) > Math.abs(dx) * 1.25) {
         menuSwipeAbort();
         return;
       }
-      if (!menuSwipe.closing && dx < 0) {
+      if (!menuSwipe.closing && dx < -2) {
         menuSwipeAbort();
         return;
       }
+      if (Math.abs(dx) < 3) return;
       menuSwipe.axis = dx >= 0 ? "right" : "left";
     }
     const dtMove = now - menuSwipe.lastTime;
@@ -22754,14 +24491,23 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     menuSwipe.velocityX = 0;
     if (!dragging) return;
     menuSwipeResetVisuals();
+    menuSwipeSuppressClickUntil = Date.now() + 150;
     if (closing) {
-      if (dx <= -36 || dx <= -width * 0.22 || velocity <= -0.35) closeMenu();
+      if (dx <= -28 || dx <= -width * 0.18 || velocity <= -0.25) closeMenu();
       else openMenu();
       return;
     }
-    if (dx >= 42 || dx >= width * 0.28 || velocity >= 0.35) openMenu();
+    if (dx >= 28 || dx >= width * 0.18 || velocity >= 0.25) openMenu();
     else closeMenu();
   }, { passive: true });
+
+  document.addEventListener("click", (event) => {
+    if (Date.now() >= menuSwipeSuppressClickUntil) return;
+    if (event.target && event.target.closest && event.target.closest("#sidebar, #backdrop")) return;
+    menuSwipeSuppressClickUntil = 0;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
 
   document.addEventListener("touchcancel", () => {
     menuSwipeAbort();
