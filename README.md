@@ -164,6 +164,21 @@ The sidebar (desktop) / burger drawer (phone) opens:
   opsi yt-dlp custom yang tervalidasi (`--limit-rate`, `--no-part`, dll; flag
   berbahaya seperti `--exec`/plugin/output path diblokir), serta **log download**
   lengkap dengan tombol copy.
+- **Notes** — section sidebar sendiri (`#/notes`) dengan UI ala Apple Notes:
+  - **Desktop 3 panel**: smart folder (Semua Catatan, Disematkan, Pengingat, Hari Ini,
+    7 Hari Terakhir) + filter tag berwarna, daftar catatan dengan pencarian dan
+    pengelompokan tanggal (Hari Ini/Kemarin/7 Hari Terakhir/Lebih Lama), serta editor
+    dengan judul, isi, checklist, tag, pin, metadata tanggal dibuat/diedit, dan autosave.
+  - **Mobile single-pane**: daftar catatan + search + FAB catatan baru; tap catatan
+    membuka editor full-screen dengan tombol Back (tombol Back Android menutup editor
+    atau modal pengingat dulu sebelum keluar section).
+  - **Pengingat terhubung ke catatan**: modal pengingat berisi quick preset (nanti malam,
+    besok pagi, lusa), tanggal, jam, dan ulangi (harian/mingguan/bulanan). Reminder
+    menyimpan `note_id`, judul/cuplikatan ikut tersinkron saat catatan disimpan, dan
+    reminder terkait ikut terhapus saat catatan dihapus. Smart folder **Pengingat**
+    menampilkan catatan berpengingat + pengingat standalone lama (bisa dicentang,
+    diubah tanggal/ulanginya, atau dihapus). Notifikasi memakai `ScrapixAndroid.notifyLocal`
+    / Notification browser dan polling tetap jalan global walau section Notes tidak dibuka.
 - **Music** — section sidebar sendiri (`#/music`, semua icon inline SVG tanpa emoji):
   - **Download dari YouTube** di paling atas: tempel link video (preview judul/channel/
     durasi via `/api/probe`), atau ketik judul lagu lalu **Cari** (`POST /api/music/search`
@@ -234,10 +249,7 @@ The sidebar (desktop) / burger drawer (phone) opens:
     installer lewat `UpdateFileProvider`; kalau izin “Install unknown apps” belum
     aktif, app membuka Settings untuk mengizinkan Scrapix. Tidak ada silent install.
   - Di browser/desktop tombol membuka halaman release GitHub.
-- **Toolkit** — satu menu berisi 3 tab (Files dan Kompres sekarang jadi section sidebar sendiri):
-  - **Notes & Reminders** — catatan lokal dengan checklist, tag, pin, pencarian;
-    pengingat tanggal/jam + repeat harian/mingguan/bulanan, notifikasi Android via
-    bridge `notifyLocal`; data di `notes.json` (atomic, 0600).
+- **Toolkit** — satu menu berisi 2 tab (Files, Kompres, dan Notes sekarang jadi section sidebar sendiri):
   - **Network & Utilities** — ping, cek port, Wake-on-LAN, HTTP tester, backup zip
     manual + auto-backup harian saat app dibuka, hash (md5/sha1/sha256/sha512),
     base64 encode/decode, JSON format/minify, QR generator.

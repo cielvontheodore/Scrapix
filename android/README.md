@@ -357,8 +357,16 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     - `file_tools.py`: tool lokal (kompres/olah media Pillow/FFmpeg/pypdf, scan music +
       metadata/cover mutagen + lirik `.lrc` via `GET /api/music/list`, `/lyrics`, `/art`,
       ping/port/WoL/HTTP/hash/base64/JSON/QR). UI section **Kompres** (`#/compress`)
-      terpisah dari **Toolkit**; Toolkit tinggal tab **Notes**, **Network**, **Code**
-      (3 tab). Pembuat stiker WebP dihapus. Endpoint `/api/files/*` lama tetap ada.
+      dan **Notes** (`#/notes`) terpisah dari **Toolkit**; Toolkit tinggal tab
+      **Network** dan **Code** (2 tab). Pembuat stiker WebP dihapus. Endpoint
+      `/api/files/*` lama tetap ada.
+    - **Notes** (`#/notes`) ala Apple Notes: desktop 3 panel (smart folder + tag, daftar
+      catatan dengan search/group tanggal, editor autosave dengan checklist/tag/pin),
+      mobile single-pane dengan FAB + Back Android menutup editor/modal; reminder
+      terhubung via `note_id` (sync judul/cuplikatan, ikut terhapus saat catatan
+      dihapus), modal tanggal/jam + quick preset + repeat harian/mingguan/bulanan,
+      smart folder Pengingat juga menampilkan reminder standalone lama, polling
+      notifikasi global via `notifyLocal`/Notification; data di `notes.json` (atomic, 0600).
     - **Files v2** jadi section sidebar sendiri (`#/files`): UI Explorer dua panel di
       desktop + single-pane native-style di HP (FAB, bottom action bar, long-press
       multi-select, root pills, permission gate), backend `/api/fm/*` di
