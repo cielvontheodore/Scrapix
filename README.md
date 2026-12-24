@@ -112,9 +112,13 @@ The sidebar (desktop) / burger drawer (phone) opens:
   best-effort PDF→DOCX) and DOCX→PDF (simple best-effort). No upload to outside servers.
 - **PDF Viewer** — local PDF library with first-page previews + file details
   (name, pages, size, date). Tap a preview for a fullscreen-style reader (bundled
-  PDF.js): back/title/search/menu bar, page navigation, zoom, rotate and page text
-  search. Offline; files stay on-device; reader remembers the last page. Top-right
-  **Riwayat** shows recently viewed PDFs with `terakhir hal X` and resumes there.
+  PDF.js): **continuous vertical scroll** with pages fit to screen width on a neutral
+  canvas (lazy-rendered/virtualized for long documents), **pinch zoom** (plus
+  double-tap toggle, `−`/`+`, percent reset-to-fit, Ctrl+wheel on desktop), rotate,
+  page text search, and page navigation. Top bar and bottom controls **auto-hide**;
+  tap the page to toggle them, and a small page badge stays visible while reading.
+  Offline; files stay on-device; reader remembers the last page. Top-right **Riwayat**
+  shows recently viewed PDFs with `terakhir hal X` and resumes there.
   On the Android APK, Scrapix also appears in **Open with / Share** for PDF files
   and opens them straight in the reader.
 - **Riwayat per section** — no global history sidebar anymore: each section has a
@@ -188,7 +192,8 @@ Needs JDK 17, Android SDK platform 36, and Python 3.13 on the build machine. See
   each supported site can fetch.
 - Conversions run locally through `converter.py` (`pypdf`, `Pillow`, `fpdf2` + FFmpeg).
   PDF↔DOCX is best-effort (text/basic formatting/images; no OCR for scanned PDFs; no
-  complex Word layout fidelity). PDF viewer uses bundled PDF.js.
+  complex Word layout fidelity). PDF viewer uses bundled PDF.js with continuous
+  vertical scroll, pinch zoom, lazy page rendering and auto-hiding controls.
 - TikTok photo posts ("Photo Mode") can be saved as the original images or composed
   into an MP4 slideshow with the post's music (via FFmpeg; the app bundles a static LGPL
   FFmpeg on Android and falls back to MPEG-4 video when libx264 is unavailable; desktop

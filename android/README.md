@@ -133,9 +133,14 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    `GET/POST /api/pdf/thumb/<id>`, hapus `DELETE /api/pdf/<id>`. UI PDF Viewer
    menampilkan kartu file dengan thumbnail halaman pertama + keterangan (nama,
    jumlah halaman, ukuran, tanggal); tekan kartu untuk membuka reader overlay
-   (top bar back/judul/cari/menu, navigasi halaman, zoom, putar, cari teks per
-   halaman). `create_app` menerima `pdf_store`/`pdf_inbox`; `main_server.py`
-   memakai `filesDir/pdfs` dan `filesDir/pdf_inbox`.
+   dengan **scroll vertikal kontinu** (semua halaman ditumpuk, fit lebar layar,
+   background abu/emerald netral, lazy-render + evict halaman jauh), **pinch zoom
+   dua jari** (ditambah double-tap, tombol `−`/`+`, label persen reset ke fit,
+   Ctrl+wheel di desktop), putar, cari teks, navigasi halaman. Top bar + kontrol
+   bawah auto-hide (tap halaman untuk toggle, badge halaman tetap terlihat);
+   posisi halaman/zoom/rotasi/scroll tetap ada saat pindah menu. `create_app`
+   menerima `pdf_store`/`pdf_inbox`; `main_server.py` memakai `filesDir/pdfs` dan
+   `filesDir/pdf_inbox`.
    **Open with Android**: `MainActivity` punya intent-filter `VIEW` (`content/file`
    `application/pdf` + `application/x-pdf`), `SEND`, dan `SEND_MULTIPLE`, serta
    `launchMode=singleTask`. Saat dibuka dari file manager/aplikasi lain, URI dibaca
@@ -268,7 +273,8 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
 14. State per section dipertahankan ala tab saat pindah menu: anime player di-pause
     sementara lalu auto-resume di detik yang sama (detail/search/quality/subtitle
     tetap), comic reader di-suspend tanpa menghapus halaman/scroll, PDF reader
-    di-suspend tanpa destroy dokumen (halaman/zoom/rotasi tetap), downloader/converter
+    di-suspend tanpa destroy dokumen (halaman/zoom/rotasi/scroll kontinu tetap),
+    downloader/converter
     tetap, posisi scroll per view disimpan; overlay/route reader pakai history yang
     disesuaikan supaya tombol Back tetap menutup reader. Di HP, swipe kanan dari tepi
     kiri (<=26px, geser >=64px dominan horizontal) membuka burger drawer; swipe kiri
@@ -288,7 +294,9 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
   H.264/AAC 1080×1920 dengan durasi mengikuti musik (foto dibagi rata / di-loop).
 - Konverter PDF↔DOCX best-effort: teks/basic formatting/gambar dasar; PDF hasil scan
   gak bisa (OCR belum ada); layout Word kompleks bisa disederhanakan. PDF viewer jalan
-  offline pakai PDF.js. Video re-encode di Android pakai MPEG-4 (LGPL FFmpeg gak ada
+  offline pakai PDF.js dengan scroll vertikal kontinu, pinch zoom, lazy page render,
+  dan kontrol auto-hide (butuh tes gesture di perangkat fisik). Video re-encode di
+  Android pakai MPEG-4 (LGPL FFmpeg gak ada
   libx264).
 - Anime butuh internet dan bergantung ke provider pihak ketiga (Miruro); kalau format
   halaman/provider berubah, update `src/scrapix/anime.py` + test. Streaming, subtitle
