@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from pathlib import Path
 
 _server = None
@@ -20,6 +21,9 @@ def run(port=8765, outdir=None, ffmpeg=None, quickjs=None, build_commit=None,
         os.environ["SCRAPIX_RUST_FM"] = str(rust_fm)
     if storage_root and Path(storage_root).is_dir():
         os.environ["SCRAPIX_STORAGE_ROOT"] = str(storage_root)
+    if not os.environ.get("SCRAPIX_FM_CACHE"):
+        cache_base = (Path(outdir).parent if outdir else Path(tempfile.gettempdir())) / "cache" / "fm"
+        os.environ["SCRAPIX_FM_CACHE"] = str(cache_base)
 
     from werkzeug.serving import make_server
     from scrapix.web import create_app

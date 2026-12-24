@@ -2436,9 +2436,21 @@ def create_app(
     @app.get("/api/fm/list")
     def fm_api_list():
         try:
+            counts = request.args.get("counts", "") in ("1", "true", "yes")
             return jsonify(file_manager.list_dir(
                 request.args.get("root", "app"),
                 request.args.get("path", ""),
+                counts=counts,
+            ))
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+
+    @app.get("/api/fm/counts")
+    def fm_api_counts():
+        try:
+            return jsonify(file_manager.counts(
+                request.args.get("root", "app"),
+                request.args.getlist("path"),
             ))
         except fm_service.FmError as exc:
             _fm_abort(exc)
@@ -2487,7 +2499,39 @@ def create_app(
     @app.get("/api/fm/info")
     def fm_api_info():
         try:
+            include_hash = request.args.get("hash", "") in ("1", "true", "yes")
             return jsonify(file_manager.info(
+                request.args.get("root", "app"),
+                request.args.get("path", ""),
+                include_hash=include_hash,
+            ))
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+
+    @app.get("/api/fm/hash")
+    def fm_api_hash():
+        try:
+            return jsonify(file_manager.hash_file(
+                request.args.get("root", "app"),
+                request.args.get("path", ""),
+            ))
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+
+    @app.get("/api/fm/locate")
+    def fm_api_locate():
+        try:
+            return jsonify(file_manager.locate(
+                request.args.get("root", "app"),
+                request.args.get("path", ""),
+            ))
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+
+    @app.get("/api/fm/disk")
+    def fm_api_disk():
+        try:
+            return jsonify(file_manager.disk_stats(
                 request.args.get("root", "app"),
                 request.args.get("path", ""),
             ))
@@ -2618,7 +2662,28 @@ def create_app(
             )
         except fm_service.FmError as exc:
             _fm_abort(exc)
-        return send_file(path, as_attachment=False, download_name=path.name, conditional=True)
+        resp = send_file(path, as_attachment=False, download_name=path.name, conditional=True)
+        resp.headers["Cache-Control"] = "private, max-age=3600"
+        return resp
+
+    @app.get("/api/fm/thumb")
+    def fm_api_thumb():
+        try:
+            raw_width = request.args.get("w", "1600")
+            try:
+                width = int(raw_width)
+            except ValueError:
+                width = 1600
+            thumb = file_manager.thumbnail(
+                request.args.get("root", "app"),
+                request.args.get("path", ""),
+                width=width,
+            )
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+        resp = send_file(thumb, mimetype="image/jpeg", conditional=True)
+        resp.headers["Cache-Control"] = "private, max-age=86400"
+        return resp
 
     @app.get("/api/notes")
     def notes_list():

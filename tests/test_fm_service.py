@@ -26,7 +26,7 @@ def fm(tmp_path):
     return FileManagerService(app_root, [str(storage)])
 
 
-def test_roots_and_list_with_child_counts(fm):
+def test_roots_and_lazy_child_counts(fm):
     roots = fm.roots_info()["roots"]
     assert roots[0]["id"] == "app" and roots[0]["label"] == "Folder Scrapix"
     storage_root = next(r for r in roots if r["id"] == "root-1")
@@ -37,8 +37,11 @@ def test_roots_and_list_with_child_counts(fm):
     assert names == ["Download", "empty", "Music"]
     download = next(e for e in data["entries"] if e["name"] == "Download")
     assert download["is_dir"] is True
-    assert download["child_count"] == 2
+    assert download["child_count"] is None
     assert download["ext"] == ""
+
+    counts = fm.counts("root-1", ["Download", "empty", "Music", "Download/sub"])["counts"]
+    assert counts == {"Download": 2, "empty": 0, "Music": 0, "Download/sub": 1}
 
     data = fm.list_dir("root-1", "Download")
     entries = {e["name"]: e for e in data["entries"]}
@@ -46,6 +49,10 @@ def test_roots_and_list_with_child_counts(fm):
     assert entries["catatan.txt"]["size"] == len("halo dunia")
     assert entries["catatan.txt"]["ext"] == "txt"
     assert entries["catatan.txt"]["child_count"] is None
+    assert entries["sub"]["child_count"] is None
+
+    data = fm.list_dir("root-1", "Download", counts=True)
+    entries = {e["name"]: e for e in data["entries"]}
     assert entries["sub"]["child_count"] == 1
 
 
@@ -85,6 +92,13 @@ def test_search_duplicates_large_info_stats(fm, tmp_path):
     found = fm.search("root-1", "", "CATATAN")
     assert [e["name"] for e in found["entries"]] == ["catatan.txt"]
     assert found["entries"][0]["path"] == "Download/catatan.txt"
+    assert "truncated" in found and "scanned" in found
+
+    folder_hit = fm.search("root-1", "", "download")
+    assert any(e["is_dir"] and e["path"] == "Download" for e in folder_hit["entries"])
+
+    many = fm.search("root-1", "", "a", limit=1)
+    assert len(many["entries"]) == 1 and many["truncated"] is True
 
     dups = fm.duplicates("root-1", "")["groups"]
     assert len(dups) == 1
@@ -96,9 +110,16 @@ def test_search_duplicates_large_info_stats(fm, tmp_path):
     assert large[0]["size"] == 8192
 
     info = fm.info("root-1", "Download/catatan.txt")
-    assert info["sha256"] == hashlib.sha256("halo dunia".encode()).hexdigest()
+    assert info["sha256"] is None
     assert info["abs_path"].endswith("catatan.txt")
     assert "root-1" == info["root"]
+
+    expected_sha = hashlib.sha256("halo dunia".encode()).hexdigest()
+    hashed = fm.hash_file("root-1", "Download/catatan.txt")
+    assert hashed["sha256"] == expected_sha
+    assert fm.info("root-1", "Download/catatan.txt", include_hash=True)["sha256"] == expected_sha
+    located = fm.locate("root-1", "Download/catatan.txt")
+    assert located["abs_path"].endswith("catatan.txt") and located["is_file"] is True
     folder_info = fm.info("root-1", "Download")
     assert folder_info["is_dir"] is True and folder_info["sha256"] is None
 
@@ -107,6 +128,8 @@ def test_search_duplicates_large_info_stats(fm, tmp_path):
     assert stats["dirs"] == 4
     assert stats["bytes"] > 16000
     assert stats["disk_total"] > 0
+    disk = fm.disk_stats("root-1")
+    assert disk["disk_total"] == stats["disk_total"]
 
 
 def test_mutations_copy_move_compress_delete(fm, tmp_path):
@@ -207,9 +230,21 @@ def test_web_routes_upload_download_and_operations(tmp_path):
     listing = client.get("/api/fm/list?root=root-1&path=Download").get_json()
     names = [e["name"] for e in listing["entries"]]
     assert "renamed.txt" in names and "New" not in names and "balik.zip" in names
-    assert client.get("/api/fm/info?root=root-1&path=Download/balik.zip").get_json()["name"] == "balik.zip"
-    assert client.get("/api/fm/stats?root=root-1").get_json()["files"] >= 1
+    info = client.get("/api/fm/info?root=root-1&path=Download/balik.zip").get_json()
+    assert info["name"] == "balik.zip" and info["sha256"] is None
+    assert client.get("/api/fm/info?root=root-1&path=Download/balik.zip&hash=1").get_json()["sha256"]
+    hashed = client.get("/api/fm/hash?root=root-1&path=Download/renamed.txt").get_json()
+    assert hashed["sha256"] == hashlib.sha256(b"abc123").hexdigest()
+    located = client.get("/api/fm/locate?root=root-1&path=Download/renamed.txt").get_json()
+    assert located["abs_path"].endswith("renamed.txt")
+    counts = client.get("/api/fm/counts?root=root-1&path=Download&path=Download/New").get_json()
+    assert counts["counts"]["Download"] >= 2 and counts["counts"]["Download/New"] is None
+    disk = client.get("/api/fm/disk?root=root-1").get_json()
+    assert disk["disk_total"] > 0 and "files" not in disk
+    stats = client.get("/api/fm/stats?root=root-1").get_json()
+    assert stats["files"] >= 1
     assert client.get("/api/fm/search?root=root-1&q=balik").get_json()["entries"][0]["name"] == "balik.zip"
+    assert client.get("/api/fm/raw?root=root-1&path=Download/renamed.txt").headers["Cache-Control"].startswith("private")
     assert client.get("/api/fm/list?root=root-1&path=../").status_code == 400
     assert client.get("/api/fm/download?root=root-1&path=../out").status_code == 400
 
@@ -236,23 +271,72 @@ def test_rust_engine_parity_when_configured(tmp_path, monkeypatch):
     # Python fallback via disabling env after capturing results
     monkeypatch.delenv("SCRAPIX_RUST_FM", raising=False)
     py_entries = py.list_dir("root-1", "")["entries"]
+    py_counts = py.counts("root-1", ["sub", "sub/b.txt"])["counts"]
     py_dups = py.duplicates("root-1", "")["groups"]
+    py_hash = py.hash_file("root-1", "a.txt")["sha256"]
     py_info = py.info("root-1", "a.txt")
     py_search = py.search("root-1", "", "b.txt")["entries"]
     py_stats = py.stats("root-1", "")
 
     monkeypatch.setenv("SCRAPIX_RUST_FM", binary)
     rs_entries = rs.list_dir("root-1", "")["entries"]
+    rs_counts = rs.counts("root-1", ["sub", "sub/b.txt"])["counts"]
     rs_dups = rs.duplicates("root-1", "")["groups"]
+    rs_hash = rs.hash_file("root-1", "a.txt")["sha256"]
     rs_info = rs.info("root-1", "a.txt")
     rs_search = rs.search("root-1", "", "b.txt")["entries"]
     rs_stats = rs.stats("root-1", "")
 
     assert [e["name"] for e in rs_entries] == [e["name"] for e in py_entries]
-    assert [e["child_count"] for e in rs_entries] == [e["child_count"] for e in py_entries]
+    assert rs_counts == py_counts
     assert sorted(tuple(g["files"]) for g in rs_dups) == sorted(tuple(g["files"]) for g in py_dups)
-    assert rs_info["sha256"] == py_info["sha256"]
+    assert rs_hash == py_hash
+    assert rs_info["sha256"] is None and py_info["sha256"] is None
     assert [e["path"] for e in rs_search] == [e["path"] for e in py_search]
     assert (rs_stats["files"], rs_stats["dirs"], rs_stats["bytes"]) == (
         py_stats["files"], py_stats["dirs"], py_stats["bytes"]
     )
+
+
+def test_thumbnail_generation_and_web_route(tmp_path):
+    from PIL import Image
+
+    app_root = tmp_path / "out"
+    app_root.mkdir()
+    storage = tmp_path / "storage"
+    storage.mkdir()
+    src = storage / "photo.jpg"
+    Image.new("RGB", (2400, 1600), (30, 130, 90)).save(src, "JPEG")
+    (storage / "note.txt").write_text("teks", encoding="utf-8")
+
+    service = FileManagerService(app_root, [str(storage)], cache_dir=tmp_path / "cache")
+    thumb = service.thumbnail("root-1", "photo.jpg", width=400)
+    assert thumb.is_file()
+    with Image.open(thumb) as opened:
+        assert opened.size == (400, 267)
+    first_mtime = thumb.stat().st_mtime_ns
+    again = service.thumbnail("root-1", "photo.jpg", width=400)
+    assert again == thumb and again.stat().st_mtime_ns == first_mtime
+    with pytest.raises(FmError):
+        service.thumbnail("root-1", "note.txt", width=400)
+
+    client = create_app(
+        app_root,
+        allow_any_url=True,
+        fm_roots=[str(storage)],
+    ).test_client()
+    resp = client.get("/api/fm/thumb?root=root-1&path=photo.jpg&w=300")
+    assert resp.status_code == 200
+    assert resp.mimetype == "image/jpeg"
+    assert resp.headers["Cache-Control"].startswith("private")
+    assert client.get("/api/fm/thumb?root=root-1&path=note.txt").status_code == 400
+
+
+def test_list_and_counts_cache_invalidated_on_mutations(fm):
+    assert [e["name"] for e in fm.list_dir("root-1", "Download")["entries"]] == ["catatan.txt", "sub"]
+    assert fm.counts("root-1", ["Download"])["counts"]["Download"] == 2
+    fm.mkdir("root-1", "Download", "Baru")
+    assert [e["name"] for e in fm.list_dir("root-1", "Download")["entries"]] == ["Baru", "catatan.txt", "sub"]
+    assert fm.counts("root-1", ["Download"])["counts"]["Download"] == 3
+    fm.delete("root-1", ["Download/Baru"])
+    assert fm.counts("root-1", ["Download"])["counts"]["Download"] == 2

@@ -6,17 +6,25 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
+import time
 import zipfile
 from pathlib import Path
 
-from . import downloader as dl
+from . import fm_media
 
 MAX_ENTRIES = 10000
 MAX_SEARCH_RESULTS = 500
 MAX_DUPLICATE_GROUPS = 500
 MAX_LARGE_RESULTS = 500
 MAX_DELETE_ITEMS = 500
+MAX_COUNT_PATHS = 200
 _MAX_NAME_LEN = 200
+LIST_CACHE_TTL = 3.0
+STATS_CACHE_TTL = 30.0
+COUNTS_CACHE_TTL = 20.0
+SEARCH_TIMEOUT_MS = 4000
+STATS_TIMEOUT_MS = 8000
 
 
 class FmError(ValueError):
@@ -80,43 +88,99 @@ def _entry_from_stat(root: Path, path: Path, *, child_count=None) -> dict:
     }
 
 
-def _iter_children(path: Path) -> list[Path]:
+def _iter_children(path: Path, *, counts: bool = False) -> list[dict]:
+    """Fallback directory iteration. Never scans child directories unless counts=True."""
+    out = []
     try:
-        entries = []
         with os.scandir(path) as it:
-            for entry in it:
-                child = Path(entry.path)
-                try:
-                    if child.is_symlink():
-                        continue
-                except OSError:
-                    continue
-                entries.append(child)
-        entries.sort(key=lambda p: p.name.casefold())
-        return entries[:MAX_ENTRIES]
+            raw = list(it)
     except OSError as exc:
         raise FmError("Tidak bisa membaca folder.") from exc
+    raw.sort(key=lambda e: e.name.casefold())
+    for entry in raw[:MAX_ENTRIES]:
+        try:
+            if entry.is_symlink():
+                continue
+            is_dir = entry.is_dir(follow_symlinks=False)
+            if not is_dir and not entry.is_file(follow_symlinks=False):
+                continue
+            st = entry.stat(follow_symlinks=False)
+            count = None
+            if is_dir and counts:
+                try:
+                    count = sum(1 for e in os.scandir(entry.path) if not e.is_symlink())
+                except OSError:
+                    count = None
+            out.append({
+                "name": entry.name,
+                "path": entry.path.replace("\\", "/"),
+                "is_dir": is_dir,
+                "size": 0 if is_dir else int(st.st_size),
+                "mtime_ms": int(st.st_mtime * 1000),
+                "ext": "" if is_dir else _ext(entry.name),
+                "child_count": count,
+            })
+        except OSError:
+            continue
+    return out
 
 
-def _walk_files(base: Path, *, skip_symlinks: bool = True):
+def _fallback_list(root: Path, base: Path, *, counts: bool = False) -> list[dict]:
+    out = _iter_children(base, counts=counts)
+    root_str = root.as_posix().rstrip("/")
+    for item in out:
+        raw = item["path"]
+        if root_str and raw.startswith(root_str + "/"):
+            item["path"] = raw[len(root_str) + 1:]
+        else:
+            try:
+                item["path"] = Path(raw).relative_to(root).as_posix()
+            except ValueError:
+                item["path"] = item["name"]
+    return out
+
+
+def _is_restricted_dir(root: Path, path: Path, base_rel: str) -> bool:
+    try:
+        rel = path.relative_to(root).as_posix()
+    except ValueError:
+        return False
+    if base_rel == rel or base_rel.startswith(rel + "/"):
+        return False
+    name = path.name
+    if name == ".thumbnails":
+        return True
+    return rel in ("Android/data", "Android/obb")
+
+
+def _walk_files(base: Path, root: Path | None = None, *, skip_restricted: bool = True):
     stack = [base]
+    base_rel = ""
+    if root is not None:
+        try:
+            base_rel = base.relative_to(root).as_posix()
+        except ValueError:
+            base_rel = ""
     while stack:
         current = stack.pop()
         try:
             with os.scandir(current) as it:
-                entries = sorted(it, key=lambda e: e.name.casefold())
+                entries = list(it)
         except OSError:
             continue
+        entries.sort(key=lambda e: e.name.casefold())
         dirs = []
         for entry in entries:
-            path = Path(entry.path)
             try:
-                if skip_symlinks and path.is_symlink():
+                if entry.is_symlink():
                     continue
-                if path.is_dir():
+                if entry.is_dir(follow_symlinks=False):
+                    path = Path(entry.path)
+                    if skip_restricted and root is not None and _is_restricted_dir(root, path, base_rel):
+                        continue
                     dirs.append(path)
-                elif path.is_file():
-                    yield path
+                elif entry.is_file(follow_symlinks=False):
+                    yield Path(entry.path)
             except OSError:
                 continue
         for directory in reversed(dirs):
@@ -134,28 +198,66 @@ def _hash_file(path: Path, algo: str = "sha256") -> str:
     return h.hexdigest()
 
 
-def _fallback_list(root: Path, base: Path) -> list[dict]:
-    out = []
-    for child in _iter_children(base):
+def _fallback_search(root: Path, target: Path, base_rel: str, query: str, limit: int, timeout_ms: int) -> dict:
+    q = query.casefold()
+    started = time.monotonic()
+    deadline = started + max(0.1, timeout_ms / 1000.0)
+    matches: list[tuple[str, dict]] = []
+    truncated = False
+    scanned = 0
+    stack = [target]
+    while stack:
+        if time.monotonic() >= deadline:
+            truncated = True
+            break
+        current = stack.pop()
         try:
-            if child.is_dir():
-                try:
-                    count = sum(
-                        1 for e in os.scandir(child) if not Path(e.path).is_symlink()
-                    )
-                except OSError:
-                    count = None
-                out.append(_entry_from_stat(root, child, child_count=count))
-            elif child.is_file():
-                out.append(_entry_from_stat(root, child))
-        except (OSError, FmError):
+            with os.scandir(current) as it:
+                entries = list(it)
+        except OSError:
             continue
-    out.sort(key=lambda e: e["name"].casefold())
-    return out
+        entries.sort(key=lambda e: e.name.casefold())
+        dirs = []
+        for entry in entries:
+            scanned += 1
+            if scanned % 128 == 0 and time.monotonic() >= deadline:
+                truncated = True
+                stack.clear()
+                break
+            try:
+                if entry.is_symlink():
+                    continue
+                name = entry.name
+                path = Path(entry.path)
+                is_dir = entry.is_dir(follow_symlinks=False)
+                if q in name.casefold():
+                    if len(matches) >= limit:
+                        truncated = True
+                        stack.clear()
+                        break
+                    try:
+                        value = _entry_from_stat(root, path)
+                    except FmError:
+                        value = None
+                    if value is not None:
+                        rel = path.relative_to(root).as_posix()
+                        matches.append((rel.casefold(), value))
+                if is_dir and not _is_restricted_dir(root, path, base_rel):
+                    dirs.append(path)
+            except OSError:
+                continue
+        for directory in reversed(dirs):
+            stack.append(directory)
+    matches.sort(key=lambda item: item[0])
+    return {
+        "entries": [value for _, value in matches[:limit]],
+        "truncated": truncated,
+        "scanned": scanned,
+    }
 
 
 class FileManagerService:
-    def __init__(self, app_root: Path, extra_roots: list[str] | None = None):
+    def __init__(self, app_root: Path, extra_roots: list[str] | None = None, cache_dir: Path | None = None):
         self.roots: list[dict] = []
         self._add_root("app", "Folder Scrapix", Path(app_root))
         storage_env = os.environ.get("SCRAPIX_STORAGE_ROOT", "").strip()
@@ -170,6 +272,17 @@ class FileManagerService:
             except OSError:
                 label = path.name or str(path)
             self._add_root(f"root-{index + 1}", label, path)
+        if cache_dir is None:
+            env_cache = os.environ.get("SCRAPIX_FM_CACHE", "").strip()
+            if env_cache:
+                cache_dir = Path(env_cache)
+            else:
+                cache_dir = Path(tempfile.gettempdir()) / "scrapix-fm-cache"
+        self.cache_dir = Path(cache_dir)
+        self._cache_lock = threading.Lock()
+        self._list_cache: dict[tuple[str, str], tuple[float, int | None, list[dict]]] = {}
+        self._counts_cache: dict[tuple[str, str], tuple[float, int | None, int | None]] = {}
+        self._stats_cache: dict[tuple[str, str], tuple[float, dict]] = {}
 
     def _add_root(self, root_id: str, label: str, path: Path) -> None:
         try:
@@ -224,6 +337,21 @@ class FileManagerService:
             raise FmError("Nama sudah dipakai.")
         return root, resolved, rel
 
+    # ---- cache ----
+
+    def _invalidate(self) -> None:
+        with self._cache_lock:
+            self._list_cache.clear()
+            self._counts_cache.clear()
+            self._stats_cache.clear()
+
+    @staticmethod
+    def _dir_sig(path: Path) -> int | None:
+        try:
+            return path.stat().st_mtime_ns
+        except OSError:
+            return None
+
     # ---- rust bridge ----
 
     @staticmethod
@@ -234,19 +362,31 @@ class FileManagerService:
         found = shutil.which("scrapix-fm")
         return found or None
 
-    def _rust(self, command: str, root: Path, rel: str, extra: list[str] | None = None) -> dict | None:
+    def _run_rust(
+        self,
+        command: str,
+        root: Path,
+        rel: str,
+        extra: list[str] | None = None,
+        *,
+        stdin_text: str | None = None,
+        timeout: float = 45,
+    ) -> dict | None:
         binary = self.rust_binary()
         if not binary:
             return None
-        cmd = [binary, command, "--root", str(root), "--path", rel]
+        cmd = [binary, command, "--root", str(root)]
+        if command != "counts":
+            cmd.extend(["--path", rel])
         if extra:
             cmd.extend(extra)
         try:
             proc = subprocess.run(
                 cmd,
+                input=stdin_text,
                 capture_output=True,
                 text=True,
-                timeout=45,
+                timeout=timeout,
                 check=False,
             )
         except (OSError, subprocess.SubprocessError):
@@ -259,18 +399,126 @@ class FileManagerService:
             return None
         return data if isinstance(data, dict) else None
 
+    def _rust(self, command: str, root: Path, rel: str, extra: list[str] | None = None) -> dict | None:
+        timeout = 45.0
+        if command == "list":
+            timeout = 20.0
+        elif command == "search":
+            timeout = 12.0
+        elif command == "counts":
+            timeout = 20.0
+        elif command == "stats":
+            timeout = 15.0
+        elif command in ("duplicates", "large"):
+            timeout = 90.0
+        elif command == "hash" or (command == "info" and extra and "--hash" in extra):
+            timeout = 300.0
+        return self._run_rust(command, root, rel, extra, timeout=timeout)
+
     # ---- read operations ----
 
-    def list_dir(self, root_id, rel_path="") -> dict:
+    def list_dir(self, root_id, rel_path="", *, counts: bool = False) -> dict:
         root, target, rel = self._resolve(root_id, rel_path)
         if not target.is_dir():
             raise FmError("Bukan sebuah folder.")
-        data = self._rust("list", root, rel)
-        entries = data.get("entries") if isinstance(data, dict) else None
-        if not isinstance(entries, list):
-            entries = _fallback_list(root, target)
-        entries = [e for e in entries if isinstance(e, dict) and e.get("name") not in (".", "..")][:MAX_ENTRIES]
+        entries: list[dict] | None = None
+        if not counts:
+            key = (root_id, rel)
+            sig = self._dir_sig(target)
+            now = time.monotonic()
+            with self._cache_lock:
+                cached = self._list_cache.get(key)
+            if cached and now - cached[0] < LIST_CACHE_TTL and cached[1] == sig:
+                entries = cached[2]
+        if entries is None:
+            extra = ["--counts", "1"] if counts else None
+            data = self._rust("list", root, rel, extra)
+            raw_entries = data.get("entries") if isinstance(data, dict) else None
+            if not isinstance(raw_entries, list):
+                raw_entries = _fallback_list(root, target, counts=counts)
+            entries = [
+                e for e in raw_entries
+                if isinstance(e, dict) and e.get("name") not in (".", "..")
+            ][:MAX_ENTRIES]
+            if not counts:
+                sig = self._dir_sig(target)
+                with self._cache_lock:
+                    self._list_cache[key] = (time.monotonic(), sig, entries)
         return {"root": root_id, "path": rel, "entries": entries}
+
+    def counts(self, root_id, raw_paths) -> dict:
+        if not isinstance(raw_paths, list):
+            raise FmError("Daftar path tidak valid.")
+        if len(raw_paths) > MAX_COUNT_PATHS:
+            raise FmError("Terlalu banyak path untuk dihitung.")
+        root_spec = self._root(root_id)
+        root = Path(root_spec["path"]).resolve()
+        normalized: list[str] = []
+        targets: dict[str, Path] = {}
+        for raw in raw_paths:
+            try:
+                rel = _norm_rel(raw)
+            except FmError:
+                continue
+            if not rel or rel in targets:
+                if rel and rel not in normalized:
+                    normalized.append(rel)
+                continue
+            try:
+                _r, target, norm = self._resolve(root_id, rel)
+            except FmError:
+                normalized.append(rel)
+                targets[rel] = None  # type: ignore[assignment]
+                continue
+            normalized.append(rel)
+            targets[rel] = target
+        result: dict[str, int | None] = {rel: None for rel in normalized}
+        now = time.monotonic()
+        missing: list[str] = []
+        sigs: dict[str, int | None] = {}
+        for rel in normalized:
+            target = targets.get(rel)
+            if target is None:
+                continue
+            if not target.is_dir():
+                continue
+            sig = self._dir_sig(target)
+            sigs[rel] = sig
+            key = (root_id, rel)
+            with self._cache_lock:
+                cached = self._counts_cache.get(key)
+            if cached and now - cached[0] < COUNTS_CACHE_TTL and cached[1] == sig:
+                result[rel] = cached[2]
+            else:
+                missing.append(rel)
+        if missing:
+            rust_counts = None
+            data = self._run_rust(
+                "counts",
+                root,
+                "",
+                stdin_text=json.dumps(missing),
+                timeout=20.0,
+            )
+            if isinstance(data, dict) and isinstance(data.get("counts"), dict):
+                rust_counts = data["counts"]
+            for rel in missing:
+                value = None
+                if isinstance(rust_counts, dict) and rel in rust_counts:
+                    raw_value = rust_counts.get(rel)
+                    if isinstance(raw_value, int) or raw_value is None:
+                        value = raw_value
+                if value is None:
+                    target = targets.get(rel)
+                    if target is not None and target.is_dir():
+                        try:
+                            value = sum(1 for e in os.scandir(target) if not e.is_symlink())
+                        except OSError:
+                            value = None
+                result[rel] = value
+                with self._cache_lock:
+                    self._counts_cache[(root_id, rel)] = (time.monotonic(), sigs.get(rel), value)
+        return {"root": root_id, "counts": result}
 
     def search(self, root_id, rel_path, query, limit: int = 100) -> dict:
         q = str(query or "").strip()
@@ -282,21 +530,28 @@ class FileManagerService:
         root, target, rel = self._resolve(root_id, rel_path)
         if not target.is_dir():
             raise FmError("Bukan sebuah folder.")
-        data = self._rust("search", root, rel, ["--query", q, "--limit", str(limit)])
+        data = self._rust(
+            "search",
+            root,
+            rel,
+            ["--query", q, "--limit", str(limit), "--timeout-ms", str(SEARCH_TIMEOUT_MS)],
+        )
         entries = data.get("entries") if isinstance(data, dict) else None
         if not isinstance(entries, list):
-            ql = q.casefold()
-            entries = []
-            for file_path in _walk_files(target):
-                if len(entries) >= limit:
-                    break
-                if ql in file_path.name.casefold():
-                    try:
-                        entries.append(_entry_from_stat(root, file_path))
-                    except (OSError, FmError):
-                        continue
-            entries.sort(key=lambda e: e["path"].casefold())
-        return {"root": root_id, "path": rel, "entries": entries[:limit]}
+            fallback = _fallback_search(root, target, rel, q, limit, SEARCH_TIMEOUT_MS)
+            entries = fallback["entries"]
+            truncated = fallback["truncated"]
+            scanned = fallback["scanned"]
+        else:
+            truncated = bool(data.get("truncated")) if isinstance(data, dict) else False
+            scanned = int(data.get("scanned") or 0) if isinstance(data, dict) else 0
+        return {
+            "root": root_id,
+            "path": rel,
+            "entries": entries[:limit],
+            "truncated": truncated,
+            "scanned": scanned,
+        }
 
     def duplicates(self, root_id, rel_path="") -> dict:
         root, target, rel = self._resolve(root_id, rel_path)
@@ -306,7 +561,7 @@ class FileManagerService:
         groups = data.get("groups") if isinstance(data, dict) else None
         if not isinstance(groups, list):
             by_size: dict[int, list[Path]] = {}
-            for file_path in _walk_files(target):
+            for file_path in _walk_files(target, root):
                 try:
                     size = file_path.stat().st_size
                 except OSError:
@@ -344,7 +599,7 @@ class FileManagerService:
         entries = data.get("entries") if isinstance(data, dict) else None
         if not isinstance(entries, list):
             entries = []
-            for file_path in _walk_files(target):
+            for file_path in _walk_files(target, root):
                 try:
                     if file_path.stat().st_size >= minimum:
                         entries.append(_entry_from_stat(root, file_path))
@@ -353,11 +608,12 @@ class FileManagerService:
             entries.sort(key=lambda e: (-int(e.get("size") or 0), e.get("path", "").casefold()))
         return {"root": root_id, "path": rel, "entries": entries[:limit]}
 
-    def info(self, root_id, rel_path) -> dict:
+    def info(self, root_id, rel_path, *, include_hash: bool = False) -> dict:
         root, target, rel = self._resolve(root_id, rel_path)
         if not rel:
             raise FmError("Pilih file atau folder.")
-        data = self._rust("info", root, rel)
+        extra = ["--hash", "1"] if include_hash else None
+        data = self._rust("info", root, rel, extra)
         if isinstance(data, dict) and "name" in data:
             entry = dict(data)
         else:
@@ -372,7 +628,7 @@ class FileManagerService:
             entry = _entry_from_stat(root, target, child_count=child_count)
             if target.is_file():
                 try:
-                    entry["sha256"] = _hash_file(target, "sha256")
+                    entry["sha256"] = _hash_file(target, "sha256") if include_hash else None
                 except OSError:
                     entry["sha256"] = None
             else:
@@ -381,37 +637,48 @@ class FileManagerService:
         entry["abs_path"] = str(target)
         return entry
 
-    def stats(self, root_id, rel_path="") -> dict:
+    def hash_file(self, root_id, rel_path) -> dict:
         root, target, rel = self._resolve(root_id, rel_path)
+        if not rel or not target.is_file():
+            raise FmError("Bukan sebuah file.")
+        data = self._rust("hash", root, rel)
+        sha = data.get("sha256") if isinstance(data, dict) else None
+        if not isinstance(sha, str) or not sha:
+            try:
+                sha = _hash_file(target, "sha256")
+            except OSError as exc:
+                raise FmError("Gagal membaca file.") from exc
+        try:
+            st = target.stat()
+            size = int(st.st_size)
+            mtime_ms = int(st.st_mtime * 1000)
+        except OSError:
+            size = 0
+            mtime_ms = 0
+        return {
+            "root": root_id,
+            "path": rel,
+            "name": target.name,
+            "sha256": sha,
+            "size": size,
+            "mtime_ms": mtime_ms,
+        }
+
+    def locate(self, root_id, rel_path) -> dict:
+        _root, target, rel = self._resolve(root_id, rel_path)
+        return {
+            "root": root_id,
+            "path": rel,
+            "name": target.name,
+            "abs_path": str(target),
+            "is_dir": target.is_dir(),
+            "is_file": target.is_file(),
+        }
+
+    def disk_stats(self, root_id, rel_path="") -> dict:
+        _root, target, rel = self._resolve(root_id, rel_path)
         if not target.is_dir():
             raise FmError("Bukan sebuah folder.")
-        data = self._rust("stats", root, rel)
-        files = dirs = total = 0
-        if isinstance(data, dict) and "files" in data:
-            files = int(data.get("files") or 0)
-            dirs = int(data.get("dirs") or 0)
-            total = int(data.get("bytes") or 0)
-        else:
-            stack = [target]
-            while stack:
-                current = stack.pop()
-                try:
-                    with os.scandir(current) as it:
-                        for entry in it:
-                            path = Path(entry.path)
-                            try:
-                                if path.is_symlink():
-                                    continue
-                                if path.is_dir():
-                                    dirs += 1
-                                    stack.append(path)
-                                elif path.is_file():
-                                    files += 1
-                                    total += path.stat().st_size
-                            except OSError:
-                                continue
-                except OSError:
-                    continue
         disk_total = disk_free = 0
         try:
             usage = os.statvfs(target)
@@ -422,13 +689,89 @@ class FileManagerService:
         return {
             "root": root_id,
             "path": rel,
-            "files": files,
-            "dirs": dirs,
-            "bytes": total,
             "disk_total": disk_total,
             "disk_used": max(0, disk_total - disk_free),
             "disk_free": disk_free,
         }
+
+    def stats(self, root_id, rel_path="") -> dict:
+        root, target, rel = self._resolve(root_id, rel_path)
+        if not target.is_dir():
+            raise FmError("Bukan sebuah folder.")
+        key = (root_id, rel)
+        now = time.monotonic()
+        with self._cache_lock:
+            cached = self._stats_cache.get(key)
+        if cached and now - cached[0] < STATS_CACHE_TTL:
+            return dict(cached[1])
+        data = self._rust("stats", root, rel, ["--timeout-ms", str(STATS_TIMEOUT_MS)])
+        files = dirs = total = 0
+        truncated = False
+        if isinstance(data, dict) and "files" in data:
+            files = int(data.get("files") or 0)
+            dirs = int(data.get("dirs") or 0)
+            total = int(data.get("bytes") or 0)
+            truncated = bool(data.get("truncated"))
+        else:
+            start = time.monotonic()
+            deadline = start + STATS_TIMEOUT_MS / 1000.0
+            base_rel = rel
+            scanned = 0
+            stack = [target]
+            while stack:
+                if time.monotonic() >= deadline:
+                    truncated = True
+                    break
+                current = stack.pop()
+                try:
+                    with os.scandir(current) as it:
+                        entries = list(it)
+                except OSError:
+                    continue
+                for entry in entries:
+                    scanned += 1
+                    if scanned % 128 == 0 and time.monotonic() >= deadline:
+                        truncated = True
+                        stack.clear()
+                        break
+                    try:
+                        if entry.is_symlink():
+                            continue
+                        path = Path(entry.path)
+                        if entry.is_dir(follow_symlinks=False):
+                            if _is_restricted_dir(root, path, base_rel):
+                                continue
+                            dirs += 1
+                            stack.append(path)
+                        elif entry.is_file(follow_symlinks=False):
+                            files += 1
+                            total += entry.stat(follow_symlinks=False).st_size
+                    except OSError:
+                        continue
+        disk = self.disk_stats(root_id, rel)
+        result = {
+            "root": root_id,
+            "path": rel,
+            "files": files,
+            "dirs": dirs,
+            "bytes": total,
+            "truncated": truncated,
+            "disk_total": disk["disk_total"],
+            "disk_used": disk["disk_used"],
+            "disk_free": disk["disk_free"],
+        }
+        with self._cache_lock:
+            self._stats_cache[key] = (time.monotonic(), dict(result))
+        return result
+
+    def thumbnail(self, root_id, rel_path, width: int = 1600) -> Path:
+        _root, target, _rel = self._resolve(root_id, rel_path)
+        if not target.is_file():
+            raise FmError("Bukan sebuah file.")
+        try:
+            return fm_media.get_thumbnail(target, self.cache_dir, width=width)
+        except fm_media.MediaError as exc:
+            raise FmError(str(exc)) from exc
 
     # ---- mutations ----
 
@@ -446,6 +789,7 @@ class FileManagerService:
             raise FmError("Folder dengan nama itu sudah ada.") from exc
         except OSError as exc:
             raise FmError("Gagal membuat folder.") from exc
+        self._invalidate()
         return _entry_from_stat(root, new_path, child_count=0)
 
     def rename(self, root_id, rel_path, raw_new_name) -> dict:
@@ -462,6 +806,7 @@ class FileManagerService:
             os.rename(target, new_path)
         except OSError as exc:
             raise FmError("Gagal mengganti nama.") from exc
+        self._invalidate()
         return _entry_from_stat(root, new_path)
 
     def delete(self, root_id, raw_paths) -> dict:
@@ -482,6 +827,7 @@ class FileManagerService:
             except OSError as exc:
                 raise FmError(f"Gagal menghapus {target.name}.") from exc
             deleted.append(rel)
+        self._invalidate()
         return {"deleted": deleted}
 
     def _dest_dir(self, dest_root_id, dest_rel) -> tuple[Path, Path, str]:
@@ -523,6 +869,7 @@ class FileManagerService:
             except OSError as exc:
                 raise FmError(f"Gagal {'memindahkan' if move else 'menyalin'} {src.name}.") from exc
             results.append(target.relative_to(dest_root).as_posix())
+        self._invalidate()
         return {"root": dest_root_id or root_id, "paths": results}
 
     def compress(self, root_id, rel_path, raw_paths, raw_name="") -> dict:
@@ -550,7 +897,7 @@ class FileManagerService:
                     if not src_rel:
                         continue
                     if src.is_dir():
-                        for file_path in _walk_files(src):
+                        for file_path in _walk_files(src, skip_restricted=False):
                             arcname = f"{src.name}/{file_path.relative_to(src).as_posix()}"
                             zf.write(file_path, arcname)
                     elif src.is_file():
@@ -565,6 +912,7 @@ class FileManagerService:
                     os.unlink(tmp_path)
                 except OSError:
                     pass
+        self._invalidate()
         return _entry_from_stat(root, dest)
 
     def upload(self, root_id, rel_path, files) -> list[dict]:
@@ -608,6 +956,7 @@ class FileManagerService:
             saved.append(_entry_from_stat(root, dest))
         if not saved:
             raise FmError("Tidak ada file yang diunggah.")
+        self._invalidate()
         return saved
 
     def file_for_send(self, root_id, rel_path) -> Path:
