@@ -125,23 +125,30 @@ The sidebar (desktop) / burger drawer (phone) opens:
   - **PDF editor** — Edit mode with highlight (stabilo), pen/freehand, **Catatan**
     text box, color picker, and **Edit Teks** (tap an existing PDF text object → tap
     replaces/erases it with a background patch whose color is sampled from the
-    rendered page + replacement text using the sampled text color/size, best-effort
-    per text run); undo/redo; page organizer (reorder, duplicate, rotate per page,
-    delete, reset). Annotations/page layout are auto-saved as a JSON sidecar so they
-    remain editable when reopened. Save opens a sheet: **Simpan salinan** (flattens
-    annotations + page ops into a new PDF, original stays untouched) or **Timpa PDF
-    asli** (two-click confirm). Edit Teks is visual replacement of existing text runs,
-    not paragraph reflow; complex backgrounds/embedded-font paragraphs remain best
+    rendered page + replacement text using the sampled text color/size; formatting
+    sheet supports font Helvetica/Times/Courier, font size, bold, italic,
+    strike-through, text color and highlight color; best-effort per text run);
+    undo/redo; page organizer (reorder, duplicate, rotate per page, delete, reset).
+    Annotations/page layout are auto-saved as a JSON sidecar so they remain editable
+    when reopened. Save opens a sheet: **Simpan salinan** (flattens annotations +
+    page ops into a new PDF, original stays untouched) or **Timpa PDF asli**
+    (two-click confirm). Edit Teks is visual replacement of existing text runs, not
+    paragraph reflow; complex backgrounds/embedded-font paragraphs remain best
     handled via PDF→DOCX→edit. Pinch zoom preview uses CSS transform during the
     gesture and commits layout + debounced/queued canvas rerender on release (no
     per-frame page reflow).
   - **DOCX viewer/editor** — import local `.docx`, read paragraphs/headings/lists/
     basic tables with formatting, and enter Edit mode for text editing, bold/italic/
-    underline, headings H1–H3, alignment, bullet/numbered lists, table-cell text,
-    undo/redo. Saves via **Simpan salinan** or **Timpa DOCX asli**. Built with stdlib
-    OOXML (`zipfile` + `ElementTree`) to stay Android/Chaquopy-friendly; basic text/
-    formatting/table MVP — complex Word layout, images/shapes and macros may be
-    simplified on save.
+    underline/**strike-through**, **font family**, **font size**, **text color**,
+    **highlight color**, headings H1–H3, alignment, bullet/numbered lists, table-cell
+    text, undo/redo, clear formatting. Saves via **Simpan salinan** or **Timpa DOCX
+    asli**. Built with stdlib OOXML (`zipfile` + `ElementTree`) to stay
+    Android/Chaquopy-friendly; basic text/formatting/table MVP — complex Word layout,
+    images/shapes and macros may be simplified on save.
+  - **Buat dokumen baru** — **＋ Buat PDF** (nama, ukuran A4/Letter, orientasi
+    portrait/landscape) dan **＋ Buat DOCX** (nama) di tab masing-masing; file
+    kosong langsung masuk library dan terbuka (DOCX langsung mode edit). Endpoint
+    `POST /api/pdf/new` dan `POST /api/docx/new`.
 - **Riwayat per section** — no global history sidebar anymore: each section has a
   top-right **Riwayat** button opening a slide-in drawer (Downloader downloads,
   Converter conversions, PDF viewed history, Anime watch/download history, Komik

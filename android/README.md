@@ -142,31 +142,38 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    halaman/zoom/rotasi/scroll tetap ada saat pindah menu.
    **PDF editor** (`pdf_edit.py`): tombol pensil membuka Edit mode berisi stabilo,
    pen/coretan, **Catatan** (bottom sheet), pemilih warna, **Edit Teks** (tap objek
-   teks PDF → teks lama ditutup kotak warna latar hasil sampling canvas + teks baru
-   dengan warna/ukuran mendekati; bisa hapus teks; best-effort per objek teks, bukan
-   reflow paragraf), undo/redo, panel **Halaman** (naik/turun, duplikat, putar per
-   halaman, hapus, reset). Sidecar JSON (`annotations` tipe pen/highlight/text/replace,
+   teks PDF → teks lama ditutup kotak warna latar hasil sampling canvas + teks baru;
+   sheet format sediakan font Helvetica/Times/Courier, ukuran pt, bold, italic,
+   strike-through, warna teks, warna highlight; bisa hapus teks; best-effort per
+   objek teks, bukan reflow paragraf), undo/redo, panel **Halaman** (naik/turun,
+   duplikat, putar per halaman, hapus, reset). Sidecar JSON (`annotations` tipe
+   pen/highlight/text/replace termasuk field font/color/highlight/strike,
    `page_order`, `page_rotations`) disimpan otomatis lewat
    `GET/PUT/DELETE /api/pdf/<id>/annotations`; tombol **Simpan** memanggil
    `POST /api/pdf/<id>/save` (`mode=copy|overwrite`) untuk flatten anotasi + urutan/
-   rotasi halaman via `pdf_edit.py` (overlay `pypdf` + `fpdf2`), default salinan baru,
+   rotasi halaman via `pdf_edit.py` (overlay `pypdf` + `fpdf2`, core font
+   Helvetica/Times/Courier, highlight/shading + garis strike), default salinan baru,
    overwrite pakai konfirmasi klik kedua. Pinch zoom sekarang preview pakai
    `transform: scale()` (tanpa reflow per frame), commit layout + rerender canvas
-   antrean dengan debounce saat jari dilepas. `create_app` menerima
-   `pdf_store`/`pdf_inbox`; `main_server.py` memakai `filesDir/pdfs` dan
-   `filesDir/pdf_inbox`.
+   antrean dengan debounce saat jari dilepas. **Buat baru**: `POST /api/pdf/new`
+   (nama, A4/Letter, portrait/landscape) membuat PDF kosong 1 halaman via `fpdf2`.
+   `create_app` menerima `pdf_store`/`pdf_inbox`; `main_server.py` memakai
+   `filesDir/pdfs` dan `filesDir/pdf_inbox`.
    **DOCX library/editor** (`docx_store.py`, `docx_edit.py`): library lokal di
    `filesDir/docx` (derive dari parent pdf store) dengan `GET /api/docx/list`,
-   `POST /api/docx/import` (multipart + header lokal), `GET /api/docx/file/<id>`,
+   `POST /api/docx/import` (multipart + header lokal), `POST /api/docx/new` (bikin
+   DOCX kosong minimal via `new_docx()`), `GET /api/docx/file/<id>`,
    `GET /api/docx/document/<id>` (JSON blocks), `POST /api/docx/<id>/save`
    (`blocks`, `mode=copy|overwrite`), `DELETE /api/docx/<id>` dan `DELETE /api/docx`.
    Parser/penulis OOXML pakai stdlib `zipfile` + `ElementTree` (tanpa dependency
-   lxml): baca/ tulis paragraf, heading, bold/italic/underline, warna/ukuran,
+   lxml): baca/tulis paragraf, heading, bold/italic/underline/strike-through,
+   font family (`w:rFonts`), warna/ukuran, highlight (`w:highlight`/`w:shd`),
    alignment, list bullet/nomor (bikin `numbering.xml` + rels bila perlu), dan teks
    sel tabel. Viewer menampilkan HTML WYSIWYG; tombol pensil mengaktifkan
-   contenteditable + toolbar (B/I/U, H1–H3, P, align, list, undo/redo, keyboard
-   Android). Save default salinan; overwrite dua klik. Kompleks layout/gambar/shape
-   Word belum dipertahankan 100% (best-effort MVP).
+   contenteditable + toolbar (B/I/U/S, pilih font & ukuran, warna teks, highlight,
+   clear format, H1–H3, P, align, list, undo/redo, keyboard Android). Save default
+   salinan; overwrite dua klik. Kompleks layout/gambar/shape Word belum
+   dipertahankan 100% (best-effort MVP).
    **Open with Android**: `MainActivity` punya intent-filter `VIEW` (`content/file`
    `application/pdf` + `application/x-pdf`), `SEND`, dan `SEND_MULTIPLE`, serta
    `launchMode=singleTask`. Saat dibuka dari file manager/aplikasi lain, URI dibaca
