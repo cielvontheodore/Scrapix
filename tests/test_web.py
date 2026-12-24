@@ -1272,7 +1272,9 @@ def test_files_section_markup(client):
     assert 'id="toolkit-files"' not in html
     assert 'data-toolkit-tab="media"' not in html
     assert 'id="toolkit-media"' not in html
-    for tab in ("notes", "network", "code"):
+    assert 'data-toolkit-tab="notes"' not in html
+    assert 'id="toolkit-notes"' not in html
+    for tab in ("network", "code"):
         assert f'data-toolkit-tab="{tab}"' in html
     assert "sticker_static" not in html and "Stiker WA" not in html
     assert "/api/fm/list" in html and "/api/fm/upload" in html
@@ -1282,6 +1284,21 @@ def test_files_section_markup(client):
     assert "fxEnterView" in html and "fxSuspendView" in html
     assert "__scrapixHandleBack" in html and "fxGoBackFolder" in html
     assert "canStartMenuSwipe" in html and "hasHorizontalScrollAncestor" in html
+
+
+def test_notes_section_markup(client):
+    html = client.get("/").get_data(as_text=True)
+    assert 'data-nav="notes"' in html and 'href="#/notes"' in html
+    assert 'id="view-notes"' in html and 'id="ntShell"' in html
+    assert 'id="ntFolders"' in html and 'id="ntNoteList"' in html
+    assert 'id="ntTitle"' in html and 'id="ntBody"' in html
+    assert 'id="ntChecklist"' in html and 'id="ntAddCheckBtn"' in html
+    assert 'id="ntReminderWrap"' in html and 'id="ntReminderOverlay"' in html
+    assert 'id="ntReminderDate"' in html and 'id="ntReminderTime"' in html
+    assert 'data-nt-folder="all"' in html and 'data-nt-folder="reminders"' in html
+    assert 'id="toolkit-notes"' not in html and 'data-toolkit-tab="notes"' not in html
+    assert "notesEnterView" in html and "notesSuspendView" in html
+    assert "note_id" in html and "reminderCheckDue" in html
 
 
 def test_compress_section_markup(client):
@@ -1311,10 +1328,11 @@ def test_nebeng_section_markup(client):
     assert 'id="nebengShareBtn"' in html and 'id="nebengOpenBtn"' in html
     assert 'data-toolkit-tab="share"' not in html
     assert 'id="toolkit-share"' not in html
-    for tab in ("notes", "network", "code"):
+    for tab in ("network", "code"):
         assert f'data-toolkit-tab="{tab}"' in html
     assert 'data-toolkit-tab="files"' not in html
     assert 'data-toolkit-tab="media"' not in html
+    assert 'data-toolkit-tab="notes"' not in html
     assert 'nebengEnterView' in html and 'nebengSuspendView' in html
 
 
