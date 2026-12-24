@@ -335,8 +335,8 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       extract zip/tar/tar.gz/gz dengan proteksi zip-slip & symlink, media tools
       Pillow/FFmpeg/pypdf, stiker WebP, scan music + metadata/cover mutagen + lirik
       `.lrc` via `GET /api/music/list`, `/lyrics`, `/art`, ping/port/WoL/HTTP/hash/
-      base64/JSON/QR). UI tab **Files**, **Media**, **Notes**, **Network**, **Code**,
-      **Nebeng** di menu **Toolkit**.
+      base64/JSON/QR). UI tab **Files**, **Media**, **Notes**, **Network**, **Code**
+      di menu **Toolkit** (5 tab).
     - **Music** jadi menu sidebar sendiri (`#/music`, `MusicService.kt`): UI player
       Spotify-like dengan semua icon inline SVG (tanpa emoji), cover asli dari
       embedded artwork, metadata title/artist/album/duration dari mutagen.
@@ -367,7 +367,12 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       `# file` (upload streaming raw + progress via XHR, auto-refresh file list,
       download cookie-auth, maks 50 MB), panel Anggota online + tab channel di HP.
       File tetap disimpan di folder `Nebeng`; QR dari `qr_data_url`; dependency
-      `qrcode` di Chaquopy/pyproject. Start/stop/URL/PIN/QR tetap di Toolkit → Nebeng.
+      `qrcode` di Chaquopy/pyproject. Nebeng sekarang **section sidebar sendiri**
+      (`#/nebeng`, bukan tab Toolkit): panel pemilik menampilkan tombol start/stop,
+      URL + salin, PIN besar, QR, tombol Bagikan (`ScrapixAndroid.shareText`), Buka
+      halaman (`ScrapixAndroid.openExternal`), daftar Anggota aktif + File folder
+      Nebeng (auto-refresh saat section terbuka), Kelola di Files, dan status tetap
+      jalan saat pindah section.
     - Backup manual/auto harian (saat app dibuka) zip ke `outdir/Backups`.
     - **Update APK** (`UpdateManager.kt` + `UpdateFileProvider.kt`): tombol
       **Cek update** di bawah sidebar memanggil `GET /api/update/check` (GitHub release
