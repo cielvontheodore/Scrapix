@@ -1089,6 +1089,8 @@ def test_document_editor_markup(client):
     html = client.get("/").get_data(as_text=True)
     assert 'id="docTabDocx"' in html
     assert 'id="pdfEditBar"' in html
+    assert 'id="pdfToolReplace"' in html
+    assert 'id="pdfReplaceSheet"' in html
     assert 'id="pdfPagesPanel"' in html
     assert 'id="docxViewer"' in html
     assert 'id="docxToolbar"' in html

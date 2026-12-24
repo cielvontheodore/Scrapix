@@ -102,6 +102,33 @@ def normalize_annotation(raw: Any) -> dict:
             "size": _number(raw.get("size", 0.04), "Ukuran teks", 0.008, 0.3),
             "color": _color(raw.get("color"), "#111827"),
         }
+    if kind == "replace":
+        text = str(raw.get("text") or "").strip()
+        if len(text) > MAX_TEXT_LEN:
+            raise PdfEditError("Teks anotasi terlalu panjang.")
+        x = _number(raw.get("x"), "Posisi teks", 0.0, 1.0)
+        y = _number(raw.get("y"), "Posisi teks", 0.0, 1.0)
+        w = _number(raw.get("w"), "Lebar kotak teks", 0.001, 1.0)
+        h = _number(raw.get("h"), "Tinggi kotak teks", 0.001, 1.0)
+        if x + w > 1.05 or y + h > 1.05:
+            raise PdfEditError("Kotak teks berada di luar halaman.")
+        bold = raw.get("bold", False)
+        italic = raw.get("italic", False)
+        if not isinstance(bold, bool) or not isinstance(italic, bool):
+            raise PdfEditError("Gaya teks tidak valid.")
+        return {
+            "type": "replace",
+            "x": x,
+            "y": y,
+            "w": w,
+            "h": h,
+            "text": text,
+            "size": _number(raw.get("size", 0.04), "Ukuran teks", 0.005, 0.3),
+            "color": _color(raw.get("color"), "#111827"),
+            "bg": _color(raw.get("bg"), "#ffffff"),
+            "bold": bold,
+            "italic": italic,
+        }
     raise PdfEditError("Jenis anotasi tidak dikenal.")
 
 
@@ -199,8 +226,24 @@ def _overlay_pdf(annotations: list[dict], width: float, height: float) -> bytes 
     pdf.set_auto_page_break(False)
     pdf.set_margins(0, 0, 0)
     pdf.add_page()
+    replaces = [a for a in annotations if a["type"] == "replace"]
     strokes = [a for a in annotations if a["type"] in ("pen", "highlight")]
     texts = [a for a in annotations if a["type"] == "text"]
+    for ann in replaces:
+        br, bg, bb = _hex_to_rgb(ann["bg"])
+        pdf.set_fill_color(br, bg, bb)
+        pdf.rect(ann["x"] * width, ann["y"] * height, ann["w"] * width, ann["h"] * height, style="F")
+        if ann["text"]:
+            r, g, b = _hex_to_rgb(ann["color"])
+            font_size = max(4.0, ann["size"] * width)
+            style = ("B" if ann["bold"] else "") + ("I" if ann["italic"] else "")
+            pdf.set_font("Helvetica", style=style, size=font_size)
+            pdf.set_text_color(r, g, b)
+            safe = ann["text"].encode("latin-1", "replace").decode("latin-1")
+            x = ann["x"] * width + 1.0
+            y = ann["y"] * height
+            for index, line in enumerate(safe.splitlines() or [safe]):
+                pdf.text(x, y + font_size * 0.82 + index * font_size * 1.2, line)
     if strokes:
         with pdf.drawing_context() as ctx:
             for ann in strokes:

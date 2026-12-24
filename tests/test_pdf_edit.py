@@ -7,6 +7,7 @@ from pypdf import PdfReader
 from scrapix.pdf_edit import (
     PdfEditError,
     flatten_pdf,
+    normalize_annotation,
     normalize_sidecar,
     sidecar_has_edits,
 )
@@ -100,3 +101,91 @@ def test_flatten_pdf_noop_and_invalid_input():
         flatten_pdf(b"not a pdf", None)
     with pytest.raises(PdfEditError):
         flatten_pdf(original, {"page_order": [99]})
+
+
+def test_normalize_replace_defaults_and_valid():
+    ann = normalize_annotation({
+        "type": "replace",
+        "x": 0.1,
+        "y": 0.2,
+        "w": 0.3,
+        "h": 0.05,
+        "text": "  New text  ",
+    })
+    assert ann == {
+        "type": "replace",
+        "x": 0.1,
+        "y": 0.2,
+        "w": 0.3,
+        "h": 0.05,
+        "text": "New text",
+        "size": 0.04,
+        "color": "#111827",
+        "bg": "#ffffff",
+        "bold": False,
+        "italic": False,
+    }
+    # Empty/whitespace text is valid (erase old text), slight overflow allowed.
+    erase = normalize_annotation({
+        "type": "replace",
+        "x": 0.98,
+        "y": 0.98,
+        "w": 0.05,
+        "h": 0.05,
+        "text": "   ",
+        "bg": "FFFFFF",
+        "color": "#FF0000",
+        "size": 0.005,
+        "bold": True,
+        "italic": True,
+    })
+    assert erase["text"] == ""
+    assert erase["bg"] == "#ffffff"
+    assert erase["color"] == "#ff0000"
+    assert erase["size"] == 0.005
+    assert erase["bold"] is True
+    assert erase["italic"] is True
+
+
+@pytest.mark.parametrize("raw", [
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.0, "h": 0.1},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.1, "h": 1.5},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 1.1, "h": 0.1},
+    {"type": "replace", "x": 0.95, "y": 0.1, "w": 0.2, "h": 0.1},
+    {"type": "replace", "x": 0.1, "y": 0.95, "w": 0.1, "h": 0.2},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "bg": "nope"},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "color": "#12345"},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "size": 0.4},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "size": 0.001},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "bold": "yes"},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "text": "x" * 801},
+])
+def test_normalize_replace_rejects_bad_data(raw):
+    with pytest.raises(PdfEditError):
+        normalize_annotation(raw)
+
+
+def test_flatten_pdf_replace_annotation():
+    original = _pdf(1)
+    sidecar = {
+        "annotations": {
+            "1": [
+                {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.5, "h": 0.12,
+                 "text": "Replaced\nTwo lines", "size": 0.05, "bg": "#ffffff", "bold": True},
+                {"type": "replace", "x": 0.1, "y": 0.4, "w": 0.4, "h": 0.08, "text": ""},
+            ],
+        },
+    }
+    out = flatten_pdf(original, sidecar)
+    assert out.startswith(b"%PDF")
+    reader = PdfReader(io.BytesIO(out))
+    assert len(reader.pages) == 1
+    text = reader.pages[0].extract_text()
+    assert "Page 1" in text
+    assert "Replaced" in text
+    assert "Two lines" in text
+    contents = reader.pages[0].get_contents().get_data()
+    assert b" re" in contents
+    assert b"f" in contents
+    # Original content remains recoverable in the merged page resources.
+    assert flatten_pdf(original, {"annotations": {"1": []}}) == original

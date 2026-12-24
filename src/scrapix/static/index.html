@@ -2103,6 +2103,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 .pdf-page-row-actions button:disabled { opacity: 0.32; cursor: default; }
 .pdf-page-row-actions button.danger { color: #fca5a5; }
 .pdf-reader.pdf-edit-mode .pdf-reader-bar { }
+.pdf-reader.pdf-edit-mode .pdf-pages {
+  padding-top: calc(68px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px));
+}
 .pdf-reader.pdf-edit-mode .pdf-reader-body { touch-action: pan-x pan-y; }
 .pdf-reader.pdf-tool-draw .pdf-reader-body { touch-action: none; }
 .pdf-reader.pdf-tool-draw .pdf-annotation-canvas { pointer-events: auto; cursor: crosshair; }
@@ -3306,7 +3310,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       <button id="pdfToolRead" class="pdf-edit-btn active" type="button">Baca</button>
       <button id="pdfToolHighlight" class="pdf-edit-btn" type="button">Stabilo</button>
       <button id="pdfToolPen" class="pdf-edit-btn" type="button">Pen</button>
-      <button id="pdfToolText" class="pdf-edit-btn" type="button">Teks</button>
+      <button id="pdfToolText" class="pdf-edit-btn" type="button">Catatan</button>
+      <button id="pdfToolReplace" class="pdf-edit-btn" type="button">Edit Teks</button>
       <span class="pdf-edit-sep"></span>
       <button id="pdfUndo" class="pdf-edit-btn" type="button">Undo</button>
       <button id="pdfRedo" class="pdf-edit-btn" type="button">Redo</button>
@@ -3322,10 +3327,20 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   </div>
   <div id="pdfTextSheet" class="pdf-sheet" hidden>
     <div class="pdf-sheet-card">
-      <h3>Tambah teks</h3>
+      <h3>Tambah catatan teks</h3>
       <input id="pdfTextInput" type="text" maxlength="500" placeholder="Tulis catatan..." autocomplete="off">
       <button id="pdfTextAdd" class="btn" type="button">Tambahkan</button>
       <button id="pdfTextCancel" class="btn ghost" type="button">Batal</button>
+    </div>
+  </div>
+  <div id="pdfReplaceSheet" class="pdf-sheet" hidden>
+    <div class="pdf-sheet-card">
+      <h3>Edit teks PDF</h3>
+      <p class="hint" id="pdfReplaceHint">Teks lama akan ditutup warna latar lalu diganti teks baru (best-effort, per objek teks).</p>
+      <input id="pdfReplaceInput" type="text" maxlength="800" placeholder="Teks pengganti..." autocomplete="off">
+      <button id="pdfReplaceApply" class="btn" type="button">Terapkan</button>
+      <button id="pdfReplaceDelete" class="btn ghost" type="button">Hapus / tutup teks lama</button>
+      <button id="pdfReplaceCancel" class="btn ghost" type="button">Batal</button>
     </div>
   </div>
   <div id="pdfPagesPanel" class="pdf-sheet pdf-pages-sheet" hidden>
@@ -3406,6 +3421,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     pageOrder: [], pageRotations: {}, annotations: {},
     editMode: false, editTool: "read", editColor: "#ef4444",
     undoStack: [], redoStack: [], drawing: null, pendingText: null,
+    pendingReplace: null, textItems: new Map(), textLoading: new Map(),
+    renderQueue: [], renderBusy: false, renderGen: 0,
     sidecarTimer: 0, sidecarSeq: 0, sidecarDirty: false, overwriteTimer: 0,
     touch: { pinch: null, single: null, tapTimer: 0, lastTap: null, lastTouchAt: 0 },
   };
@@ -8131,7 +8148,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   const PDF_RENDER_RADIUS = 2;
   const PDF_EVICT_RADIUS = 4;
   const PDF_CHROME_DELAY = 2800;
-  const PDF_MAX_CANVAS = 4096;
+  const PDF_MAX_CANVAS = 3072;
 
   function pdfClamp(value, min, max) {
     return Math.min(max, Math.max(min, value));
@@ -8390,6 +8407,39 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     const unit = rot % 180 !== 0 ? rect.height : rect.width;
     for (const ann of annotations) {
       if (!ann || typeof ann !== "object") continue;
+      if (ann.type === "replace") {
+        const corners = [
+          pdfMapPoint(Number(ann.x) || 0, Number(ann.y) || 0, rot),
+          pdfMapPoint((Number(ann.x) || 0) + (Number(ann.w) || 0), Number(ann.y) || 0, rot),
+          pdfMapPoint((Number(ann.x) || 0) + (Number(ann.w) || 0), (Number(ann.y) || 0) + (Number(ann.h) || 0), rot),
+          pdfMapPoint(Number(ann.x) || 0, (Number(ann.y) || 0) + (Number(ann.h) || 0), rot),
+        ];
+        const minX = Math.min(...corners.map((p) => p.x)) * rect.width;
+        const maxX = Math.max(...corners.map((p) => p.x)) * rect.width;
+        const minY = Math.min(...corners.map((p) => p.y)) * rect.height;
+        const maxY = Math.max(...corners.map((p) => p.y)) * rect.height;
+        ctx.fillStyle = pdfSafeColor(ann.bg, "#ffffff");
+        ctx.fillRect(minX, minY, Math.max(0, maxX - minX), Math.max(0, maxY - minY));
+        if (ann.text) {
+          const mapped = pdfMapPoint(Number(ann.x) || 0, Number(ann.y) || 0, rot);
+          const fontPx = Math.max(6, Number(ann.size || 0.04) * unit);
+          ctx.save();
+          ctx.translate(mapped.x * rect.width, mapped.y * rect.height);
+          ctx.rotate((rot * Math.PI) / 180);
+          ctx.font =
+            (ann.italic ? "italic " : "") +
+            (ann.bold ? "700 " : "400 ") +
+            fontPx + "px Inter, Helvetica, Arial, sans-serif";
+          ctx.fillStyle = pdfSafeColor(ann.color, "#111827");
+          ctx.textBaseline = "alphabetic";
+          const lines = String(ann.text).split("\n");
+          lines.forEach((line, index) => {
+            ctx.fillText(line, 0, fontPx * 0.82 + index * fontPx * 1.2);
+          });
+          ctx.restore();
+        }
+        continue;
+      }
       if (ann.type === "pen" || ann.type === "highlight") {
         const points = Array.isArray(ann.points) ? ann.points : [];
         if (points.length < 2) continue;
@@ -8571,6 +8621,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       highlight: $("#pdfToolHighlight"),
       pen: $("#pdfToolPen"),
       text: $("#pdfToolText"),
+      replace: $("#pdfToolReplace"),
     };
     for (const [tool, button] of Object.entries(toolButtons)) {
       if (button) button.classList.toggle("active", pdfState.editTool === tool);
@@ -8583,7 +8634,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   }
 
   function pdfSetEditTool(tool) {
-    if (!["read", "highlight", "pen", "text"].includes(tool)) return;
+    if (!["read", "highlight", "pen", "text", "replace"].includes(tool)) return;
     pdfState.editTool = tool;
     pdfState.drawing = null;
     pdfUpdateEditToolUi();
@@ -8623,11 +8674,12 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   }
 
   function pdfCloseSheets() {
-    for (const id of ["#pdfTextSheet", "#pdfPagesPanel", "#pdfSaveSheet"]) {
+    for (const id of ["#pdfTextSheet", "#pdfReplaceSheet", "#pdfPagesPanel", "#pdfSaveSheet"]) {
       const el = $(id);
       if (el) el.hidden = true;
     }
     pdfState.pendingText = null;
+    pdfState.pendingReplace = null;
     pdfResetOverwriteButton();
   }
 
@@ -8751,6 +8803,282 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     const sheet = $("#pdfTextSheet");
     if (sheet) sheet.hidden = true;
     pdfState.pendingText = null;
+  }
+
+  function pdfColorHex(r, g, b) {
+    const toHex = (n) => Math.min(255, Math.max(0, Math.round(Number(n) || 0))).toString(16).padStart(2, "0");
+    return "#" + toHex(r) + toHex(g) + toHex(b);
+  }
+
+  async function pdfLoadTextItems(pageNumber) {
+    const doc = pdfState.doc;
+    if (!doc) return [];
+    const source = pdfSourceFor(pageNumber);
+    if (pdfState.textItems.has(source)) return pdfState.textItems.get(source);
+    if (pdfState.textLoading.has(source)) return pdfState.textLoading.get(source);
+    const promise = (async () => {
+      try {
+        const pdfjs = await loadPdfjs();
+        const page = await doc.getPage(source);
+        const base = page.getViewport({ scale: 1, rotation: 0 });
+        const content = await page.getTextContent();
+        const styles = content.styles || {};
+        const items = [];
+        for (const entry of content.items || []) {
+          if (!entry || !Array.isArray(entry.transform)) continue;
+          const str = String(entry.str || "").replace(/\s+/g, " ").trim();
+          if (!str) continue;
+          const t = entry.transform;
+          const dirNorm = Math.hypot(t[0], t[1]) || Math.hypot(t[2], t[3]) || Number(entry.height) || 10;
+          const dirX = t[0] / dirNorm;
+          const dirY = t[1] / dirNorm;
+          const h = Math.max(1, Number(entry.height) || Math.hypot(t[2], t[3]) || 10);
+          let upX = t[2];
+          let upY = t[3];
+          const upNorm = Math.hypot(upX, upY);
+          if (upNorm > 0.001) {
+            upX /= upNorm;
+            upY /= upNorm;
+          } else {
+            upX = -dirY;
+            upY = dirX;
+          }
+          const width = Math.max(1, Number(entry.width) || str.length * h * 0.5);
+          const points = [];
+          const addPoint = (u, v) => {
+            const px = t[4] + dirX * u + upX * v;
+            const py = t[5] + dirY * u + upY * v;
+            const bt = base.transform;
+            const bx = bt[0] * px + bt[2] * py + bt[4];
+            const by = bt[1] * px + bt[3] * py + bt[5];
+            points.push([bx / base.width, by / base.height]);
+          };
+          const pad = h * 0.04;
+          addPoint(-pad, -h * 0.28);
+          addPoint(width + pad, -h * 0.28);
+          addPoint(width + pad, h * 0.82);
+          addPoint(-pad, h * 0.82);
+          let minX = Math.min(...points.map((p) => p[0]));
+          let maxX = Math.max(...points.map((p) => p[0]));
+          let minY = Math.min(...points.map((p) => p[1]));
+          let maxY = Math.max(...points.map((p) => p[1]));
+          if (maxX <= 0 || maxY <= 0 || minX >= 1 || minY >= 1) continue;
+          minX = pdfClamp(minX, 0, 1);
+          maxX = pdfClamp(maxX, 0, 1);
+          minY = pdfClamp(minY, 0, 1);
+          maxY = pdfClamp(maxY, 0, 1);
+          const w = maxX - minX;
+          const hgt = maxY - minY;
+          if (w < 0.002 || hgt < 0.002) continue;
+          const style = styles[entry.fontName] || {};
+          const family = String(style.fontFamily || "");
+          const size = pdfClamp(
+            (Math.hypot(t[0], t[1]) || h) / Math.max(1, base.width),
+            0.005,
+            0.3
+          );
+          items.push({
+            str,
+            x: minX,
+            y: minY,
+            w,
+            h: hgt,
+            size,
+            color: "#111827",
+            bg: "#ffffff",
+            bold: /bold|black|heavy/i.test(family) || /bold/i.test(String(entry.fontName || "")),
+            italic: /italic|oblique/i.test(family) || /italic|oblique/i.test(String(entry.fontName || "")),
+          });
+        }
+        items.sort((a, b) => (a.y - b.y) || (a.x - b.x));
+        pdfState.textItems.set(source, items);
+        return items;
+      } catch (e) {
+        return [];
+      } finally {
+        pdfState.textLoading.delete(source);
+      }
+    })();
+    pdfState.textLoading.set(source, promise);
+    return promise;
+  }
+
+  function pdfSampleReplaceColors(pageNumber, item) {
+    const fallback = { bg: "#ffffff", color: "#111827" };
+    const el = pdfPageElement(pageNumber);
+    const canvas = el ? el.querySelector("canvas.pdf-page-canvas") : null;
+    if (!canvas || !canvas.width || !canvas.height) return fallback;
+    let ctx;
+    try { ctx = canvas.getContext("2d"); } catch { return fallback; }
+    if (!ctx) return fallback;
+    const W = canvas.width;
+    const H = canvas.height;
+    const rot = pdfRotationFor(pageNumber);
+    const corners = [
+      pdfMapPoint(item.x, item.y, rot),
+      pdfMapPoint(item.x + item.w, item.y, rot),
+      pdfMapPoint(item.x + item.w, item.y + item.h, rot),
+      pdfMapPoint(item.x, item.y + item.h, rot),
+    ];
+    const minX = pdfClamp(Math.min(...corners.map((p) => p.x)), 0, 1);
+    const maxX = pdfClamp(Math.max(...corners.map((p) => p.x)), 0, 1);
+    const minY = pdfClamp(Math.min(...corners.map((p) => p.y)), 0, 1);
+    const maxY = pdfClamp(Math.max(...corners.map((p) => p.y)), 0, 1);
+    if (maxX <= minX || maxY <= minY) return fallback;
+    const readPixel = (nx, ny) => {
+      const x = Math.min(W - 1, Math.max(0, Math.floor(nx * W)));
+      const y = Math.min(H - 1, Math.max(0, Math.floor(ny * H)));
+      const d = ctx.getImageData(x, y, 1, 1).data;
+      return [d[0], d[1], d[2], d[3]];
+    };
+    const pad = 0.006;
+    const bgPoints = [
+      [minX - pad, minY - pad], [maxX + pad, minY - pad],
+      [minX - pad, maxY + pad], [maxX + pad, maxY + pad],
+      [(minX + maxX) / 2, minY - pad], [(minX + maxX) / 2, maxY + pad],
+      [minX - pad, (minY + maxY) / 2], [maxX + pad, (minY + maxY) / 2],
+    ];
+    let br = 0, bg = 0, bb = 0, bn = 0;
+    for (const p of bgPoints) {
+      if (p[0] < 0 || p[0] > 1 || p[1] < 0 || p[1] > 1) continue;
+      const d = readPixel(p[0], p[1]);
+      if (d[3] < 10) continue;
+      br += d[0]; bg += d[1]; bb += d[2]; bn++;
+    }
+    if (!bn) { br = 255; bg = 255; bb = 255; bn = 1; }
+    const bgRgb = [Math.round(br / bn), Math.round(bg / bn), Math.round(bb / bn)];
+    const bgLum = 0.299 * bgRgb[0] + 0.587 * bgRgb[1] + 0.114 * bgRgb[2];
+    const ix0 = Math.max(0, Math.floor(minX * W));
+    const iy0 = Math.max(0, Math.floor(minY * H));
+    const ix1 = Math.min(W, Math.max(ix0 + 1, Math.ceil(maxX * W)));
+    const iy1 = Math.min(H, Math.max(iy0 + 1, Math.ceil(maxY * H)));
+    const iw = ix1 - ix0;
+    const ih = iy1 - iy0;
+    if (iw < 1 || ih < 1) {
+      return { bg: pdfColorHex(...bgRgb), color: bgLum > 128 ? "#111827" : "#ffffff" };
+    }
+    const fallbackText = bgLum > 128 ? [17, 24, 39] : [255, 255, 255];
+    let bestDist = 0;
+    let bestColor = fallbackText;
+    try {
+      const data = ctx.getImageData(ix0, iy0, iw, ih).data;
+      const total = iw * ih;
+      const step = Math.max(1, Math.ceil(Math.sqrt(total / 30000)));
+      for (let y = 0; y < ih; y += step) {
+        for (let x = 0; x < iw; x += step) {
+          const idx = (y * iw + x) * 4;
+          if (data[idx + 3] < 10) continue;
+          const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+          const dist = Math.abs(lum - bgLum);
+          if (dist > bestDist) {
+            bestDist = dist;
+            bestColor = [data[idx], data[idx + 1], data[idx + 2]];
+          }
+        }
+      }
+    } catch {}
+    if (bestDist < 35) bestColor = fallbackText;
+    return { bg: pdfColorHex(...bgRgb), color: pdfColorHex(...bestColor) };
+  }
+
+  async function pdfFindTextItemAt(pageNumber, clientX, clientY) {
+    const point = pdfUnmapClientPoint(pageNumber, clientX, clientY);
+    if (!point) return null;
+    const items = await pdfLoadTextItems(pageNumber);
+    if (!items.length) return null;
+    const containing = [];
+    let nearest = null;
+    let nearestDist = Infinity;
+    for (const item of items) {
+      const dx = point.x < item.x ? item.x - point.x
+        : (point.x > item.x + item.w ? point.x - (item.x + item.w) : 0);
+      const dy = point.y < item.y ? item.y - point.y
+        : (point.y > item.y + item.h ? point.y - (item.y + item.h) : 0);
+      if (dx === 0 && dy === 0) {
+        containing.push(item);
+      } else {
+        const dist = Math.hypot(dx, dy);
+        if (dist < nearestDist) {
+          nearestDist = dist;
+          nearest = item;
+        }
+      }
+    }
+    if (containing.length) {
+      containing.sort((a, b) => (a.w * a.h) - (b.w * b.h));
+      return containing[0];
+    }
+    if (nearest && nearestDist <= 0.018) return nearest;
+    return null;
+  }
+
+  async function pdfHandleReplaceTap(clientX, clientY) {
+    if (!pdfState.doc || !pdfState.editMode || pdfState.editTool !== "replace") return;
+    const pageEl = pdfPageAtPoint(clientX, clientY);
+    if (!pageEl) {
+      showToast("Ketuk teks pada halaman PDF yang mau diedit.", { ok: false, duration: 2200 });
+      return;
+    }
+    const pageNumber = Number(pageEl.dataset.page);
+    showToast("Mencari teks...", { duration: 900 });
+    const item = await pdfFindTextItemAt(pageNumber, clientX, clientY);
+    if (!item) {
+      showToast("Teks tidak terdeteksi di titik itu. Coba ketuk lebih tepat di teks.", { ok: false, duration: 2600 });
+      return;
+    }
+    if (!pdfState.doc || !pdfState.editMode || pdfState.editTool !== "replace") return;
+    const colors = pdfSampleReplaceColors(pageNumber, item);
+    const prepared = { ...item, bg: colors.bg, color: colors.color };
+    pdfState.pendingReplace = { pageNumber, item: prepared };
+    const input = $("#pdfReplaceInput");
+    if (input) input.value = prepared.str;
+    const hint = $("#pdfReplaceHint");
+    if (hint) {
+      hint.textContent = "Mengganti: \"" + prepared.str.slice(0, 90) + "\" — teks lama akan ditutup warna latar (best-effort).";
+    }
+    const sheet = $("#pdfReplaceSheet");
+    if (sheet) sheet.hidden = false;
+    setTimeout(() => {
+      if (input) {
+        input.focus();
+        input.select();
+      }
+    }, 40);
+  }
+
+  function pdfApplyReplace(erase = false) {
+    const pending = pdfState.pendingReplace;
+    if (!pending || !pdfState.doc) return;
+    const input = $("#pdfReplaceInput");
+    const text = erase ? "" : String(input ? input.value : "").replace(/\s+/g, " ").trim();
+    if (!erase && !text) return;
+    const item = pending.item;
+    const x = pdfClamp(Number(item.x) || 0, 0, 1);
+    const y = pdfClamp(Number(item.y) || 0, 0, 1);
+    let w = pdfClamp(Number(item.w) || 0.01, 0.001, 1);
+    let h = pdfClamp(Number(item.h) || 0.01, 0.001, 1);
+    if (x + w > 1.05) w = Math.max(0.001, 1.05 - x);
+    if (y + h > 1.05) h = Math.max(0.001, 1.05 - y);
+    const source = String(pdfSourceFor(pending.pageNumber));
+    pdfPushUndo();
+    const ann = {
+      type: "replace",
+      x, y, w, h,
+      text,
+      size: pdfClamp(Number(item.size) || 0.04, 0.005, 0.3),
+      color: pdfSafeColor(item.color, "#111827"),
+      bg: pdfSafeColor(item.bg, "#ffffff"),
+      bold: !!item.bold,
+      italic: !!item.italic,
+    };
+    const list = pdfState.annotations[source] || [];
+    pdfState.annotations[source] = [...list, ann];
+    redrawPdfAnnotations(pending.pageNumber);
+    pdfScheduleSidecarSave(240);
+    pdfState.pendingReplace = null;
+    const sheet = $("#pdfReplaceSheet");
+    if (sheet) sheet.hidden = true;
+    showToast(erase ? "Teks lama ditutup." : "Teks diganti (best-effort).", { duration: 1800 });
   }
 
   function pdfRenderPagesPanel() {
@@ -8969,7 +9297,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     pdfState.zoom = zoom;
     pdfLayoutPages();
     pdfApplyAnchor(anchor, clientX, clientY);
-    if (opts.render !== false) pdfScheduleRerender(90);
+    if (opts.render !== false) pdfScheduleRerender(120);
     return true;
   }
 
@@ -8995,7 +9323,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     }
   }
 
-  function pdfScheduleRerender(delay = 80) {
+  function pdfScheduleRerender(delay = 120) {
     clearTimeout(pdfState.renderTimer);
     pdfState.renderTimer = setTimeout(() => {
       pdfState.renderTimer = 0;
@@ -9012,6 +9340,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   function pdfEvictPage(pageNumber) {
     const el = pdfPageElement(pageNumber);
     if (!el) return;
+    pdfState.renderQueue = pdfState.renderQueue.filter((item) => item.pageNumber !== pageNumber);
     pdfState.renderTokens.set(pageNumber, (pdfState.renderTokens.get(pageNumber) || 0) + 1);
     pdfState.renderJobs.delete(pageNumber);
     const canvas = el.querySelector("canvas");
@@ -9158,20 +9487,61 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if ((changed || opts.force) && opts.save !== false) pdfScheduleSaveProgress(420);
   }
 
+  function pdfQueueRenderPage(pageNumber) {
+    if (!pdfState.doc) return;
+    const el = pdfPageElement(pageNumber);
+    if (!el) return;
+    const key = pdfRenderKey(pageNumber);
+    if (el.dataset.renderKey === key && el.querySelector("canvas")) return;
+    if (pdfState.renderJobs.get(pageNumber) === key) return;
+    if (
+      pdfState.renderQueue.some((item) => item.pageNumber === pageNumber && item.key === key)
+    ) {
+      return;
+    }
+    pdfState.renderQueue.push({ pageNumber, key });
+    pdfRunRenderQueue();
+  }
+
+  async function pdfRunRenderQueue() {
+    if (pdfState.renderBusy) return;
+    pdfState.renderBusy = true;
+    const gen = pdfState.renderGen;
+    try {
+      while (pdfState.renderQueue.length && pdfState.doc && gen === pdfState.renderGen) {
+        const item = pdfState.renderQueue.shift();
+        if (!pdfState.doc) break;
+        const el = pdfPageElement(item.pageNumber);
+        if (!el || pdfRenderKey(item.pageNumber) !== item.key) continue;
+        await pdfRenderPageElement(item.pageNumber);
+        // Yield a frame so scrolling/pinch stays responsive between page paints.
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+    } finally {
+      pdfState.renderBusy = false;
+      if (pdfState.renderQueue.length) pdfRunRenderQueue();
+    }
+  }
+
   function pdfRenderWindow(centerIndex) {
     const total = pdfState.pageEls.length;
     if (!total) return;
     pdfRedrawAnnotationsAround(centerIndex);
-    const radius = pdfState.zoom < 0.85 ? PDF_RENDER_RADIUS + 1 : PDF_RENDER_RADIUS;
-    const lo = Math.max(0, centerIndex - radius);
-    const hi = Math.min(total - 1, centerIndex + radius);
-    for (let i = lo; i <= hi; i++) {
-      pdfRenderPageElement(i + 1);
-    }
+    const highZoom = pdfState.zoom > 1.35;
+    const radius = highZoom ? 1 : (pdfState.zoom < 0.85 ? PDF_RENDER_RADIUS + 1 : PDF_RENDER_RADIUS);
+    const evictRadius = highZoom ? 2 : PDF_EVICT_RADIUS;
     for (const pageNumber of [...pdfState.renderedPages]) {
-      if (Math.abs((pageNumber - 1) - centerIndex) > PDF_EVICT_RADIUS) {
+      if (Math.abs((pageNumber - 1) - centerIndex) > evictRadius) {
         pdfEvictPage(pageNumber);
       }
+    }
+    const order = [centerIndex];
+    for (let offset = 1; offset <= radius; offset++) {
+      if (centerIndex + offset < total) order.push(centerIndex + offset);
+      if (centerIndex - offset >= 0) order.push(centerIndex - offset);
+    }
+    for (const index of order) {
+      if (index >= 0 && index < total) pdfQueueRenderPage(index + 1);
     }
   }
 
@@ -9197,13 +9567,25 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     const mid = pdfTouchMid(e.touches);
     const anchor = pdfAnchorAt(mid.x, mid.y);
     if (!anchor) return;
+    const pages = $("#pdfPages");
+    if (!pages) return;
+    const pagesRect = pages.getBoundingClientRect();
     const touch = pdfState.touch;
     touch.pinch = {
       startZoom: pdfState.zoom,
+      nextZoom: pdfState.zoom,
       startDist: Math.max(1, mid.dist),
+      startMid: { x: mid.x, y: mid.y },
+      lastMid: { x: mid.x, y: mid.y },
       anchor,
+      originX: mid.x - pagesRect.left,
+      originY: mid.y - pagesRect.top,
       moved: false,
+      frame: 0,
+      pending: null,
     };
+    pages.style.willChange = "transform";
+    pages.style.transformOrigin = touch.pinch.originX + "px " + touch.pinch.originY + "px";
     touch.single = null;
     touch.lastTap = null;
     clearTimeout(touch.tapTimer);
@@ -9222,22 +9604,52 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       PDF_ZOOM_MIN,
       PDF_ZOOM_MAX
     );
-    if (Math.abs(next - pdfState.zoom) < 0.002) return;
-    const moved = pdfZoomTo(next, mid.x, mid.y, {
-      anchorEl: pinch.anchor.el,
-      rx: pinch.anchor.rx,
-      ry: pinch.anchor.ry,
-      render: false,
+    const dx = mid.x - pinch.startMid.x;
+    const dy = mid.y - pinch.startMid.y;
+    pinch.nextZoom = next;
+    pinch.lastMid = { x: mid.x, y: mid.y };
+    if (Math.abs(next - pinch.startZoom) > 0.004 || Math.hypot(dx, dy) > 0.5) {
+      pinch.moved = true;
+    }
+    pinch.pending = { next, dx, dy };
+    if (pinch.frame) return;
+    pinch.frame = requestAnimationFrame(() => {
+      pinch.frame = 0;
+      const latest = pinch.pending;
+      if (!latest || pdfState.touch.pinch !== pinch) return;
+      const pages = $("#pdfPages");
+      if (!pages) return;
+      const ratio = latest.next / pinch.startZoom;
+      const transform = "translate(" + latest.dx.toFixed(1) + "px," + latest.dy.toFixed(1) + "px) scale(" + ratio.toFixed(4) + ")";
+      pages.style.transform = transform;
+      const zoomLabel = $("#pdfZoomInfo");
+      if (zoomLabel) zoomLabel.textContent = Math.round(latest.next * 100) + "%";
     });
-    if (moved) pinch.moved = true;
   }
 
   function pdfEndPinch() {
-    const pinch = pdfState.touch.pinch;
-    pdfState.touch.pinch = null;
+    const touch = pdfState.touch;
+    const pinch = touch.pinch;
+    touch.pinch = null;
     if (!pinch) return;
-    pdfScheduleRerender(20);
-    pdfUpdateVisiblePages();
+    if (pinch.frame) cancelAnimationFrame(pinch.frame);
+    pinch.frame = 0;
+    const pages = $("#pdfPages");
+    if (pages) {
+      pages.style.transform = "";
+      pages.style.transformOrigin = "";
+      pages.style.willChange = "";
+    }
+    if (Math.abs(pinch.nextZoom - pdfState.zoom) < 0.002) {
+      pdfUpdateZoomLabel();
+      pdfScheduleChromeHide();
+      return;
+    }
+    pdfMarkProgrammaticScroll(340);
+    pdfState.zoom = pinch.nextZoom;
+    pdfLayoutPages();
+    pdfApplyAnchor(pinch.anchor, pinch.lastMid.x, pinch.lastMid.y);
+    pdfScheduleRerender(140);
     pdfScheduleChromeHide();
   }
 
@@ -9246,6 +9658,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       if (pdfState.editTool === "text") {
         const pageEl = pdfPageAtPoint(clientX, clientY);
         if (pageEl) pdfOpenTextSheet(Number(pageEl.dataset.page), clientX, clientY);
+      } else if (pdfState.editTool === "replace") {
+        pdfHandleReplaceTap(clientX, clientY);
       }
       return;
     }
@@ -9508,7 +9922,12 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     pdfState.redoStack = [];
     pdfState.drawing = null;
     pdfState.pendingText = null;
+    pdfState.pendingReplace = null;
     pdfState.sidecarDirty = false;
+    pdfState.renderGen++;
+    pdfState.renderQueue = [];
+    pdfState.textItems.clear();
+    pdfState.textLoading.clear();
     pdfState.pageText.clear();
     pdfState.pageDims.clear();
     pdfState.fallbackDims = null;
@@ -9577,7 +9996,12 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     pdfState.redoStack = [];
     pdfState.drawing = null;
     pdfState.pendingText = null;
+    pdfState.pendingReplace = null;
     pdfState.sidecarDirty = false;
+    pdfState.renderGen++;
+    pdfState.renderQueue = [];
+    pdfState.textItems.clear();
+    pdfState.textLoading.clear();
     clearTimeout(pdfState.sidecarTimer);
     pdfState.sidecarTimer = 0;
     pdfState.pageDims.clear();
@@ -9873,6 +10297,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   $("#pdfToolHighlight").onclick = () => pdfSetEditTool("highlight");
   $("#pdfToolPen").onclick = () => pdfSetEditTool("pen");
   $("#pdfToolText").onclick = () => pdfSetEditTool("text");
+  $("#pdfToolReplace").onclick = () => {
+    pdfSetEditTool("replace");
+    showToast("Ketuk teks di halaman yang mau diganti.", { duration: 2000 });
+  };
   document.querySelectorAll(".pdf-color-dot").forEach((dot) => {
     dot.onclick = () => {
       pdfState.editColor = pdfSafeColor(dot.dataset.color, "#ef4444");
@@ -9919,6 +10347,23 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (sheet) sheet.hidden = true;
     pdfState.pendingText = null;
   };
+  $("#pdfReplaceApply").onclick = () => pdfApplyReplace(false);
+  $("#pdfReplaceDelete").onclick = () => pdfApplyReplace(true);
+  $("#pdfReplaceCancel").onclick = () => {
+    const sheet = $("#pdfReplaceSheet");
+    if (sheet) sheet.hidden = true;
+    pdfState.pendingReplace = null;
+  };
+  $("#pdfReplaceInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      pdfApplyReplace(false);
+    } else if (e.key === "Escape") {
+      const sheet = $("#pdfReplaceSheet");
+      if (sheet) sheet.hidden = true;
+      pdfState.pendingReplace = null;
+    }
+  });
   $("#pdfTextInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -9929,13 +10374,14 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       pdfState.pendingText = null;
     }
   });
-  ["#pdfTextSheet", "#pdfPagesPanel", "#pdfSaveSheet"].forEach((selector) => {
+  ["#pdfTextSheet", "#pdfReplaceSheet", "#pdfPagesPanel", "#pdfSaveSheet"].forEach((selector) => {
     const sheet = $(selector);
     if (!sheet) return;
     sheet.addEventListener("click", (e) => {
       if (e.target === sheet && selector !== "#pdfPagesPanel") {
         sheet.hidden = true;
         if (selector === "#pdfTextSheet") pdfState.pendingText = null;
+        if (selector === "#pdfReplaceSheet") pdfState.pendingReplace = null;
         if (selector === "#pdfSaveSheet") pdfResetOverwriteButton();
       }
     });
@@ -10063,6 +10509,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       if (pdfState.editTool === "text") {
         const pageEl = pdfPageAtPoint(e.clientX, e.clientY);
         if (pageEl) pdfOpenTextSheet(Number(pageEl.dataset.page), e.clientX, e.clientY);
+      } else if (pdfState.editTool === "replace") {
+        pdfHandleReplaceTap(e.clientX, e.clientY);
       }
       return;
     }
