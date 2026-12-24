@@ -47,6 +47,7 @@ MAX_LYRICS_BYTES = 100 * 1024
 MAX_HTTP_PREVIEW = 200 * 1024
 MAX_DUPLICATE_SCAN = 20_000
 MAX_MUSIC_FILES = 2000
+MAX_ART_BYTES = 5 * 1024 * 1024
 
 MEDIA_OPS = [
     "image_compress",
@@ -1473,6 +1474,165 @@ def _find_lyrics_path(audio_path: Path) -> Path | None:
     return None
 
 
+def _first_tag_value(tags: Any, key: str) -> str:
+    if not tags:
+        return ""
+    try:
+        value = tags.get(key)
+    except Exception:
+        return ""
+    if isinstance(value, (list, tuple)):
+        value = value[0] if value else ""
+    if value is None:
+        return ""
+    try:
+        return str(value).strip()
+    except Exception:
+        return ""
+
+
+def _read_music_metadata(path: Path) -> dict:
+    meta: dict[str, Any] = {"title": "", "artist": "", "album": "", "duration": 0.0}
+    try:
+        import mutagen
+    except Exception:
+        return meta
+    try:
+        audio = mutagen.File(str(path), easy=True)
+    except Exception:
+        return meta
+    if audio is None:
+        return meta
+    tags = getattr(audio, "tags", None)
+    meta["title"] = _first_tag_value(tags, "title")
+    meta["artist"] = _first_tag_value(tags, "artist")
+    meta["album"] = _first_tag_value(tags, "album")
+    info = getattr(audio, "info", None)
+    try:
+        duration = float(getattr(info, "length", 0) or 0)
+    except (TypeError, ValueError):
+        duration = 0.0
+    if math.isfinite(duration) and duration > 0:
+        meta["duration"] = duration
+    return meta
+
+
+def _bounded_cover(data: Any, mime: Any) -> tuple[bytes | None, str | None]:
+    if data is None:
+        return None, None
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        return None, None
+    payload = bytes(data)
+    if not payload or len(payload) > MAX_ART_BYTES:
+        return None, None
+    mime_text = str(mime).strip() if mime is not None else ""
+    return payload, mime_text or "image/jpeg"
+
+
+def _cover_id3(path: Path) -> tuple[bytes | None, str | None]:
+    from mutagen.id3 import ID3
+
+    tags = ID3(str(path))
+    for frame in tags.values():
+        if not getattr(frame, "FrameID", "").startswith("APIC"):
+            continue
+        cover = _bounded_cover(
+            getattr(frame, "data", None), getattr(frame, "mime", None)
+        )
+        if cover[0] is not None:
+            return cover
+    return None, None
+
+
+def _cover_flac(path: Path) -> tuple[bytes | None, str | None]:
+    from mutagen.flac import FLAC
+
+    audio = FLAC(str(path))
+    for picture in getattr(audio, "pictures", None) or []:
+        cover = _bounded_cover(
+            getattr(picture, "data", None), getattr(picture, "mime", None)
+        )
+        if cover[0] is not None:
+            return cover
+    return None, None
+
+
+def _cover_mp4(path: Path) -> tuple[bytes | None, str | None]:
+    from mutagen.mp4 import MP4, MP4Cover
+
+    audio = MP4(str(path))
+    tags = getattr(audio, "tags", None) or {}
+    try:
+        covers = tags.get("covr") or []
+    except Exception:
+        covers = []
+    for cover_item in covers:
+        if isinstance(cover_item, (bytes, bytearray, memoryview)):
+            data: Any = bytes(cover_item)
+        else:
+            data = getattr(cover_item, "value", None)
+        image_format = getattr(cover_item, "imageformat", None)
+        mime = "image/png" if image_format == MP4Cover.FORMAT_PNG else "image/jpeg"
+        cover = _bounded_cover(data, mime)
+        if cover[0] is not None:
+            return cover
+    return None, None
+
+
+def _cover_ogg(path: Path, suffix: str) -> tuple[bytes | None, str | None]:
+    from mutagen.flac import Picture
+
+    if suffix == ".opus":
+        from mutagen.oggopus import OggOpus
+
+        audio = OggOpus(str(path))
+    else:
+        from mutagen.oggvorbis import OggVorbis
+
+        audio = OggVorbis(str(path))
+    tags = getattr(audio, "tags", None)
+    if not tags:
+        return None, None
+    try:
+        raw_values = tags.get("metadata_block_picture") or []
+    except Exception:
+        return None, None
+    if isinstance(raw_values, (str, bytes)):
+        raw_values = [raw_values]
+    for raw in raw_values:
+        try:
+            payload = raw.encode("ascii") if isinstance(raw, str) else raw
+            if not isinstance(payload, (bytes, bytearray)):
+                continue
+            blob = base64.b64decode(payload)
+            picture = Picture(blob)
+            cover = _bounded_cover(
+                getattr(picture, "data", None), getattr(picture, "mime", None)
+            )
+            if cover[0] is not None:
+                return cover
+        except Exception:
+            continue
+    return None, None
+
+
+def _read_cover_bytes(file: Path | str) -> tuple[bytes | None, str | None]:
+    path = Path(file)
+    suffix = path.suffix.lower()
+    try:
+        if suffix == ".mp3":
+            return _cover_id3(path)
+        if suffix == ".flac":
+            return _cover_flac(path)
+        if suffix == ".m4a":
+            return _cover_mp4(path)
+        if suffix in (".ogg", ".opus"):
+            return _cover_ogg(path, suffix)
+    except Exception:
+        return None, None
+    return None, None
+
+
 def music_list(root: Path | str) -> list[dict]:
     base = _resolve_root(root)
     tracks: list[dict] = []
@@ -1499,18 +1659,25 @@ def music_list(root: Path | str) -> list[dict]:
                 continue
             stem = path.stem
             if " - " in stem:
-                artist, title = stem.split(" - ", 1)
-                artist = artist.strip()
-                title = title.strip() or stem.strip()
+                stem_artist, stem_title = stem.split(" - ", 1)
+                stem_artist = stem_artist.strip()
+                stem_title = stem_title.strip() or stem.strip()
             else:
-                artist = ""
-                title = stem.strip() or stem
+                stem_artist = ""
+                stem_title = stem.strip() or stem
+            meta = _read_music_metadata(path)
+            art_data, _ = _read_cover_bytes(path)
+            title = meta["title"] or stem_title
+            artist = meta["artist"] or stem_artist
             rel = _rel(base, path)
             tracks.append({
                 "path": rel,
                 "name": path.name,
                 "title": title,
                 "artist": artist,
+                "album": meta["album"],
+                "duration": meta["duration"],
+                "has_art": art_data is not None,
                 "size": int(st.st_size),
                 "url_path": quote(rel, safe="/"),
                 "ext": path.suffix.lower().lstrip("."),
@@ -1520,6 +1687,19 @@ def music_list(root: Path | str) -> list[dict]:
             break
     tracks.sort(key=lambda item: item["path"].casefold())
     return tracks
+
+
+def music_art(root: Path | str, rel_path: str) -> tuple[bytes, str]:
+    base = _resolve_root(root)
+    media = _safe_path(base, rel_path, allow_root=False, must_exist=True)
+    if not media.is_file():
+        raise ToolkitError("File musik bukan file.")
+    if media.suffix.lower() not in AUDIO_EXTS:
+        raise ToolkitError("File bukan file audio.")
+    art_bytes, mime = _read_cover_bytes(media)
+    if not art_bytes:
+        raise ToolkitError("Cover tidak ditemukan.")
+    return art_bytes, mime or "image/jpeg"
 
 
 def music_lyrics(root: Path | str, rel_path: str) -> str:
@@ -1874,6 +2054,7 @@ __all__ = [
     "save_upload",
     "process_media",
     "music_list",
+    "music_art",
     "music_lyrics",
     "ping_host",
     "check_port",

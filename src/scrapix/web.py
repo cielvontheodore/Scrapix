@@ -2231,6 +2231,18 @@ def create_app(
         except file_tools.ToolkitError as exc:
             abort(404, str(exc))
 
+    @app.get("/api/music/art")
+    def music_art():
+        try:
+            data, mime = file_tools.music_art(outdir, request.args.get("path", ""))
+        except file_tools.ToolkitError as exc:
+            if "tidak ditemukan" in str(exc).lower() or "bukan file" in str(exc).lower():
+                abort(404, str(exc))
+            abort(400, str(exc))
+        resp = Response(data, mimetype=mime or "image/jpeg")
+        resp.headers["Cache-Control"] = "private, max-age=3600"
+        return resp
+
     @app.get("/api/notes")
     def notes_list():
         return jsonify(notes=tools_notes.notes())

@@ -19,6 +19,7 @@ dependencies = [
     "fpdf2>=2.8",
     "requests>=2.31",
     "qrcode>=7.4",
+    "mutagen>=1.47",
 ]
 
 [project.optional-dependencies]

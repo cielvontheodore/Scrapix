@@ -68,6 +68,7 @@ chaquopy {
             install 'fpdf2'
             install 'requests'
             install 'qrcode'
+            install 'mutagen'
         }
     }
     sourceSets {

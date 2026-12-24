@@ -61,6 +61,18 @@ def _make_wav(path: Path, seconds: float = 1.0) -> None:
     )
 
 
+def _make_mp3(path: Path, seconds: float = 0.5) -> None:
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
+            "-t", str(seconds), "-c:a", "libmp3lame", "-q:a", "5",
+            str(path),
+        ],
+        check=True,
+    )
+
+
 # ---------------------------------------------------------------------------
 # File manager safety and operations
 
@@ -513,6 +525,9 @@ def test_music_list_and_lyrics(root: Path):
     song = by_name["Artist - Song Name.mp3"]
     assert song["artist"] == "Artist"
     assert song["title"] == "Song Name"
+    assert song["album"] == ""
+    assert song["duration"] == 0.0
+    assert song["has_art"] is False
     assert song["ext"] == "mp3"
     assert song["path"] == "music/Artist - Song Name.mp3"
     assert song["url_path"].endswith("Artist%20-%20Song%20Name.mp3")
@@ -521,7 +536,17 @@ def test_music_list_and_lyrics(root: Path):
     other = by_name["Just Title.flac"]
     assert other["artist"] == ""
     assert other["title"] == "Just Title"
+    assert other["album"] == ""
+    assert other["duration"] == 0.0
+    assert other["has_art"] is False
     assert other["has_lyrics"] is False
+
+    with pytest.raises(ft.ToolkitError, match="Cover tidak ditemukan"):
+        ft.music_art(root, song["path"])
+    with pytest.raises(ft.ToolkitError):
+        ft.music_art(root, "note.txt")
+    with pytest.raises(ft.ToolkitError):
+        ft.music_art(root, "../music/Artist - Song Name.mp3")
 
     assert ft.music_lyrics(root, song["path"]) == "[00:00.00]Hello lyric"
     with pytest.raises(ft.ToolkitError):
@@ -533,6 +558,57 @@ def test_music_list_and_lyrics(root: Path):
     (root / "music" / "Big.mp3").write_bytes(b"x")
     (root / "music" / "Big.lrc").write_text("a" * (ft.MAX_LYRICS_BYTES + 100))
     assert len(ft.music_lyrics(root, "music/Big.mp3").encode()) == ft.MAX_LYRICS_BYTES
+
+
+@pytest.mark.skipif(not HAS_FFMPEG, reason="ffmpeg not installed")
+def test_music_metadata_and_cover_art(root: Path):
+    pytest.importorskip("mutagen")
+    from mutagen.id3 import APIC, ID3, TALB, TIT2, TPE1
+
+    music_dir = root / "music"
+    music_dir.mkdir()
+    track_path = music_dir / "raw-file-name.mp3"
+    _make_mp3(track_path, seconds=0.5)
+
+    cover_buf = io.BytesIO()
+    Image.new("RGB", (8, 8), (200, 30, 30)).save(cover_buf, format="JPEG")
+    cover_bytes = cover_buf.getvalue()
+
+    tags = ID3()
+    tags.add(TIT2(encoding=3, text=["Tagged Title"]))
+    tags.add(TPE1(encoding=3, text=["Tagged Artist"]))
+    tags.add(TALB(encoding=3, text=["Tagged Album"]))
+    tags.add(
+        APIC(
+            encoding=3,
+            mime="image/jpeg",
+            type=3,
+            desc="Cover",
+            data=cover_bytes,
+        )
+    )
+    tags.save(str(track_path))
+
+    tracks = ft.music_list(root)
+    assert len(tracks) == 1
+    track = tracks[0]
+    assert track["title"] == "Tagged Title"
+    assert track["artist"] == "Tagged Artist"
+    assert track["album"] == "Tagged Album"
+    assert 0 < track["duration"] < 5
+    assert isinstance(track["duration"], float)
+    assert track["has_art"] is True
+    assert track["path"] == "music/raw-file-name.mp3"
+    assert track["has_lyrics"] is False
+
+    art_bytes, mime = ft.music_art(root, track["path"])
+    assert art_bytes == cover_bytes
+    assert mime == "image/jpeg"
+
+    with pytest.raises(ft.ToolkitError):
+        ft.music_art(root, "../raw-file-name.mp3")
+    with pytest.raises(ft.ToolkitError):
+        ft.music_art(root, "music/missing.mp3")
 
 
 # ---------------------------------------------------------------------------
