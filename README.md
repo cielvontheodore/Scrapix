@@ -110,17 +110,32 @@ The sidebar (desktop) / burger drawer (phone) opens:
 - **Konverter** — local file conversion: image (JPG/PNG/WEBP, image→PDF), audio/video
   (MP3/M4A/WAV/FLAC, video→MP4/GIF), PDF (merge, split, rotate, PDF→TXT,
   best-effort PDF→DOCX) and DOCX→PDF (simple best-effort). No upload to outside servers.
-- **PDF Viewer** — local PDF library with first-page previews + file details
-  (name, pages, size, date). Tap a preview for a fullscreen-style reader (bundled
-  PDF.js): **continuous vertical scroll** with pages fit to screen width on a neutral
-  canvas (lazy-rendered/virtualized for long documents), **pinch zoom** (plus
-  double-tap toggle, `−`/`+`, percent reset-to-fit, Ctrl+wheel on desktop), rotate,
-  page text search, and page navigation. Top bar and bottom controls **auto-hide**;
-  tap the page to toggle them, and a small page badge stays visible while reading.
-  Offline; files stay on-device; reader remembers the last page. Top-right **Riwayat**
-  shows recently viewed PDFs with `terakhir hal X` and resumes there.
-  On the Android APK, Scrapix also appears in **Open with / Share** for PDF files
-  and opens them straight in the reader.
+- **Dokumen (PDF + DOCX)** — unified local document library with **PDF** and **DOCX**
+  tabs; files stay on-device and are never uploaded.
+  - **PDF viewer** — previews + file details (name, pages, size, date). Tap a preview
+    for a fullscreen-style reader (bundled PDF.js): **continuous vertical scroll**
+    with pages fit to screen width on a neutral canvas (lazy-rendered/virtualized for
+    long documents), **pinch zoom** (plus double-tap toggle, `−`/`+`, percent
+    reset-to-fit, Ctrl+wheel on desktop), rotate, page text search, and page
+    navigation. Top bar and bottom controls **auto-hide**; tap the page to toggle
+    them, and a small page badge stays visible while reading. Offline; reader remembers
+    the last page. Top-right **Riwayat** shows recently viewed PDFs with
+    `terakhir hal X` and resumes there. On the Android APK, Scrapix also appears in
+    **Open with / Share** for PDF files.
+  - **PDF editor** — Edit mode with highlight (stabilo), pen/freehand, text box and
+    color picker; undo/redo; page organizer (reorder, duplicate, rotate per page,
+    delete, reset). Annotations/page layout are auto-saved as a JSON sidecar so they
+    remain editable when reopened. Save opens a sheet: **Simpan salinan** (flattens
+    annotations + page ops into a new PDF, original stays untouched) or **Timpa PDF
+    asli** (two-click confirm). Not a reflow/text-rewrite PDF editor; complex PDF text
+    changes remain best handled via PDF→DOCX→edit.
+  - **DOCX viewer/editor** — import local `.docx`, read paragraphs/headings/lists/
+    basic tables with formatting, and enter Edit mode for text editing, bold/italic/
+    underline, headings H1–H3, alignment, bullet/numbered lists, table-cell text,
+    undo/redo. Saves via **Simpan salinan** or **Timpa DOCX asli**. Built with stdlib
+    OOXML (`zipfile` + `ElementTree`) to stay Android/Chaquopy-friendly; basic text/
+    formatting/table MVP — complex Word layout, images/shapes and macros may be
+    simplified on save.
 - **Riwayat per section** — no global history sidebar anymore: each section has a
   top-right **Riwayat** button opening a slide-in drawer (Downloader downloads,
   Converter conversions, PDF viewed history, Anime watch/download history, Komik
@@ -130,10 +145,10 @@ The sidebar (desktop) / burger drawer (phone) opens:
   stored server-side at `~/.config/scrapix/reading.json` (localStorage is only a
   cache/migration source), so they survive Android WebView origin/port changes.
 - **Penyimpanan** (burger menu) — storage manager showing sizes/counts for downloader,
-  converter, anime, comic PDFs, PDF library + inbox, Android WebView cache, reading
-  history, and metadata. Scoped cleanup actions: clear history only or delete files +
-  history per section, clear watch/reading history, delete all PDFs, or clear the
-  Android cache without touching downloads/PDFs/history.
+  converter, anime, comic PDFs, PDF library + inbox, DOCX library, Android WebView
+  cache, reading history, and metadata. Scoped cleanup actions: clear history only or
+  delete files + history per section, clear watch/reading history, delete all PDFs,
+  delete all DOCX, or clear the Android cache without touching downloads/documents.
 - **Cancel & notifications** — every download/convert job (downloader, converter,
   anime, comic PDF) shows a **✕ Batalkan** button while queued/running; cancel is
   cooperative, removes partial/temp files, and does not add history entries. Android
@@ -193,7 +208,10 @@ Needs JDK 17, Android SDK platform 36, and Python 3.13 on the build machine. See
 - Conversions run locally through `converter.py` (`pypdf`, `Pillow`, `fpdf2` + FFmpeg).
   PDF↔DOCX is best-effort (text/basic formatting/images; no OCR for scanned PDFs; no
   complex Word layout fidelity). PDF viewer uses bundled PDF.js with continuous
-  vertical scroll, pinch zoom, lazy page rendering and auto-hiding controls.
+  vertical scroll, pinch zoom, lazy page rendering and auto-hiding controls. PDF
+  annotations/page ops are flattened with `pypdf` + `fpdf2` overlays; DOCX editing
+  uses stdlib `zipfile` + `ElementTree` OOXML (MVP: text, basic formatting, headings,
+  lists and table cells; complex Word objects may not survive a save).
 - TikTok photo posts ("Photo Mode") can be saved as the original images or composed
   into an MP4 slideshow with the post's music (via FFmpeg; the app bundles a static LGPL
   FFmpeg on Android and falls back to MPEG-4 video when libx264 is unavailable; desktop

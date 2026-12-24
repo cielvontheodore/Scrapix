@@ -127,20 +127,40 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    memakai `converter.py`; dependency Python `pypdf`, `Pillow`, `fpdf2` di-install
    Chaquopy (butuh Python 3.13 karena belum ada wheel Pillow Android untuk 3.14).
    PDF viewer memakai PDF.js offline di `src/scrapix/static/pdfjs` (di-cache service worker).
+   Menu **Dokumen** berisi tab **PDF** dan **DOCX**.
    Library PDF lokal (`pdf_store.py`, disimpan di `files/pdfs` + index JSON): upload
    lewat `POST /api/pdf/import` (multipart + `X-Scrapix-Request: 1`), daftar
    `GET /api/pdf/list`, file `GET /api/pdf/file/<id>`, preview JPEG
    `GET/POST /api/pdf/thumb/<id>`, hapus `DELETE /api/pdf/<id>`. UI PDF Viewer
    menampilkan kartu file dengan thumbnail halaman pertama + keterangan (nama,
-   jumlah halaman, ukuran, tanggal); tekan kartu untuk membuka reader overlay
-   dengan **scroll vertikal kontinu** (semua halaman ditumpuk, fit lebar layar,
-   background abu/emerald netral, lazy-render + evict halaman jauh), **pinch zoom
-   dua jari** (ditambah double-tap, tombol `−`/`+`, label persen reset ke fit,
+   jumlah halaman, ukuran, tanggal, badge ada edit); tekan kartu untuk membuka reader
+   overlay dengan **scroll vertikal kontinu** (semua halaman ditumpuk, fit lebar
+   layar, background abu/emerald netral, lazy-render + evict halaman jauh), **pinch
+   zoom dua jari** (ditambah double-tap, tombol `−`/`+`, label persen reset ke fit,
    Ctrl+wheel di desktop), putar, cari teks, navigasi halaman. Top bar + kontrol
-   bawah auto-hide (tap halaman untuk toggle, badge halaman tetap terlihat);
-   posisi halaman/zoom/rotasi/scroll tetap ada saat pindah menu. `create_app`
-   menerima `pdf_store`/`pdf_inbox`; `main_server.py` memakai `filesDir/pdfs` dan
+   bawah auto-hide (tap halaman untuk toggle, badge halaman tetap terlihat); posisi
+   halaman/zoom/rotasi/scroll tetap ada saat pindah menu.
+   **PDF editor** (`pdf_edit.py`): tombol pensil membuka Edit mode berisi stabilo,
+   pen/coretan, teks (bottom sheet), pemilih warna, undo/redo, panel **Halaman**
+   (naik/turun, duplikat, putar per halaman, hapus, reset). Sidecar JSON disimpan
+   otomatis lewat `GET/PUT/DELETE /api/pdf/<id>/annotations`; tombol **Simpan**
+   memanggil `POST /api/pdf/<id>/save` (`mode=copy|overwrite`) untuk flatten anotasi
+   + urutan/rotasi halaman via `pdf_edit.py` (overlay `pypdf` + `fpdf2`), default
+   salinan baru, overwrite pakai konfirmasi klik kedua. `create_app` menerima
+   `pdf_store`/`pdf_inbox`; `main_server.py` memakai `filesDir/pdfs` dan
    `filesDir/pdf_inbox`.
+   **DOCX library/editor** (`docx_store.py`, `docx_edit.py`): library lokal di
+   `filesDir/docx` (derive dari parent pdf store) dengan `GET /api/docx/list`,
+   `POST /api/docx/import` (multipart + header lokal), `GET /api/docx/file/<id>`,
+   `GET /api/docx/document/<id>` (JSON blocks), `POST /api/docx/<id>/save`
+   (`blocks`, `mode=copy|overwrite`), `DELETE /api/docx/<id>` dan `DELETE /api/docx`.
+   Parser/penulis OOXML pakai stdlib `zipfile` + `ElementTree` (tanpa dependency
+   lxml): baca/ tulis paragraf, heading, bold/italic/underline, warna/ukuran,
+   alignment, list bullet/nomor (bikin `numbering.xml` + rels bila perlu), dan teks
+   sel tabel. Viewer menampilkan HTML WYSIWYG; tombol pensil mengaktifkan
+   contenteditable + toolbar (B/I/U, H1–H3, P, align, list, undo/redo, keyboard
+   Android). Save default salinan; overwrite dua klik. Kompleks layout/gambar/shape
+   Word belum dipertahankan 100% (best-effort MVP).
    **Open with Android**: `MainActivity` punya intent-filter `VIEW` (`content/file`
    `application/pdf` + `application/x-pdf`), `SEND`, dan `SEND_MULTIPLE`, serta
    `launchMode=singleTask`. Saat dibuka dari file manager/aplikasi lain, URI dibaca
@@ -152,7 +172,7 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    kembali ke daftar PDF.
 10. Riwayat per section: menu global "Riwayat" dihapus dari sidebar. Tombol pojok
     kanan atas ada di Downloader (`#historyDownloaderBtn`), Konverter
-    (`#historyConvertBtn`), PDF Viewer (`#historyPdfBtn`), Anime
+    (`#historyConvertBtn`), Dokumen/PDF (`#historyPdfBtn`), Anime
     (`#animeDownloadHistoryBtn` di kiri + `#animeWatchHistoryBtn` di kanan), dan Komik
     (`#historyComicBtn` dengan tab Dibaca/Diunduh). Satu
     drawer `#historyDrawer` dengan backdrop; data dari `/api/history?scope=downloader|
@@ -273,10 +293,10 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
 14. State per section dipertahankan ala tab saat pindah menu: anime player di-pause
     sementara lalu auto-resume di detik yang sama (detail/search/quality/subtitle
     tetap), comic reader di-suspend tanpa menghapus halaman/scroll, PDF reader
-    di-suspend tanpa destroy dokumen (halaman/zoom/rotasi/scroll kontinu tetap),
-    downloader/converter
-    tetap, posisi scroll per view disimpan; overlay/route reader pakai history yang
-    disesuaikan supaya tombol Back tetap menutup reader. Di HP, swipe kanan dari tepi
+    di-suspend tanpa destroy dokumen (halaman/zoom/rotasi/scroll kontinu/anotasi/edit
+    tetap), DOCX viewer tetap tersimpan saat pindah menu (hash `#/docx/read/<id>`),
+    downloader/converter tetap, posisi scroll per view disimpan; overlay/route reader
+    pakai history yang disesuaikan supaya tombol Back tetap menutup reader. Di HP, swipe kanan dari tepi
     kiri (<=26px, geser >=64px dominan horizontal) membuka burger drawer; swipe kiri
     saat drawer terbuka menutupnya; diabaikan saat reader/fullscreen/drawer lain aktif
     atau sentuhan mulai di kontrol interaktif.
@@ -295,8 +315,10 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
 - Konverter PDF↔DOCX best-effort: teks/basic formatting/gambar dasar; PDF hasil scan
   gak bisa (OCR belum ada); layout Word kompleks bisa disederhanakan. PDF viewer jalan
   offline pakai PDF.js dengan scroll vertikal kontinu, pinch zoom, lazy page render,
-  dan kontrol auto-hide (butuh tes gesture di perangkat fisik). Video re-encode di
-  Android pakai MPEG-4 (LGPL FFmpeg gak ada
+  dan kontrol auto-hide (butuh tes gesture di perangkat fisik). PDF editor (anotasi
+  + urutan/rotasi halaman) memakai sidecar JSON dan flatten `pypdf`+`fpdf2`; DOCX
+  editor MVP berbasis OOXML stdlib — gambar/shape/layout Word kompleks belum tentu
+  bertahan setelah disimpan. Video re-encode di Android pakai MPEG-4 (LGPL FFmpeg gak ada
   libx264).
 - Anime butuh internet dan bergantung ke provider pihak ketiga (Miruro); kalau format
   halaman/provider berubah, update `src/scrapix/anime.py` + test. Streaming, subtitle
