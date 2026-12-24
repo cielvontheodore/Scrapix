@@ -167,6 +167,11 @@ def _normalize_reminder(raw: dict, existing: dict | None, now: int) -> dict:
     note = raw.get("note", source.get("note", ""))
     repeat = raw.get("repeat", source.get("repeat", "none"))
     done = raw.get("done", source.get("done", False))
+    if "note_id" in raw:
+        note_id_value = raw["note_id"]
+        note_id = None if note_id_value is None else _clean_id(note_id_value, "ID catatan")
+    else:
+        note_id = source.get("note_id")
     reminder_id = existing["id"] if existing else (
         _clean_id(raw["id"], "ID pengingat")
         if "id" in raw and raw.get("id") is not None
@@ -186,9 +191,24 @@ def _normalize_reminder(raw: dict, existing: dict | None, now: int) -> dict:
         "due_at": due_at,
         "repeat": repeat,
         "done": _clean_bool(done, "Selesai"),
+        "note_id": note_id,
         "created_at": existing["created_at"] if existing else now,
         "updated_at": now,
     }
+
+
+def _note_reminder_snippet(note: dict) -> str:
+    body = note.get("body", "")
+    if isinstance(body, str) and body.strip():
+        return body.strip()[:REMINDER_NOTE_MAX].strip()
+    checklist = note.get("checklist", [])
+    if isinstance(checklist, list):
+        for item in checklist:
+            if isinstance(item, dict):
+                text = item.get("text", "")
+                if isinstance(text, str) and text.strip():
+                    return text.strip()[:REMINDER_NOTE_MAX].strip()
+    return ""
 
 
 def _updated_at_value(item: dict) -> int:
@@ -262,6 +282,12 @@ class NotesStore:
                 store["notes"] = [
                     note if item.get("id") == existing["id"] else item for item in store["notes"]
                 ]
+            reminder_title = (note.get("title") or "").strip() or DEFAULT_REMINDER_TITLE
+            reminder_note = _note_reminder_snippet(note)
+            for reminder in store["reminders"]:
+                if reminder.get("note_id") == note["id"]:
+                    reminder["title"] = reminder_title
+                    reminder["note"] = reminder_note
             self._write(store)
             return copy.deepcopy(note)
 
@@ -274,6 +300,9 @@ class NotesStore:
             if len(remaining) == len(store["notes"]):
                 return False
             store["notes"] = remaining
+            store["reminders"] = [
+                item for item in store["reminders"] if item.get("note_id") != note_id
+            ]
             self._write(store)
             return True
 
