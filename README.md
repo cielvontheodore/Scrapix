@@ -160,7 +160,7 @@ The sidebar (desktop) / burger drawer (phone) opens:
     durasi via `/api/probe`), atau ketik judul lagu lalu **Cari** (`POST /api/music/search`
     via yt-dlp), pilih bitrate 128/192/320 kbps, progress + log + batal. Hasil MP3
     (dengan tag metadata `FFmpegMetadata`) masuk otomatis ke folder `Music` dan muncul
-    di library.
+    di library; kalau FFmpeg tidak punya encoder MP3, otomatis fallback ke M4A/AAC.
   - **Your Library** dengan tab **Playlists / Albums / Artists / Songs**: Liked Songs +
     playlist custom (buat/ubah/hapus, tambah/hapus lagu, deskripsi), album & artis
     dikelompokkan otomatis dari tag (mutagen), cover/artwork asli, pencarian library.
@@ -241,7 +241,7 @@ Or build locally:
 
 ```bash
 cd android
-./scripts/fetch-ffmpeg.sh     # downloads arm64 FFmpeg (gitignored)
+./scripts/fetch-ffmpeg.sh     # downloads arm64 FFmpeg 9.0.3 + libmp3lame (gitignored)
 ./gradlew assembleDebug       # -> app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -271,8 +271,9 @@ Needs JDK 17, Android SDK platform 36, and Python 3.13 on the build machine. See
   lists and table cells; complex Word objects may not survive a save).
 - TikTok photo posts ("Photo Mode") can be saved as the original images or composed
   into an MP4 slideshow with the post's music (via FFmpeg; the app bundles a static LGPL
-  FFmpeg on Android and falls back to MPEG-4 video when libx264 is unavailable; desktop
-  needs `ffmpeg` on PATH).
+  FFmpeg 9.0.3 with `libmp3lame` on Android and falls back to MPEG-4 video when libx264
+  is unavailable; desktop needs `ffmpeg` on PATH). If an FFmpeg build lacks any MP3
+  encoder, audio download/MP3 conversion falls back to M4A/AAC automatically.
 - Anime streaming uses bundled [hls.js](https://github.com/video-dev/hls.js) (vendor
   license in `src/scrapix/static/vendor/hls.LICENSE`) and a local tokenized HLS proxy:
   playlists/segments/keys are fetched server-side with the provider's `Origin`/`Referer`,
