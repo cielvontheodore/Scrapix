@@ -2989,6 +2989,238 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   .music-lib-head { gap: 6px; }
   .music-tab { padding: 8px 10px; }
 }
+/* ---------- Files section (v2) ---------- */
+body.view-files .page { max-width: 1180px; }
+.fx-shell {
+  border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+  background: linear-gradient(180deg, #0f1112, #0c0d0e);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, .35);
+  display: flex; flex-direction: column; min-height: 620px;
+}
+.fx-toolbar { display: flex; align-items: center; gap: 8px; padding: 11px 12px; border-bottom: 1px solid var(--border); background: rgba(17,18,20,.72); flex: none; }
+.fx-normal-toolbar { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.fx-tool-icon { width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: #dfe7e3; display: grid; place-items: center; flex: none; padding: 0; cursor: pointer; }
+.fx-tool-icon:hover { background: var(--surface-3); }
+.fx-tool-icon:disabled { opacity: .32; cursor: default; }
+.fx-tool-icon svg { width: 19px; height: 19px; }
+.fx-address { flex: 1; min-width: 150px; height: 38px; display: flex; align-items: center; gap: 5px; padding: 0 10px; border: 1px solid var(--border); border-radius: 10px; background: #0a0c0b; color: #d7e0dc; font-size: 12px; overflow: hidden; white-space: nowrap; }
+.fx-crumb { border: 0; background: transparent; color: #cfd9d4; font: inherit; font-size: 12px; font-weight: 550; padding: 3px 5px; border-radius: 6px; cursor: pointer; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+.fx-crumb:hover { background: var(--surface-2); color: #fff; }
+.fx-crumb.current { color: #fff; font-weight: 650; }
+.fx-crumb-sep { color: #555a63; font-size: 11px; flex: none; }
+.fx-search-box { width: 210px; height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 10px; border: 1px solid var(--border); border-radius: 10px; background: #0a0c0b; color: var(--muted); }
+.fx-search-box svg { width: 15px; height: 15px; flex: none; color: var(--muted-2); }
+.fx-search-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--fg); font-size: 12px; margin: 0; padding: 0; box-shadow: none; }
+.fx-search-box input::placeholder { color: var(--muted-2); }
+.fx-tool-btn { height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: #dce6e1; font: inherit; font-size: 11.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.fx-tool-btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+.fx-tool-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.fx-tool-btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+.fx-tool-btn:disabled { opacity: .5; cursor: wait; }
+.fx-tool-btn svg { width: 15px; height: 15px; flex: none; }
+.fx-tool-divider { width: 1px; height: 22px; background: var(--border); margin: 0 2px; flex: none; }
+.fx-view-toggle { display: flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: #0b0d0c; flex: none; }
+.fx-view-toggle button { width: 32px; height: 34px; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; padding: 0; cursor: pointer; }
+.fx-view-toggle button svg { width: 15px; height: 15px; }
+.fx-view-toggle button.active { background: var(--surface-3); color: #fff; }
+.fx-toolbar-mobile { display: none; }
+.fx-sel-toolbar { display: none; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.fx-sel-title { font-size: 13px; font-weight: 650; white-space: nowrap; }
+.fx-sel-sub { font-size: 11px; color: var(--muted); margin-left: 5px; font-weight: 450; }
+.fx-sel-spacer { flex: 1; }
+.fx-sel-action { height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: #dce6e1; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.fx-sel-action:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.fx-sel-action svg { width: 14px; height: 14px; }
+.fx-sel-action.danger { color: #fca5a5; border-color: rgba(248,113,113,.3); background: var(--danger-bg); }
+body.fx-selecting .fx-normal-toolbar { display: none; }
+body.fx-selecting .fx-sel-toolbar { display: flex; }
+.fx-body { display: grid; grid-template-columns: 222px minmax(0, 1fr); flex: 1; min-height: 0; }
+.fx-nav { border-right: 1px solid var(--border); padding: 12px 9px; background: rgba(13,14,15,.55); display: flex; flex-direction: column; gap: 11px; overflow: auto; }
+.fx-nav-section { display: flex; flex-direction: column; gap: 2px; }
+.fx-nav-title { padding: 2px 9px 5px; font-size: 10px; font-weight: 650; color: var(--muted-2); letter-spacing: .07em; text-transform: uppercase; }
+.fx-root-item { display: flex; align-items: flex-start; gap: 9px; padding: 8px 9px; border-radius: 9px; border: 1px solid transparent; color: #b8c3bd; text-decoration: none; font: inherit; font-size: 12px; font-weight: 550; text-align: left; background: transparent; cursor: pointer; width: 100%; }
+.fx-root-item:hover { background: var(--surface-2); color: #e9efec; }
+.fx-root-item.active { background: var(--accent-soft); border-color: var(--accent-line); color: #d9fbe8; }
+.fx-root-item svg { width: 16px; height: 16px; flex: none; margin-top: 1px; color: #8f9c95; }
+.fx-root-item.active svg { color: #86efac; }
+.fx-root-main { min-width: 0; flex: 1; }
+.fx-root-sub { display: block; margin-top: 2px; font-size: 10px; color: var(--muted-2); font-weight: 450; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-root-item.active .fx-root-sub { color: #7fb39a; }
+.fx-storage-bar { height: 4px; border-radius: 99px; background: rgba(255,255,255,.08); margin: 6px 9px 0; overflow: hidden; }
+.fx-storage-bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.fx-quick-item { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: 8px; color: #aeb9b3; border: 1px solid transparent; background: transparent; font: inherit; font-size: 12px; font-weight: 500; text-align: left; width: 100%; cursor: pointer; }
+.fx-quick-item:hover { background: var(--surface-2); color: #eef3f0; }
+.fx-quick-item.active { background: var(--surface-2); color: #fff; border-color: var(--border); }
+.fx-quick-item svg { width: 15px; height: 15px; flex: none; color: var(--muted); }
+.fx-quick-item.active svg { color: #86efac; }
+.fx-nav-chip { margin-top: auto; padding: 9px; border: 1px solid var(--border); border-radius: 10px; background: rgba(17,19,18,.72); font-size: 10px; line-height: 1.45; color: var(--muted); }
+.fx-nav-chip strong { display: flex; align-items: center; gap: 6px; color: #bfe8d2; font-size: 10.5px; margin-bottom: 3px; }
+.fx-nav-chip strong svg { width: 12px; height: 12px; color: #86efac; }
+.fx-content { min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.fx-mobile-roots, .fx-mobile-hint { display: none; }
+.fx-perm-gate { display: flex; align-items: center; gap: 12px; margin: 12px 12px 2px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--accent-line); background: rgba(34,197,94,.06); }
+.fx-perm-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; color: #86efac; background: var(--accent-soft); }
+.fx-perm-ico svg { width: 18px; height: 18px; }
+.fx-perm-copy { flex: 1; min-width: 0; }
+.fx-perm-copy b { display: block; font-size: 12px; font-weight: 650; color: #e7f5ee; }
+.fx-perm-copy p { margin: 3px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+.fx-paste-bar { display: flex; align-items: center; gap: 8px; margin: 10px 12px 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); font-size: 11px; color: #d7e4dc; }
+.fx-paste-bar > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-list-head { display: grid; grid-template-columns: 24px 38px minmax(140px,1fr) 90px 90px 112px 28px; align-items: center; gap: 10px; padding: 10px 14px 8px 12px; border-bottom: 1px solid var(--border); }
+.fx-col { display: flex; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 10.5px; font-weight: 600; padding: 0; cursor: pointer; text-align: left; }
+.fx-col:hover, .fx-col.active { color: #dce6e1; }
+.fx-col svg { width: 10px; height: 10px; opacity: .75; }
+.fx-rows { flex: 1; overflow: auto; padding: 4px 6px 8px; min-height: 0; }
+.fx-row { display: grid; grid-template-columns: 24px 38px minmax(140px,1fr) 90px 90px 112px 28px; align-items: center; gap: 10px; padding: 6px 8px 6px 6px; border-radius: 10px; border: 1px solid transparent; min-height: 48px; position: relative; cursor: pointer; user-select: none; }
+.fx-row:hover { background: rgba(255,255,255,.03); }
+.fx-row.selected { background: rgba(34,197,94,.085); border-color: rgba(34,197,94,.18); }
+.fx-row-check { width: 18px; height: 18px; border-radius: 50%; border: 1.7px solid #4d525b; display: grid; place-items: center; color: transparent; background: transparent; flex: none; opacity: 0; transition: opacity .1s; padding: 0; cursor: pointer; }
+.fx-row:hover .fx-row-check, .fx-row.selected .fx-row-check, body.fx-selecting .fx-row-check { opacity: 1; }
+.fx-row.selected .fx-row-check { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.fx-row-check svg { width: 11px; height: 11px; }
+.fx-folder { width: 36px; height: 33px; position: relative; display: grid; place-items: center; flex: none; }
+.fx-folder svg.fx-folder-base { width: 36px; height: 33px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
+.fx-folder-badge { position: absolute; left: 50%; top: 57%; transform: translate(-50%,-50%); width: 14px; height: 14px; color: #fff; opacity: .93; }
+.fx-folder-badge svg { width: 14px; height: 14px; }
+.fx-file-ico { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.06); flex: none; }
+.fx-file-ico svg { width: 17px; height: 17px; }
+.fx-fi-apk { background: rgba(34,197,94,.13); color: #6ee7b7; border-color: rgba(34,197,94,.2); }
+.fx-fi-pdf { background: rgba(248,113,113,.12); color: #fca5a5; }
+.fx-fi-zip { background: rgba(251,191,36,.12); color: #fcd34d; }
+.fx-fi-audio { background: rgba(52,211,153,.11); color: #6ee7b7; }
+.fx-fi-image { background: rgba(96,165,250,.13); color: #93c5fd; }
+.fx-fi-doc { background: rgba(167,139,250,.13); color: #c4b5fd; }
+.fx-fi-video { background: rgba(251,146,60,.13); color: #fdba74; }
+.fx-row-main { min-width: 0; }
+.fx-row-name { font-size: 12.5px; font-weight: 600; color: #eef3f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.fx-row-sub { display: none; margin-top: 2px; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-row-size, .fx-row-type, .fx-row-date { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-row-date { font-variant-numeric: tabular-nums; }
+.fx-row-more { width: 26px; height: 26px; border: 0; border-radius: 7px; background: transparent; color: var(--muted-2); display: grid; place-items: center; padding: 0; opacity: 0; cursor: pointer; }
+.fx-row:hover .fx-row-more { opacity: 1; }
+.fx-row-more:hover { background: var(--surface-3); color: #fff; }
+.fx-row-more svg { width: 16px; height: 16px; }
+.fx-empty { padding: 36px 16px; text-align: center; color: var(--muted-2); font-size: 12px; line-height: 1.5; }
+.fx-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--border); background: rgba(12,13,14,.7); font-size: 10.5px; color: var(--muted-2); flex: none; }
+.fx-status b { color: #b9c7c0; font-weight: 600; }
+.fx-fab { display: none; }
+.fx-bottom-bar { display: none; }
+/* grid view */
+.fx-rows.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 8px; padding: 14px; align-content: start; }
+.fx-rows.grid + .fx-status { margin-top: auto; }
+.fx-rows.grid .fx-row { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 14px 8px 11px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,.015); min-height: 132px; }
+.fx-rows.grid .fx-row.selected { background: rgba(34,197,94,.09); border-color: rgba(34,197,94,.25); }
+.fx-rows.grid .fx-row-check { position: absolute; top: 8px; left: 8px; opacity: 1; background: rgba(10,10,11,.6); }
+.fx-rows.grid .fx-row-more { position: absolute; top: 5px; right: 5px; opacity: .75; }
+.fx-rows.grid .fx-row-main { width: 100%; }
+.fx-rows.grid .fx-row-name { font-size: 11.5px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.fx-rows.grid .fx-row-sub { display: block; }
+.fx-rows.grid .fx-row-size, .fx-rows.grid .fx-row-type, .fx-rows.grid .fx-row-date { display: none; }
+.fx-rows.grid .fx-folder, .fx-rows.grid .fx-folder svg.fx-folder-base { width: 46px; height: 42px; }
+.fx-rows.grid .fx-folder-badge, .fx-rows.grid .fx-folder-badge svg { width: 17px; height: 17px; }
+.fx-rows.grid .fx-file-ico { width: 44px; height: 44px; border-radius: 11px; }
+.fx-rows.grid .fx-file-ico svg { width: 21px; height: 21px; }
+/* mobile toolbar */
+.fx-normal-mob { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+.fx-mob-title-wrap { flex: 1; min-width: 0; padding-left: 1px; }
+.fx-mob-title { font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-mob-path { margin-top: 1px; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-sel-mob { display: none; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.fx-mob-sel-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 650; }
+.fx-mob-sel-title small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 450; margin-top: 1px; }
+.fx-mobile-search { display: none; align-items: center; gap: 7px; padding: 7px 12px; border-bottom: 1px solid var(--border); background: rgba(13,14,15,.85); }
+.fx-mobile-search > svg { width: 15px; height: 15px; color: var(--muted-2); flex: none; }
+.fx-mobile-search input { flex: 1; min-width: 0; margin: 0; padding: 7px 9px; font-size: 12px; }
+.fx-mobile-search .fx-tool-icon { width: 30px; height: 30px; }
+/* overlays */
+.fx-scrim { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.58); backdrop-filter: blur(4px); }
+.fx-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; max-height: 86vh; overflow: auto; padding: 8px 10px calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 22px 22px 0 0; border-top: 1px solid rgba(255,255,255,.11); background: linear-gradient(180deg,#171c19,#111513 65%); box-shadow: 0 -20px 50px rgba(0,0,0,.55); }
+.fx-sheet-grip { width: 38px; height: 4px; border-radius: 99px; background: #3d4440; margin: 0 auto 10px; }
+.fx-sheet-title { margin: 0 4px 8px; font-size: 12px; font-weight: 650; color: #eef4f1; overflow-wrap: anywhere; }
+.fx-sheet-sub { margin: 0 4px 4px; font-size: 10.5px; color: var(--muted); }
+.fx-sheet-list { display: flex; flex-direction: column; padding-top: 2px; }
+.fx-sheet-item { display: flex; align-items: center; gap: 12px; padding: 11px 9px; border: 0; border-radius: 11px; background: transparent; color: #e6ece9; font: inherit; font-size: 12.5px; font-weight: 550; text-align: left; cursor: pointer; width: 100%; }
+.fx-sheet-item:hover { background: rgba(255,255,255,.055); }
+.fx-sheet-item svg { width: 19px; height: 19px; color: #9fb0a7; flex: none; }
+.fx-sheet-item.danger { color: #fca5a5; }
+.fx-sheet-item.danger svg { color: #f87171; }
+.fx-sheet-sep { height: 1px; background: var(--border); margin: 5px 4px; }
+.fx-sheet-info { padding: 4px 5px 8px; }
+.fx-info-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 3px; font-size: 11px; border-bottom: 1px solid rgba(255,255,255,.05); }
+.fx-info-row span:first-child { color: var(--muted); flex: none; }
+.fx-info-row span:last-child { color: #dfe8e3; text-align: right; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
+.fx-dialog { position: fixed; inset: 0; z-index: 75; display: grid; place-items: center; padding: 18px; background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
+.fx-dialog-card { width: min(100%, 360px); padding: 16px; border-radius: 16px; border: 1px solid var(--border-strong); background: #141a16; box-shadow: 0 22px 60px rgba(0,0,0,.55); }
+.fx-dialog-card h3 { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
+.fx-dialog-card input { width: 100%; margin: 0; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--border-strong); background: #0b0f0d; color: var(--fg); font-size: 13px; }
+.fx-dialog-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 12px; }
+.fx-preview { position: fixed; inset: 0; z-index: 74; display: grid; place-items: center; padding: 14px; background: rgba(0,0,0,.65); backdrop-filter: blur(5px); }
+.fx-preview-card { width: min(100%, 760px); max-height: 88vh; display: flex; flex-direction: column; border-radius: 16px; border: 1px solid rgba(255,255,255,.12); background: #121714; box-shadow: 0 24px 65px rgba(0,0,0,.6); overflow: hidden; }
+.fx-preview-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.fx-preview-title { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-preview-body { flex: 1; min-height: 120px; overflow: auto; padding: 12px; display: grid; place-items: center; background: #0b0e0c; }
+.fx-preview-body img, .fx-preview-body video { max-width: 100%; max-height: 64vh; border-radius: 10px; }
+.fx-preview-body audio { width: min(100%, 420px); }
+.fx-preview-body pre { width: 100%; margin: 0; padding: 12px; border-radius: 10px; background: #0a0c0b; color: #d8e4de; font: 11px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fx-preview-body iframe { width: 100%; height: 68vh; border: 0; border-radius: 10px; background: #fff; }
+.fx-preview-msg { color: var(--muted); font-size: 12px; text-align: center; padding: 26px 10px; }
+
+@media (max-width: 899px) {
+  body.view-files .page { max-width: none; }
+  .fx-shell { border: 0; border-radius: 0; box-shadow: none; background: transparent; min-height: calc(100vh - 130px); overflow: visible; }
+  .fx-toolbar { display: none; }
+  .fx-toolbar-mobile { display: flex; align-items: center; gap: 6px; padding: 2px 8px 7px; border-bottom: 1px solid rgba(34,35,39,.65); background: rgba(10,10,11,.92); position: sticky; top: 0; z-index: 8; }
+  .fx-toolbar-mobile .fx-tool-icon { width: 34px; height: 34px; }
+  body.fx-selecting .fx-toolbar-mobile .fx-normal-mob { display: none; }
+  body.fx-selecting .fx-toolbar-mobile .fx-sel-mob { display: flex; }
+  .fx-mobile-search:not([hidden]) { display: flex; }
+  .fx-body { display: block; }
+  .fx-nav { display: none; }
+  .fx-mobile-roots { display: flex; gap: 6px; padding: 9px 12px 4px; overflow-x: auto; scrollbar-width: none; }
+  .fx-mobile-roots::-webkit-scrollbar { display: none; }
+  .fx-root-pill { flex: none; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .fx-root-pill.active { background: var(--accent-soft); color: #a7f3d0; border-color: var(--accent-line); }
+  .fx-root-pill.locked { opacity: .65; }
+  .fx-mobile-hint { display: block; padding: 5px 14px 3px; font-size: 10px; color: var(--muted-2); }
+  body.fx-selecting .fx-mobile-roots, body.fx-selecting .fx-mobile-hint { display: none; }
+  .fx-list-head { display: none; }
+  .fx-rows { padding: 2px 0 96px; overflow: visible; }
+  .fx-rows.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px 12px 96px; }
+  .fx-rows.grid .fx-row { min-height: 140px; }
+  .fx-row { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 9px 14px 9px 12px; border-radius: 0; border: 0; border-bottom: 1px solid rgba(255,255,255,.045); background: transparent; }
+  .fx-row:hover { background: transparent; }
+  .fx-row.selected { background: rgba(34,197,94,.075); box-shadow: inset 3px 0 0 var(--accent); }
+  .fx-row-check { width: 22px; height: 22px; display: none; }
+  body.fx-selecting .fx-row-check { display: grid; }
+  .fx-row-check svg { width: 13px; height: 13px; }
+  .fx-folder { width: 46px; height: 42px; }
+  .fx-folder svg.fx-folder-base { width: 46px; height: 42px; }
+  .fx-folder-badge, .fx-folder-badge svg { width: 17px; height: 17px; }
+  .fx-file-ico { width: 44px; height: 44px; border-radius: 11px; }
+  .fx-file-ico svg { width: 21px; height: 21px; }
+  .fx-row-name { font-size: 14.5px; letter-spacing: -.006em; }
+  .fx-row-sub { display: block; font-size: 11.5px; }
+  .fx-row-size, .fx-row-type { display: none; }
+  .fx-row-date { margin-left: auto; flex: none; font-size: 10.5px; color: var(--muted-2); }
+  .fx-row-more { display: grid; opacity: .6; width: 24px; height: 28px; }
+  .fx-rows.grid .fx-row-more { display: grid; opacity: .75; }
+  .fx-status { display: none; }
+  .fx-fab { display: grid; position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 12; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-fg); place-items: center; box-shadow: 0 12px 28px rgba(0,0,0,.55), 0 4px 14px rgba(34,197,94,.25); padding: 0; cursor: pointer; }
+  .fx-fab svg { width: 25px; height: 25px; }
+  body.fx-selecting .fx-fab { display: none; }
+  body.fx-selecting .fx-bottom-bar { display: flex; }
+  .fx-bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 14; align-items: center; justify-content: space-around; padding: 8px 6px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(15,17,16,.97); border-top: 1px solid var(--border); backdrop-filter: blur(14px); }
+  .fx-bar-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: transparent; color: #d9e2dd; font: inherit; font-size: 9.5px; font-weight: 550; padding: 5px 8px; border-radius: 9px; cursor: pointer; }
+  .fx-bar-btn svg { width: 20px; height: 20px; color: #c7d2cc; }
+  .fx-bar-btn.danger { color: #fca5a5; }
+  .fx-bar-btn.danger svg { color: #f87171; }
+  .fx-perm-gate { flex-wrap: wrap; margin: 10px 12px 2px; }
+  .fx-perm-copy { flex-basis: calc(100% - 50px); }
+  .fx-paste-bar { margin: 8px 12px 0; }
+  .fx-sheet { border-radius: 22px 22px 0 0; }
+  .fx-preview { padding: 10px; }
+}
+
 /* ---------- cookies / guide ---------- */
 .cookie-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .cookie-note { margin-top: 10px; }
@@ -3266,6 +3498,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       <a class="nav-item" href="#/nebeng" data-nav="nebeng">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>
         Nebeng
+      </a>
+      <a class="nav-item" href="#/files" data-nav="files">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+        Files
       </a>
       <a class="nav-item" href="#/toolkit" data-nav="toolkit">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94Z"/></svg>
@@ -4398,54 +4634,13 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
       <div id="view-toolkit" hidden>
         <div class="doc-tabs toolkit-tabs" role="tablist" aria-label="Toolkit">
-          <button class="doc-tab active" data-toolkit-tab="files" type="button">Files</button>
-          <button class="doc-tab" data-toolkit-tab="media" type="button">Media</button>
+          <button class="doc-tab active" data-toolkit-tab="media" type="button">Media</button>
           <button class="doc-tab" data-toolkit-tab="notes" type="button">Notes</button>
           <button class="doc-tab" data-toolkit-tab="network" type="button">Network</button>
           <button class="doc-tab" data-toolkit-tab="code" type="button">Code</button>
         </div>
 
-        <div id="toolkit-files" class="toolkit-panel">
-          <section class="card">
-            <div class="card-head">
-              <span class="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>
-              <div class="card-head-main">
-                <div><h2>Library &amp; File Manager</h2>
-                  <p class="hint">Kelola file lokal Scrapix: browse, rename, hapus, zip/extract, cari, duplikat, file besar.</p>
-                </div>
-                <button id="fmRefresh" class="section-tool-btn" type="button">Muat ulang</button>
-              </div>
-            </div>
-            <div class="toolkit-actions">
-              <button id="fmUpBtn" class="btn ghost" type="button">↑ Naik</button>
-              <button id="fmNewFolderBtn" class="btn ghost" type="button">Folder baru</button>
-              <button id="fmUploadBtn" class="btn ghost" type="button">Upload</button>
-              <input type="file" id="fmFileInput" class="visually-hidden" multiple>
-              <button id="fmCompressBtn" class="btn ghost" type="button">Zip pilihan</button>
-              <button id="fmDupBtn" class="btn ghost" type="button">Duplikat</button>
-              <button id="fmLargeBtn" class="btn ghost" type="button">File besar</button>
-            </div>
-            <div id="fmBreadcrumb" class="fm-breadcrumb"></div>
-            <div class="fm-search-row">
-              <input id="fmSearchInput" type="search" placeholder="Cari nama file di semua folder..." autocomplete="off">
-              <button id="fmSearchBtn" class="btn" type="button">Cari</button>
-            </div>
-            <div id="fmStatus" class="hint"></div>
-            <div id="fmList" class="fm-list"></div>
-          </section>
-          <section class="card" id="fmResultsCard" hidden>
-            <div class="card-head">
-              <span class="step">🔎</span>
-              <div class="card-head-main">
-                <div><h2 id="fmResultsTitle">Hasil</h2><p class="hint" id="fmResultsHint"></p></div>
-                <button id="fmResultsClose" class="section-tool-btn" type="button">Tutup</button>
-              </div>
-            </div>
-            <div id="fmResults" class="fm-results"></div>
-          </section>
-        </div>
-
-        <div id="toolkit-media" class="toolkit-panel" hidden>
+        <div id="toolkit-media" class="toolkit-panel">
           <section class="card">
             <div class="card-head">
               <span class="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></span>
@@ -4645,6 +4840,188 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
           </div>
         </div>
 
+      </div>
+
+      <div id="view-files" hidden>
+        <section class="fx-shell">
+          <div class="fx-toolbar">
+            <div class="fx-normal-toolbar">
+              <button class="fx-tool-icon" id="fxBackBtn" type="button" title="Kembali" aria-label="Kembali">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+              </button>
+              <button class="fx-tool-icon" id="fxUpBtn" type="button" title="Naik satu folder" aria-label="Naik satu folder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
+              </button>
+              <div class="fx-address" id="fxAddress" aria-label="Lokasi"></div>
+              <div class="fx-search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="fxSearchInput" type="search" placeholder="Cari file..." aria-label="Cari file di folder ini" autocomplete="off">
+              </div>
+              <button class="fx-tool-btn" id="fxNewFolderBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v6M9 14h6"/></svg>
+                <span>Folder baru</span>
+              </button>
+              <button class="fx-tool-btn primary" id="fxUploadBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                <span>Upload</span>
+              </button>
+              <span class="fx-tool-divider"></span>
+              <div class="fx-view-toggle">
+                <button class="active" id="fxViewListBtn" type="button" title="Tampilan daftar" aria-label="Tampilan daftar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg>
+                </button>
+                <button id="fxViewGridBtn" type="button" title="Tampilan grid" aria-label="Tampilan grid">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4"/></svg>
+                </button>
+              </div>
+              <button class="fx-tool-icon" id="fxSortBtn" type="button" title="Urutkan" aria-label="Urutkan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15M4 12h11M4 17h7"/><path d="m18 13 2.5 2.5L18 18"/><path d="M20.5 15.5V22"/></svg>
+              </button>
+              <button class="fx-tool-icon" id="fxMenuBtn" type="button" title="Lainnya" aria-label="Menu lainnya">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+              </button>
+            </div>
+            <div class="fx-sel-toolbar" id="fxSelToolbar">
+              <button class="fx-tool-icon" id="fxSelCancel" type="button" title="Batal pilih" aria-label="Batal pilih">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </button>
+              <div class="fx-sel-title"><span id="fxSelCount">0 dipilih</span><span class="fx-sel-sub" id="fxSelSize"></span></div>
+              <div class="fx-sel-spacer"></div>
+              <button class="fx-sel-action" id="fxSelMove" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10"/><path d="m11 4 3 3-3 3"/><path d="M20 17H10"/><path d="m13 14-3 3 3 3"/></svg>Pindah</button>
+              <button class="fx-sel-action" id="fxSelCopy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button>
+              <button class="fx-sel-action" id="fxSelZip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg>Zip</button>
+              <button class="fx-sel-action" id="fxSelShare" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>Bagikan</button>
+              <button class="fx-sel-action danger" id="fxSelDelete" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Hapus</button>
+            </div>
+          </div>
+
+          <div class="fx-toolbar-mobile">
+            <div class="fx-normal-mob">
+              <button class="fx-tool-icon" id="fxMobBack" type="button" aria-label="Kembali">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+              </button>
+              <div class="fx-mob-title-wrap">
+                <div class="fx-mob-title" id="fxMobTitle">Files</div>
+                <div class="fx-mob-path" id="fxMobPath"></div>
+              </div>
+              <button class="fx-tool-icon" id="fxMobSearchBtn" type="button" aria-label="Cari">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </button>
+              <button class="fx-tool-icon" id="fxMobSortBtn" type="button" aria-label="Urutkan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15M4 12h11M4 17h7"/><path d="m18 13 2.5 2.5L18 18"/><path d="M20.5 15.5V22"/></svg>
+              </button>
+              <button class="fx-tool-icon" id="fxMobMenuBtn" type="button" aria-label="Lainnya">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+              </button>
+            </div>
+            <div class="fx-sel-mob">
+              <button class="fx-tool-icon" id="fxMobSelCancel" type="button" aria-label="Batal pilih">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </button>
+              <div class="fx-mob-sel-title"><span id="fxMobSelCount">0 dipilih</span><small id="fxMobSelSub"></small></div>
+              <button class="fx-tool-icon" id="fxMobSelectAll" type="button" aria-label="Pilih semua">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="fx-mobile-search" id="fxMobileSearch" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="fxMobSearchInput" type="search" placeholder="Cari file di folder ini..." autocomplete="off">
+            <button class="fx-tool-icon" id="fxMobSearchClear" type="button" aria-label="Tutup pencarian">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+
+          <div class="fx-body">
+            <aside class="fx-nav">
+              <div class="fx-nav-section">
+                <div class="fx-nav-title">Penyimpanan</div>
+                <div id="fxNavRoots"></div>
+              </div>
+              <div class="fx-nav-section">
+                <div class="fx-nav-title">Akses cepat</div>
+                <div id="fxNavQuick"></div>
+              </div>
+              <div class="fx-nav-chip" id="fxNavAccess">
+                <strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg><span id="fxNavAccessTitle">Folder Scrapix</span></strong>
+                <span id="fxNavAccessText">File di dalam aplikasi.</span>
+              </div>
+            </aside>
+            <section class="fx-content">
+              <div class="fx-mobile-roots" id="fxMobileRoots"></div>
+              <div class="fx-mobile-hint" id="fxMobileHint"></div>
+              <div class="fx-perm-gate" id="fxPermGate" hidden>
+                <span class="fx-perm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+                <div class="fx-perm-copy">
+                  <b>Izinkan akses semua file</b>
+                  <p>Supaya File Manager bisa membuka seluruh penyimpanan internal, aktifkan izin “All files access” untuk Scrapix. Folder Scrapix tetap bisa dipakai tanpa izin ini.</p>
+                </div>
+                <button class="fx-tool-btn primary" id="fxPermBtn" type="button">Buka pengaturan</button>
+              </div>
+              <div class="fx-paste-bar" id="fxPasteBar" hidden>
+                <span id="fxPasteText"></span>
+                <button class="fx-tool-btn primary" id="fxPasteBtn" type="button">Tempel di sini</button>
+                <button class="fx-tool-icon" id="fxPasteCancel" type="button" aria-label="Batal tempel">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+              </div>
+              <div class="fx-list-head" id="fxListHead">
+                <span></span><span></span>
+                <button class="fx-col" data-fx-sort="name" type="button">Nama <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m7 10 5-6 5 6H7Zm0 4h10l-5 6-5-6Z"/></svg></button>
+                <button class="fx-col" data-fx-sort="size" type="button">Ukuran</button>
+                <button class="fx-col" data-fx-sort="type" type="button">Tipe</button>
+                <button class="fx-col" data-fx-sort="mtime" type="button">Diubah</button>
+                <span></span>
+              </div>
+              <div class="fx-rows" id="fxRows"></div>
+            </section>
+          </div>
+
+          <footer class="fx-status">
+            <span id="fxStatusLeft"></span>
+            <span id="fxStatusRight"></span>
+          </footer>
+        </section>
+
+        <button class="fx-fab" id="fxFab" type="button" aria-label="Tambah folder atau upload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <div class="fx-bottom-bar" id="fxBottomBar">
+          <button class="fx-bar-btn" id="fxMobMove" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10"/><path d="m11 4 3 3-3 3"/><path d="M20 17H10"/><path d="m13 14-3 3 3 3"/></svg>Pindah</button>
+          <button class="fx-bar-btn" id="fxMobCopy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button>
+          <button class="fx-bar-btn" id="fxMobZip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg>Zip</button>
+          <button class="fx-bar-btn" id="fxMobShare" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>Bagikan</button>
+          <button class="fx-bar-btn danger" id="fxMobDelete" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Hapus</button>
+        </div>
+        <input type="file" id="fxUploadInput" multiple hidden>
+
+        <div class="fx-scrim" id="fxScrim" hidden></div>
+        <div class="fx-sheet" id="fxSheet" hidden>
+          <div class="fx-sheet-grip"></div>
+          <div id="fxSheetContent"></div>
+        </div>
+        <div class="fx-dialog" id="fxDialog" hidden>
+          <div class="fx-dialog-card">
+            <h3 id="fxDialogTitle">Ubah nama</h3>
+            <input id="fxDialogInput" type="text" maxlength="200" autocomplete="off">
+            <div class="fx-dialog-actions">
+              <button class="fx-tool-btn" id="fxDialogCancel" type="button">Batal</button>
+              <button class="fx-tool-btn primary" id="fxDialogSave" type="button">Simpan</button>
+            </div>
+          </div>
+        </div>
+        <div class="fx-preview" id="fxPreview" hidden>
+          <div class="fx-preview-card">
+            <div class="fx-preview-head">
+              <div class="fx-preview-title" id="fxPreviewTitle">Preview</div>
+              <button class="fx-tool-icon" id="fxPreviewClose" type="button" aria-label="Tutup preview">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </button>
+            </div>
+            <div class="fx-preview-body" id="fxPreviewBody"></div>
+          </div>
+        </div>
       </div>
 
       <div id="view-history" hidden>
@@ -4957,6 +5334,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     convert: ["Konverter", "Convert gambar, audio, video, PDF, dan DOCX secara lokal."],
     pdf: ["PDF Viewer", "Baca file PDF lokal tanpa upload."],
     music: ["Music", "Download lagu YouTube, kelola playlist, dan putar lokal dengan notifikasi."],
+    files: ["Files", "Kelola file di perangkat dan folder Scrapix."],
     nebeng: ["Nebeng", "Berbagi file dan chat lokal lewat Wi-Fi yang sama."],
     toolkit: ["Toolkit", "File manager, media tools, notes, network, dan editor."],
     storage: ["Penyimpanan", "Kelola file, riwayat, dan cache lokal."],
@@ -5960,6 +6338,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (h.startsWith("#/anime")) return "anime";
     if (h.startsWith("#/comic")) return "comic";
     if (h.startsWith("#/music")) return "music";
+    if (h.startsWith("#/files")) return "files";
     if (h.startsWith("#/nebeng")) return "nebeng";
     if (h.startsWith("#/toolkit")) return "toolkit";
     if (h.startsWith("#/convert")) return "convert";
@@ -5986,6 +6365,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     else if (view === "comic") suspendComicView();
     else if (view === "pdf") suspendPdfView();
     else if (view === "music") musicCloseAllSheets();
+    else if (view === "files") fxSuspendView();
     else if (view === "nebeng") nebengSuspendView();
   }
 
@@ -5998,9 +6378,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     }
     const pdfReadMatch = (location.hash || "").match(/^#\/pdf\/read\/([A-Za-z0-9_-]+)/i);
     const docxReadMatch = (location.hash || "").match(/^#\/docx\/read\/([A-Za-z0-9_-]+)/i);
-    for (const name of ["downloader", "history", "storage", "sites", "cookies", "convert", "pdf", "anime", "comic", "music", "nebeng", "toolkit"]) {
+    for (const name of ["downloader", "history", "storage", "sites", "cookies", "convert", "pdf", "anime", "comic", "music", "files", "nebeng", "toolkit"]) {
       $("#view-" + name).hidden = name !== view;
     }
+    document.body.classList.toggle("view-files", view === "files");
     const meta = VIEW_META[view];
     $("#pageTitle").textContent = meta[0];
     $("#pageSubtitle").textContent = meta[1];
@@ -6015,6 +6396,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (view === "history") loadHistory();
     if (view === "storage") loadStorage();
     if (view === "music") musicEnterView();
+    if (view === "files") fxEnterView();
     if (view === "nebeng") nebengEnterView();
     if (view === "toolkit") activateToolkitTab(toolkitState.tab);
     if (view === "pdf") {
@@ -13393,7 +13775,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
   /* ---- Toolkit: files/library, media, music, notes, network, code, Nebeng ---- */
   const toolkitState = {
-    tab: "files",
+    tab: "media",
     fmPath: "",
     fmEntries: [],
     fmSelected: new Set(),
@@ -14222,6 +14604,1377 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       return;
     }
     updateApplyState({ status: "downloading", downloaded: 0, total: Number(data.size) || 0 });
+  }
+
+
+  /* ---- Files v2 (section #/files) ---- */
+  const FX_ICON = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 20h14"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10"/><path d="m11 4 3 3-3 3"/><path d="M20 17H10"/><path d="m13 14-3 3 3 3"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>',
+    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
+    folderPlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v6M9 14h6"/></svg>',
+    upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+    zip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg>',
+    hidden: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
+    sort: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15M4 12h11M4 17h7"/><path d="m18 13 2.5 2.5L18 18"/><path d="M20.5 15.5V22"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>',
+    more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>',
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>',
+    pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg>',
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg>',
+    audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    zipIcon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M10 7v1M10 10v1M10 13v1"/></svg>',
+    video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>',
+    apk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>'
+  };
+  const FX_BADGES = {
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    android: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 9.5h10v7.8a1.2 1.2 0 0 1-1.2 1.2h-.9v2.2a1.15 1.15 0 0 1-2.3 0v-2.2h-1.2v2.2a1.15 1.15 0 0 1-2.3 0v-2.2h-.9A1.2 1.2 0 0 1 7 17.3V9.5Zm-2.1 1.2a1.1 1.1 0 0 1 1.1 1.1v4.2a1.1 1.1 0 0 1-2.2 0v-4.2a1.1 1.1 0 0 1 1.1-1.1Zm14.2 0a1.1 1.1 0 0 1 1.1 1.1v4.2a1.1 1.1 0 0 1-2.2 0v-4.2a1.1 1.1 0 0 1 1.1-1.1ZM8.5 5.4l-.9-1.5a.25.25 0 0 1 .43-.26l.93 1.57a6 6 0 0 1 5.08 0l.93-1.57a.25.25 0 0 1 .43.26l-.9 1.5A5.2 5.2 0 0 1 17 8.7H7a5.2 5.2 0 0 1 1.5-3.3ZM10 6.8a.65.65 0 1 0 0 1.3.65.65 0 0 0 0-1.3Zm4 0a.65.65 0 1 0 0 1.3.65.65 0 0 0 0-1.3Z"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+    note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>',
+    film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v12M16 6v12M3 10h5M16 10h5M3 14h5M16 14h5"/></svg>',
+    music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2Z"/><path d="M10 20h4"/></svg>',
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.4"/><path d="m20 16-4-4-7 7"/></svg>',
+    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>'
+  };
+  const FX_COMMON_FOLDERS = ["Download", "Documents", "Pictures", "Music", "Movies", "DCIM", "Android"];
+  const FX_TEXT_EXTS = ["txt", "md", "json", "js", "css", "html", "htm", "xml", "csv", "log", "lrc", "py", "kt", "java", "sh", "yml", "yaml", "ini", "conf"];
+  const FX_IMAGE_EXTS = ["jpg", "jpeg", "png", "webp", "gif", "bmp", "svg", "heic"];
+  const FX_AUDIO_EXTS = ["mp3", "m4a", "wav", "ogg", "opus", "flac", "aac"];
+  const FX_VIDEO_EXTS = ["mp4", "webm", "mkv", "mov", "avi"];
+  const FX_ARCHIVE_EXTS = ["zip", "rar", "7z", "tar", "gz"];
+
+  const fxState = {
+    active: false, loading: false, roots: [], root: null, path: "",
+    entries: [], searchMode: false, searchQuery: "", searchEntries: [],
+    quick: [], selection: new Set(), entryMap: new Map(),
+    sortKey: "name", sortDir: 1, hidden: false, view: "list",
+    clipboard: null, stats: {}, androidGranted: true, hasNative: false,
+    pendingLocation: null, uploadBusy: false, lastError: "",
+    searchTimer: 0, longPressTimer: 0, longPressFired: false, pointerStart: null,
+    dialogSave: null,
+  };
+
+  function fxPad2(n) { return String(n).padStart(2, "0"); }
+
+  function fxFormatDate(ms) {
+    const d = new Date(Number(ms) || Date.now());
+    if (Number.isNaN(d.getTime())) return "-";
+    return fxPad2(d.getDate()) + "/" + fxPad2(d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(-2) + " " + fxPad2(d.getHours()) + ":" + fxPad2(d.getMinutes());
+  }
+
+  function fxDateOnly(ms) {
+    const d = new Date(Number(ms) || Date.now());
+    if (Number.isNaN(d.getTime())) return "-";
+    return fxPad2(d.getDate()) + "/" + fxPad2(d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(-2);
+  }
+
+  function fxJoin(a, b) {
+    const left = String(a || "").replace(/^\/+|\/+$/g, "");
+    const right = String(b || "").replace(/^\/+|\/+$/g, "");
+    return left && right ? left + "/" + right : (left || right);
+  }
+
+  function fxParent(path) {
+    const value = String(path || "").replace(/\/+$/g, "");
+    if (!value || !value.includes("/")) return "";
+    return value.slice(0, value.lastIndexOf("/"));
+  }
+
+  function fxBaseName(path) {
+    const value = String(path || "").replace(/\/+$/g, "");
+    const index = value.lastIndexOf("/");
+    return index >= 0 ? value.slice(index + 1) : value;
+  }
+
+  function fxCurrentRoot() {
+    return fxState.roots.find((r) => r.id === fxState.root) || null;
+  }
+
+  function fxEntryKind(entry) {
+    if (entry.is_dir) return "folder";
+    const ext = String(entry.ext || "").toLowerCase();
+    if (ext === "apk") return "apk";
+    if (ext === "pdf") return "pdf";
+    if (FX_IMAGE_EXTS.includes(ext)) return "image";
+    if (FX_AUDIO_EXTS.includes(ext)) return "audio";
+    if (FX_VIDEO_EXTS.includes(ext)) return "video";
+    if (FX_ARCHIVE_EXTS.includes(ext)) return "zip";
+    if (FX_TEXT_EXTS.includes(ext)) return "doc";
+    return "file";
+  }
+
+  function fxFileMeta(entry) {
+    const kind = fxEntryKind(entry);
+    const labels = { apk: "APK", pdf: "PDF", image: String(entry.ext || "IMG").toUpperCase(), audio: String(entry.ext || "AUDIO").toUpperCase(), video: String(entry.ext || "VIDEO").toUpperCase(), zip: String(entry.ext || "ARSIP").toUpperCase(), doc: fxBaseName(entry.name).includes(".") ? String(entry.ext || "TEKS").toUpperCase() : "TEKS", file: String(entry.ext || "FILE").toUpperCase() };
+    return labels[kind] || "FILE";
+  }
+
+  function fxEntryMetaLine(entry) {
+    if (entry.is_dir) {
+      if (entry.child_count === null || entry.child_count === undefined) return "Folder";
+      return entry.child_count === 0 ? "Empty" : entry.child_count + " items";
+    }
+    return fmtBytes(Number(entry.size) || 0) + " · " + fxFileMeta(entry);
+  }
+
+  function fxFolderBadgeKind(name) {
+    const lower = String(name || "").toLowerCase();
+    if (lower === "alarms" || lower.includes("ringtone")) return "clock";
+    if (lower === "android" || lower.startsWith("com.") || lower.includes("android")) return "android";
+    if (lower === "dcim" || lower.includes("camera")) return "camera";
+    if (lower === "documents" || lower.includes("document")) return "note";
+    if (lower === "download" || lower === "downloads") return "download";
+    if (lower === "movies" || lower.includes("movie") || lower.includes("video")) return "film";
+    if (lower === "music" || lower === "audiobooks" || lower === "podcasts" || lower.includes("audio")) return "music";
+    if (lower === "notifications" || lower.includes("notif")) return "bell";
+    if (lower === "pictures" || lower.includes("screenshot") || lower === "photos") return "image";
+    return "folder";
+  }
+
+  function fxFolderIconMarkup(name) {
+    const badge = FX_BADGES[fxFolderBadgeKind(name)] || FX_BADGES.folder;
+    return '<span class="fx-folder"><svg class="fx-folder-base" viewBox="0 0 48 44" aria-hidden="true"><defs><linearGradient id="fxfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc247"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M4 7.5A3.5 3.5 0 0 1 7.5 4h12.2c1.1 0 2.1.5 2.8 1.4L24.8 8H40.5A3.5 3.5 0 0 1 44 11.5v24A4.5 4.5 0 0 1 39.5 40h-31A4.5 4.5 0 0 1 4 35.5v-28Z" fill="#d97706" opacity=".9"/><path d="M4 12.5A3.5 3.5 0 0 1 7.5 9h33A3.5 3.5 0 0 1 44 12.5v23A4.5 4.5 0 0 1 39.5 40h-31A4.5 4.5 0 0 1 4 35.5v-23Z" fill="url(#fxfg)"/></svg><span class="fx-folder-badge">' + badge + '</span></span>';
+  }
+
+  function fxFileIconMarkup(entry) {
+    const kind = fxEntryKind(entry);
+    const map = { apk: ["apk", FX_ICON.apk], pdf: ["pdf", FX_ICON.pdf], image: ["image", FX_ICON.image], audio: ["audio", FX_ICON.audio], zip: ["zip", FX_ICON.zipIcon], video: ["video", FX_ICON.video], doc: ["doc", FX_ICON.file], file: ["doc", FX_ICON.file] };
+    const item = map[kind] || map.file;
+    return '<span class="fx-file-ico fx-fi-' + item[0] + '">' + item[1] + '</span>';
+  }
+
+  function fxNativeStorageState() {
+    try {
+      if (window.ScrapixAndroid && typeof window.ScrapixAndroid.fmStorageState === "function") {
+        const raw = window.ScrapixAndroid.fmStorageState();
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && typeof parsed.granted === "boolean") return parsed;
+      }
+    } catch {}
+    return null;
+  }
+
+  function fxRefreshAccess(showToastOnGrant) {
+    const native = fxNativeStorageState();
+    fxState.hasNative = !!native;
+    const granted = native ? !!native.granted : true;
+    const was = fxState.androidGranted;
+    fxState.androidGranted = granted;
+    if (showToastOnGrant && granted && !was) showToast("Akses penyimpanan diberikan.");
+    return granted;
+  }
+
+  function fxRootAllowed(rootId) {
+    if (rootId !== "storage") return true;
+    if (!fxState.hasNative) return true;
+    return fxState.androidGranted;
+  }
+
+  function fxRootIcon(root) {
+    if (root.id === "storage") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6"/></svg>';
+    if (root.id === "app") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M8 10h8M8 14h5"/></svg>';
+  }
+
+  function fxRootSubtitle(root) {
+    const stats = fxState.stats[root.id];
+    if (root.id === "app") return "files/downloads";
+    if (root.id === "storage") {
+      if (stats && stats.disk_total > 0) return fmtBytes(stats.disk_used) + " / " + fmtBytes(stats.disk_total);
+      return "Penyimpanan internal";
+    }
+    return root.path || root.label;
+  }
+
+  function fxSaveLastLocation() {
+    try { localStorage.setItem("scrapix-fm-last", JSON.stringify({ root: fxState.root, path: fxState.path })); } catch {}
+  }
+
+  function fxRestoreLastLocation() {
+    try {
+      const raw = localStorage.getItem("scrapix-fm-last");
+      const data = raw ? JSON.parse(raw) : null;
+      if (data && typeof data === "object") return data;
+    } catch {}
+    return null;
+  }
+
+  async function fxLoadRoots() {
+    const data = await api("/api/fm/roots");
+    fxState.roots = Array.isArray(data.roots) ? data.roots : [];
+    fxRefreshAccess(false);
+    let chosen = fxState.pendingLocation || fxRestoreLastLocation() || null;
+    fxState.pendingLocation = null;
+    if (!chosen || !fxState.roots.some((r) => r.id === chosen.root)) {
+      const storage = fxState.roots.find((r) => r.id === "storage");
+      const appRoot = fxState.roots.find((r) => r.id === "app") || fxState.roots[0];
+      if (storage && fxRootAllowed("storage")) chosen = { root: "storage", path: "" };
+      else chosen = { root: appRoot ? appRoot.id : "", path: "" };
+    }
+    if (chosen.root === "storage" && !fxRootAllowed("storage")) {
+      chosen = { root: "app", path: "" };
+    }
+    if (!fxState.roots.some((r) => r.id === chosen.root)) {
+      chosen = { root: fxState.roots[0] ? fxState.roots[0].id : "", path: "" };
+    }
+    fxState.root = chosen.root || "";
+    fxState.path = typeof chosen.path === "string" ? chosen.path : "";
+    fxRenderRoots();
+    fxLoadStats(fxState.root);
+  }
+
+  async function fxLoadStats(rootId) {
+    if (!rootId) return;
+    try {
+      const data = await api("/api/fm/stats?root=" + encodeURIComponent(rootId) + "&path=");
+      fxState.stats[rootId] = data;
+      if (fxState.active) fxRenderRoots();
+    } catch {}
+  }
+
+  function fxRenderRoots() {
+    const nav = $("#fxNavRoots");
+    const mob = $("#fxMobileRoots");
+    const current = fxState.root;
+    if (nav) {
+      nav.replaceChildren();
+      fxState.roots.forEach((root) => {
+        const allowed = fxRootAllowed(root.id);
+        const wrap = document.createElement("div");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "fx-root-item" + (root.id === current ? " active" : "");
+        btn.innerHTML = fxRootIcon(root) + '<span class="fx-root-main">' + '<span>' + fxEscape(root.label) + '</span>' + '<span class="fx-root-sub">' + fxEscape(fxRootSubtitle(root) + (allowed ? "" : " · perlu izin")) + '</span></span>';
+        btn.onclick = () => fxSelectRoot(root.id);
+        wrap.append(btn);
+        const stats = fxState.stats[root.id];
+        if (root.id === current && stats && stats.disk_total > 0) {
+          const bar = document.createElement("div");
+          bar.className = "fx-storage-bar";
+          const fill = document.createElement("i");
+          fill.style.width = Math.min(100, Math.max(0, (stats.disk_used / stats.disk_total) * 100)) + "%";
+          bar.append(fill);
+          wrap.append(bar);
+        }
+        nav.append(wrap);
+      });
+    }
+    if (mob) {
+      mob.replaceChildren();
+      fxState.roots.forEach((root) => {
+        const allowed = fxRootAllowed(root.id);
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "fx-root-pill" + (root.id === current ? " active" : "") + (allowed ? "" : " locked");
+        pill.textContent = root.label + (allowed ? "" : " · izin");
+        pill.onclick = () => fxSelectRoot(root.id);
+        mob.append(pill);
+      });
+    }
+    const title = $("#fxNavAccessTitle");
+    const text = $("#fxNavAccessText");
+    if (title && text) {
+      if (current === "storage") {
+        if (fxRootAllowed("storage")) {
+          title.textContent = "Akses semua file aktif";
+          text.textContent = "Kamu bisa membaca dan mengelola seluruh penyimpanan internal.";
+        } else {
+          title.textContent = "Izin penyimpanan belum aktif";
+          text.textContent = "Izinkan akses semua file untuk membuka penyimpanan internal penuh.";
+        }
+      } else {
+        title.textContent = "Folder Scrapix";
+        text.textContent = "File tersimpan di folder aplikasi dan tetap bisa dikelola tanpa izin tambahan.";
+      }
+    }
+  }
+
+  function fxRenderQuick() {
+    const nav = $("#fxNavQuick");
+    if (!nav) return;
+    nav.replaceChildren();
+    fxState.quick.forEach((name) => {
+      const root = fxCurrentRoot();
+      if (!root) return;
+      const active = fxState.path === name;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fx-quick-item" + (active ? " active" : "");
+      const iconMap = { Download: FX_ICON.download, Documents: FX_ICON.file, Pictures: FX_ICON.image, Music: FX_ICON.audio, Movies: FX_ICON.video, DCIM: FX_ICON.image, Android: FX_ICON.file };
+      btn.innerHTML = (iconMap[name] || FX_ICON.folder) + '<span>' + fxEscape(name) + '</span>';
+      btn.onclick = () => fxNavigateRoot(fxState.root, name);
+      nav.append(btn);
+    });
+  }
+
+  function fxEscape(text) {
+    return String(text == null ? "" : text).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  }
+
+  function fxCurrentDisplayTitle() {
+    const root = fxCurrentRoot();
+    if (!root) return "Files";
+    if (fxState.path) return fxBaseName(fxState.path);
+    return root.id === "storage" ? "0" : root.label;
+  }
+
+  function fxCurrentDisplayPath() {
+    const root = fxCurrentRoot();
+    if (!root) return "";
+    return root.path + (fxState.path ? "/" + fxState.path : "");
+  }
+
+  function fxRenderAddress() {
+    const address = $("#fxAddress");
+    const root = fxCurrentRoot();
+    if (address) {
+      address.replaceChildren();
+      if (root) {
+        const rootCrumb = document.createElement("button");
+        rootCrumb.type = "button";
+        rootCrumb.className = "fx-crumb" + (fxState.path ? "" : " current");
+        rootCrumb.textContent = root.id === "storage" ? "0" : root.label;
+        rootCrumb.onclick = () => fxNavigateRoot(fxState.root, "");
+        address.append(rootCrumb);
+        const parts = fxState.path ? fxState.path.split("/").filter(Boolean) : [];
+        let acc = "";
+        parts.forEach((part, index) => {
+          acc = fxJoin(acc, part);
+          const sep = document.createElement("span");
+          sep.className = "fx-crumb-sep";
+          sep.textContent = "›";
+          address.append(sep);
+          const crumb = document.createElement("button");
+          crumb.type = "button";
+          crumb.className = "fx-crumb" + (index === parts.length - 1 ? " current" : "");
+          crumb.textContent = part;
+          const target = acc;
+          crumb.onclick = () => fxNavigateRoot(fxState.root, target);
+          address.append(crumb);
+        });
+      }
+    }
+    const mobTitle = $("#fxMobTitle");
+    if (mobTitle) mobTitle.textContent = fxCurrentDisplayTitle();
+    const mobPath = $("#fxMobPath");
+    if (mobPath) mobPath.textContent = fxCurrentDisplayPath();
+    const mobHint = $("#fxMobileHint");
+    if (mobHint) {
+      const access = root && root.id === "storage" ? (fxRootAllowed("storage") ? "Akses semua file aktif" : "Izin penyimpanan belum aktif") : "Folder Scrapix";
+      mobHint.textContent = access + " · urut " + fxSortLabel();
+    }
+    fxRenderQuick();
+  }
+
+  function fxSortLabel() {
+    const keyLabels = { name: "nama", size: "ukuran", type: "tipe", mtime: "tanggal" };
+    return (keyLabels[fxState.sortKey] || "nama") + (fxState.sortDir > 0 ? " (A–Z)" : " (Z–A)");
+  }
+
+  function fxSortValue(entry, key) {
+    if (key === "size") return entry.is_dir ? -1 : Number(entry.size) || 0;
+    if (key === "type") return fxEntryKind(entry) + "|" + String(entry.name || "").toLowerCase();
+    if (key === "mtime") return Number(entry.mtime_ms) || 0;
+    return String(entry.name || "").toLowerCase();
+  }
+
+  function fxSortEntries(entries) {
+    const key = fxState.sortKey;
+    const dir = fxState.sortDir;
+    return entries.slice().sort((a, b) => {
+      const aDir = a.is_dir ? 0 : 1;
+      const bDir = b.is_dir ? 0 : 1;
+      if (aDir !== bDir) return aDir - bDir;
+      if (key === "name") {
+        const cmp = String(a.name || "").toLowerCase().localeCompare(String(b.name || "").toLowerCase());
+        return cmp * dir;
+      }
+      const av = fxSortValue(a, key);
+      const bv = fxSortValue(b, key);
+      if (av < bv) return -1 * dir;
+      if (av > bv) return 1 * dir;
+      return String(a.name || "").toLowerCase().localeCompare(String(b.name || "").toLowerCase());
+    });
+  }
+
+  function fxRenderRows() {
+    const rowsEl = $("#fxRows");
+    if (!rowsEl) return;
+    const source = fxState.searchMode ? fxState.searchEntries : fxState.entries;
+    const visible = fxState.hidden ? source : source.filter((e) => !String(e.name || "").startsWith("."));
+    const sorted = fxState.searchMode ? visible.slice().sort((a, b) => String(a.path || "").toLowerCase().localeCompare(String(b.path || "").toLowerCase())) : fxSortEntries(visible);
+    fxState.entryMap = new Map();
+    rowsEl.classList.toggle("grid", fxState.view === "grid");
+    const head = $("#fxListHead");
+    if (head) head.hidden = fxState.view === "grid";
+    const totalSize = fxState.entries.reduce((sum, e) => sum + (e.is_dir ? 0 : Number(e.size) || 0), 0);
+    const dirCount = fxState.entries.filter((e) => e.is_dir).length;
+    const fileCount = fxState.entries.length - dirCount;
+    const left = $("#fxStatusLeft");
+    if (left) {
+      if (fxState.searchMode) left.innerHTML = '<b>' + visible.length + ' hasil</b> untuk “' + fxEscape(fxState.searchQuery) + '”';
+      else left.innerHTML = '<b>' + fxState.entries.length + ' item</b> · ' + dirCount + ' folder · ' + fileCount + ' file' + (totalSize ? ' · ' + fmtBytes(totalSize) : '');
+    }
+    const right = $("#fxStatusRight");
+    if (right) right.textContent = fxState.selection.size ? fxState.selection.size + " dipilih" : "Urut " + fxSortLabel();
+    if (!sorted.length) {
+      const empty = document.createElement("div");
+      empty.className = "fx-empty";
+      if (fxState.searchMode) empty.textContent = "Tidak ada file yang cocok dengan pencarian.";
+      else if (fxState.root === "storage" && !fxRootAllowed("storage")) empty.textContent = "Akses penyimpanan belum diizinkan.";
+      else empty.textContent = "Folder kosong.";
+      rowsEl.replaceChildren(empty);
+      fxUpdateSelectionUi();
+      return;
+    }
+    rowsEl.replaceChildren(...sorted.map((entry) => fxBuildRow(entry)));
+    fxUpdateSelectionUi();
+  }
+
+  function fxBuildRow(entry) {
+    const selected = fxState.selection.has(entry.path);
+    fxState.entryMap.set(entry.path, entry);
+    const row = document.createElement("div");
+    row.className = "fx-row" + (selected ? " selected" : "");
+    row.dataset.path = entry.path;
+    row.dataset.dir = entry.is_dir ? "1" : "0";
+    const check = document.createElement("button");
+    check.type = "button";
+    check.className = "fx-row-check";
+    check.setAttribute("aria-label", (selected ? "Batalkan pilih " : "Pilih ") + entry.name);
+    check.innerHTML = FX_ICON.check;
+    const icon = document.createElement("span");
+    icon.innerHTML = entry.is_dir ? fxFolderIconMarkup(entry.name) : fxFileIconMarkup(entry);
+    const iconEl = icon.firstElementChild;
+    const main = document.createElement("div");
+    main.className = "fx-row-main";
+    const name = document.createElement("div");
+    name.className = "fx-row-name";
+    name.textContent = entry.name;
+    const sub = document.createElement("div");
+    sub.className = "fx-row-sub";
+    sub.textContent = fxState.searchMode ? entry.path : fxEntryMetaLine(entry);
+    main.append(name, sub);
+    const size = document.createElement("span");
+    size.className = "fx-row-size";
+    size.textContent = entry.is_dir ? (entry.child_count === null || entry.child_count === undefined ? "-" : entry.child_count + " item") : fmtBytes(Number(entry.size) || 0);
+    const type = document.createElement("span");
+    type.className = "fx-row-type";
+    type.textContent = entry.is_dir ? "Folder" : fxFileMeta(entry);
+    const date = document.createElement("span");
+    date.className = "fx-row-date";
+    date.textContent = fxState.searchMode && entry.is_dir ? fxEntryMetaLine(entry) : fxFormatDate(entry.mtime_ms);
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "fx-row-more";
+    more.setAttribute("aria-label", "Opsi " + entry.name);
+    more.innerHTML = FX_ICON.more;
+    row.append(check, iconEl, main, size, type, date, more);
+    return row;
+  }
+
+  function fxUpdateSelectionUi() {
+    const selecting = fxState.selection.size > 0;
+    document.body.classList.toggle("fx-selecting", selecting);
+    const count = fxState.selection.size;
+    let total = 0;
+    fxState.selection.forEach((path) => {
+      const entry = fxState.entryMap.get(path) || fxState.entries.find((e) => e.path === path);
+      if (entry && !entry.is_dir) total += Number(entry.size) || 0;
+    });
+    const selCount = $("#fxSelCount");
+    if (selCount) selCount.textContent = count + " dipilih";
+    const selSize = $("#fxSelSize");
+    if (selSize) selSize.textContent = count ? total ? fmtBytes(total) + " · " + count + " item" : count + " item" : "";
+    const mobCount = $("#fxMobSelCount");
+    if (mobCount) mobCount.textContent = count + " dipilih";
+    const mobSub = $("#fxMobSelSub");
+    if (mobSub) mobSub.textContent = total ? fmtBytes(total) + " total" : "";
+    const right = $("#fxStatusRight");
+    if (right) right.textContent = selecting ? count + " dipilih" : "Urut " + fxSortLabel();
+    const paste = $("#fxPasteBar");
+    if (paste) {
+      paste.hidden = !fxState.clipboard;
+      if (fxState.clipboard) {
+        const text = $("#fxPasteText");
+        if (text) text.textContent = fxState.clipboard.paths.length + " item siap " + (fxState.clipboard.mode === "move" ? "dipindah" : "disalin") + " · tekan Tempel di sini";
+      }
+    }
+    // keep row selected classes in sync
+    document.querySelectorAll("#fxRows .fx-row").forEach((row) => {
+      const on = fxState.selection.has(row.dataset.path);
+      row.classList.toggle("selected", on);
+      const check = row.querySelector(".fx-row-check");
+      if (check) check.setAttribute("aria-label", (on ? "Batalkan pilih " : "Pilih ") + (row.querySelector(".fx-row-name")?.textContent || ""));
+    });
+  }
+
+  function fxClearSelection() {
+    fxState.selection.clear();
+    fxUpdateSelectionUi();
+  }
+
+  function fxToggleSelect(path) {
+    if (fxState.selection.has(path)) fxState.selection.delete(path);
+    else fxState.selection.add(path);
+    fxUpdateSelectionUi();
+  }
+
+  function fxNavigateRoot(rootId, path) {
+    fxState.root = rootId;
+    fxState.path = path || "";
+    fxState.selection.clear();
+    fxState.searchMode = false;
+    fxState.searchQuery = "";
+    if ($("#fxSearchInput")) $("#fxSearchInput").value = "";
+    if ($("#fxMobSearchInput")) $("#fxMobSearchInput").value = "";
+    if ($("#fxMobileSearch")) $("#fxMobileSearch").hidden = true;
+    fxSaveLastLocation();
+    fxRenderRoots();
+    fxRenderAddress();
+    fxLoadFolder();
+    fxLoadStats(rootId);
+  }
+
+  function fxSelectRoot(rootId) {
+    const root = fxState.roots.find((r) => r.id === rootId);
+    if (!root) return;
+    fxNavigateRoot(rootId, "");
+  }
+
+  async function fxLoadFolder() {
+    if (!fxState.active || !fxState.root) return;
+    const root = fxCurrentRoot();
+    if (!root) return;
+    if (!fxRootAllowed(fxState.root)) {
+      fxState.entries = [];
+      fxState.quick = [];
+      fxRenderRoots();
+      fxRenderAddress();
+      fxRenderRows();
+      const gate = $("#fxPermGate");
+      if (gate) gate.hidden = false;
+      return;
+    }
+    const gate = $("#fxPermGate");
+    if (gate) gate.hidden = fxState.root !== "storage" || fxRootAllowed("storage");
+    fxState.loading = true;
+    fxRenderAddress();
+    try {
+      if (fxState.searchMode && fxState.searchQuery) {
+        const data = await api("/api/fm/search?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(fxState.path) + "&q=" + encodeURIComponent(fxState.searchQuery) + "&limit=100");
+        fxState.searchEntries = Array.isArray(data.entries) ? data.entries : [];
+        fxState.entries = [];
+        fxRenderRows();
+        return;
+      }
+      const data = await api("/api/fm/list?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(fxState.path));
+      fxState.entries = Array.isArray(data.entries) ? data.entries : [];
+      fxState.path = typeof data.path === "string" ? data.path : fxState.path;
+      fxSaveLastLocation();
+      if (!fxState.path) {
+        const dirNames = fxState.entries.filter((e) => e.is_dir).map((e) => e.name);
+        const common = FX_COMMON_FOLDERS.filter((name) => dirNames.includes(name));
+        fxState.quick = common.length ? common : dirNames.slice(0, 7);
+      } else {
+        fxState.quick = [];
+      }
+      fxRenderRoots();
+      fxRenderAddress();
+      fxRenderRows();
+    } catch (e) {
+      fxState.lastError = e.message || "Gagal memuat folder.";
+      if (fxState.root === "storage" && !fxRootAllowed("storage")) {
+        const gateEl = $("#fxPermGate");
+        if (gateEl) gateEl.hidden = false;
+      } else {
+        showToast("Gagal memuat folder: " + (e.message || "error"), { ok: false });
+        fxState.entries = [];
+        fxState.quick = [];
+        fxRenderRows();
+      }
+    } finally {
+      fxState.loading = false;
+    }
+  }
+
+  function fxOpenFolderEntry(entry) {
+    if (!entry) return;
+    if (fxState.searchMode) {
+      if (entry.is_dir) {
+        fxState.searchMode = false;
+        fxState.searchQuery = "";
+        if ($("#fxSearchInput")) $("#fxSearchInput").value = "";
+        if ($("#fxMobSearchInput")) $("#fxMobSearchInput").value = "";
+        fxNavigateRoot(fxState.root, entry.path);
+      } else {
+        fxOpenPreview(entry);
+      }
+      return;
+    }
+    if (entry.is_dir) fxNavigateRoot(fxState.root, entry.path);
+    else fxOpenPreview(entry);
+  }
+
+  function fxRootPathForPreview(entry) {
+    return "/api/fm/raw?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(entry.path);
+  }
+
+  function fxDownloadUrl(entry) {
+    return "/api/fm/download?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(entry.path);
+  }
+
+  function fxCloseOverlays() {
+    const scrim = $("#fxScrim");
+    const sheet = $("#fxSheet");
+    const dialog = $("#fxDialog");
+    const preview = $("#fxPreview");
+    if (scrim) scrim.hidden = true;
+    if (sheet) sheet.hidden = true;
+    if (dialog) dialog.hidden = true;
+    if (preview) preview.hidden = true;
+  }
+
+  function fxCloseSheet() {
+    const scrim = $("#fxScrim");
+    const sheet = $("#fxSheet");
+    if (scrim) scrim.hidden = true;
+    if (sheet) sheet.hidden = true;
+  }
+
+  function fxSheetHeader(entry) {
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "display:flex;align-items:center;gap:11px;padding:2px 4px 10px;border-bottom:1px solid var(--border);margin-bottom:6px";
+    const icon = document.createElement("span");
+    icon.innerHTML = entry && entry.is_dir ? fxFolderIconMarkup(entry.name) : (entry ? fxFileIconMarkup(entry) : FX_ICON.folder);
+    const iconEl = icon.firstElementChild;
+    if (entry && !entry.is_dir && iconEl) iconEl.style.width = "42px", iconEl.style.height = "40px";
+    const text = document.createElement("div");
+    text.style.cssText = "min-width:0;flex:1";
+    const name = document.createElement("div");
+    name.style.cssText = "font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+    name.textContent = entry ? entry.name : "";
+    const meta = document.createElement("div");
+    meta.style.cssText = "margin-top:2px;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+    meta.textContent = entry ? fxEntryMetaLine(entry) : "";
+    text.append(name, meta);
+    wrap.append(iconEl, text);
+    return wrap;
+  }
+
+  function fxActionItem(label, iconSvg, onClick, opts) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "fx-sheet-item" + (opts && opts.danger ? " danger" : "");
+    btn.innerHTML = iconSvg + '<span>' + fxEscape(label) + '</span>';
+    btn.onclick = onClick;
+    return btn;
+  }
+
+  function fxShowSheet(buildContent) {
+    const sheet = $("#fxSheet");
+    const content = $("#fxSheetContent");
+    const scrim = $("#fxScrim");
+    if (!sheet || !content || !scrim) return;
+    content.replaceChildren();
+    buildContent(content);
+    sheet.hidden = false;
+    scrim.hidden = false;
+  }
+
+  function fxOpenSheetEntry(entry) {
+    if (!entry) return;
+    fxShowSheet((content) => {
+      content.appendChild(fxSheetHeader(entry));
+      const list = document.createElement("div");
+      list.className = "fx-sheet-list";
+      list.appendChild(fxActionItem(entry.is_dir ? "Buka folder" : "Buka / Preview", entry.is_dir ? FX_ICON.folder : FX_ICON.play, () => {
+        fxCloseSheet();
+        fxOpenFolderEntry(entry);
+      }));
+      if (!entry.is_dir) {
+        list.appendChild(fxActionItem("Download", FX_ICON.download, () => {
+          fxCloseSheet();
+          fxDownloadEntry(entry);
+        }));
+        list.appendChild(fxActionItem("Bagikan", FX_ICON.share, () => {
+          fxCloseSheet();
+          fxShareEntries([entry]);
+        }));
+      }
+      list.appendChild(fxActionItem("Ubah nama", FX_ICON.edit, () => {
+        fxCloseSheet();
+        fxOpenDialog("Ubah nama", entry.name, async (value) => {
+          const name = value.trim();
+          if (!name || name === entry.name) return;
+          try {
+            await api("/api/fm/rename", { root: fxState.root, path: entry.path, new_name: name });
+            showToast("Nama diperbarui.");
+            fxLoadFolder();
+          } catch (e) { showToast(e.message || "Gagal mengganti nama.", { ok: false }); }
+        }, true);
+      }));
+      list.appendChild(fxActionItem("Copy", FX_ICON.copy, () => {
+        fxCloseSheet();
+        fxSetClipboard("copy", [entry.path]);
+      }));
+      list.appendChild(fxActionItem("Pindah ke...", FX_ICON.move, () => {
+        fxCloseSheet();
+        fxSetClipboard("move", [entry.path]);
+      }));
+      list.appendChild(fxActionItem("Info", FX_ICON.info, () => {
+        fxCloseSheet();
+        fxShowInfo(entry.path);
+      }));
+      list.appendChild(document.createElement("div")).className = "fx-sheet-sep";
+      list.appendChild(fxActionItem("Hapus", fxState.entries.length ? FX_ICON.trash : FX_ICON.trash, () => {
+        fxCloseSheet();
+        fxDeletePaths([entry.path]);
+      }, { danger: true }));
+      content.appendChild(list);
+    });
+  }
+
+  function fxDownloadEntry(entry) {
+    const a = document.createElement("a");
+    a.href = fxDownloadUrl(entry);
+    a.download = entry.name || "file";
+    document.body.append(a);
+    a.click();
+    a.remove();
+  }
+
+  function fxOpenDialog(title, value, onSave, selectStem) {
+    const dialog = $("#fxDialog");
+    const titleEl = $("#fxDialogTitle");
+    const input = $("#fxDialogInput");
+    if (!dialog || !titleEl || !input) return;
+    titleEl.textContent = title;
+    input.value = value || "";
+    fxState.dialogSave = onSave;
+    dialog.hidden = false;
+    setTimeout(() => {
+      input.focus();
+      if (selectStem) {
+        const dot = input.value.lastIndexOf(".");
+        input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
+      } else input.select();
+    }, 30);
+  }
+
+  function fxDialogConfirm() {
+    const input = $("#fxDialogInput");
+    const dialog = $("#fxDialog");
+    const save = fxState.dialogSave;
+    if (!input || !dialog) return;
+    const value = input.value;
+    dialog.hidden = true;
+    fxState.dialogSave = null;
+    if (typeof save === "function") save(value);
+  }
+
+  function fxSetClipboard(mode, paths) {
+    if (!paths || !paths.length) return;
+    fxState.clipboard = { mode, root: fxState.root, paths: paths.slice() };
+    fxClearSelection();
+    fxUpdateSelectionUi();
+    showToast((mode === "move" ? "Siap dipindah. " : "Disalin. ") + "Buka folder tujuan lalu tekan Tempel di sini.");
+  }
+
+  async function fxPasteClipboard() {
+    const clip = fxState.clipboard;
+    if (!clip) return;
+    const endpoint = clip.mode === "move" ? "/api/fm/move" : "/api/fm/copy";
+    try {
+      await api(endpoint, {
+        root: clip.root,
+        paths: clip.paths,
+        dest_root: fxState.root,
+        dest_path: fxState.path,
+      });
+      fxState.clipboard = null;
+      showToast(clip.mode === "move" ? "Item dipindahkan." : "Item disalin.");
+      fxLoadFolder();
+    } catch (e) {
+      showToast(e.message || "Gagal menempel item.", { ok: false });
+    }
+  }
+
+  function fxSelectedEntries() {
+    const out = [];
+    fxState.selection.forEach((path) => {
+      const entry = fxState.entryMap.get(path) || fxState.searchEntries.find((e) => e.path === path) || fxState.entries.find((e) => e.path === path);
+      if (entry) out.push(entry);
+    });
+    return out;
+  }
+
+  async function fxShareEntries(entries) {
+    if (!entries || !entries.length) return;
+    if (entries.length !== 1 || entries[0].is_dir) {
+      showToast("Pilih satu file untuk dibagikan (atau zip dulu).", { ok: false });
+      return;
+    }
+    const entry = entries[0];
+    try {
+      const info = await api("/api/fm/info?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(entry.path));
+      const abs = info.abs_path || "";
+      if (window.ScrapixAndroid && typeof window.ScrapixAndroid.fmShareFile === "function" && abs) {
+        const ok = window.ScrapixAndroid.fmShareFile(abs);
+        if (ok) { showToast("Membuka menu bagikan..."); return; }
+      }
+      const ok = await copyToClipboard(abs || entry.path);
+      showToast(ok ? "Path file disalin." : "Gagal membagikan file.", { ok: ok });
+    } catch (e) {
+      showToast(e.message || "Gagal membagikan file.", { ok: false });
+    }
+  }
+
+  async function fxShareSelection() {
+    fxShareEntries(fxSelectedEntries());
+  }
+
+  async function fxDeletePaths(paths) {
+    if (!paths.length) return;
+    if (!window.confirm("Hapus " + paths.length + " item? Tindakan ini tidak bisa dibatalkan.")) return;
+    try {
+      await api("/api/fm/delete", { root: fxState.root, paths });
+      fxClearSelection();
+      showToast(paths.length + " item dihapus.");
+      fxLoadFolder();
+    } catch (e) {
+      showToast(e.message || "Gagal menghapus item.", { ok: false });
+    }
+  }
+
+  async function fxDeleteSelection() {
+    fxDeletePaths([...fxState.selection]);
+  }
+
+  async function fxZipSelection() {
+    const paths = [...fxState.selection];
+    if (!paths.length) return;
+    try {
+      const data = await api("/api/fm/compress", { root: fxState.root, path: fxState.path, paths, name: "arsip" });
+      fxClearSelection();
+      showToast("Arsip dibuat: " + (data.entry && data.entry.name ? data.entry.name : "arsip.zip"));
+      fxLoadFolder();
+    } catch (e) {
+      showToast(e.message || "Gagal membuat zip.", { ok: false });
+    }
+  }
+
+  function fxCopySelection() {
+    fxSetClipboard("copy", [...fxState.selection]);
+  }
+
+  function fxMoveSelection() {
+    fxSetClipboard("move", [...fxState.selection]);
+  }
+
+  function fxSelectAll() {
+    const source = fxState.searchMode ? fxState.searchEntries : fxState.entries;
+    const visible = fxState.hidden ? source : source.filter((e) => !String(e.name || "").startsWith("."));
+    fxState.selection = new Set(visible.map((e) => e.path));
+    fxUpdateSelectionUi();
+  }
+
+  async function fxShowInfo(path) {
+    try {
+      const info = await api("/api/fm/info?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(path));
+      fxShowSheet((content) => {
+        const title = document.createElement("div");
+        title.className = "fx-sheet-title";
+        title.textContent = "Info " + (info.name || "item");
+        content.appendChild(title);
+        const wrap = document.createElement("div");
+        wrap.className = "fx-sheet-info";
+        const rows = [
+          ["Nama", info.name || "-"],
+          ["Path", info.path || "-"],
+          ["Tipe", info.is_dir ? "Folder" : fxFileMeta(info)],
+          ["Ukuran", info.is_dir ? "-" : fmtBytes(Number(info.size) || 0)],
+          ["Diubah", fxFormatDate(info.mtime_ms)],
+        ];
+        if (info.is_dir) rows.push(["Jumlah item", info.child_count == null ? "-" : String(info.child_count)]);
+        if (info.sha256) rows.push(["SHA-256", info.sha256]);
+        rows.forEach(([label, value]) => {
+          const row = document.createElement("div");
+          row.className = "fx-info-row";
+          row.innerHTML = '<span>' + fxEscape(label) + '</span><span>' + fxEscape(value) + '</span>';
+          wrap.appendChild(row);
+        });
+        content.appendChild(wrap);
+        const list = document.createElement("div");
+        list.className = "fx-sheet-list";
+        list.appendChild(fxActionItem("Tutup", FX_ICON.check, fxCloseSheet));
+        content.appendChild(list);
+      });
+    } catch (e) {
+      showToast(e.message || "Gagal memuat info.", { ok: false });
+    }
+  }
+
+  async function fxOpenPreview(entry) {
+    const title = $("#fxPreviewTitle");
+    const body = $("#fxPreviewBody");
+    const preview = $("#fxPreview");
+    if (!preview || !body) return;
+    if (title) title.textContent = entry.name;
+    body.replaceChildren();
+    const ext = String(entry.ext || "").toLowerCase();
+    const rawUrl = fxRootPathForPreview(entry);
+    const msg = document.createElement("div");
+    msg.className = "fx-preview-msg";
+    if (FX_IMAGE_EXTS.includes(ext) && ext !== "svg" && ext !== "heic") {
+      const img = document.createElement("img");
+      img.alt = entry.name;
+      img.src = rawUrl;
+      img.onerror = () => { body.replaceChildren(); msg.textContent = "Preview gambar gagal dimuat."; body.appendChild(msg); };
+      body.appendChild(img);
+    } else if (FX_AUDIO_EXTS.includes(ext)) {
+      const audio = document.createElement("audio");
+      audio.controls = true;
+      audio.src = rawUrl;
+      body.appendChild(audio);
+    } else if (FX_VIDEO_EXTS.includes(ext)) {
+      const video = document.createElement("video");
+      video.controls = true;
+      video.src = rawUrl;
+      body.appendChild(video);
+    } else if (FX_TEXT_EXTS.includes(ext)) {
+      try {
+        const res = await fetch(rawUrl, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        const pre = document.createElement("pre");
+        pre.textContent = text.length > 250000 ? text.slice(0, 250000) + "\n\n… (terpotong)" : text;
+        body.appendChild(pre);
+      } catch (e) {
+        msg.textContent = "Gagal memuat preview: " + (e.message || "error");
+        body.appendChild(msg);
+      }
+    } else if (ext === "pdf") {
+      const iframe = document.createElement("iframe");
+      iframe.src = rawUrl;
+      iframe.title = entry.name;
+      body.appendChild(iframe);
+    } else {
+      msg.textContent = "Preview belum didukung untuk tipe ini. Gunakan Download atau Bagikan.";
+      body.appendChild(msg);
+    }
+    preview.hidden = false;
+  }
+
+  function fxShowSortSheet() {
+    fxShowSheet((content) => {
+      const title = document.createElement("div");
+      title.className = "fx-sheet-title";
+      title.textContent = "Urutkan berdasarkan";
+      content.appendChild(title);
+      const list = document.createElement("div");
+      list.className = "fx-sheet-list";
+      [["name", "Nama"], ["size", "Ukuran"], ["type", "Tipe"], ["mtime", "Terakhir diubah"]].forEach(([key, label]) => {
+        const active = fxState.sortKey === key;
+        list.appendChild(fxActionItem(
+          label + (active ? (fxState.sortDir > 0 ? " · naik" : " · turun") : ""),
+          active ? FX_ICON.check : FX_ICON.sort,
+          () => {
+            if (fxState.sortKey === key) fxState.sortDir *= -1;
+            else { fxState.sortKey = key; fxState.sortDir = 1; }
+            fxCloseSheet();
+            fxRenderAddress();
+            fxRenderRows();
+          },
+        ));
+      });
+      list.appendChild(document.createElement("div")).className = "fx-sheet-sep";
+      list.appendChild(fxActionItem("Naik / A–Z", FX_ICON.sort, () => {
+        fxState.sortDir = 1;
+        fxCloseSheet();
+        fxRenderAddress();
+        fxRenderRows();
+      }));
+      list.appendChild(fxActionItem("Turun / Z–A", FX_ICON.sort, () => {
+        fxState.sortDir = -1;
+        fxCloseSheet();
+        fxRenderAddress();
+        fxRenderRows();
+      }));
+      content.appendChild(list);
+    });
+  }
+
+  function fxShowMenuSheet() {
+    fxShowSheet((content) => {
+      const title = document.createElement("div");
+      title.className = "fx-sheet-title";
+      title.textContent = "Menu File Manager";
+      content.appendChild(title);
+      const list = document.createElement("div");
+      list.className = "fx-sheet-list";
+      list.appendChild(fxActionItem(fxState.selection.size ? "Batal pilih semua" : "Pilih semua", FX_ICON.check, () => {
+        fxCloseSheet();
+        if (fxState.selection.size) fxClearSelection();
+        else fxSelectAll();
+      }));
+      list.appendChild(fxActionItem("Urutkan...", FX_ICON.sort, () => { fxCloseSheet(); fxShowSortSheet(); }));
+      list.appendChild(fxActionItem(fxState.hidden ? "Sembunyikan file tersembunyi" : "Tampilkan file tersembunyi", FX_ICON.hidden, () => {
+        fxState.hidden = !fxState.hidden;
+        fxCloseSheet();
+        fxRenderRows();
+      }));
+      list.appendChild(fxActionItem("Muat ulang", FX_ICON.refresh, () => {
+        fxCloseSheet();
+        fxLoadFolder();
+        fxLoadStats(fxState.root);
+      }));
+      list.appendChild(fxActionItem("Info penyimpanan", FX_ICON.info, async () => {
+        fxCloseSheet();
+        try {
+          const stats = await api("/api/fm/stats?root=" + encodeURIComponent(fxState.root) + "&path=" + encodeURIComponent(fxState.path));
+          fxShowSheet((inner) => {
+            const t = document.createElement("div");
+            t.className = "fx-sheet-title";
+            t.textContent = "Info penyimpanan";
+            inner.appendChild(t);
+            const wrap = document.createElement("div");
+            wrap.className = "fx-sheet-info";
+            [
+              ["Folder", fxState.path || fxCurrentDisplayTitle()],
+              ["Total file", String(stats.files || 0)],
+              ["Total folder", String(stats.dirs || 0)],
+              ["Ukuran folder", fmtBytes(stats.bytes || 0)],
+              ["Terpakai", stats.disk_total ? fmtBytes(stats.disk_used) + " / " + fmtBytes(stats.disk_total) : "-"],
+              ["Bebas", stats.disk_total ? fmtBytes(stats.disk_free) : "-"],
+            ].forEach(([label, value]) => {
+              const row = document.createElement("div");
+              row.className = "fx-info-row";
+              row.innerHTML = '<span>' + fxEscape(label) + '</span><span>' + fxEscape(value) + '</span>';
+              wrap.appendChild(row);
+            });
+            inner.appendChild(wrap);
+            const lst = document.createElement("div");
+            lst.className = "fx-sheet-list";
+            lst.appendChild(fxActionItem("Tutup", FX_ICON.check, fxCloseSheet));
+            inner.appendChild(lst);
+          });
+        } catch (e) { showToast(e.message || "Gagal memuat info penyimpanan.", { ok: false }); }
+      }));
+      content.appendChild(list);
+    });
+  }
+
+  function fxCreateFolderPrompt() {
+    fxOpenDialog("Folder baru", "", async (value) => {
+      const name = value.trim();
+      if (!name) return;
+      try {
+        await api("/api/fm/mkdir", { root: fxState.root, path: fxState.path, name });
+        showToast("Folder dibuat.");
+        fxLoadFolder();
+      } catch (e) { showToast(e.message || "Gagal membuat folder.", { ok: false }); }
+    });
+  }
+
+  async function fxUploadFiles(files) {
+    const list = Array.from(files || []);
+    if (!list.length || !fxState.root) return;
+    if (fxState.uploadBusy) { showToast("Upload masih berjalan.", { ok: false }); return; }
+    fxState.uploadBusy = true;
+    const btn = $("#fxUploadBtn");
+    if (btn) btn.disabled = true;
+    showToast("Mengunggah " + list.length + " file...");
+    const fd = new FormData();
+    fd.append("root", fxState.root);
+    fd.append("path", fxState.path);
+    list.forEach((file) => fd.append("files", file, file.name));
+    try {
+      const res = await fetch("/api/fm/upload", {
+        method: "POST",
+        headers: { "X-Scrapix-Request": "1" },
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+      showToast((data.entries || []).length + " file diunggah.");
+      fxLoadFolder();
+    } catch (e) {
+      showToast("Gagal upload: " + (e.message || "error"), { ok: false });
+    } finally {
+      fxState.uploadBusy = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function fxPickedFiles(files) {
+    fxCloseSheet();
+    fxUploadFiles(files);
+  }
+
+  function fxOpenFabSheet() {
+    fxShowSheet((content) => {
+      const title = document.createElement("div");
+      title.className = "fx-sheet-title";
+      title.textContent = "Tambah";
+      content.appendChild(title);
+      const list = document.createElement("div");
+      list.className = "fx-sheet-list";
+      list.appendChild(fxActionItem("Folder baru", FX_ICON.folderPlus, () => { fxCloseSheet(); fxCreateFolderPrompt(); }));
+      list.appendChild(fxActionItem("Upload file", FX_ICON.upload, () => { fxCloseSheet(); if ($("#fxUploadInput")) $("#fxUploadInput").click(); }));
+      if (fxState.clipboard) {
+        list.appendChild(fxActionItem("Tempel " + fxState.clipboard.paths.length + " item", FX_ICON.copy, () => { fxCloseSheet(); fxPasteClipboard(); }));
+      }
+      content.appendChild(list);
+    });
+  }
+
+  function fxShowPermissionGate() {
+    const gate = $("#fxPermGate");
+    if (gate) gate.hidden = false;
+  }
+
+  async function fxRequestAccess() {
+    try {
+      if (window.ScrapixAndroid && typeof window.ScrapixAndroid.fmRequestStorageAccess === "function") {
+        const ok = window.ScrapixAndroid.fmRequestStorageAccess();
+        if (!ok) showToast("Tidak bisa membuka pengaturan izin.", { ok: false });
+        else showToast("Aktifkan izin “All files access” untuk Scrapix, lalu kembali.");
+      } else {
+        showToast("Izin penyimpanan hanya diperlukan di Android.", { ok: false });
+      }
+    } catch (e) {
+      showToast("Gagal membuka pengaturan izin.", { ok: false });
+    }
+  }
+
+  function fxSetViewMode(mode) {
+    fxState.view = mode === "grid" ? "grid" : "list";
+    const listBtn = $("#fxViewListBtn");
+    const gridBtn = $("#fxViewGridBtn");
+    if (listBtn) listBtn.classList.toggle("active", fxState.view === "list");
+    if (gridBtn) gridBtn.classList.toggle("active", fxState.view === "grid");
+    fxRenderRows();
+  }
+
+  function fxSetSort(key) {
+    if (fxState.sortKey === key) fxState.sortDir *= -1;
+    else { fxState.sortKey = key; fxState.sortDir = 1; }
+    fxRenderAddress();
+    fxRenderRows();
+  }
+
+  function fxApplySearch(value) {
+    const query = String(value || "").trim();
+    fxState.searchQuery = query;
+    fxState.searchMode = !!query;
+    fxState.selection.clear();
+    if (!query) {
+      fxState.searchEntries = [];
+      fxLoadFolder();
+      return;
+    }
+    fxLoadFolder();
+  }
+
+  function fxSelectRowForMobile(entry, event) {
+    if (fxState.view === "grid") return;
+    if (window.matchMedia("(max-width: 899px)").matches) {
+      if (event) event.preventDefault();
+      fxOpenSheetEntry(entry);
+      return;
+    }
+    fxOpenFolderEntry(entry);
+  }
+
+  function fxBindEvents() {
+    const rows = $("#fxRows");
+    if (!rows) return;
+    rows.addEventListener("click", (event) => {
+      const row = event.target.closest(".fx-row");
+      if (!row) return;
+      const path = row.dataset.path;
+      const entry = fxState.entryMap.get(path);
+      if (!entry) return;
+      if (event.target.closest(".fx-row-check") || event.target.closest(".fx-row-more") || fxState.selection.size > 0) {
+        if (fxState.selection.size > 0 || event.target.closest(".fx-row-check")) {
+          fxToggleSelect(path);
+        } else if (event.target.closest(".fx-row-more")) {
+          fxOpenSheetEntry(entry);
+        }
+        return;
+      }
+      if (Date.now() < (fxState.suppressClickUntil || 0)) return;
+      fxOpenFolderEntry(entry);
+    });
+    rows.addEventListener("dblclick", (event) => {
+      const row = event.target.closest(".fx-row");
+      if (!row || fxState.selection.size > 0) return;
+      const entry = fxState.entryMap.get(row.dataset.path);
+      if (entry) fxOpenFolderEntry(entry);
+    });
+    rows.addEventListener("contextmenu", (event) => {
+      const row = event.target.closest(".fx-row");
+      if (!row) return;
+      event.preventDefault();
+      const entry = fxState.entryMap.get(row.dataset.path);
+      if (entry) fxOpenSheetEntry(entry);
+    });
+    rows.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse") return;
+      const row = event.target.closest(".fx-row");
+      if (!row || fxState.selection.size > 0) return;
+      const path = row.dataset.path;
+      fxState.pointerStart = { x: event.clientX, y: event.clientY };
+      clearTimeout(fxState.longPressTimer);
+      fxState.longPressTimer = setTimeout(() => {
+        fxState.longPressFired = true;
+        fxState.suppressClickUntil = Date.now() + 700;
+        fxState.selection.add(path);
+        fxUpdateSelectionUi();
+      }, 480);
+    });
+    rows.addEventListener("pointermove", (event) => {
+      if (!fxState.pointerStart) return;
+      const dx = Math.abs(event.clientX - fxState.pointerStart.x);
+      const dy = Math.abs(event.clientY - fxState.pointerStart.y);
+      if (dx > 10 || dy > 10) { clearTimeout(fxState.longPressTimer); fxState.longPressTimer = 0; }
+    });
+    ["pointerup", "pointercancel"].forEach((evt) => {
+      rows.addEventListener(evt, () => {
+        clearTimeout(fxState.longPressTimer);
+        fxState.longPressTimer = 0;
+        fxState.pointerStart = null;
+      });
+    });
+    const wire = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+    wire("#fxBackBtn", () => fxState.path ? fxNavigateRoot(fxState.root, fxParent(fxState.path)) : null);
+    wire("#fxUpBtn", () => fxState.path ? fxNavigateRoot(fxState.root, fxParent(fxState.path)) : null);
+    wire("#fxMobBack", () => fxState.path ? fxNavigateRoot(fxState.root, fxParent(fxState.path)) : null);
+    wire("#fxNewFolderBtn", fxCreateFolderPrompt);
+    wire("#fxUploadBtn", () => { const input = $("#fxUploadInput"); if (input) input.click(); });
+    wire("#fxViewListBtn", () => fxSetViewMode("list"));
+    wire("#fxViewGridBtn", () => fxSetViewMode("grid"));
+    wire("#fxSortBtn", fxShowSortSheet);
+    wire("#fxMobSortBtn", fxShowSortSheet);
+    wire("#fxMenuBtn", fxShowMenuSheet);
+    wire("#fxMobMenuBtn", fxShowMenuSheet);
+    wire("#fxFab", fxOpenFabSheet);
+    wire("#fxSelCancel", fxClearSelection);
+    wire("#fxMobSelCancel", fxClearSelection);
+    wire("#fxMobSelectAll", fxSelectAll);
+    wire("#fxSelCopy", fxCopySelection);
+    wire("#fxMobCopy", fxCopySelection);
+    wire("#fxSelMove", fxMoveSelection);
+    wire("#fxMobMove", fxMoveSelection);
+    wire("#fxSelZip", fxZipSelection);
+    wire("#fxMobZip", fxZipSelection);
+    wire("#fxSelShare", fxShareSelection);
+    wire("#fxMobShare", fxShareSelection);
+    wire("#fxSelDelete", fxDeleteSelection);
+    wire("#fxMobDelete", fxDeleteSelection);
+    wire("#fxPasteBtn", fxPasteClipboard);
+    wire("#fxPasteCancel", () => { fxState.clipboard = null; fxUpdateSelectionUi(); });
+    wire("#fxPermBtn", fxRequestAccess);
+    wire("#fxDialogCancel", () => { const d = $("#fxDialog"); if (d) d.hidden = true; fxState.dialogSave = null; });
+    wire("#fxDialogSave", fxDialogConfirm);
+    wire("#fxPreviewClose", () => { const p = $("#fxPreview"); if (p) p.hidden = true; const b = $("#fxPreviewBody"); if (b) b.replaceChildren(); });
+    wire("#fxMobSearchBtn", () => {
+      const bar = $("#fxMobileSearch");
+      if (!bar) return;
+      bar.hidden = !bar.hidden;
+      if (!bar.hidden && $("#fxMobSearchInput")) $("#fxMobSearchInput").focus();
+    });
+    wire("#fxMobSearchClear", () => {
+      const bar = $("#fxMobileSearch");
+      if (bar) bar.hidden = true;
+      const input = $("#fxMobSearchInput");
+      if (input) input.value = "";
+      if ($("#fxSearchInput")) $("#fxSearchInput").value = "";
+      fxApplySearch("");
+    });
+    const searchInput = $("#fxSearchInput");
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        clearTimeout(fxState.searchTimer);
+        fxState.searchTimer = setTimeout(() => fxApplySearch(searchInput.value), 380);
+      });
+      searchInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") { event.preventDefault(); clearTimeout(fxState.searchTimer); fxApplySearch(searchInput.value); }
+        if (event.key === "Escape") { searchInput.value = ""; fxApplySearch(""); }
+      });
+    }
+    const mobSearch = $("#fxMobSearchInput");
+    if (mobSearch) {
+      mobSearch.addEventListener("input", () => {
+        clearTimeout(fxState.searchTimer);
+        fxState.searchTimer = setTimeout(() => fxApplySearch(mobSearch.value), 380);
+      });
+      mobSearch.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") { event.preventDefault(); clearTimeout(fxState.searchTimer); fxApplySearch(mobSearch.value); }
+      });
+    }
+    const uploadInput = $("#fxUploadInput");
+    if (uploadInput) {
+      uploadInput.addEventListener("change", () => {
+        const files = [...uploadInput.files];
+        uploadInput.value = "";
+        fxUploadFiles(files);
+      });
+    }
+    document.querySelectorAll("#fxListHead [data-fx-sort]").forEach((btn) => {
+      btn.addEventListener("click", () => fxSetSort(btn.dataset.fxSort));
+    });
+    const scrim = $("#fxScrim");
+    if (scrim) scrim.addEventListener("click", fxCloseSheet);
+    const dialogInput = $("#fxDialogInput");
+    if (dialogInput) dialogInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") { event.preventDefault(); fxDialogConfirm(); }
+      if (event.key === "Escape") { const d = $("#fxDialog"); if (d) d.hidden = true; fxState.dialogSave = null; }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) return;
+      if (fxState.active) {
+        const before = fxState.androidGranted;
+        fxRefreshAccess(true);
+        if (fxState.androidGranted && !before) {
+          fxRenderRoots();
+          if (fxState.root === "storage" || !fxState.root) fxLoadFolder();
+          else if (fxState.root === "app") fxRenderRows();
+        }
+      }
+    });
+    window.addEventListener("resize", () => { if (fxState.active) fxUpdateSelectionUi(); });
+  }
+
+  async function fxEnterView() {
+    if (!fxState.active) fxState.active = true;
+    fxRefreshAccess(false);
+    try {
+      await fxLoadRoots();
+      if (fxState.root) fxRenderRoots();
+      fxRenderAddress();
+      await fxLoadFolder();
+    } catch (e) {
+      showToast("Gagal memuat File Manager: " + (e.message || "error"), { ok: false });
+    }
+  }
+
+  function fxSuspendView() {
+    clearTimeout(fxState.searchTimer);
+    clearTimeout(fxState.longPressTimer);
+    fxState.active = false;
+    fxCloseOverlays();
   }
 
 
@@ -16949,17 +18702,17 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   }
 
   function nebengManageFiles() {
-    toolkitState.fmPath = "Nebeng";
-    toolkitState.fmEntries = [];
-    toolkitState.fmSelected = new Set();
-    toolkitState.tab = "files";
-    if (location.hash === "#/toolkit") activateToolkitTab("files");
-    else location.hash = "#/toolkit";
+    fxState.pendingLocation = { root: "app", path: "Nebeng" };
+    if (viewName() === "files") {
+      fxNavigateRoot("app", "Nebeng");
+    } else {
+      location.hash = "#/files";
+    }
   }
 
   /* ---- toolkit tab activation + event wiring ---- */
   function activateToolkitTab(tab) {
-    const allowed = ["files", "media", "notes", "network", "code"];
+    const allowed = ["media", "notes", "network", "code"];
     const next = allowed.includes(tab) ? tab : "files";
     toolkitState.tab = next;
     document.querySelectorAll("[data-toolkit-tab]").forEach((btn) => {
@@ -16968,9 +18721,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     document.querySelectorAll(".toolkit-panel").forEach((panel) => {
       panel.hidden = panel.id !== "toolkit-" + next;
     });
-    if (next === "files") {
-      if (!toolkitState.fmEntries.length) fmLoad(toolkitState.fmPath);
-    } else if (next === "media") {
+    if (next === "media") {
       toolkitUpdateMediaFields();
     } else if (next === "notes") {
       notesLoad().then(startReminderPolling);
@@ -17270,6 +19021,9 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   if ($("#jsonFormatBtn")) $("#jsonFormatBtn").onclick = () => toolkitJson("format");
   if ($("#jsonMinifyBtn")) $("#jsonMinifyBtn").onclick = () => toolkitJson("minify");
   if ($("#qrBtn")) $("#qrBtn").onclick = toolkitQr;
+
+  // Files v2 events
+  fxBindEvents();
 
   // Nebeng events
   if ($("#nebengStartBtn")) $("#nebengStartBtn").onclick = nebengStart;

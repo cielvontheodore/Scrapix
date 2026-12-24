@@ -1262,6 +1262,20 @@ def test_toolkit_qr_and_http_test(client):
     # Port 1 tidak listening: request gagal -> 400 ToolkitError (bukan crash).
     assert r.status_code in (400, 200)
 
+def test_files_section_markup(client):
+    html = client.get("/").get_data(as_text=True)
+    assert 'data-nav="files"' in html and 'href="#/files"' in html
+    assert 'id="view-files"' in html
+    assert 'id="fxRows"' in html and 'id="fxUploadInput"' in html
+    assert 'id="fxPermGate"' in html and 'id="fxSheet"' in html
+    assert 'data-toolkit-tab="files"' not in html
+    assert 'id="toolkit-files"' not in html
+    for tab in ("media", "notes", "network", "code"):
+        assert f'data-toolkit-tab="{tab}"' in html
+    assert "/api/fm/list" in html and "/api/fm/upload" in html
+    assert "fxEnterView" in html and "fxSuspendView" in html
+
+
 def test_nebeng_section_markup(client):
     html = client.get("/").get_data(as_text=True)
     assert 'data-nav="nebeng"' in html
@@ -1273,8 +1287,9 @@ def test_nebeng_section_markup(client):
     assert 'id="nebengShareBtn"' in html and 'id="nebengOpenBtn"' in html
     assert 'data-toolkit-tab="share"' not in html
     assert 'id="toolkit-share"' not in html
-    for tab in ("files", "media", "notes", "network", "code"):
+    for tab in ("media", "notes", "network", "code"):
         assert f'data-toolkit-tab="{tab}"' in html
+    assert 'data-toolkit-tab="files"' not in html
     assert 'nebengEnterView' in html and 'nebengSuspendView' in html
 
 

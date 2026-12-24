@@ -178,6 +178,26 @@ The sidebar (desktop) / burger drawer (phone) opens:
     (`SCRAPIX_QUICKJS` + `yt-dlp-ejs`) dan retry otomatis bila YouTube merespons
     403 (client alternatif lalu force IPv4), jadi tidak terkunci ke client `visionos`
     tanpa JS runtime.
+- **Files** — section sidebar sendiri (`#/files`) dengan file manager v2:
+  - **Desktop** bergaya Explorer: panel navigasi root/penyimpanan + akses cepat,
+    toolbar (kembali, naik, breadcrumb, cari, folder baru, upload, tampilan list/grid,
+    urutkan, menu), tabel dengan multi-select, klik kanan/opsi baris, dan status bar.
+    **Mobile** bergaya file manager native: toolbar judul + path, root pills, daftar
+    atau grid, FAB untuk folder baru/upload, long-press multi-select dengan bottom
+    action bar, serta bottom sheet untuk aksi file.
+  - Aksi: browse, cari di folder, buat folder, rename, hapus (konfirmasi), copy/move
+    lewat clipboard internal + bar **Tempel di sini**, compress zip, upload multipart,
+    preview gambar/audio/video/teks/PDF, info file dengan **SHA-256** (Rust), download,
+    dan bagikan lewat share sheet Android (`ShareFileProvider`).
+  - **Android** meminta izin **All files access** (`MANAGE_EXTERNAL_STORAGE`, API 30+)
+    atau izin legacy `READ/WRITE_EXTERNAL_STORAGE` (Android 9/10) lewat permission gate
+    untuk membuka seluruh penyimpanan internal; folder Scrapix tetap bisa dipakai tanpa
+    izin tersebut. Di desktop default root adalah folder Scrapix, dengan opsi
+    `--fm-root PATH` (bisa diulang) atau env `SCRAPIX_STORAGE_ROOT` untuk menambah root.
+  - Backend `/api/fm/*` (`fm_service.py`) dengan engine Rust **`scrapix-fm`**
+    (`rust/scrapix_fm`) untuk list/child count, search, duplicates, file besar, info
+    SHA-256, dan stats; otomatis fallback ke Python bila binary tidak ada. Endpoint
+    lama `/api/files/*` tetap dipertahankan untuk fitur lain/kompatibilitas.
 - **Update APK** — tombol **Cek update** di bagian bawah sidebar/burger menu:
   - Backend `GET /api/update/check` membaca release GitHub `android-latest`
     (cache 5 menit; cek manual bypass cache) dan membandingkan commit build APK (`BuildConfig.BUILD_COMMIT`
@@ -187,11 +207,7 @@ The sidebar (desktop) / burger drawer (phone) opens:
     installer lewat `UpdateFileProvider`; kalau izin “Install unknown apps” belum
     aktif, app membuka Settings untuk mengizinkan Scrapix. Tidak ada silent install.
   - Di browser/desktop tombol membuka halaman release GitHub.
-- **Toolkit** — satu menu berisi 5 tab:
-  - **Files / Library** — file manager lokal Scrapix (browse, upload, buat folder,
-    rename, hapus, compress zip, extract zip/tar/tar.gz/gz dengan proteksi
-    zip-slip/symlink/path traversal), pencarian file, deteksi duplikat (size+hash),
-    dan daftar file besar.
+- **Toolkit** — satu menu berisi 4 tab (Files sekarang jadi section sidebar sendiri):
   - **Media** — kompres foto (quality/max side/jpg-webp-png, EXIF-aware),
     trim audio/video, ambil audio MP3, video→GIF, kompres video, hapus metadata,
     kompres PDF, serta pembuat stiker WA WebP statis/animasi via FFmpeg/Pillow.

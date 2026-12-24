@@ -10,16 +10,19 @@ android/
 ├── settings.gradle / build.gradle / gradle.properties
 ├── gradlew / gradlew.bat / gradle/wrapper/   # Gradle wrapper
 ├── scripts/fetch-ffmpeg.sh                   # download FFmpeg arm64 (gitignored)
+├── scripts/fetch-quickjs.sh                  # download QuickJS-ng arm64 (gitignored)
+├── scripts/fetch-rustfm.sh                   # download Rust scrapix-fm arm64 (gitignored)
 └── app/
     ├── build.gradle                          # AGP 8.13, Kotlin 2.2.10, Chaquopy 17.2
     └── src/main/
         ├── AndroidManifest.xml
         ├── java/com/scrapix/app/
         │   ├── MainActivity.kt               # WebView, bridge, saver, fullscreen, callbacks
-        │   └── LoginActivity.kt              # in-app WebView login -> cookies.txt
+        │   ├── LoginActivity.kt              # in-app WebView login -> cookies.txt
+        │   └── ShareFileProvider.kt          # ContentProvider share file Files v2
         ├── python/main_server.py             # Flask loopback via werkzeug make_server
         ├── res/...                           # layout, theme gelap, icon adaptive
-        └── jniLibs/arm64-v8a/libffmpeg.so    # di-download, tidak di-commit
+        └── jniLibs/arm64-v8a/                # libffmpeg/libquickjs/libscrapix_fm (gitignored)
 ```
 
 Kode Python `scrapix` yang sama dipakai lewat `chaquopy.sourceSets` (`srcDir "../../src"`);
@@ -39,6 +42,7 @@ Kebutuhan build:
 cd android
 ./scripts/fetch-ffmpeg.sh          # download static FFmpeg 9.0.3 + libmp3lame arm64 -> jniLibs
 ./scripts/fetch-quickjs.sh         # download QuickJS-ng 0.19.0 arm64 -> jniLibs (yt-dlp EJS)
+./scripts/fetch-rustfm.sh          # download Rust scrapix-fm 0.1.0 arm64 -> jniLibs (engine Files)
 ./gradlew assembleDebug            # APK: app/build/outputs/apk/debug/app-debug.apk
 ./gradlew assembleRelease          # unsigned release (butuh signing config sendiri)
 adb install -r app/build/outputs/apk/debug/app-debug.apk
@@ -54,6 +58,14 @@ QuickJS-ng 0.19.0 arm64 diambil dari release `quickjs-android-0.19.0` (dibutuhka
 `yt-dlp-ejs` untuk solver JS challenge YouTube; dipasang sebagai `libquickjs.so` dan
 dipakai lewat `SCRAPIX_QUICKJS`).
 
+Rust engine **`scrapix-fm` 0.1.0** (`rust/scrapix_fm`, JSON CLI) diambil dari release
+`rustfm-android-0.1.0` sebagai `libscrapix_fm.so` (hanya butuh `libdl`/`libc`, 16 KB page
+aligned, stripped) dan dipasang di `nativeLibraryDir` lalu diekspos lewat env
+`SCRAPIX_RUST_FM`. Engine ini menangani list + child count, search, duplicates, file
+besar, info SHA-256, dan stats untuk Files v2; kalau binary tidak ada, `fm_service.py`
+otomatis fallback ke Python. File manager juga menerima env `SCRAPIX_STORAGE_ROOT`
+(`/storage/emulated/0`) untuk root penyimpanan internal.
+
 ## Ambil APK dari GitHub Actions
 
 Push ke `main` menjalankan `.github/workflows/android.yml`: build debug APK, upload artifact,
@@ -68,11 +80,14 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
 
 1. `MainActivity` memilih port loopback dari rentang tetap `47820..47839` (fallback port
    acak kalau semua terpakai; `ServerSocket` bind ke `127.0.0.1`), lalu thread background
-   memanggil `main_server.run(port, filesDir/downloads, nativeLibraryDir/libffmpeg.so)`
-   lewat Chaquopy. Port tetap menjaga origin WebView `http://127.0.0.1:<port>` stabil;
+   memanggil `main_server.run(port, filesDir/downloads, nativeLibraryDir/libffmpeg.so,
+   nativeLibraryDir/libquickjs.so, BUILD_COMMIT, nativeLibraryDir/libscrapix_fm.so,
+   /storage/emulated/0)` lewat Chaquopy. Port tetap menjaga origin WebView
+   `http://127.0.0.1:<port>` stabil;
    data baca utama tetap server-side (`reading.json`) sehingga aman walau port berubah.
-2. `main_server.py` set `SCRAPIX_FFMPEG` (dibaca `downloader.py`), lalu menjalankan Flask di
-   `127.0.0.1:port` dengan `allowed_hosts` ketat (`127.0.0.1:port`, `localhost:port`).
+2. `main_server.py` set `SCRAPIX_FFMPEG`, `SCRAPIX_QUICKJS`, `SCRAPIX_RUST_FM`, dan
+   `SCRAPIX_STORAGE_ROOT`, lalu menjalankan Flask di `127.0.0.1:port` dengan
+   `allowed_hosts` ketat (`127.0.0.1:port`, `localhost:port`).
 3. Kotlin polling `GET /api/config` sampai siap (maks 30 detik), lalu WebView load
    `http://127.0.0.1:port/`. Gagal start → halaman error gelap.
 4. WebView `DownloadListener` dan JS bridge memakai saver internal (bukan DownloadManager):
@@ -330,13 +345,22 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       playlist (`POST /api/playlist`, `downloader.list_playlist`), opsi yt-dlp custom
       tervalidasi (`downloader.parse_extra_args`, block `--exec`/plugin/output path),
       `Job.logs` + copy log di UI.
-    - `file_tools.py`: file manager lokal di root output (list/mkdir/rename/delete,
-      upload, read/write teks, search, duplicate SHA-256, large files, compress zip,
-      extract zip/tar/tar.gz/gz dengan proteksi zip-slip & symlink, media tools
+    - `file_tools.py`: tool lokal (media tools
       Pillow/FFmpeg/pypdf, stiker WebP, scan music + metadata/cover mutagen + lirik
       `.lrc` via `GET /api/music/list`, `/lyrics`, `/art`, ping/port/WoL/HTTP/hash/
-      base64/JSON/QR). UI tab **Files**, **Media**, **Notes**, **Network**, **Code**
-      di menu **Toolkit** (5 tab).
+      base64/JSON/QR). UI tab **Media**, **Notes**, **Network**, **Code**
+      di menu **Toolkit** (4 tab); endpoint `/api/files/*` lama tetap ada.
+    - **Files v2** jadi section sidebar sendiri (`#/files`): UI Explorer dua panel di
+      desktop + single-pane native-style di HP (FAB, bottom action bar, long-press
+      multi-select, root pills, permission gate), backend `/api/fm/*` di
+      `fm_service.py` + engine Rust `scrapix-fm` (`libscrapix_fm.so`, fallback Python)
+      untuk list/child count/search/duplicates/large/info SHA-256/stats; operasi tulis
+      (mkdir/rename/delete/copy/move/compress/upload) di Python. Android memakai
+      `MANAGE_EXTERNAL_STORAGE` (API 30+, tombol pengaturan All files access) dan
+      `READ/WRITE_EXTERNAL_STORAGE` legacy (`maxSdkVersion`, `requestLegacyExternalStorage`)
+      untuk Android 9/10; bridge `fmStorageState`, `fmRequestStorageAccess`,
+      `fmShareFile` (`ShareFileProvider`). Desktop default folder Scrapix + opsi
+      `--fm-root` / `SCRAPIX_STORAGE_ROOT`.
     - **Music** jadi menu sidebar sendiri (`#/music`, `MusicService.kt`): UI player
       Spotify-like dengan semua icon inline SVG (tanpa emoji), cover asli dari
       embedded artwork, metadata title/artist/album/duration dari mutagen.
@@ -384,13 +408,12 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       diarahkan ke Settings “Install unknown apps” bila belum aktif). Browser desktop
       membuka halaman release GitHub. Build CI menjalankan `fetch-quickjs.sh` dan
       memasang `yt-dlp-ejs`.
-    - Catatan: file manager memakai root output app (`filesDir/downloads`) +
-      upload via SAF/picker; belum browsing seluruh `/storage/emulated/0` tanpa
-      MANAGE_EXTERNAL_STORAGE. Music sudah native foreground service
+    - Catatan: Music sudah native foreground service
       (`MusicService` + `MediaPlayer` + `MediaSession` + notifikasi MediaStyle;
       tanpa ExoPlayer) dan perlu verifikasi notifikasi/lock-screen di perangkat
-      fisik. Archive 7z/RAR belum didukung (zip/tar/gz dulu). Rust native file
-      manager belum diaktifkan karena NDK/toolchain CI belum tersedia.
+      fisik. Archive 7z/RAR belum didukung (zip/tar/gz dulu). Files v2 butuh
+      verifikasi alur izin **All files access** + eksekusi `libscrapix_fm.so` di
+      perangkat Android fisik (sandbox hanya bisa mock bridge + build APK).
 
 ## Catatan
 
