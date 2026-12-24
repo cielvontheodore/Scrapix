@@ -149,6 +149,35 @@ The sidebar (desktop) / burger drawer (phone) opens:
     portrait/landscape) dan **＋ Buat DOCX** (nama) di tab masing-masing; file
     kosong langsung masuk library dan terbuka (DOCX langsung mode edit). Endpoint
     `POST /api/pdf/new` dan `POST /api/docx/new`.
+- **Downloader batch, playlist & custom yt-dlp** — Share teks/link dari aplikasi
+  lain ke Scrapix (Android `ACTION_SEND text/plain`), kartu **Batch & Playlist**
+  (banyak URL sekaligus atau ekspansi link playlist via `POST /api/playlist`),
+  opsi yt-dlp custom yang tervalidasi (`--limit-rate`, `--no-part`, dll; flag
+  berbahaya seperti `--exec`/plugin/output path diblokir), serta **log download**
+  lengkap dengan tombol copy.
+- **Toolkit** — satu menu berisi 7 tab:
+  - **Files / Library** — file manager lokal Scrapix (browse, upload, buat folder,
+    rename, hapus, compress zip, extract zip/tar/tar.gz/gz dengan proteksi
+    zip-slip/symlink/path traversal), pencarian file, deteksi duplikat (size+hash),
+    dan daftar file besar.
+  - **Media** — kompres foto (quality/max side/jpg-webp-png, EXIF-aware),
+    trim audio/video, ambil audio MP3, video→GIF, kompres video, hapus metadata,
+    kompres PDF, serta pembuat stiker WA WebP statis/animasi via FFmpeg/Pillow.
+  - **Music** — player lokal ala Spotify: library audio otomatis dari folder
+    Scrapix, upload lagu, playlist/favorit, search, shuffle/repeat, seek,
+    lirik `.lrc` sinkron, MediaSession (background notification control mengikuti
+    dukungan WebView/Android).
+  - **Notes & Reminders** — catatan lokal dengan checklist, tag, pin, pencarian;
+    pengingat tanggal/jam + repeat harian/mingguan/bulanan, notifikasi Android via
+    bridge `notifyLocal`; data di `notes.json` (atomic, 0600).
+  - **Network & Utilities** — ping, cek port, Wake-on-LAN, HTTP tester, backup zip
+    manual + auto-backup harian saat app dibuka, hash (md5/sha1/sha256/sha512),
+    base64 encode/decode, JSON format/minify, QR generator.
+  - **Code / Text Editor** — editor teks lokal dengan line number, buka/simpan via
+    `/api/files/text` & `/api/files/write`, find/replace all.
+  - **Nebeng** — sharing file + chat lokal lewat browser perangkat lain di Wi-Fi
+    yang sama (`nebeng.py`), PIN 6 digit, URL + QR, upload/download base64, chat
+    polling; server hanya aktif saat dinyalakan dan berhenti saat dimatikan.
 - **Riwayat per section** — no global history sidebar anymore: each section has a
   top-right **Riwayat** button opening a slide-in drawer (Downloader downloads,
   Converter conversions, PDF viewed history, Anime watch/download history, Komik

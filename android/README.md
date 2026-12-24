@@ -314,6 +314,33 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     saat drawer terbuka menutupnya; diabaikan saat reader/fullscreen/drawer lain aktif
     atau sentuhan mulai di kontrol interaktif.
 
+15. **Toolkit & Downloader lanjutan** (Batch 1–4):
+    - Downloader: `ACTION_SEND text/plain` share ke Scrapix (Kotlin
+      `handleIncomingShareIntent` → `window.__scrapixSharedText`), kartu batch +
+      playlist (`POST /api/playlist`, `downloader.list_playlist`), opsi yt-dlp custom
+      tervalidasi (`downloader.parse_extra_args`, block `--exec`/plugin/output path),
+      `Job.logs` + copy log di UI.
+    - `file_tools.py`: file manager lokal di root output (list/mkdir/rename/delete,
+      upload, read/write teks, search, duplicate SHA-256, large files, compress zip,
+      extract zip/tar/tar.gz/gz dengan proteksi zip-slip & symlink, media tools
+      Pillow/FFmpeg/pypdf, stiker WebP, scan music + lirik `.lrc`, ping/port/WoL/
+      HTTP/hash/base64/JSON/QR). UI tab **Files**, **Media**, **Music**, **Network**,
+      **Code** di menu **Toolkit**.
+    - `notes_store.py`: JSON atomik `notes.json` (catatan: checklist/tag/pin/cari;
+      pengingat: due_at/repeat/done) + endpoint `/api/notes`, `/api/reminders`;
+      notifikasi via bridge Kotlin `notifyLocal` (tidak butuh izin exact alarm untuk
+      MVP in-app polling 15 detik).
+    - `nebeng.py`: HTTP server LAN sementara (`0.0.0.0` random port, PIN 6 digit,
+      upload/download file base64 + chat memory) + QR dari `qr_data_url`; dependency
+      `qrcode` ditambahkan ke Chaquopy/pyproject. UI tab **Nebeng**.
+    - Backup manual/auto harian (saat app dibuka) zip ke `outdir/Backups`.
+    - Catatan: file manager memakai root output app (`filesDir/downloads`) +
+      upload via SAF/picker; belum browsing seluruh `/storage/emulated/0` tanpa
+      MANAGE_EXTERNAL_STORAGE. Music player MVP memakai HTMLAudio/MediaSession di
+      WebView (belum foreground service native ExoPlayer). Archive 7z/RAR belum
+      didukung (zip/tar/gz dulu). Rust native file manager belum diaktifkan karena
+      NDK/toolchain CI belum tersedia.
+
 ## Catatan
 
 - File hasil download pertama-tama ada di storage privat app (`files/downloads`); user
