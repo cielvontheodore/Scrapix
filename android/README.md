@@ -154,7 +154,10 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    memakai `converter.py`; dependency Python `pypdf`, `Pillow`, `fpdf2` di-install
    Chaquopy (butuh Python 3.13 karena belum ada wheel Pillow Android untuk 3.14).
    PDF viewer memakai PDF.js offline di `src/scrapix/static/pdfjs` (di-cache service worker).
-   Menu **Dokumen** berisi tab **PDF** dan **DOCX**.
+   Menu **Dokumen** berisi tab **PDF** dan **DOCX**. Alat kompres/olah media ada di
+   section sidebar **Kompres** (`#/compress`): kartu tool Kompres Foto/Video/PDF +
+   Potong Audio/Video, Ambil Audio MP3, Video ke GIF, Hapus Metadata; dropzone file,
+   opsi dinamis, progress/cancel, dan hasil simpan/download lewat `/api/tools/media`.
    Library PDF lokal (`pdf_store.py`, disimpan di `files/pdfs` + index JSON): upload
    lewat `POST /api/pdf/import` (multipart + `X-Scrapix-Request: 1`), daftar
    `GET /api/pdf/list`, file `GET /api/pdf/file/<id>`, preview JPEG
@@ -351,11 +354,11 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       playlist (`POST /api/playlist`, `downloader.list_playlist`), opsi yt-dlp custom
       tervalidasi (`downloader.parse_extra_args`, block `--exec`/plugin/output path),
       `Job.logs` + copy log di UI.
-    - `file_tools.py`: tool lokal (media tools
-      Pillow/FFmpeg/pypdf, stiker WebP, scan music + metadata/cover mutagen + lirik
-      `.lrc` via `GET /api/music/list`, `/lyrics`, `/art`, ping/port/WoL/HTTP/hash/
-      base64/JSON/QR). UI tab **Media**, **Notes**, **Network**, **Code**
-      di menu **Toolkit** (4 tab); endpoint `/api/files/*` lama tetap ada.
+    - `file_tools.py`: tool lokal (kompres/olah media Pillow/FFmpeg/pypdf, scan music +
+      metadata/cover mutagen + lirik `.lrc` via `GET /api/music/list`, `/lyrics`, `/art`,
+      ping/port/WoL/HTTP/hash/base64/JSON/QR). UI section **Kompres** (`#/compress`)
+      terpisah dari **Toolkit**; Toolkit tinggal tab **Notes**, **Network**, **Code**
+      (3 tab). Pembuat stiker WebP dihapus. Endpoint `/api/files/*` lama tetap ada.
     - **Files v2** jadi section sidebar sendiri (`#/files`): UI Explorer dua panel di
       desktop + single-pane native-style di HP (FAB, bottom action bar, long-press
       multi-select, root pills, permission gate), backend `/api/fm/*` di

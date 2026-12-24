@@ -110,6 +110,15 @@ The sidebar (desktop) / burger drawer (phone) opens:
 - **Konverter** — local file conversion: image (JPG/PNG/WEBP, image→PDF), audio/video
   (MP3/M4A/WAV/FLAC, video→MP4/GIF), PDF (merge, split, rotate, PDF→TXT,
   best-effort PDF→DOCX) and DOCX→PDF (simple best-effort). No upload to outside servers.
+- **Kompres** — section sidebar sendiri (`#/compress`) dengan UI tool picker + workbench:
+  - **Kompres**: Kompres Foto (kualitas, max sisi, JPG/WEBP/PNG), Kompres Video
+    (preset Hemat/Seimbang/Tinggi + target MB opsional), Kompres PDF (optimasi content
+    stream PDF teks). **Alat Media**: Potong Audio/Video (trim), Ambil Audio MP3,
+    Video ke GIF, dan Hapus Metadata (EXIF/GPS/INFO).
+  - Kartu tool dengan icon inline SVG, dropzone/browse file (drag & drop di desktop),
+    opsi yang menyesuaikan tool, progress + tombol batalkan, dan hasil dengan tombol
+    simpan/download. File diproses lokal lewat `/api/tools/media` (maks 200 MB).
+  - Pembuat stiker WA statis/animasi sudah dihapus dari UI dan backend.
 - **Dokumen (PDF + DOCX)** — unified local document library with **PDF** and **DOCX**
   tabs; files stay on-device and are never uploaded.
   - **PDF viewer** — previews + file details (name, pages, size, date). Tap a preview
@@ -225,10 +234,7 @@ The sidebar (desktop) / burger drawer (phone) opens:
     installer lewat `UpdateFileProvider`; kalau izin “Install unknown apps” belum
     aktif, app membuka Settings untuk mengizinkan Scrapix. Tidak ada silent install.
   - Di browser/desktop tombol membuka halaman release GitHub.
-- **Toolkit** — satu menu berisi 4 tab (Files sekarang jadi section sidebar sendiri):
-  - **Media** — kompres foto (quality/max side/jpg-webp-png, EXIF-aware),
-    trim audio/video, ambil audio MP3, video→GIF, kompres video, hapus metadata,
-    kompres PDF, serta pembuat stiker WA WebP statis/animasi via FFmpeg/Pillow.
+- **Toolkit** — satu menu berisi 3 tab (Files dan Kompres sekarang jadi section sidebar sendiri):
   - **Notes & Reminders** — catatan lokal dengan checklist, tag, pin, pencarian;
     pengingat tanggal/jam + repeat harian/mingguan/bulanan, notifikasi Android via
     bridge `notifyLocal`; data di `notes.json` (atomic, 0600).
