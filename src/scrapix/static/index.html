@@ -149,8 +149,30 @@ svg { display: block; }
 }
 .nav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.side-foot {
+.side-bottom {
   margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.side-update-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%;
+  margin: 0;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: #d7e4dc;
+  font: inherit; font-size: 0.76rem; font-weight: 600;
+  cursor: pointer;
+}
+.side-update-btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+.side-update-btn:disabled { opacity: .55; cursor: wait; }
+.side-update-btn svg { width: 15px; height: 15px; flex: none; }
+.side-update-btn.has-update { color: #86efac; border-color: var(--accent-line); background: var(--accent-soft); }
+.side-foot {
+  margin-top: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2750,14 +2772,16 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 .music-mini-btn.play { width: 34px; height: 34px; background: var(--accent); color: var(--accent-fg); }
 .music-mini-btn.play svg { width: 15px; height: 15px; }
 
-.music-sheet {
+.music-sheet,
+.update-sheet {
   position: fixed; inset: 0; z-index: 60;
   display: grid; place-items: end center;
   padding: 14px 10px calc(14px + env(safe-area-inset-bottom, 0px));
   background: rgba(0, 0, 0, .58);
   backdrop-filter: blur(5px);
 }
-.music-sheet-card {
+.music-sheet-card,
+.update-card {
   width: min(100%, 430px);
   max-height: min(88vh, 760px);
   overflow: auto;
@@ -2823,6 +2847,24 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 .music-lyrics { margin-top: 12px; padding: 10px 12px; max-height: 170px; overflow: auto; border-radius: 11px; border: 1px solid var(--border); background: rgba(10, 15, 12, .56); font-size: 0.75rem; line-height: 1.7; color: var(--muted); }
 .music-lyrics .lyric-line { padding: 2px 0; text-align: center; }
 .music-lyrics .lyric-line.active { color: #86efac; font-weight: 600; }
+.update-card { width: min(100%, 440px); }
+.update-summary {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+  margin-bottom: 10px;
+}
+.update-cell {
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: rgba(10, 15, 12, .55);
+  min-width: 0;
+}
+.update-cell-label { font-size: 0.6rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.update-cell-value { margin-top: 3px; font-size: 0.74rem; font-weight: 650; overflow-wrap: anywhere; }
+.update-meta-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 2px; font-size: 0.69rem; color: var(--muted); }
+.update-meta-row strong { color: #d7e4dc; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.update-hint { margin: 9px 2px 0; font-size: 0.66rem; line-height: 1.5; color: var(--muted); }
+.update-progress { margin-top: 10px; }
 .music-form-label { display: block; margin: 10px 2px 5px; font-size: 0.68rem; font-weight: 600; color: #b9c6c0; }
 .music-form-input {
   width: 100%;
@@ -3166,12 +3208,18 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       </a>
     </nav>
 
-    <div class="side-foot">
-      <span class="status">
-        <span class="dot" id="statusDot"></span>
-        <span id="statusText">Menghubungkan</span>
-      </span>
-      <span id="version">v0.2.0</span>
+    <div class="side-bottom">
+      <button id="updateBtn" class="side-update-btn" type="button" title="Cek update APK dari GitHub">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        <span id="updateBtnLabel">Cek update</span>
+      </button>
+      <div class="side-foot">
+        <span class="status">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Menghubungkan</span>
+        </span>
+        <span id="version">v0.2.0</span>
+      </div>
     </div>
   </aside>
 
@@ -3198,6 +3246,40 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
       <div id="error" class="err" role="alert" hidden></div>
       <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+      <div id="updateSheet" class="update-sheet" hidden>
+        <div class="music-sheet-card update-card" role="dialog" aria-modal="true" aria-label="Update aplikasi">
+          <div class="music-sheet-head">
+            <div class="music-sheet-title">Update Aplikasi</div>
+            <button id="updateClose" class="music-round-btn" type="button" title="Tutup" aria-label="Tutup">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <div class="update-summary">
+            <div class="update-cell">
+              <div class="update-cell-label">Terpasang</div>
+              <div class="update-cell-value" id="updateCurrent">-</div>
+            </div>
+            <div class="update-cell">
+              <div class="update-cell-label">Terbaru</div>
+              <div class="update-cell-value" id="updateLatest">-</div>
+            </div>
+          </div>
+          <div class="update-meta-row"><span>Tanggal release</span><strong id="updateDate">-</strong></div>
+          <div class="update-meta-row"><span>Ukuran APK</span><strong id="updateSize">-</strong></div>
+          <div id="updateProgress" class="music-job update-progress" hidden>
+            <div class="music-job-row">
+              <span class="music-job-text" id="updateProgressText">Menyiapkan download...</span>
+            </div>
+            <div class="music-job-bar" id="updateBarWrap"><span id="updateBar"></span></div>
+          </div>
+          <button id="updateActionBtn" class="music-btn music-form-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+            <span id="updateActionLabel">Download &amp; Install</span>
+          </button>
+          <p id="updateHint" class="update-hint"></p>
+        </div>
+      </div>
 
       <div id="docCreateSheet" class="pdf-sheet doc-create-sheet" hidden>
         <div class="pdf-sheet-card">
@@ -13694,6 +13776,287 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     }
   }
 
+  /* ---- app update ---- */
+  const UPDATE_SVG_REFRESH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+  const UPDATE_SVG_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>';
+  const UPDATE_SVG_INSTALL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>';
+  const appUpdate = {
+    checking: false, release: null, build: null, hasUpdate: false,
+    currentCommit: "", latestCommit: "", ready: false, downloading: false,
+    lastState: null,
+  };
+
+  function updateFmtBytes(bytes) {
+    const n = Math.max(0, Number(bytes) || 0);
+    if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1).replace(/\.0$/, "") + " MB";
+    if (n >= 1024) return Math.round(n / 1024) + " KB";
+    return n + " B";
+  }
+
+  function updateFmtCommit(commit) {
+    const value = String(commit || "").trim();
+    if (!value || value === "unknown") return "-";
+    return value.length > 10 ? value.slice(0, 7) : value;
+  }
+
+  function updateFmtDate(raw) {
+    if (!raw) return "-";
+    const date = new Date(raw);
+    if (!Number.isNaN(date.getTime())) {
+      try {
+        return date.toLocaleString("id-ID", {
+          day: "numeric", month: "short", year: "numeric",
+          hour: "2-digit", minute: "2-digit",
+        });
+      } catch {}
+    }
+    return String(raw);
+  }
+
+  function updateNativeAvailable() {
+    return !!(window.ScrapixAndroid && typeof window.ScrapixAndroid.updateStartDownload === "function");
+  }
+
+  function updateNativeBuildInfo() {
+    try {
+      if (window.ScrapixAndroid && typeof window.ScrapixAndroid.updateBuildInfo === "function") {
+        const raw = window.ScrapixAndroid.updateBuildInfo();
+        return raw ? JSON.parse(raw) : null;
+      }
+    } catch {}
+    return null;
+  }
+
+  function updateSetAction(label, disabled) {
+    const btn = $("#updateActionBtn");
+    const labelEl = $("#updateActionLabel");
+    if (labelEl) labelEl.textContent = label;
+    if (btn) btn.disabled = !!disabled;
+  }
+
+  function updateApplyState(raw) {
+    let state = raw;
+    if (typeof state === "string") {
+      try { state = JSON.parse(state); } catch { return; }
+    }
+    if (!state || typeof state !== "object") return;
+    appUpdate.lastState = state;
+    const box = $("#updateProgress");
+    if (box) box.hidden = false;
+    const text = $("#updateProgressText");
+    const barWrap = $("#updateBarWrap");
+    const bar = $("#updateBar");
+    const hint = $("#updateHint");
+    const setBar = (percent, indeterminate) => {
+      if (barWrap) barWrap.classList.toggle("indeterminate", !!indeterminate);
+      if (bar) bar.style.width = indeterminate ? "" : Math.max(0, Math.min(100, Number(percent) || 0)) + "%";
+    };
+    const status = String(state.status || "");
+    if (status === "downloading") {
+      appUpdate.downloading = true;
+      const downloaded = Math.max(0, Number(state.downloaded) || 0);
+      const total = Math.max(0, Number(state.total) || 0);
+      if (total > 0) {
+        const percent = Math.max(0, Math.min(100, Math.round((downloaded / total) * 100)));
+        setBar(percent, false);
+        if (text) text.textContent = "Mengunduh update... " + percent + "% (" + updateFmtBytes(downloaded) + " / " + updateFmtBytes(total) + ")";
+      } else {
+        setBar(0, true);
+        if (text) text.textContent = "Mengunduh update... " + updateFmtBytes(downloaded);
+      }
+      updateSetAction("Mengunduh...", true);
+      return;
+    }
+    if (status === "ready") {
+      appUpdate.downloading = false;
+      appUpdate.ready = true;
+      setBar(100, false);
+      if (text) text.textContent = "Update siap diinstall" + (state.size ? " (" + updateFmtBytes(state.size) + ")" : ".");
+      if (hint) hint.textContent = "Tekan Install update, lalu konfirmasi di installer Android. Data aplikasi tetap aman.";
+      updateSetAction("Install update", false);
+      showToast("Update selesai diunduh.");
+      return;
+    }
+    if (status === "need_permission") {
+      appUpdate.downloading = false;
+      setBar(100, false);
+      if (text) text.textContent = "Izin instalasi diperlukan";
+      if (hint) hint.textContent = state.message || "Izinkan instalasi dari Scrapix di Pengaturan, lalu kembali dan tekan Install update.";
+      updateSetAction("Install update", false);
+      showToast(state.message || "Izinkan instalasi dari Scrapix dulu.", { ok: false });
+      return;
+    }
+    if (status === "installing") {
+      appUpdate.downloading = false;
+      setBar(100, false);
+      if (text) text.textContent = "Membuka installer...";
+      if (hint) hint.textContent = "Ikuti petunjuk di layar untuk menyelesaikan update.";
+      updateSetAction("Install update", false);
+      return;
+    }
+    if (status === "busy") {
+      showToast(state.message || "Download update masih berjalan.", { ok: false });
+      return;
+    }
+    if (status === "error") {
+      appUpdate.downloading = false;
+      const message = state.message || "Update gagal.";
+      if (!appUpdate.ready) {
+        appUpdate.ready = false;
+        setBar(0, false);
+        updateSetAction("Coba lagi", false);
+      } else {
+        setBar(100, false);
+        updateSetAction("Install update", false);
+      }
+      if (text) text.textContent = message;
+      if (hint) hint.textContent = "Kalau tetap gagal, buka halaman release GitHub untuk download manual.";
+      showToast(message, { ok: false });
+    }
+  }
+
+  window.__scrapixUpdateState = (state) => {
+    try { updateApplyState(state); } catch {}
+  };
+
+  function appUpdateRenderSheet() {
+    const data = appUpdate.release;
+    if (!data) return;
+    const build = appUpdate.build || {};
+    const version = data.current_version || build.versionName || "";
+    const currentText = version
+      ? "v" + version + (appUpdate.currentCommit ? " · " + updateFmtCommit(appUpdate.currentCommit) : "")
+      : "-";
+    const latestText = appUpdate.latestCommit
+      ? "Commit " + updateFmtCommit(appUpdate.latestCommit)
+      : "Build terbaru";
+    const currentEl = $("#updateCurrent");
+    if (currentEl) currentEl.textContent = currentText;
+    const latestEl = $("#updateLatest");
+    if (latestEl) latestEl.textContent = latestText;
+    const dateEl = $("#updateDate");
+    if (dateEl) dateEl.textContent = updateFmtDate(data.updated_at);
+    const sizeEl = $("#updateSize");
+    if (sizeEl) sizeEl.textContent = data.size ? updateFmtBytes(data.size) : "-";
+    const hint = $("#updateHint");
+    const native = updateNativeAvailable();
+    if (hint) {
+      hint.textContent = native
+        ? "Download APK " + (data.size ? updateFmtBytes(data.size) : "") + " lewat internet. Setelah selesai, izinkan instalasi dari Scrapix lalu tekan Install update."
+        : "Perangkat ini bukan APK Android — tombol akan membuka halaman release GitHub di browser.";
+    }
+    const barWrap = $("#updateBarWrap");
+    const bar = $("#updateBar");
+    if (appUpdate.lastState) {
+      const saved = appUpdate.lastState;
+      const box = $("#updateProgress");
+      if (box) box.hidden = false;
+      if (saved.status === "downloading") {
+        updateApplyState(saved);
+      } else if (saved.status === "ready") {
+        const text = $("#updateProgressText");
+        if (text) text.textContent = "Update siap diinstall.";
+        if (barWrap) barWrap.classList.remove("indeterminate");
+        if (bar) bar.style.width = "100%";
+        updateSetAction("Install update", false);
+      } else if (saved.status === "error") {
+        const text = $("#updateProgressText");
+        if (text) text.textContent = saved.message || "Update gagal.";
+        if (barWrap) barWrap.classList.remove("indeterminate");
+        if (bar) bar.style.width = "0%";
+        updateSetAction(appUpdate.ready ? "Install update" : "Coba lagi", false);
+      } else {
+        const box = $("#updateProgress");
+        if (box) box.hidden = true;
+      }
+    } else {
+      const box = $("#updateProgress");
+      if (box) box.hidden = true;
+      if (barWrap) barWrap.classList.remove("indeterminate");
+      if (bar) bar.style.width = "0%";
+      updateSetAction(native ? "Download & Install" : "Buka Release GitHub", false);
+    }
+  }
+
+  function appUpdateOpenSheet() {
+    const sheet = $("#updateSheet");
+    if (!sheet) return;
+    appUpdateRenderSheet();
+    sheet.hidden = false;
+  }
+
+  async function appUpdateCheck() {
+    if (appUpdate.checking) return;
+    appUpdate.checking = true;
+    const btn = $("#updateBtn");
+    const label = $("#updateBtnLabel");
+    if (btn) btn.disabled = true;
+    if (label) label.textContent = "Mengecek...";
+    appUpdate.build = updateNativeBuildInfo();
+    try {
+      const data = await api("/api/update/check?refresh=1");
+      appUpdate.release = data;
+      const previousLatest = appUpdate.latestCommit;
+      const currentCommit = String(data.current_commit || (appUpdate.build && appUpdate.build.commit) || "").toLowerCase();
+      const latestCommit = String(data.latest_commit || "").toLowerCase();
+      if (previousLatest !== latestCommit) {
+        appUpdate.ready = false;
+        appUpdate.lastState = null;
+      }
+      appUpdate.currentCommit = currentCommit;
+      appUpdate.latestCommit = latestCommit;
+      const unknownCurrent = !currentCommit || currentCommit === "unknown";
+      const hasUpdate = latestCommit ? (unknownCurrent ? true : latestCommit !== currentCommit) : true;
+      appUpdate.hasUpdate = hasUpdate;
+      if (btn) btn.classList.toggle("has-update", hasUpdate);
+      if (!hasUpdate) {
+        showToast("Sudah versi terbaru (" + updateFmtCommit(latestCommit) + ").");
+        if (label) label.textContent = "Cek update";
+        return;
+      }
+      if (label) label.textContent = "Update tersedia";
+      appUpdateOpenSheet();
+    } catch (e) {
+      showToast("Gagal cek update: " + e.message, { ok: false });
+      if (label) label.textContent = appUpdate.hasUpdate ? "Update tersedia" : "Cek update";
+    } finally {
+      appUpdate.checking = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function appUpdateAction() {
+    const data = appUpdate.release;
+    if (!data) return;
+    if (!updateNativeAvailable()) {
+      const url = data.release_url || data.download_url || "https://github.com/cielvontheodore/Scrapix/releases/tag/android-latest";
+      window.open(url, "_blank", "noopener");
+      return;
+    }
+    if (appUpdate.ready && !appUpdate.downloading) {
+      try {
+        const ok = window.ScrapixAndroid.updateInstall();
+        if (!ok) showToast("Gagal membuka installer update.", { ok: false });
+      } catch (e) {
+        showToast("Gagal membuka installer: " + e.message, { ok: false });
+      }
+      return;
+    }
+    if (appUpdate.downloading) return;
+    if (!data.download_url) {
+      showToast("Link download update tidak tersedia.", { ok: false });
+      return;
+    }
+    appUpdate.lastState = null;
+    const started = window.ScrapixAndroid.updateStartDownload(data.download_url, data.digest || "");
+    if (!started) {
+      showToast("Gagal memulai download update.", { ok: false });
+      return;
+    }
+    updateApplyState({ status: "downloading", downloaded: 0, total: Number(data.size) || 0 });
+  }
+
+
   /* ---- music player ---- */
   const MUSIC_SVG_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>';
   const MUSIC_SVG_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
@@ -16292,6 +16655,22 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   if ($("#toolkitMediaCancel")) $("#toolkitMediaCancel").onclick = () => {
     if (toolkitState.mediaJobId) api("/api/jobs/" + toolkitState.mediaJobId + "/cancel", {}).catch(() => {});
   };
+
+  // App update events
+  if ($("#updateBtn")) $("#updateBtn").onclick = appUpdateCheck;
+  if ($("#updateClose")) $("#updateClose").onclick = () => { const sheet = $("#updateSheet"); if (sheet) sheet.hidden = true; };
+  if ($("#updateActionBtn")) $("#updateActionBtn").onclick = appUpdateAction;
+  if ($("#updateSheet")) {
+    $("#updateSheet").addEventListener("click", (event) => {
+      if (event.target === $("#updateSheet")) $("#updateSheet").hidden = true;
+    });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    const sheet = $("#updateSheet");
+    if (sheet && !sheet.hidden && appUpdate.release) appUpdateRenderSheet();
+    if (!document.hidden && musicHasAndroidBridge() && viewName() === "music") musicPollNative();
+  });
 
   // Music events
   setupMusicEvents();

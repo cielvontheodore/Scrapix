@@ -47,6 +47,8 @@ STATIC = Path(__file__).parent / "static"
 MAX_JOBS = 50
 MAX_UPLOAD_BYTES = 200 * 1024 * 1024
 DEFAULT_OUTPUT = Path.home() / "Downloads" / "Scrapix"
+UPDATE_RELEASE_API = "https://api.github.com/repos/cielvontheodore/Scrapix/releases/tags/android-latest"
+UPDATE_APK_NAME = "Scrapix-android.apk"
 DEFAULT_COOKIE_STORE = Path.home() / ".config" / "scrapix" / "cookies.txt"
 MAX_COOKIE_BYTES = 512 * 1024
 DEFAULT_HISTORY_STORE = Path.home() / ".config" / "scrapix" / "history.json"
@@ -406,6 +408,8 @@ def create_app(
     docx_library = DocxStore(docx_store_path)
     tools_notes = notes_store.NotesStore(history_path.parent / "notes.json")
     tools_music = music_store.MusicStore(history_path.parent / "music.json")
+    update_cache = {"at": 0.0, "data": None}
+    update_cache_lock = threading.Lock()
     nebeng_server = nebeng.NebengServer(outdir / "Nebeng")
     history_lock = threading.Lock()
     cli_cookies = Path(cookies).expanduser() if cookies else None
@@ -568,6 +572,71 @@ def create_app(
                 for source, config in COMIC_SOURCE_CONFIG.items()
             ],
         )
+
+    @app.get("/api/update/check")
+    def update_check():
+        release = None
+        now = time.time()
+        force_refresh = request.args.get("refresh") == "1"
+        with update_cache_lock:
+            cached = update_cache["data"]
+            if cached is not None and not force_refresh and now - update_cache["at"] < 300:
+                release = dict(cached)
+        if release is None:
+            try:
+                resp = requests.get(
+                    UPDATE_RELEASE_API,
+                    headers={
+                        "Accept": "application/vnd.github+json",
+                        "User-Agent": "Scrapix-UpdateChecker",
+                    },
+                    timeout=8,
+                )
+                if resp.status_code != 200:
+                    return jsonify(error=f"GitHub API error HTTP {resp.status_code}"), 502
+                raw = resp.json()
+            except ValueError:
+                return jsonify(error="Respon GitHub tidak valid."), 502
+            except requests.RequestException as exc:
+                return jsonify(error="Gagal cek update: " + _short(str(exc))), 502
+            if not isinstance(raw, dict):
+                return jsonify(error="Respon GitHub tidak valid."), 502
+            body = str(raw.get("body") or "")
+            commit_match = re.search(r"\b[0-9a-f]{40}\b", body, re.IGNORECASE)
+            latest_commit = commit_match.group(0).lower() if commit_match else ""
+            assets = raw.get("assets") if isinstance(raw.get("assets"), list) else []
+            asset = next(
+                (
+                    item for item in assets
+                    if isinstance(item, dict) and item.get("name") == UPDATE_APK_NAME
+                ),
+                None,
+            )
+            if not asset or not isinstance(asset.get("browser_download_url"), str):
+                return jsonify(error="Asset APK tidak ditemukan di release terbaru."), 502
+            release = {
+                "latest_commit": latest_commit,
+                "download_url": asset.get("browser_download_url") or "",
+                "size": int(asset.get("size") or 0),
+                "updated_at": str(asset.get("updated_at") or raw.get("published_at") or ""),
+                "published_at": str(raw.get("published_at") or ""),
+                "digest": str(asset.get("digest") or ""),
+                "release_url": str(raw.get("html_url") or "https://github.com/cielvontheodore/Scrapix/releases/tag/android-latest"),
+                "notes": body[:1200],
+            }
+            with update_cache_lock:
+                update_cache["data"] = dict(release)
+                update_cache["at"] = now
+        current_commit = os.environ.get("SCRAPIX_BUILD_COMMIT", "").strip().lower()
+        latest_commit = str(release.get("latest_commit") or "")
+        update_available = bool(latest_commit) and (not current_commit or latest_commit != current_commit)
+        payload = dict(release)
+        payload.update({
+            "current_version": __version__,
+            "current_commit": current_commit,
+            "update_available": update_available,
+        })
+        return jsonify(payload)
 
     # ---- reading history/prefs (server-side so it survives WebView origin changes) ----
     @app.get("/api/reading")

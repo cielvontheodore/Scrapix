@@ -272,6 +272,22 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun updateBuildInfo(): String = UpdateManager.buildInfo(this@MainActivity)
+
+        @JavascriptInterface
+        fun updateStartDownload(url: String?, digest: String?): Boolean {
+            val target = url ?: return false
+            return UpdateManager.startDownload(applicationContext, target, digest ?: "") { state ->
+                pushUpdateState(state)
+            }
+        }
+
+        @JavascriptInterface
+        fun updateInstall(): Boolean = UpdateManager.install(this@MainActivity) { state ->
+            pushUpdateState(state)
+        }
+
+        @JavascriptInterface
         fun copyText(text: String): Boolean {
             return try {
                 runOnUiThread {
@@ -322,6 +338,18 @@ class MainActivity : Activity() {
                     fullscreenSubtitle.visibility =
                         if (value.isEmpty()) View.GONE else View.VISIBLE
                 }
+            }
+        }
+    }
+
+    private fun pushUpdateState(state: String) {
+        runOnUiThread {
+            if (webAppReady && !isFinishing && !isDestroyed && ::webView.isInitialized) {
+                webView.evaluateJavascript(
+                    "window.__scrapixUpdateState && window.__scrapixUpdateState(" +
+                        JSONObject.quote(state) + ")",
+                    null,
+                )
             }
         }
     }
@@ -1050,10 +1078,11 @@ class MainActivity : Activity() {
                 val module = Python.getInstance().getModule("main_server")
                 val outdir = File(filesDir, "downloads").apply { mkdirs() }.absolutePath
                 val ffmpeg = File(applicationInfo.nativeLibraryDir, "libffmpeg.so").absolutePath
+                val quickjs = File(applicationInfo.nativeLibraryDir, "libquickjs.so").absolutePath
 
                 Thread {
                     try {
-                        module.callAttr("run", port, outdir, ffmpeg)
+                        module.callAttr("run", port, outdir, ffmpeg, quickjs, BuildConfig.BUILD_COMMIT)
                     } catch (t: Throwable) {
                         serverError = t.message ?: t.toString()
                         Log.e(TAG, "Python server stopped", t)

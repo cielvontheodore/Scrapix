@@ -1339,3 +1339,80 @@ def test_music_search_and_download_api(client, monkeypatch):
     assert download[0].endswith("abc12345678") and download[2]["kind"] == "audio" and download[2]["abr"] == 192
     lib = client.get("/api/music/list").get_json()
     assert lib["tracks"][0]["path"] == "Music/Lagu.mp3"
+
+
+def test_update_check_route(client, monkeypatch):
+    import scrapix.web as web_mod
+
+    release_commit = "a" * 40
+    old_commit = "b" * 40
+    calls = []
+
+    class FakeResp:
+        status_code = 200
+
+        def json(self):
+            return {
+                "body": f"APK debug arm64 otomatis dari commit {release_commit}.",
+                "html_url": "https://github.com/cielvontheodore/Scrapix/releases/tag/android-latest",
+                "published_at": "2026-12-24T08:00:00Z",
+                "assets": [
+                    {
+                        "name": "Scrapix-android.apk",
+                        "browser_download_url": "https://example.test/Scrapix-android.apk",
+                        "size": 42000000,
+                        "updated_at": "2026-12-24T08:01:00Z",
+                        "digest": "sha256:" + "c" * 64,
+                    }
+                ],
+            }
+
+    def fake_get(url, headers=None, timeout=None):
+        calls.append((url, headers, timeout))
+        return FakeResp()
+
+    monkeypatch.setattr(web_mod.requests, "get", fake_get)
+    monkeypatch.setenv("SCRAPIX_BUILD_COMMIT", old_commit)
+    r = client.get("/api/update/check")
+    assert r.status_code == 200
+    data = r.get_json()
+    assert data["latest_commit"] == release_commit
+    assert data["current_commit"] == old_commit
+    assert data["update_available"] is True
+    assert data["download_url"] == "https://example.test/Scrapix-android.apk"
+    assert data["size"] == 42000000
+    assert data["digest"] == "sha256:" + "c" * 64
+    assert data["current_version"] == "0.2.0"
+    assert len(calls) == 1 and calls[0][2] == 8
+
+    # Second call uses the cache and recomputes availability from env.
+    monkeypatch.setenv("SCRAPIX_BUILD_COMMIT", release_commit)
+    r2 = client.get("/api/update/check")
+    data2 = r2.get_json()
+    assert data2["update_available"] is False
+    assert data2["current_commit"] == release_commit
+    assert len(calls) == 1
+
+    # Explicit refresh bypasses the cache.
+    r3 = client.get("/api/update/check?refresh=1")
+    assert r3.status_code == 200 and len(calls) == 2
+
+
+def test_update_check_route_errors(client, monkeypatch):
+    import requests as req_mod
+    import scrapix.web as web_mod
+
+    def fail_get(*args, **kwargs):
+        raise req_mod.RequestException("network down")
+
+    monkeypatch.setattr(web_mod.requests, "get", fail_get)
+    r = client.get("/api/update/check")
+    assert r.status_code == 502
+    assert "Gagal cek update" in r.get_json()["error"]
+
+    class BadStatus:
+        status_code = 403
+
+    monkeypatch.setattr(web_mod.requests, "get", lambda *a, **k: BadStatus())
+    r2 = client.get("/api/update/check")
+    assert r2.status_code == 502 and "GitHub API error HTTP 403" in r2.get_json()["error"]

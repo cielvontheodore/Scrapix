@@ -45,6 +45,9 @@ jobs:
       - name: Fetch FFmpeg (arm64)
         run: ./android/scripts/fetch-ffmpeg.sh
 
+      - name: Fetch QuickJS (arm64)
+        run: ./android/scripts/fetch-quickjs.sh
+
       - name: Build debug APK
         run: ./android/gradlew -p android assembleDebug --console=plain
 
