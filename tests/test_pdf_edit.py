@@ -124,6 +124,9 @@ def test_normalize_replace_defaults_and_valid():
         "bg": "#ffffff",
         "bold": False,
         "italic": False,
+        "strike": False,
+        "highlight": None,
+        "font": "helvetica",
     }
     # Empty/whitespace text is valid (erase old text), slight overflow allowed.
     erase = normalize_annotation({
@@ -145,6 +148,41 @@ def test_normalize_replace_defaults_and_valid():
     assert erase["size"] == 0.005
     assert erase["bold"] is True
     assert erase["italic"] is True
+    assert erase["strike"] is False
+    assert erase["highlight"] is None
+    assert erase["font"] == "helvetica"
+
+
+def test_normalize_replace_formatting_fields():
+    base = {"type": "replace", "x": 0.1, "y": 0.2, "w": 0.3, "h": 0.05, "text": "Hi"}
+    for raw_font, expected in [
+        ("Arial", "helvetica"),
+        (" Times New Roman ", "times"),
+        ("COURIER NEW", "courier"),
+        ("Helvetica", "helvetica"),
+        ("times", "times"),
+        ("courier", "courier"),
+        ("", "helvetica"),
+        (None, "helvetica"),
+    ]:
+        ann = normalize_annotation({**base, "font": raw_font})
+        assert ann["font"] == expected
+    ann = normalize_annotation({
+        **base,
+        "font": "times",
+        "bold": True,
+        "italic": True,
+        "strike": True,
+        "highlight": "FACC15",
+    })
+    assert ann["font"] == "times"
+    assert ann["bold"] is True
+    assert ann["italic"] is True
+    assert ann["strike"] is True
+    assert ann["highlight"] == "#facc15"
+    # Empty highlight is treated as absent.
+    assert normalize_annotation({**base, "highlight": ""})["highlight"] is None
+    assert normalize_annotation({**base, "highlight": None})["highlight"] is None
 
 
 @pytest.mark.parametrize("raw", [
@@ -158,6 +196,13 @@ def test_normalize_replace_defaults_and_valid():
     {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "size": 0.4},
     {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "size": 0.001},
     {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "bold": "yes"},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "italic": 1},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "strike": "yes"},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "strike": 1},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "highlight": "not-a-color"},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "highlight": "#12345"},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "font": "comic sans"},
+    {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "font": "dejavu"},
     {"type": "replace", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.1, "text": "x" * 801},
 ])
 def test_normalize_replace_rejects_bad_data(raw):
@@ -189,3 +234,50 @@ def test_flatten_pdf_replace_annotation():
     assert b"f" in contents
     # Original content remains recoverable in the merged page resources.
     assert flatten_pdf(original, {"annotations": {"1": []}}) == original
+
+
+def test_flatten_pdf_replace_formatting():
+    original = _pdf(1)
+    sidecar = {
+        "annotations": {
+            "1": [
+                {
+                    "type": "replace",
+                    "x": 0.1,
+                    "y": 0.1,
+                    "w": 0.5,
+                    "h": 0.12,
+                    "text": "Styled\nText",
+                    "size": 0.05,
+                    "color": "#ff0000",
+                    "bg": "#ffffff",
+                    "font": "times",
+                    "bold": True,
+                    "italic": True,
+                    "strike": True,
+                    "highlight": "#facc15",
+                },
+            ],
+        },
+    }
+    out = flatten_pdf(original, sidecar)
+    assert out.startswith(b"%PDF")
+    reader = PdfReader(io.BytesIO(out))
+    assert len(reader.pages) == 1
+    text = reader.pages[0].extract_text()
+    assert "Styled" in text
+    assert "Text" in text
+    contents = reader.pages[0].get_contents().get_data()
+    # Highlight fill uses #facc15 (250, 204, 21) -> normalized 0..1 values.
+    assert b"0.9804 0.8 0.0824 rg" in contents
+    # Background rect and highlight rect both drawn with fill operator.
+    assert b" re" in contents
+    assert b"f" in contents
+    # Text color for the text and strike-through line, plus a line path.
+    assert b"1 0 0 rg" in contents
+    assert b"1 0 0 RG" in contents
+    assert b" l" in contents or b"S" in contents
+    # Times bold-italic font resource is referenced.
+    fonts = reader.pages[0]["/Resources"]["/Font"]
+    font_names = [str(fonts[key].get_object().get("/BaseFont")) for key in fonts]
+    assert any("Times" in name for name in font_names)

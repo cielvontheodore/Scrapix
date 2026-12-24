@@ -19,6 +19,26 @@ MAX_TABLE_ROWS = 300
 MAX_TABLE_CELLS = 80
 MAX_TEXT_TOTAL = 1_000_000
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+HEX6_RE = re.compile(r"^[0-9a-fA-F]{6}$")
+CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
+MAX_FONT_LEN = 80
+HIGHLIGHT_COLORS = {
+    "yellow": "#ffff00",
+    "green": "#00ff00",
+    "cyan": "#00ffff",
+    "magenta": "#ff00ff",
+    "blue": "#0000ff",
+    "red": "#ff0000",
+    "darkBlue": "#00008b",
+    "darkRed": "#8b0000",
+    "darkGreen": "#008000",
+    "darkYellow": "#808000",
+    "darkGray": "#808080",
+    "lightGray": "#c0c0c0",
+    "black": "#000000",
+    "white": "#ffffff",
+}
+HIGHLIGHT_COLORS_LOWER = {k.lower(): v for k, v in HIGHLIGHT_COLORS.items()}
 
 ET.register_namespace("w", W_NS)
 ET.register_namespace("r", R_NS)
@@ -64,6 +84,21 @@ def _hex_color(value: Any, default: str = "#111827") -> str:
     if not COLOR_RE.fullmatch(text):
         return default
     return text.lower()
+
+
+def _clean_font(value: Any) -> str:
+    text = CONTROL_RE.sub("", str(value or "")).strip()
+    return text[:MAX_FONT_LEN]
+
+
+def _highlight_value(value: Any) -> str | None:
+    text = str(value or "").strip()
+    if not text:
+        return None
+    cleaned = text.lstrip("#")
+    if not HEX6_RE.fullmatch(cleaned):
+        return None
+    return "#" + cleaned.lower()
 
 
 def _validate_package(data: bytes) -> None:
@@ -132,12 +167,23 @@ def _run_model(run) -> dict:
     bold = False
     italic = False
     underline = False
+    strike = False
     size = 11.0
     color = "#111827"
+    font = ""
+    highlight: str | None = None
     if rpr is not None:
         bold = _on(rpr.find(_q("b")))
         italic = _on(rpr.find(_q("i")))
         underline = _on(rpr.find(_q("u")))
+        strike = _on(rpr.find(_q("strike")))
+        rfonts = rpr.find(_q("rFonts"))
+        if rfonts is not None:
+            for attr in ("ascii", "hAnsi", "cs"):
+                candidate = _clean_font(rfonts.get(_q(attr)))
+                if candidate:
+                    font = candidate
+                    break
         sz = _val(rpr.find(_q("sz")))
         if sz:
             try:
@@ -149,15 +195,28 @@ def _run_model(run) -> dict:
         raw_color = _val(rpr.find(_q("color")))
         if raw_color and raw_color.lower() not in ("auto",):
             cleaned = raw_color.lstrip("#")
-            if re.fullmatch(r"[0-9a-fA-F]{6}", cleaned):
+            if HEX6_RE.fullmatch(cleaned):
                 color = "#" + cleaned.lower()
+        shd = rpr.find(_q("shd"))
+        if shd is not None:
+            fill = str(shd.get(_q("fill")) or "").strip()
+            if HEX6_RE.fullmatch(fill):
+                highlight = "#" + fill.lower()
+        if highlight is None:
+            hl = rpr.find(_q("highlight"))
+            if hl is not None:
+                name = _val(hl)
+                highlight = HIGHLIGHT_COLORS.get(name) or HIGHLIGHT_COLORS_LOWER.get(name.lower())
     return {
         "text": _run_text(run),
         "bold": bool(bold),
         "italic": bool(italic),
         "underline": bool(underline),
+        "strike": bool(strike),
         "size": round(size, 1),
+        "font": font,
         "color": color,
+        "highlight": highlight,
     }
 
 
@@ -260,8 +319,11 @@ def _normalize_run(raw: Any) -> dict:
         "bold": bool(raw.get("bold")),
         "italic": bool(raw.get("italic")),
         "underline": bool(raw.get("underline")),
+        "strike": bool(raw.get("strike")),
         "size": round(size, 1),
+        "font": _clean_font(raw.get("font")),
         "color": _hex_color(raw.get("color"), "#111827"),
+        "highlight": _highlight_value(raw.get("highlight")),
     }
 
 
@@ -458,18 +520,31 @@ def _append_runs(paragraph, runs: list[dict]) -> None:
                 continue
             r = ET.SubElement(paragraph, _q("r"))
             rpr = ET.SubElement(r, _q("rPr"))
+            font = _clean_font(run.get("font"))
+            if font:
+                rfonts = ET.SubElement(rpr, _q("rFonts"))
+                rfonts.set(_q("ascii"), font)
+                rfonts.set(_q("hAnsi"), font)
             if run.get("bold"):
                 ET.SubElement(rpr, _q("b"))
             if run.get("italic"):
                 ET.SubElement(rpr, _q("i"))
             if run.get("underline"):
                 ET.SubElement(rpr, _q("u")).set(_q("val"), "single")
+            if run.get("strike"):
+                ET.SubElement(rpr, _q("strike"))
             ET.SubElement(rpr, _q("color")).set(
                 _q("val"), str(run.get("color") or "#111827").lstrip("#").upper()
             )
             half_points = str(max(8, int(round(float(run.get("size") or 11) * 2))))
             ET.SubElement(rpr, _q("sz")).set(_q("val"), half_points)
             ET.SubElement(rpr, _q("szCs")).set(_q("val"), half_points)
+            highlight = _highlight_value(run.get("highlight"))
+            if highlight is not None:
+                shd = ET.SubElement(rpr, _q("shd"))
+                shd.set(_q("val"), "clear")
+                shd.set(_q("color"), "auto")
+                shd.set(_q("fill"), highlight.lstrip("#").upper())
             t = ET.SubElement(r, _q("t"))
             t.set(f"{{{XML_NS}}}space", "preserve")
             t.text = line
@@ -580,6 +655,46 @@ def rebuild_docx(original: bytes, blocks: Any) -> bytes:
     if len(result) > MAX_DOCX_BYTES:
         raise DocxEditError("DOCX hasil edit terlalu besar.")
     return result
+
+
+def new_docx() -> bytes:
+    content_types = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="xml" ContentType="application/xml"/>'
+        '<Override PartName="/word/document.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+        "</Types>"
+    )
+    root_rels = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" '
+        'Target="word/document.xml"/>'
+        "</Relationships>"
+    )
+    document_rels = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>'
+    )
+    document = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        f'<w:document xmlns:w="{W_NS}"><w:body>'
+        "<w:p/>"
+        '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>'
+        '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" '
+        'w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>'
+        "</w:body></w:document>"
+    )
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("[Content_Types].xml", content_types)
+        zf.writestr("_rels/.rels", root_rels)
+        zf.writestr("word/_rels/document.xml.rels", document_rels)
+        zf.writestr("word/document.xml", document)
+    return out.getvalue()
 
 
 def docx_stats(data: bytes) -> tuple[int, int]:

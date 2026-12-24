@@ -2218,6 +2218,109 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 }
 .docx-card-thumb small { font-size: 0.58rem; font-weight: 500; color: #9fb0a7; letter-spacing: 0; }
 
+.pdf-fmt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 4px 0 10px;
+}
+.pdf-fmt-grid .field { margin: 0; min-width: 0; }
+.pdf-fmt-grid label { display: block; margin-bottom: 4px; font-size: 0.7rem; color: #b9c2bd; }
+.pdf-fmt-grid select,
+.pdf-fmt-grid input[type="number"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: #222c27;
+  color: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+}
+.pdf-fmt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.pdf-fmt-btn {
+  width: 36px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  background: #22302a;
+  color: #edf3ef;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.pdf-fmt-btn.active { background: rgba(52, 211, 153, 0.28); border-color: rgba(52, 211, 153, 0.55); color: #b8f5d9; }
+.pdf-fmt-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  background: #22302a;
+  color: #d7e3dd;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.pdf-fmt-color input[type="color"] { width: 26px; height: 24px; padding: 0; border: 0; background: transparent; }
+.pdf-fmt-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  color: #b9c2bd;
+}
+.docx-tool-select {
+  flex: none;
+  height: 34px;
+  max-width: 118px;
+  padding: 0 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  background: #22302a;
+  color: #edf3ef;
+  font: inherit;
+  font-size: 0.72rem;
+}
+.docx-size-select { max-width: 70px; }
+.docx-color-tool {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  background: #22302a;
+  color: #d7e3dd;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.docx-color-tool input[type="color"] { width: 26px; height: 24px; padding: 0; border: 0; background: transparent; }
+.doc-create-sheet { position: fixed; z-index: 130; }
+.doc-create-label { display: block; margin: 4px 0 0; font-size: 0.72rem; color: #b9c2bd; }
+.doc-create-row { display: flex; gap: 10px; margin: 2px 0 10px; }
+.doc-create-row .field { flex: 1; min-width: 0; margin: 0; }
+.doc-create-row .field label { display: block; margin-bottom: 4px; font-size: 0.7rem; color: #b9c2bd; }
+.doc-create-row select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: #222c27;
+  color: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
 /* ---------- cookies / guide ---------- */
 .cookie-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .cookie-note { margin-top: 10px; }
@@ -2536,6 +2639,33 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
       <div id="error" class="err" role="alert" hidden></div>
       <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+      <div id="docCreateSheet" class="pdf-sheet doc-create-sheet" hidden>
+        <div class="pdf-sheet-card">
+          <h3 id="docCreateTitle">Buat dokumen baru</h3>
+          <p class="hint" id="docCreateHint">Buat file baru lalu langsung buka di editor.</p>
+          <label class="doc-create-label" for="docCreateName">Nama file</label>
+          <input id="docCreateName" type="text" maxlength="120" placeholder="Dokumen Baru" autocomplete="off">
+          <div id="docCreatePdfOpts" class="doc-create-row">
+            <div class="field">
+              <label for="docCreateSize">Ukuran</label>
+              <select id="docCreateSize">
+                <option value="a4">A4</option>
+                <option value="letter">Letter</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="docCreateOrientation">Orientasi</label>
+              <select id="docCreateOrientation">
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+            </div>
+          </div>
+          <button id="docCreateSubmit" class="btn" type="button">Buat &amp; buka</button>
+          <button id="docCreateCancel" class="btn ghost" type="button">Batal</button>
+        </div>
+      </div>
 
       <div id="view-downloader">
         <section class="card" id="linkCard">
@@ -3035,6 +3165,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
           </div>
           <input type="file" id="pdfFile" class="visually-hidden" accept=".pdf,application/pdf" multiple tabindex="-1">
           <div class="convert-pick-row">
+            <button id="pdfNewBtn" class="btn ghost" type="button">＋ Buat PDF</button>
             <button id="pdfPick" class="btn ghost" type="button">Pilih PDF</button>
             <span id="pdfSummary" class="convert-summary">Belum ada PDF.</span>
           </div>
@@ -3054,6 +3185,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
           </div>
           <input type="file" id="docxFile" class="visually-hidden" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple tabindex="-1">
           <div class="convert-pick-row">
+            <button id="docxNewBtn" class="btn ghost" type="button">＋ Buat DOCX</button>
             <button id="docxPick" class="btn ghost" type="button">Pilih DOCX</button>
             <span id="docxSummary" class="convert-summary">Belum ada DOCX.</span>
           </div>
@@ -3077,6 +3209,32 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
             <button class="docx-tool-btn" data-cmd="bold" type="button" aria-label="Tebal"><b>B</b></button>
             <button class="docx-tool-btn" data-cmd="italic" type="button" aria-label="Miring"><i>I</i></button>
             <button class="docx-tool-btn" data-cmd="underline" type="button" aria-label="Garis bawah"><u>U</u></button>
+            <button class="docx-tool-btn" data-cmd="strikeThrough" type="button" aria-label="Coret"><s>S</s></button>
+            <span class="docx-tool-sep"></span>
+            <select id="docxFontFamily" class="docx-tool-select" aria-label="Font">
+              <option value="">Font</option>
+              <option value="Arial">Arial</option>
+              <option value="Calibri">Calibri</option>
+              <option value="Times New Roman">Times New Roman</option>
+              <option value="Courier New">Courier New</option>
+              <option value="Georgia">Georgia</option>
+              <option value="Verdana">Verdana</option>
+              <option value="Tahoma">Tahoma</option>
+              <option value="Trebuchet MS">Trebuchet MS</option>
+              <option value="Inter">Inter</option>
+            </select>
+            <select id="docxFontSize" class="docx-tool-select docx-size-select" aria-label="Ukuran font">
+              <option value="">Ukuran</option>
+              <option value="8">8</option><option value="9">9</option><option value="10">10</option>
+              <option value="11">11</option><option value="12">12</option><option value="14">14</option>
+              <option value="16">16</option><option value="18">18</option><option value="20">20</option>
+              <option value="22">22</option><option value="24">24</option><option value="28">28</option>
+              <option value="32">32</option><option value="36">36</option><option value="48">48</option><option value="72">72</option>
+            </select>
+            <label class="docx-color-tool" title="Warna teks">A<input id="docxTextColor" type="color" value="#111827" aria-label="Warna teks"></label>
+            <label class="docx-color-tool" title="Warna highlight">H<input id="docxHighlightColor" type="color" value="#facc15" aria-label="Warna highlight"></label>
+            <button id="docxHighlightBtn" class="docx-tool-btn" type="button" title="Terapkan highlight">H</button>
+            <button id="docxClearFmt" class="docx-tool-btn" type="button" title="Hapus format teks">Tx</button>
             <span class="docx-tool-sep"></span>
             <button class="docx-tool-btn" data-block="h1" type="button">H1</button>
             <button class="docx-tool-btn" data-block="h2" type="button">H2</button>
@@ -3338,6 +3496,28 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       <h3>Edit teks PDF</h3>
       <p class="hint" id="pdfReplaceHint">Teks lama akan ditutup warna latar lalu diganti teks baru (best-effort, per objek teks).</p>
       <input id="pdfReplaceInput" type="text" maxlength="800" placeholder="Teks pengganti..." autocomplete="off">
+      <div class="pdf-fmt-grid">
+        <div class="field">
+          <label for="pdfReplaceFont">Font</label>
+          <select id="pdfReplaceFont">
+            <option value="helvetica">Helvetica / Arial</option>
+            <option value="times">Times</option>
+            <option value="courier">Courier</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pdfReplaceSize">Ukuran (pt)</label>
+          <input id="pdfReplaceSize" type="number" min="4" max="72" step="0.5" value="12">
+        </div>
+      </div>
+      <div class="pdf-fmt-row">
+        <button id="pdfReplaceBold" class="pdf-fmt-btn" type="button" title="Tebal"><b>B</b></button>
+        <button id="pdfReplaceItalic" class="pdf-fmt-btn" type="button" title="Miring"><i>I</i></button>
+        <button id="pdfReplaceStrike" class="pdf-fmt-btn" type="button" title="Coret"><s>S</s></button>
+        <label class="pdf-fmt-color" title="Warna teks">A<input id="pdfReplaceColor" type="color" value="#111827" aria-label="Warna teks"></label>
+        <label class="pdf-fmt-color" title="Warna highlight">H<input id="pdfReplaceHighlight" type="color" value="#facc15" aria-label="Warna highlight"></label>
+        <label class="pdf-fmt-check"><input id="pdfReplaceNoHighlight" type="checkbox" checked> Tanpa highlight</label>
+      </div>
       <button id="pdfReplaceApply" class="btn" type="button">Terapkan</button>
       <button id="pdfReplaceDelete" class="btn ghost" type="button">Hapus / tutup teks lama</button>
       <button id="pdfReplaceCancel" class="btn ghost" type="button">Batal</button>
@@ -3429,7 +3609,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   let docxState = {
     library: [], loaded: false, entry: null, blocks: [], seq: 0, editMode: false,
     dirty: false, reading: false, originalBlocks: [], selectionRange: null,
-    overwriteTimer: 0,
+    overwriteTimer: 0, openEditOnLoad: false,
   };
   const pdfThumbQueue = new Set();
   let pdfjsPromise = null;
@@ -8418,23 +8598,47 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         const maxX = Math.max(...corners.map((p) => p.x)) * rect.width;
         const minY = Math.min(...corners.map((p) => p.y)) * rect.height;
         const maxY = Math.max(...corners.map((p) => p.y)) * rect.height;
+        const boxW = Math.max(0, maxX - minX);
+        const boxH = Math.max(0, maxY - minY);
         ctx.fillStyle = pdfSafeColor(ann.bg, "#ffffff");
-        ctx.fillRect(minX, minY, Math.max(0, maxX - minX), Math.max(0, maxY - minY));
+        ctx.fillRect(minX, minY, boxW, boxH);
         if (ann.text) {
           const mapped = pdfMapPoint(Number(ann.x) || 0, Number(ann.y) || 0, rot);
           const fontPx = Math.max(6, Number(ann.size || 0.04) * unit);
+          const fontKey = String(ann.font || "helvetica").toLowerCase();
+          const fontFamily = fontKey === "times"
+            ? '"Times New Roman", Times, serif'
+            : fontKey === "courier"
+              ? '"Courier New", Courier, monospace'
+              : "Helvetica, Arial, sans-serif";
           ctx.save();
           ctx.translate(mapped.x * rect.width, mapped.y * rect.height);
           ctx.rotate((rot * Math.PI) / 180);
           ctx.font =
             (ann.italic ? "italic " : "") +
             (ann.bold ? "700 " : "400 ") +
-            fontPx + "px Inter, Helvetica, Arial, sans-serif";
+            fontPx + "px " + fontFamily;
           ctx.fillStyle = pdfSafeColor(ann.color, "#111827");
+          ctx.strokeStyle = pdfSafeColor(ann.color, "#111827");
+          ctx.lineWidth = Math.max(1, fontPx * 0.06);
           ctx.textBaseline = "alphabetic";
           const lines = String(ann.text).split("\n");
           lines.forEach((line, index) => {
-            ctx.fillText(line, 0, fontPx * 0.82 + index * fontPx * 1.2);
+            const baseline = fontPx * 0.82 + index * fontPx * 1.2;
+            const width = ctx.measureText(line).width;
+            if (ann.highlight) {
+              ctx.fillStyle = pdfSafeColor(ann.highlight, "#facc15");
+              ctx.fillRect(-0.5, baseline - fontPx * 0.82, width + 2, fontPx * 1.07);
+              ctx.fillStyle = pdfSafeColor(ann.color, "#111827");
+            }
+            ctx.fillText(line, 0, baseline);
+            if (ann.strike) {
+              const y = baseline - fontPx * 0.3;
+              ctx.beginPath();
+              ctx.moveTo(0, y);
+              ctx.lineTo(width, y);
+              ctx.stroke();
+            }
           });
           ctx.restore();
         }
@@ -8888,6 +9092,9 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
             bg: "#ffffff",
             bold: /bold|black|heavy/i.test(family) || /bold/i.test(String(entry.fontName || "")),
             italic: /italic|oblique/i.test(family) || /italic|oblique/i.test(String(entry.fontName || "")),
+            strike: false,
+            highlight: null,
+            font: "helvetica",
           });
         }
         items.sort((a, b) => (a.y - b.y) || (a.x - b.x));
@@ -9036,6 +9243,25 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (hint) {
       hint.textContent = "Mengganti: \"" + prepared.str.slice(0, 90) + "\" — teks lama akan ditutup warna latar (best-effort).";
     }
+    const source = pdfSourceFor(pageNumber);
+    const sourceWidth = (pdfState.pageDims.get(source) && pdfState.pageDims.get(source).w) || 595.28;
+    const sizeInput = $("#pdfReplaceSize");
+    if (sizeInput) sizeInput.value = String(Math.round(pdfClamp(prepared.size * sourceWidth, 4, 72) * 10) / 10);
+    const fontSelect = $("#pdfReplaceFont");
+    if (fontSelect) fontSelect.value = "helvetica";
+    const colorInput = $("#pdfReplaceColor");
+    if (colorInput) colorInput.value = prepared.color;
+    const highlightInput = $("#pdfReplaceHighlight");
+    if (highlightInput) highlightInput.value = "#facc15";
+    const noHighlight = $("#pdfReplaceNoHighlight");
+    if (noHighlight) noHighlight.checked = true;
+    if (highlightInput) highlightInput.disabled = true;
+    const boldBtn = $("#pdfReplaceBold");
+    if (boldBtn) boldBtn.classList.toggle("active", !!prepared.bold);
+    const italicBtn = $("#pdfReplaceItalic");
+    if (italicBtn) italicBtn.classList.toggle("active", !!prepared.italic);
+    const strikeBtn = $("#pdfReplaceStrike");
+    if (strikeBtn) strikeBtn.classList.remove("active");
     const sheet = $("#pdfReplaceSheet");
     if (sheet) sheet.hidden = false;
     setTimeout(() => {
@@ -9060,16 +9286,36 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (x + w > 1.05) w = Math.max(0.001, 1.05 - x);
     if (y + h > 1.05) h = Math.max(0.001, 1.05 - y);
     const source = String(pdfSourceFor(pending.pageNumber));
+    const sourceWidth = (pdfState.pageDims.get(source) && pdfState.pageDims.get(source).w) || 595.28;
+    const sizeInput = $("#pdfReplaceSize");
+    const sizePt = pdfClamp(Number(sizeInput ? sizeInput.value : NaN) || (item.size * sourceWidth), 4, 72);
+    const normalizedSize = pdfClamp(sizePt / sourceWidth, 0.005, 0.3);
+    const fontSelect = $("#pdfReplaceFont");
+    const fontValue = String(fontSelect ? fontSelect.value : "helvetica").toLowerCase();
+    const font = ["helvetica", "times", "courier"].includes(fontValue) ? fontValue : "helvetica";
+    const colorInput = $("#pdfReplaceColor");
+    const textColor = pdfSafeColor(colorInput ? colorInput.value : item.color, item.color);
+    const noHighlight = $("#pdfReplaceNoHighlight");
+    const highlightInput = $("#pdfReplaceHighlight");
+    const highlight = noHighlight && noHighlight.checked
+      ? null
+      : pdfSafeColor(highlightInput ? highlightInput.value : "#facc15", "#facc15");
+    const boldBtn = $("#pdfReplaceBold");
+    const italicBtn = $("#pdfReplaceItalic");
+    const strikeBtn = $("#pdfReplaceStrike");
     pdfPushUndo();
     const ann = {
       type: "replace",
       x, y, w, h,
       text,
-      size: pdfClamp(Number(item.size) || 0.04, 0.005, 0.3),
-      color: pdfSafeColor(item.color, "#111827"),
+      size: normalizedSize,
+      color: textColor,
       bg: pdfSafeColor(item.bg, "#ffffff"),
-      bold: !!item.bold,
-      italic: !!item.italic,
+      bold: boldBtn ? boldBtn.classList.contains("active") : !!item.bold,
+      italic: italicBtn ? italicBtn.classList.contains("active") : !!item.italic,
+      strike: strikeBtn ? strikeBtn.classList.contains("active") : false,
+      highlight,
+      font,
     };
     const list = pdfState.annotations[source] || [];
     pdfState.annotations[source] = [...list, ann];
@@ -10349,6 +10595,19 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   };
   $("#pdfReplaceApply").onclick = () => pdfApplyReplace(false);
   $("#pdfReplaceDelete").onclick = () => pdfApplyReplace(true);
+  ["#pdfReplaceBold", "#pdfReplaceItalic", "#pdfReplaceStrike"].forEach((selector) => {
+    const btn = $(selector);
+    if (!btn) return;
+    btn.addEventListener("mousedown", (e) => e.preventDefault());
+    btn.onclick = () => btn.classList.toggle("active");
+  });
+  const pdfReplaceNoHighlight = $("#pdfReplaceNoHighlight");
+  const pdfReplaceHighlight = $("#pdfReplaceHighlight");
+  if (pdfReplaceNoHighlight && pdfReplaceHighlight) {
+    pdfReplaceNoHighlight.addEventListener("change", () => {
+      pdfReplaceHighlight.disabled = pdfReplaceNoHighlight.checked;
+    });
+  }
   $("#pdfReplaceCancel").onclick = () => {
     const sheet = $("#pdfReplaceSheet");
     if (sheet) sheet.hidden = true;
@@ -10588,15 +10847,22 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     const styles = [];
     if (run.bold) styles.push("font-weight:700");
     if (run.italic) styles.push("font-style:italic");
-    if (run.underline) styles.push("text-decoration:underline");
+    const decos = [];
+    if (run.underline) decos.push("underline");
+    if (run.strike) decos.push("line-through");
+    if (decos.length) styles.push("text-decoration:" + decos.join(" "));
+    const font = String(run.font || "").replace(/["'<>]/g, "").trim().slice(0, 80);
+    if (font) styles.push("font-family:'" + font + "', sans-serif");
     const color = String(run.color || "").toLowerCase();
     if (/^#[0-9a-f]{6}$/.test(color) && color !== "#111827") styles.push("color:" + color);
+    const highlight = String(run.highlight || "").toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(highlight)) styles.push("background-color:" + highlight);
     const size = Number(run.size || 11);
     if (Number.isFinite(size) && Math.abs(size - 11) > 0.05) {
       styles.push("font-size:" + size.toFixed(1) + "pt");
     }
     if (!styles.length) return text;
-    return '<span style="' + styles.join(";") + '">' + text + "</span>";
+    return '<span style="' + docxEscapeAttr(styles.join(";")) + '">' + text + "</span>";
   }
 
   function docxRenderBlocks(blocks) {
@@ -10677,6 +10943,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (tag === "b" || tag === "strong") style.bold = true;
     if (tag === "i" || tag === "em") style.italic = true;
     if (tag === "u" || tag === "ins") style.underline = true;
+    if (tag === "s" || tag === "strike" || tag === "del") style.strike = true;
     const inline = node.style;
     if (inline) {
       if (inline.fontWeight) {
@@ -10691,10 +10958,24 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       if (deco) {
         if (deco.includes("underline")) style.underline = true;
         else if (deco === "none") style.underline = false;
+        if (deco.includes("line-through")) style.strike = true;
+        else if (deco === "none") style.strike = false;
+      }
+      if (inline.fontFamily) {
+        const family = String(inline.fontFamily).split(",")[0].trim().replace(/^['"]|['"]$/g, "");
+        if (family) style.font = family.slice(0, 80);
       }
       if (inline.color) {
         const parsed = docxParseCssColor(inline.color);
         if (parsed) style.color = parsed;
+      }
+      if (inline.backgroundColor) {
+        const bg = String(inline.backgroundColor).toLowerCase();
+        if (bg === "transparent" || bg === "rgba(0, 0, 0, 0)") style.highlight = null;
+        else {
+          const parsedBg = docxParseCssColor(bg);
+          if (parsedBg) style.highlight = parsedBg;
+        }
       }
       if (inline.fontSize) {
         const raw = String(inline.fontSize).trim().toLowerCase();
@@ -10711,7 +10992,8 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 
   function docxExtractRuns(container, initialStyle) {
     const base = initialStyle || {
-      bold: false, italic: false, underline: false, size: 11, color: "#111827",
+      bold: false, italic: false, underline: false, strike: false,
+      font: "", highlight: null, size: 11, color: "#111827",
     };
     const rawRuns = [];
     function walk(node, style) {
@@ -10740,12 +11022,22 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         last.bold === run.bold &&
         last.italic === run.italic &&
         last.underline === run.underline &&
+        last.strike === run.strike &&
+        (last.font || "") === (run.font || "") &&
+        (last.highlight || null) === (run.highlight || null) &&
         Math.abs(last.size - run.size) < 0.05 &&
         last.color === run.color
       ) {
         last.text += run.text;
       } else {
-        merged.push({ ...run, text: String(run.text || ""), size: Number(run.size.toFixed(1)) });
+        merged.push({
+          ...run,
+          text: String(run.text || ""),
+          size: Number(run.size.toFixed(1)),
+          font: run.font || "",
+          strike: !!run.strike,
+          highlight: run.highlight || null,
+        });
       }
     }
     if (merged.length && merged.every((run) => !String(run.text || "").replace(/\n/g, "").trim())) {
@@ -10769,7 +11061,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     const editor = $("#docxEditor");
     const blocks = [];
     if (!editor) return blocks;
-    const base = { bold: false, italic: false, underline: false, size: 11, color: "#111827" };
+    const base = {
+      bold: false, italic: false, underline: false, strike: false,
+      font: "", highlight: null, size: 11, color: "#111827",
+    };
     const pushParagraph = (el, style, list, align) => {
       blocks.push({
         type: "paragraph",
@@ -11053,6 +11348,73 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     } catch {}
   }
 
+  function docxApplyInlineStyle(styles) {
+    const editor = $("#docxEditor");
+    if (!editor || !docxState.editMode) return;
+    editor.focus();
+    docxRestoreSelection();
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount) {
+      showToast("Pilih teks dulu buat ganti format.", { ok: false, duration: 1800 });
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    if (range.collapsed || !editor.contains(range.commonAncestorContainer)) {
+      showToast("Pilih teks dulu buat ganti format.", { ok: false, duration: 1800 });
+      return;
+    }
+    const span = document.createElement("span");
+    for (const [key, value] of Object.entries(styles || {})) {
+      if (value != null && value !== "") span.style[key] = value;
+    }
+    try {
+      range.surroundContents(span);
+    } catch (e) {
+      const frag = range.extractContents();
+      span.appendChild(frag);
+      range.insertNode(span);
+    }
+    const newRange = document.createRange();
+    newRange.selectNodeContents(span);
+    sel.removeAllRanges();
+    sel.addRange(newRange);
+    docxState.dirty = true;
+    docxUpdateDirtyUi();
+    docxSaveSelection();
+    docxSyncToolbarFromSelection();
+  }
+
+  function docxSyncToolbarFromSelection() {
+    if (!docxState.editMode || $("#docxViewer").hidden) return;
+    const editor = $("#docxEditor");
+    const sel = window.getSelection();
+    if (!editor || !sel || !sel.rangeCount) return;
+    const node = sel.anchorNode;
+    if (!node || !editor.contains(node)) return;
+    const el = node.nodeType === 3 ? node.parentElement : node;
+    if (!el) return;
+    const computed = window.getComputedStyle(el);
+    const family = String(computed.fontFamily || "").split(",")[0].trim().replace(/^['"]|['"]$/g, "");
+    const fontSelect = $("#docxFontFamily");
+    if (fontSelect) {
+      const match = [...fontSelect.options].find(
+        (opt) => opt.value && opt.value.toLowerCase() === family.toLowerCase()
+      );
+      fontSelect.value = match ? match.value : "";
+    }
+    const sizePt = Math.round(parseFloat(computed.fontSize || "0") * 0.75 * 2) / 2;
+    const sizeSelect = $("#docxFontSize");
+    if (sizeSelect) {
+      const match = [...sizeSelect.options].find(
+        (opt) => opt.value && Math.abs(Number(opt.value) - sizePt) < 0.6
+      );
+      sizeSelect.value = match ? match.value : "";
+    }
+    const color = docxParseCssColor(computed.color);
+    const colorInput = $("#docxTextColor");
+    if (colorInput && color) colorInput.value = color;
+  }
+
   function docxExec(cmd, value) {
     const editor = $("#docxEditor");
     if (!editor || !docxState.editMode) return;
@@ -11064,6 +11426,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     docxState.dirty = true;
     docxUpdateDirtyUi();
     docxSaveSelection();
+    docxSyncToolbarFromSelection();
   }
 
   function closeDocxViewer() {
@@ -11075,6 +11438,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     docxState.originalBlocks = [];
     docxState.editMode = false;
     docxState.dirty = false;
+    docxState.openEditOnLoad = false;
     docxState.seq++;
     docxCloseSheet();
     docxUpdateDirtyUi();
@@ -11134,6 +11498,11 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         editor.hidden = false;
       }
       if (loading) loading.hidden = true;
+      if (docxState.openEditOnLoad) {
+        docxState.openEditOnLoad = false;
+        docxSetEditMode(true);
+        if (editor) editor.focus();
+      }
     } catch (e) {
       if (seq !== docxState.seq) return;
       if (loading) {
@@ -11248,7 +11617,32 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     docxUpdateDirtyUi();
   });
   document.addEventListener("selectionchange", () => {
-    if (docxState.editMode && !$("#docxViewer").hidden) docxSaveSelection();
+    if (docxState.editMode && !$("#docxViewer").hidden) {
+      docxSaveSelection();
+      docxSyncToolbarFromSelection();
+    }
+  });
+  $("#docxFontFamily").addEventListener("change", (e) => {
+    const value = String(e.target.value || "").trim();
+    if (!value) return;
+    docxApplyInlineStyle({ fontFamily: "'" + value + "', sans-serif" });
+  });
+  $("#docxFontSize").addEventListener("change", (e) => {
+    const value = Number(e.target.value);
+    if (!Number.isFinite(value) || value < 4) return;
+    docxApplyInlineStyle({ fontSize: value + "pt" });
+  });
+  $("#docxTextColor").addEventListener("change", (e) => {
+    const value = String(e.target.value || "").trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(value)) docxApplyInlineStyle({ color: value });
+  });
+  $("#docxHighlightBtn").addEventListener("click", () => {
+    const input = $("#docxHighlightColor");
+    const color = String(input ? input.value : "").trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(color)) docxApplyInlineStyle({ backgroundColor: color });
+  });
+  $("#docxClearFmt").addEventListener("click", () => {
+    docxExec("removeFormat", null);
   });
   document.querySelectorAll(".docx-tool-btn").forEach((btn) => {
     btn.addEventListener("mousedown", (e) => e.preventDefault());
@@ -11288,6 +11682,107 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   if (docxSheet) {
     docxSheet.addEventListener("click", (e) => {
       if (e.target === docxSheet) docxCloseSheet();
+    });
+  }
+
+  let docCreateMode = "pdf";
+
+  function openDocCreateSheet(mode) {
+    docCreateMode = mode === "docx" ? "docx" : "pdf";
+    const sheet = $("#docCreateSheet");
+    if (!sheet) return;
+    const title = $("#docCreateTitle");
+    const hint = $("#docCreateHint");
+    const opts = $("#docCreatePdfOpts");
+    const name = $("#docCreateName");
+    if (docCreateMode === "pdf") {
+      if (title) title.textContent = "Buat PDF baru";
+      if (hint) hint.textContent = "PDF kosong 1 halaman — setelah dibuat langsung terbuka di viewer.";
+      if (opts) opts.hidden = false;
+      if (name) {
+        name.placeholder = "Dokumen Baru";
+        name.value = "Dokumen Baru";
+      }
+    } else {
+      if (title) title.textContent = "Buat DOCX baru";
+      if (hint) hint.textContent = "Dokumen Word baru — setelah dibuat langsung masuk mode edit.";
+      if (opts) opts.hidden = true;
+      if (name) {
+        name.placeholder = "Dokumen Baru";
+        name.value = "Dokumen Baru";
+      }
+    }
+    sheet.hidden = false;
+    setTimeout(() => {
+      if (name) {
+        name.focus();
+        name.select();
+      }
+    }, 40);
+  }
+
+  function closeDocCreateSheet() {
+    const sheet = $("#docCreateSheet");
+    if (sheet) sheet.hidden = true;
+  }
+
+  async function submitDocCreate() {
+    const btn = $("#docCreateSubmit");
+    const nameInput = $("#docCreateName");
+    const name = String(nameInput ? nameInput.value : "").trim();
+    if (btn) btn.disabled = true;
+    try {
+      if (docCreateMode === "pdf") {
+        const size = $("#docCreateSize") ? $("#docCreateSize").value : "a4";
+        const orientation = $("#docCreateOrientation") ? $("#docCreateOrientation").value : "portrait";
+        const data = await api("/api/pdf/new", { name, size, orientation });
+        const entry = data.file;
+        closeDocCreateSheet();
+        await loadPdfLibrary();
+        const target = "#/pdf/read/" + encodeURIComponent(entry.id);
+        if (location.hash === target) {
+          openPdfFromLibrary(entry);
+        } else {
+          location.hash = target;
+        }
+        showToast("PDF baru dibuat.");
+      } else {
+        const data = await api("/api/docx/new", { name });
+        const entry = data.file;
+        closeDocCreateSheet();
+        docxState.openEditOnLoad = true;
+        await loadDocxLibrary();
+        const target = "#/docx/read/" + encodeURIComponent(entry.id);
+        if (location.hash === target) {
+          openDocxFromHash(entry.id);
+        } else {
+          location.hash = target;
+        }
+        showToast("DOCX baru dibuat.");
+      }
+    } catch (e) {
+      showToast("Gagal membuat file: " + e.message, { ok: false });
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  $("#pdfNewBtn").onclick = () => openDocCreateSheet("pdf");
+  $("#docxNewBtn").onclick = () => openDocCreateSheet("docx");
+  $("#docCreateCancel").onclick = closeDocCreateSheet;
+  $("#docCreateSubmit").onclick = submitDocCreate;
+  $("#docCreateName").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitDocCreate();
+    } else if (e.key === "Escape") {
+      closeDocCreateSheet();
+    }
+  });
+  const docCreateSheet = $("#docCreateSheet");
+  if (docCreateSheet) {
+    docCreateSheet.addEventListener("click", (e) => {
+      if (e.target === docCreateSheet) closeDocCreateSheet();
     });
   }
 

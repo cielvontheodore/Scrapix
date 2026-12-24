@@ -114,8 +114,26 @@ def normalize_annotation(raw: Any) -> dict:
             raise PdfEditError("Kotak teks berada di luar halaman.")
         bold = raw.get("bold", False)
         italic = raw.get("italic", False)
-        if not isinstance(bold, bool) or not isinstance(italic, bool):
+        strike = raw.get("strike", False)
+        if not isinstance(bold, bool) or not isinstance(italic, bool) or not isinstance(strike, bool):
             raise PdfEditError("Gaya teks tidak valid.")
+        highlight_raw = raw.get("highlight")
+        if highlight_raw is None or str(highlight_raw).strip() == "":
+            highlight = None
+        else:
+            highlight = _color(highlight_raw, "#facc15")
+        font_raw = raw.get("font")
+        font = str(font_raw or "").strip().lower()
+        font_aliases = {
+            "arial": "helvetica",
+            "times new roman": "times",
+            "courier new": "courier",
+        }
+        if not font:
+            font = "helvetica"
+        font = font_aliases.get(font, font)
+        if font not in ("helvetica", "times", "courier"):
+            raise PdfEditError("Font teks tidak didukung.")
         return {
             "type": "replace",
             "x": x,
@@ -128,6 +146,9 @@ def normalize_annotation(raw: Any) -> dict:
             "bg": _color(raw.get("bg"), "#ffffff"),
             "bold": bold,
             "italic": italic,
+            "strike": strike,
+            "highlight": highlight,
+            "font": font,
         }
     raise PdfEditError("Jenis anotasi tidak dikenal.")
 
@@ -229,6 +250,7 @@ def _overlay_pdf(annotations: list[dict], width: float, height: float) -> bytes 
     replaces = [a for a in annotations if a["type"] == "replace"]
     strokes = [a for a in annotations if a["type"] in ("pen", "highlight")]
     texts = [a for a in annotations if a["type"] == "text"]
+    font_families = {"helvetica": "Helvetica", "times": "Times", "courier": "Courier"}
     for ann in replaces:
         br, bg, bb = _hex_to_rgb(ann["bg"])
         pdf.set_fill_color(br, bg, bb)
@@ -237,13 +259,32 @@ def _overlay_pdf(annotations: list[dict], width: float, height: float) -> bytes 
             r, g, b = _hex_to_rgb(ann["color"])
             font_size = max(4.0, ann["size"] * width)
             style = ("B" if ann["bold"] else "") + ("I" if ann["italic"] else "")
-            pdf.set_font("Helvetica", style=style, size=font_size)
+            font_family = font_families.get(ann.get("font", "helvetica"), "Helvetica")
+            pdf.set_font(font_family, style=style, size=font_size)
             pdf.set_text_color(r, g, b)
             safe = ann["text"].encode("latin-1", "replace").decode("latin-1")
             x = ann["x"] * width + 1.0
             y = ann["y"] * height
             for index, line in enumerate(safe.splitlines() or [safe]):
-                pdf.text(x, y + font_size * 0.82 + index * font_size * 1.2, line)
+                baseline_y = y + font_size * 0.82 + index * font_size * 1.2
+                if ann.get("highlight") is not None:
+                    hr, hg, hb = _hex_to_rgb(ann["highlight"])
+                    line_width = float(pdf.get_string_width(line))
+                    pdf.set_fill_color(hr, hg, hb)
+                    pdf.rect(
+                        x - 0.5,
+                        baseline_y - font_size * 0.82,
+                        line_width + 2.0,
+                        font_size * 1.07,
+                        style="F",
+                    )
+                pdf.text(x, baseline_y, line)
+                if ann.get("strike"):
+                    pdf.set_draw_color(r, g, b)
+                    pdf.set_line_width(max(0.4, font_size * 0.06))
+                    y_strike = baseline_y - font_size * 0.3
+                    line_width = pdf.get_string_width(line)
+                    pdf.line(x, y_strike, x + line_width, y_strike)
     if strokes:
         with pdf.drawing_context() as ctx:
             for ann in strokes:

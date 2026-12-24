@@ -1412,6 +1412,40 @@ def create_app(
             abort(400, errors[0] if errors else "Tidak ada PDF yang diimpor")
         return jsonify(files=imported, errors=errors)
 
+    @app.post("/api/pdf/new")
+    def pdf_new():
+        from fpdf import FPDF
+
+        data = request.get_json(silent=True) or {}
+        raw_name = data.get("name")
+        name = (
+            str(raw_name).strip()[:160]
+            if isinstance(raw_name, str) and raw_name.strip()
+            else "Dokumen Baru.pdf"
+        )
+        if not name.lower().endswith(".pdf"):
+            name += ".pdf"
+        size_key = str(data.get("size") or "a4").strip().lower()
+        orientation = str(data.get("orientation") or "portrait").strip().lower()
+        if size_key not in ("a4", "letter"):
+            abort(400, "Ukuran halaman tidak valid")
+        if orientation not in ("portrait", "landscape"):
+            abort(400, "Orientasi halaman tidak valid")
+        width, height = (595.28, 841.89) if size_key == "a4" else (612.0, 792.0)
+        if orientation == "landscape":
+            width, height = height, width
+        try:
+            pdf = FPDF(unit="pt", format=(width, height))
+            pdf.set_auto_page_break(False)
+            pdf.add_page()
+            raw = bytes(pdf.output())
+            entry = pdf_library.import_bytes(name, raw)
+        except PdfStoreError as exc:
+            abort(400, str(exc))
+        except Exception as exc:
+            abort(500, f"Gagal membuat PDF baru: {exc}")
+        return jsonify(ok=True, file=entry)
+
     @app.post("/api/pdf/sync-inbox")
     def pdf_sync_inbox():
         try:
@@ -1569,6 +1603,26 @@ def create_app(
     @app.get("/api/docx/list")
     def docx_list():
         return jsonify(files=docx_library.list())
+
+    @app.post("/api/docx/new")
+    def docx_new():
+        data = request.get_json(silent=True) or {}
+        raw_name = data.get("name")
+        name = (
+            str(raw_name).strip()[:160]
+            if isinstance(raw_name, str) and raw_name.strip()
+            else "Dokumen Baru.docx"
+        )
+        if not name.lower().endswith(".docx"):
+            name += ".docx"
+        try:
+            raw = docx_edit.new_docx()
+            entry = docx_library.import_bytes(name, raw)
+        except DocxStoreError as exc:
+            abort(400, str(exc))
+        except Exception as exc:
+            abort(500, f"Gagal membuat DOCX baru: {exc}")
+        return jsonify(ok=True, file=entry)
 
     @app.post("/api/docx/import")
     def docx_import():

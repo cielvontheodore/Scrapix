@@ -1088,9 +1088,52 @@ def test_docx_library_editor_save_and_storage(client):
 def test_document_editor_markup(client):
     html = client.get("/").get_data(as_text=True)
     assert 'id="docTabDocx"' in html
+    assert 'id="pdfNewBtn"' in html
+    assert 'id="docxNewBtn"' in html
+    assert 'id="docCreateSheet"' in html
     assert 'id="pdfEditBar"' in html
     assert 'id="pdfToolReplace"' in html
     assert 'id="pdfReplaceSheet"' in html
+    assert 'id="pdfReplaceFont"' in html
+    assert 'id="pdfReplaceStrike"' in html
     assert 'id="pdfPagesPanel"' in html
     assert 'id="docxViewer"' in html
     assert 'id="docxToolbar"' in html
+    assert 'id="docxFontFamily"' in html
+    assert 'id="docxFontSize"' in html
+    assert 'id="docxHighlightBtn"' in html
+
+
+def test_create_blank_document_endpoints(client):
+    from pypdf import PdfReader
+
+    r = post(client, "/api/pdf/new", {"name": "Catatan Baru", "size": "letter", "orientation": "landscape"})
+    assert r.status_code == 200
+    pdf_entry = r.get_json()["file"]
+    assert pdf_entry["name"] == "Catatan Baru.pdf" and pdf_entry["pages"] == 1
+    pdf_bytes = client.get(f"/api/pdf/file/{pdf_entry['id']}").data
+    page = PdfReader(io.BytesIO(pdf_bytes)).pages[0]
+    assert float(page.mediabox.width) > float(page.mediabox.height)
+    assert post(client, "/api/pdf/new", {"name": "x", "size": "b5"}).status_code == 400
+    assert post(client, "/api/pdf/new", {"name": "x", "orientation": "diagonal"}).status_code == 400
+
+    r = post(client, "/api/docx/new", {"name": "Surat Baru"})
+    assert r.status_code == 200
+    docx_entry = r.get_json()["file"]
+    assert docx_entry["name"] == "Surat Baru.docx" and docx_entry["paragraphs"] == 1
+    doc = client.get(f"/api/docx/document/{docx_entry['id']}").get_json()
+    assert len(doc["blocks"]) == 1
+    assert doc["blocks"][0]["type"] == "paragraph"
+    assert doc["blocks"][0]["runs"] == []
+    # Created DOCX can be edited and saved as a copy immediately.
+    blocks = doc["blocks"]
+    blocks[0]["runs"] = [{
+        "text": "Halo", "bold": True, "italic": False, "underline": False,
+        "strike": False, "font": "Arial", "size": 14, "color": "#dc2626", "highlight": "#fde047",
+    }]
+    r = post(client, f"/api/docx/{docx_entry['id']}/save", {"mode": "copy", "blocks": blocks})
+    assert r.status_code == 200
+    copy_doc = client.get(f"/api/docx/document/{r.get_json()['file']['id']}").get_json()["blocks"]
+    run = copy_doc[0]["runs"][0]
+    assert run["text"] == "Halo" and run["font"] == "Arial" and run["strike"] is False
+    assert run["highlight"] == "#fde047" and run["color"] == "#dc2626" and run["bold"] is True
