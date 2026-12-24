@@ -2421,8 +2421,83 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 .code-wrap textarea { flex: 1; margin: 0; border: 0; border-radius: 0; padding: 10px; min-height: 260px; resize: vertical; background: transparent; color: #e5f0ea; font: 0.76rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; overflow: auto; }
 .qr-out { margin-top: 10px; }
 .qr-out img, .qr-img { display: block; width: min(240px, 70vw); height: auto; border-radius: 10px; background: #fff; padding: 8px; }
-.nebeng-info { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-.nebeng-url { padding: 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); font: 0.78rem ui-monospace, monospace; overflow-wrap: anywhere; }
+/* ---------- Nebeng section ---------- */
+.nebeng-hero-card { padding: 26px 22px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.nebeng-hero-icon {
+  width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center;
+  color: #86efac; border: 1px solid var(--accent-line);
+  background: linear-gradient(145deg, #133c2b, #0b2319); margin-bottom: 14px;
+}
+.nebeng-hero-icon svg { width: 27px; height: 27px; }
+.nebeng-hero-card h2 { margin: 0; font-size: 1.12rem; font-weight: 700; letter-spacing: -.015em; }
+.nebeng-hero-card > .hint { margin: 8px auto 0; max-width: 470px; line-height: 1.55; font-size: 0.78rem; }
+.nebeng-feature-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; width: 100%; margin: 18px 0 18px; }
+.nebeng-feature-list > div { padding: 11px 10px; border-radius: 12px; border: 1px solid var(--border); background: rgba(17,17,19,.66); text-align: left; }
+.nebeng-feature-icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--accent-soft); color: #86efac; margin-bottom: 7px; }
+.nebeng-feature-icon svg { width: 15px; height: 15px; }
+.nebeng-feature-list b { display: block; font-size: 0.72rem; font-weight: 650; }
+.nebeng-feature-list small { display: block; margin-top: 3px; font-size: 0.62rem; line-height: 1.45; color: var(--muted); }
+.nebeng-primary-btn { width: auto; min-width: 200px; margin: 0; padding: 11px 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.nebeng-primary-btn svg { width: 16px; height: 16px; }
+.nebeng-grid-top, .nebeng-grid-bottom { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(210px, 0.8fr); gap: 12px; margin-bottom: 12px; }
+.nebeng-grid-bottom { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nebeng-panel { padding: 16px; margin: 0; }
+.nebeng-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.nebeng-panel-title { font-size: 0.82rem; font-weight: 650; color: #e4ece8; }
+.nebeng-live-title { display: flex; align-items: center; gap: 7px; font-size: 0.78rem; font-weight: 650; color: #86efac; flex-wrap: wrap; }
+.nebeng-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.nebeng-live-sub { font-size: 0.64rem; font-weight: 500; color: var(--muted); }
+.nebeng-head-actions { display: flex; align-items: center; gap: 6px; }
+.nebeng-icon-btn, .nebeng-icon-btn:hover { border: 1px solid var(--border); background: var(--surface-2); border-radius: 9px; width: 32px; height: 32px; }
+.nebeng-stop-btn { margin: 0; padding: 7px 11px; font-size: 0.72rem; }
+.nebeng-url-field { margin: 0 0 13px; }
+.nebeng-url-field label, .nebeng-mini-label { display: block; margin: 0 1px 5px; font-size: 0.62rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.nebeng-url { padding: 10px 11px; border-radius: 10px; border: 1px solid var(--border-strong); background: #0b110e; font: 0.78rem ui-monospace, SFMono-Regular, Menlo, monospace; color: #d7e4dc; overflow-wrap: anywhere; }
+.nebeng-pin-row { display: flex; align-items: center; gap: 14px; margin-bottom: 13px; }
+.nebeng-pin { font-size: 1.45rem; font-weight: 750; letter-spacing: .14em; font-variant-numeric: tabular-nums; color: #f4f4f5; line-height: 1.15; }
+.nebeng-pin-note { font-size: 0.66rem; line-height: 1.5; color: var(--muted); }
+.nebeng-action-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.nebeng-action-btn { width: auto; margin: 0; padding: 9px 11px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 650; }
+.nebeng-action-btn svg { width: 14px; height: 14px; }
+.nebeng-safe-hint { margin: 11px 0 0; font-size: 0.64rem; line-height: 1.5; }
+.nebeng-qr-card { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.nebeng-qr-card .nebeng-mini-label { align-self: flex-start; }
+.nebeng-qr-img { display: block; width: min(190px, 64vw); height: auto; margin: 2px auto 10px; border-radius: 12px; background: #fff; padding: 9px; }
+.nebeng-qr-placeholder { width: min(190px, 64vw); aspect-ratio: 1; margin: 2px auto 10px; display: grid; place-items: center; border-radius: 12px; border: 1px dashed var(--border-strong); color: var(--muted); font-size: 0.7rem; }
+.nebeng-qr-card .hint { margin: 0; font-size: 0.66rem; line-height: 1.5; }
+.nebeng-count-pill { min-width: 22px; height: 21px; padding: 0 7px; display: inline-grid; place-items: center; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-line); color: #86efac; font-size: 0.64rem; font-weight: 700; }
+.nebeng-members-list, .nebeng-files-list { display: flex; flex-direction: column; gap: 4px; }
+.nebeng-member-row, .nebeng-file-row { display: flex; align-items: center; gap: 9px; padding: 7px 7px; border-radius: 9px; border: 1px solid transparent; background: rgba(255,255,255,.018); }
+.nebeng-member-row:hover, .nebeng-file-row:hover { background: var(--surface-2); border-color: var(--border); }
+.nebeng-avatar { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; font-size: 0.66rem; font-weight: 700; color: #04150a; background: linear-gradient(145deg,#34d399,#0f766e); text-transform: uppercase; }
+.nebeng-avatar.a0 { background: linear-gradient(145deg,#2dd4bf,#0f766e); color: #03201b; }
+.nebeng-avatar.a1 { background: linear-gradient(145deg,#60a5fa,#1d4ed8); color: #06142e; }
+.nebeng-avatar.a2 { background: linear-gradient(145deg,#fbbf24,#b45309); color: #241304; }
+.nebeng-avatar.a3 { background: linear-gradient(145deg,#a78bfa,#6d28d9); color: #160b2e; }
+.nebeng-avatar.a4 { background: linear-gradient(145deg,#fb7185,#be123c); color: #2a0710; }
+.nebeng-member-main, .nebeng-file-main { flex: 1; min-width: 0; }
+.nebeng-member-name, .nebeng-file-name { font-size: 0.74rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nebeng-member-role, .nebeng-file-meta { margin-top: 1px; font-size: 0.62rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nebeng-file-ico { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--surface-2); color: #b9c6c0; }
+.nebeng-file-ico svg { width: 15px; height: 15px; }
+.nebeng-empty { padding: 12px 6px; text-align: center; font-size: 0.68rem; line-height: 1.5; color: var(--muted); }
+.nebeng-manage-btn { width: 100%; margin: 10px 0 0; padding: 8px 11px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.72rem; }
+.nebeng-manage-btn svg { width: 14px; height: 14px; }
+.nebeng-guide-card { padding: 15px 16px; }
+.nebeng-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 11px; }
+.nebeng-steps > div { position: relative; padding-left: 30px; }
+.nebeng-steps > div > span { position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); border: 1px solid var(--accent-line); color: #86efac; font-size: 0.66rem; font-weight: 700; }
+.nebeng-steps b { display: block; font-size: 0.72rem; font-weight: 650; }
+.nebeng-steps p { margin: 3px 0 0; font-size: 0.64rem; line-height: 1.48; color: var(--muted); }
+@media (max-width: 640px) {
+  .nebeng-feature-list { grid-template-columns: 1fr; }
+  .nebeng-grid-top, .nebeng-grid-bottom { grid-template-columns: 1fr; }
+  .nebeng-qr-card { align-items: flex-start; text-align: left; }
+  .nebeng-qr-img, .nebeng-qr-placeholder { margin-left: 0; margin-right: auto; }
+  .nebeng-steps { grid-template-columns: 1fr; gap: 10px; }
+  .nebeng-action-row .nebeng-action-btn { flex: 1 1 auto; justify-content: center; }
+  .nebeng-pin-row { align-items: flex-start; flex-direction: column; gap: 5px; }
+}
 .music-lyrics .lyric-line.active { color: #86efac; font-weight: 600; }
 /* ---------- Music section ---------- */
 .music-dl-card {
@@ -3187,6 +3262,10 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       <a class="nav-item" href="#/music" data-nav="music">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         Music
+      </a>
+      <a class="nav-item" href="#/nebeng" data-nav="nebeng">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>
+        Nebeng
       </a>
       <a class="nav-item" href="#/toolkit" data-nav="toolkit">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94Z"/></svg>
@@ -4208,6 +4287,115 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
         <audio id="musicAudio" preload="metadata"></audio>
       </div>
 
+      <div id="view-nebeng" hidden>
+        <div id="nebengOffState">
+          <section class="card nebeng-hero-card">
+            <div class="nebeng-hero-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>
+            </div>
+            <h2>Bagikan file &amp; chat lewat Wi-Fi lokal</h2>
+            <p class="hint">Nyalakan Nebeng untuk membuat ruang berbagi sementara di perangkat ini. Tamu cukup membuka URL atau scan QR dari HP/laptop lain yang terhubung ke Wi-Fi yang sama.</p>
+            <div class="nebeng-feature-list">
+              <div>
+                <span class="nebeng-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg></span>
+                <b>Chat lokal</b><small>Obrolan langsung di channel #umum.</small>
+              </div>
+              <div>
+                <span class="nebeng-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+                <b>Kirim file</b><small>Upload streaming maksimal 50 MB per file.</small>
+              </div>
+              <div>
+                <span class="nebeng-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+                <b>PIN + session</b><small>Login Username + PIN; tidak butuh internet.</small>
+              </div>
+            </div>
+            <button id="nebengStartBtn" class="btn nebeng-primary-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4"/></svg>
+              <span>Nyalakan Nebeng</span>
+            </button>
+          </section>
+        </div>
+
+        <div id="nebengActiveState" hidden>
+          <div class="nebeng-grid-top">
+            <section class="card nebeng-panel">
+              <div class="nebeng-panel-head">
+                <div class="nebeng-live-title"><span class="nebeng-live-dot"></span><span>Aktif</span><span class="nebeng-live-sub">Server lokal menyala</span></div>
+                <div class="nebeng-head-actions">
+                  <button id="nebengRefreshBtn" class="icon-btn nebeng-icon-btn" type="button" title="Muat ulang status" aria-label="Muat ulang status Nebeng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                  </button>
+                  <button id="nebengStopBtn" class="btn ghost nebeng-stop-btn" type="button">Matikan</button>
+                </div>
+              </div>
+              <div class="field nebeng-url-field">
+                <label>URL untuk tamu</label>
+                <div class="nebeng-url" id="nebengUrl"></div>
+              </div>
+              <div class="nebeng-pin-row">
+                <div>
+                  <div class="nebeng-mini-label">PIN</div>
+                  <div class="nebeng-pin" id="nebengPin">------</div>
+                </div>
+                <div class="nebeng-pin-note">Bagikan URL + PIN ke perangkat lain di Wi-Fi yang sama. Tamu login dengan Username + PIN.</div>
+              </div>
+              <div class="nebeng-action-row">
+                <button id="nebengCopyUrl" class="btn nebeng-action-btn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Salin URL + PIN</span>
+                </button>
+                <button id="nebengShareBtn" class="btn ghost nebeng-action-btn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>
+                  <span>Bagikan</span>
+                </button>
+                <button id="nebengOpenBtn" class="btn ghost nebeng-action-btn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
+                  <span>Buka halaman</span>
+                </button>
+              </div>
+              <p class="hint nebeng-safe-hint">Hanya untuk Wi-Fi tepercaya. Server berhenti otomatis saat kamu menekan Matikan atau menutup paksa aplikasi.</p>
+            </section>
+
+            <section class="card nebeng-panel nebeng-qr-card">
+              <div class="nebeng-mini-label">Scan QR</div>
+              <img id="nebengQr" class="nebeng-qr-img" alt="QR Nebeng" hidden>
+              <div id="nebengQrPlaceholder" class="nebeng-qr-placeholder">Menyiapkan QR...</div>
+              <p class="hint">Scan pakai kamera HP untuk membuka halaman Nebeng ala Discord, lalu masuk dengan username + PIN.</p>
+            </section>
+          </div>
+
+          <div class="nebeng-grid-bottom">
+            <section class="card nebeng-panel">
+              <div class="nebeng-panel-head">
+                <div class="nebeng-panel-title">Anggota aktif</div>
+                <span class="nebeng-count-pill" id="nebengMembersCount">0</span>
+              </div>
+              <div id="nebengMembersList" class="nebeng-members-list"></div>
+            </section>
+            <section class="card nebeng-panel">
+              <div class="nebeng-panel-head">
+                <div class="nebeng-panel-title">File di folder Nebeng</div>
+                <span class="nebeng-count-pill" id="nebengFilesCount">0</span>
+              </div>
+              <div id="nebengFilesList" class="nebeng-files-list"></div>
+              <button id="nebengManageFilesBtn" class="btn ghost nebeng-manage-btn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+                <span>Kelola di Files</span>
+              </button>
+            </section>
+          </div>
+        </div>
+
+        <section class="card nebeng-guide-card">
+          <div class="nebeng-panel-title">Cara pakai</div>
+          <div class="nebeng-steps">
+            <div><span>1</span><b>Nyalakan Nebeng</b><p>Server lokal aktif selama aplikasi Scrapix di perangkat ini menyala.</p></div>
+            <div><span>2</span><b>Tamu buka URL / QR</b><p>Masukkan Username dan 6 digit PIN di halaman Nebeng.</p></div>
+            <div><span>3</span><b>Chat &amp; kirim file</b><p>Gunakan channel #umum dan #file. File tersimpan di folder Nebeng.</p></div>
+          </div>
+        </section>
+      </div>
+
       <div id="view-toolkit" hidden>
         <div class="doc-tabs toolkit-tabs" role="tablist" aria-label="Toolkit">
           <button class="doc-tab active" data-toolkit-tab="files" type="button">Files</button>
@@ -4215,7 +4403,6 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
           <button class="doc-tab" data-toolkit-tab="notes" type="button">Notes</button>
           <button class="doc-tab" data-toolkit-tab="network" type="button">Network</button>
           <button class="doc-tab" data-toolkit-tab="code" type="button">Code</button>
-          <button class="doc-tab" data-toolkit-tab="share" type="button">Nebeng</button>
         </div>
 
         <div id="toolkit-files" class="toolkit-panel">
@@ -4458,29 +4645,6 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
           </div>
         </div>
 
-        <div id="toolkit-share" class="toolkit-panel" hidden>
-          <section class="card">
-            <div class="card-head">
-              <span class="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg></span>
-              <div><h2>Nebeng — Berbagi Lokal</h2>
-                <p class="hint">Bagikan file + chat lewat browser perangkat lain di Wi-Fi yang sama. Aktif hanya saat dinyalakan.</p>
-              </div>
-            </div>
-            <div class="toolkit-actions">
-              <button id="nebengStartBtn" class="btn" type="button">Nyalakan Nebeng</button>
-              <button id="nebengStopBtn" class="btn ghost" type="button" hidden>Matikan</button>
-            </div>
-            <div id="nebengInfo" class="nebeng-info" hidden>
-              <div class="field"><label>URL</label><div class="nebeng-url" id="nebengUrl"></div></div>
-              <div class="toolkit-actions">
-                <button id="nebengCopyUrl" class="btn ghost small-btn" type="button">Salin URL + PIN</button>
-                <span class="pill">PIN: <strong id="nebengPin"></strong></span>
-              </div>
-              <img id="nebengQr" class="qr-img" alt="QR Nebeng" hidden>
-              <p class="hint">Buka URL di HP/laptop lain, masukkan username + PIN, lalu chat dan berbagi file. File tersimpan di folder Nebeng.</p>
-            </div>
-          </section>
-        </div>
       </div>
 
       <div id="view-history" hidden>
@@ -4793,6 +4957,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     convert: ["Konverter", "Convert gambar, audio, video, PDF, dan DOCX secara lokal."],
     pdf: ["PDF Viewer", "Baca file PDF lokal tanpa upload."],
     music: ["Music", "Download lagu YouTube, kelola playlist, dan putar lokal dengan notifikasi."],
+    nebeng: ["Nebeng", "Berbagi file dan chat lokal lewat Wi-Fi yang sama."],
     toolkit: ["Toolkit", "File manager, media tools, notes, network, dan editor."],
     storage: ["Penyimpanan", "Kelola file, riwayat, dan cache lokal."],
     history: ["Riwayat", "Download dan konversi yang sudah selesai."],
@@ -5795,6 +5960,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (h.startsWith("#/anime")) return "anime";
     if (h.startsWith("#/comic")) return "comic";
     if (h.startsWith("#/music")) return "music";
+    if (h.startsWith("#/nebeng")) return "nebeng";
     if (h.startsWith("#/toolkit")) return "toolkit";
     if (h.startsWith("#/convert")) return "convert";
     if (h.startsWith("#/pdf") || h.startsWith("#/docx")) return "pdf";
@@ -5820,6 +5986,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     else if (view === "comic") suspendComicView();
     else if (view === "pdf") suspendPdfView();
     else if (view === "music") musicCloseAllSheets();
+    else if (view === "nebeng") nebengSuspendView();
   }
 
   function route() {
@@ -5831,7 +5998,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     }
     const pdfReadMatch = (location.hash || "").match(/^#\/pdf\/read\/([A-Za-z0-9_-]+)/i);
     const docxReadMatch = (location.hash || "").match(/^#\/docx\/read\/([A-Za-z0-9_-]+)/i);
-    for (const name of ["downloader", "history", "storage", "sites", "cookies", "convert", "pdf", "anime", "comic", "music", "toolkit"]) {
+    for (const name of ["downloader", "history", "storage", "sites", "cookies", "convert", "pdf", "anime", "comic", "music", "nebeng", "toolkit"]) {
       $("#view-" + name).hidden = name !== view;
     }
     const meta = VIEW_META[view];
@@ -5848,6 +6015,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     if (view === "history") loadHistory();
     if (view === "storage") loadStorage();
     if (view === "music") musicEnterView();
+    if (view === "nebeng") nebengEnterView();
     if (view === "toolkit") activateToolkitTab(toolkitState.tab);
     if (view === "pdf") {
       handlePdfRoute(pdfReadMatch);
@@ -13244,7 +13412,7 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
     },
     notes: { items: [], activeId: "", editing: null },
     reminders: { items: [], timer: 0 },
-    nebeng: { running: false, status: null },
+    nebeng: { running: false, status: null, pollTimer: 0 },
   };
 
   function toolkitEl(selector) {
@@ -16539,38 +16707,173 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   }
 
   /* ---- Nebeng ---- */
+  function nebengInitial(name) {
+    const text = String(name || "").trim();
+    return text ? text[0].toUpperCase() : "?";
+  }
+
+  function nebengAvatarClass(member) {
+    if (member && member.role === "host") return "a2";
+    const palette = ["a0", "a1", "a3", "a4"];
+    let hash = 0;
+    const text = String(member && member.name || "").trim().toLowerCase();
+    for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+    return palette[hash % palette.length];
+  }
+
+  function nebengInviteText() {
+    const status = toolkitState.nebeng.status || {};
+    const url = String(status.url || $("#nebengUrl")?.textContent || "").trim();
+    const pin = String(status.pin || $("#nebengPin")?.textContent || "").trim();
+    if (!url) return "";
+    return "Nebeng Scrapix: " + url + (pin ? " (PIN " + pin + ")" : "");
+  }
+
+  function nebengStopPolling() {
+    const nebeng = toolkitState.nebeng;
+    if (nebeng.pollTimer) {
+      clearInterval(nebeng.pollTimer);
+      nebeng.pollTimer = 0;
+    }
+  }
+
+  function nebengStartPolling() {
+    const nebeng = toolkitState.nebeng;
+    if (nebeng.pollTimer) return;
+    nebeng.pollTimer = setInterval(() => {
+      if (document.hidden) return;
+      if (viewName() === "nebeng" && toolkitState.nebeng.running) nebengLoadStatus(true);
+    }, 4000);
+  }
+
+  function nebengRenderMembers(status) {
+    const list = $("#nebengMembersList");
+    if (!list) return;
+    const members = Array.isArray(status.members) && status.members.length
+      ? status.members
+      : [{ name: "Pemilik", role: "host", self: false }];
+    const count = $("#nebengMembersCount");
+    if (count) count.textContent = String(members.length);
+    list.replaceChildren(...members.map((member) => {
+      const row = document.createElement("div");
+      row.className = "nebeng-member-row";
+      const avatar = document.createElement("span");
+      avatar.className = "nebeng-avatar " + nebengAvatarClass(member);
+      avatar.textContent = nebengInitial(member.name);
+      avatar.setAttribute("aria-hidden", "true");
+      const main = document.createElement("div");
+      main.className = "nebeng-member-main";
+      const name = document.createElement("div");
+      name.className = "nebeng-member-name";
+      name.textContent = member.name || "Tamu";
+      const role = document.createElement("div");
+      role.className = "nebeng-member-role";
+      role.textContent = member.role === "host" ? "Host perangkat" : "Tamu";
+      main.append(name, role);
+      row.append(avatar, main);
+      return row;
+    }));
+  }
+
+  function nebengRenderFiles(status) {
+    const list = $("#nebengFilesList");
+    if (!list) return;
+    const files = Array.isArray(status.files) ? status.files : [];
+    const count = $("#nebengFilesCount");
+    if (count) count.textContent = String(files.length);
+    if (!files.length) {
+      const empty = document.createElement("div");
+      empty.className = "nebeng-empty";
+      empty.textContent = "Belum ada file. Minta tamu upload di channel #file.";
+      list.replaceChildren(empty);
+      return;
+    }
+    list.replaceChildren(...files.map((file) => {
+      const row = document.createElement("div");
+      row.className = "nebeng-file-row";
+      const icon = document.createElement("span");
+      icon.className = "nebeng-file-ico";
+      const ext = String(file.name || "").split(".").pop().toLowerCase();
+      icon.innerHTML = fmIconSvg({ ext, is_dir: false });
+      const main = document.createElement("div");
+      main.className = "nebeng-file-main";
+      const name = document.createElement("div");
+      name.className = "nebeng-file-name";
+      name.textContent = file.name || "File";
+      const meta = document.createElement("div");
+      meta.className = "nebeng-file-meta";
+      const bits = [fmtBytes(Number(file.size) || 0)];
+      if (file.uploader) bits.push(file.uploader);
+      meta.textContent = bits.join(" · ");
+      main.append(name, meta);
+      row.append(icon, main);
+      return row;
+    }));
+  }
+
   function nebengRender(status) {
     toolkitState.nebeng.status = status;
     const running = !!(status && status.running);
     toolkitState.nebeng.running = running;
-    const startBtn = $("#nebengStartBtn");
-    const stopBtn = $("#nebengStopBtn");
-    const info = $("#nebengInfo");
-    if (startBtn) startBtn.hidden = running;
-    if (stopBtn) stopBtn.hidden = !running;
-    if (info) info.hidden = !running;
-    if (running) {
-      if ($("#nebengUrl")) $("#nebengUrl").textContent = status.url || "";
-      if ($("#nebengPin")) $("#nebengPin").textContent = status.pin || "";
-      const qr = $("#nebengQr");
-      if (qr) {
-        if (status.qr) {
-          qr.src = status.qr;
+    const off = $("#nebengOffState");
+    const active = $("#nebengActiveState");
+    if (off) off.hidden = running;
+    if (active) active.hidden = !running;
+    if (!running) {
+      nebengStopPolling();
+      return;
+    }
+    if ($("#nebengUrl")) $("#nebengUrl").textContent = status.url || "";
+    if ($("#nebengPin")) $("#nebengPin").textContent = status.pin || "------";
+    const qr = $("#nebengQr");
+    const placeholder = $("#nebengQrPlaceholder");
+    if (qr) {
+      if (status.qr) {
+        qr.onload = () => {
           qr.hidden = false;
-        } else {
+          if (placeholder) placeholder.hidden = true;
+        };
+        qr.onerror = () => {
           qr.hidden = true;
+          if (placeholder) {
+            placeholder.hidden = false;
+            placeholder.textContent = "QR gagal dimuat.";
+          }
+        };
+        if (qr.getAttribute("src") !== status.qr) qr.src = status.qr;
+        qr.hidden = false;
+        if (placeholder) placeholder.hidden = true;
+      } else {
+        qr.hidden = true;
+        qr.removeAttribute("src");
+        if (placeholder) {
+          placeholder.hidden = false;
+          placeholder.textContent = "QR belum tersedia.";
         }
       }
     }
+    nebengRenderMembers(status);
+    nebengRenderFiles(status);
+    if (viewName() === "nebeng") nebengStartPolling();
   }
 
-  async function nebengLoadStatus() {
+  async function nebengLoadStatus(silent = false) {
     try {
       const status = await api("/api/nebeng/status");
       nebengRender(status);
+      return status;
     } catch (e) {
-      showToast("Gagal cek Nebeng: " + e.message, { ok: false });
+      if (!silent) showToast("Gagal cek Nebeng: " + e.message, { ok: false });
+      return null;
     }
+  }
+
+  function nebengEnterView() {
+    nebengLoadStatus();
+  }
+
+  function nebengSuspendView() {
+    nebengStopPolling();
   }
 
   async function nebengStart() {
@@ -16588,18 +16891,75 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   }
 
   async function nebengStop() {
+    const btn = $("#nebengStopBtn");
+    if (btn) btn.disabled = true;
     try {
       const status = await api("/api/nebeng/stop", {});
+      nebengStopPolling();
       nebengRender(status);
       showToast("Nebeng dimatikan.");
     } catch (e) {
       showToast("Gagal mematikan Nebeng: " + e.message, { ok: false });
+    } finally {
+      if (btn) btn.disabled = false;
     }
+  }
+
+  async function nebengCopyInvite() {
+    const text = nebengInviteText();
+    if (!text) return;
+    const ok = await copyToClipboard(text);
+    showToast(ok ? "URL + PIN disalin." : "Gagal menyalin. Salin manual dari kotak URL.", { ok: ok });
+  }
+
+  async function nebengShareInvite() {
+    const text = nebengInviteText();
+    if (!text) return;
+    const bridge = window.ScrapixAndroid;
+    if (bridge && typeof bridge.shareText === "function") {
+      try {
+        if (bridge.shareText(text)) {
+          showToast("Membuka menu bagikan...");
+          return;
+        }
+      } catch {}
+    }
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Nebeng Scrapix", text });
+        return;
+      } catch {}
+    }
+    const ok = await copyToClipboard(text);
+    showToast(ok ? "URL + PIN disalin." : "Gagal membagikan tautan.", { ok: ok });
+  }
+
+  function nebengOpenPage() {
+    const status = toolkitState.nebeng.status || {};
+    const url = String(status.url || "").trim();
+    if (!url) return;
+    const bridge = window.ScrapixAndroid;
+    if (bridge && typeof bridge.openExternal === "function") {
+      try {
+        if (bridge.openExternal(url)) return;
+      } catch {}
+    }
+    const win = window.open(url, "_blank", "noopener");
+    if (!win) showToast("Popup diblokir. Salin URL lalu buka di browser.", { ok: false });
+  }
+
+  function nebengManageFiles() {
+    toolkitState.fmPath = "Nebeng";
+    toolkitState.fmEntries = [];
+    toolkitState.fmSelected = new Set();
+    toolkitState.tab = "files";
+    if (location.hash === "#/toolkit") activateToolkitTab("files");
+    else location.hash = "#/toolkit";
   }
 
   /* ---- toolkit tab activation + event wiring ---- */
   function activateToolkitTab(tab) {
-    const allowed = ["files", "media", "notes", "network", "code", "share"];
+    const allowed = ["files", "media", "notes", "network", "code"];
     const next = allowed.includes(tab) ? tab : "files";
     toolkitState.tab = next;
     document.querySelectorAll("[data-toolkit-tab]").forEach((btn) => {
@@ -16616,8 +16976,6 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
       notesLoad().then(startReminderPolling);
     } else if (next === "code") {
       codeUpdateLines();
-    } else if (next === "share") {
-      nebengLoadStatus();
     }
   }
 
@@ -16916,17 +17274,14 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
   // Nebeng events
   if ($("#nebengStartBtn")) $("#nebengStartBtn").onclick = nebengStart;
   if ($("#nebengStopBtn")) $("#nebengStopBtn").onclick = nebengStop;
-  if ($("#nebengCopyUrl")) $("#nebengCopyUrl").onclick = () => {
-    const url = $("#nebengUrl") ? $("#nebengUrl").textContent : "";
-    const pin = $("#nebengPin") ? $("#nebengPin").textContent : "";
-    const text = "Nebeng Scrapix: " + url + " (PIN " + pin + ")";
-    if (window.ScrapixAndroid && typeof window.ScrapixAndroid.copyText === "function") {
-      window.ScrapixAndroid.copyText(text);
-      showToast("URL + PIN disalin.");
-    } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(() => showToast("URL + PIN disalin.")).catch(() => {});
-    }
-  };
+  if ($("#nebengRefreshBtn")) $("#nebengRefreshBtn").onclick = () => nebengLoadStatus();
+  if ($("#nebengCopyUrl")) $("#nebengCopyUrl").onclick = nebengCopyInvite;
+  if ($("#nebengShareBtn")) $("#nebengShareBtn").onclick = nebengShareInvite;
+  if ($("#nebengOpenBtn")) $("#nebengOpenBtn").onclick = nebengOpenPage;
+  if ($("#nebengManageFilesBtn")) $("#nebengManageFilesBtn").onclick = nebengManageFiles;
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && viewName() === "nebeng") nebengLoadStatus(true);
+  });
 
   function initToolkitAndShare() {
     initYtdlpExtraArgs();

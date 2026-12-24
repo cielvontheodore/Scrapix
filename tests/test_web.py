@@ -1262,6 +1262,22 @@ def test_toolkit_qr_and_http_test(client):
     # Port 1 tidak listening: request gagal -> 400 ToolkitError (bukan crash).
     assert r.status_code in (400, 200)
 
+def test_nebeng_section_markup(client):
+    html = client.get("/").get_data(as_text=True)
+    assert 'data-nav="nebeng"' in html
+    assert 'href="#/nebeng"' in html
+    assert 'id="view-nebeng"' in html
+    assert 'id="nebengOffState"' in html and 'id="nebengActiveState"' in html
+    assert 'id="nebengStartBtn"' in html and 'id="nebengStopBtn"' in html
+    assert 'id="nebengQr"' in html and 'id="nebengMembersList"' in html
+    assert 'id="nebengShareBtn"' in html and 'id="nebengOpenBtn"' in html
+    assert 'data-toolkit-tab="share"' not in html
+    assert 'id="toolkit-share"' not in html
+    for tab in ("files", "media", "notes", "network", "code"):
+        assert f'data-toolkit-tab="{tab}"' in html
+    assert 'nebengEnterView' in html and 'nebengSuspendView' in html
+
+
 def test_music_section_markup(client):
     html = client.get("/").get_data(as_text=True)
     assert 'id="view-music"' in html
