@@ -2665,6 +2665,29 @@ def create_app(
         resp.headers["Cache-Control"] = "private, max-age=3600"
         return resp
 
+    @app.get("/api/fm/text")
+    def fm_api_read_text():
+        try:
+            return jsonify(file_manager.read_text(
+                request.args.get("root", "app"),
+                request.args.get("path", ""),
+            ))
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+
+    @app.post("/api/fm/text")
+    def fm_api_write_text():
+        data = request.get_json(silent=True) or {}
+        try:
+            entry = file_manager.write_text(
+                data.get("root", "app"),
+                data.get("path", ""),
+                data.get("content", ""),
+            )
+        except fm_service.FmError as exc:
+            _fm_abort(exc)
+        return jsonify(ok=True, file=entry)
+
     @app.get("/api/fm/thumb")
     def fm_api_thumb():
         try:

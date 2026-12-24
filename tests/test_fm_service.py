@@ -355,3 +355,173 @@ def test_list_and_counts_cache_invalidated_on_mutations(fm):
     assert fm.counts("root-1", ["Download"])["counts"]["Download"] == 3
     fm.delete("root-1", ["Download/Baru"])
     assert fm.counts("root-1", ["Download"])["counts"]["Download"] == 2
+
+
+def test_text_read_write_unicode_and_cache_invalidation(fm, tmp_path):
+    storage = tmp_path / "storage"
+    initial = fm.list_dir("root-1", "Download")["entries"]
+    before = next(e for e in initial if e["name"] == "catatan.txt")
+    assert fm.counts("root-1", ["Download"])["counts"]["Download"] == 2
+
+    original = fm.read_text("root-1", "Download/catatan.txt")
+    assert original["root"] == "root-1"
+    assert original["path"] == "Download/catatan.txt"
+    assert original["name"] == "catatan.txt"
+    assert original["content"] == "halo dunia"
+    assert original["size"] == len("halo dunia".encode("utf-8"))
+    assert original["abs_path"].endswith("catatan.txt")
+    assert isinstance(original["mtime_ms"], int)
+
+    text = "Halo 🌍\nbaris dua — ünïcode\n"
+    written = fm.write_text("root-1", "Download/catatan.txt", text)
+    assert written["root"] == "root-1"
+    assert written["path"] == "Download/catatan.txt"
+    assert written["name"] == "catatan.txt"
+    assert written["size"] == len(text.encode("utf-8"))
+    assert isinstance(written["mtime_ms"], int)
+    assert written["abs_path"].endswith("catatan.txt")
+    assert (storage / "Download" / "catatan.txt").read_text(encoding="utf-8") == text
+    assert fm.read_text("root-1", "Download/catatan.txt")["content"] == text
+
+    after = fm.list_dir("root-1", "Download")["entries"]
+    updated = next(e for e in after if e["name"] == "catatan.txt")
+    assert updated["size"] == len(text.encode("utf-8"))
+    assert updated["size"] != before["size"]
+    assert updated["mtime_ms"] == written["mtime_ms"]
+
+    created = fm.write_text("root-1", "Download/baru.txt", "isi baru")
+    assert created["path"] == "Download/baru.txt"
+    assert (storage / "Download" / "baru.txt").read_text(encoding="utf-8") == "isi baru"
+    names = [e["name"] for e in fm.list_dir("root-1", "Download")["entries"]]
+    assert "baru.txt" in names
+    assert fm.counts("root-1", ["Download"])["counts"]["Download"] == 3
+
+    with pytest.raises(FmError):
+        fm.write_text("root-1", "Download/baru.txt", 123)
+    with pytest.raises(FmError):
+        fm.write_text("root-1", "Download/baru.txt", None)
+
+
+def test_text_read_write_rejections_and_safety(fm, tmp_path):
+    storage = tmp_path / "storage"
+    outside_dir = tmp_path / "outside_dir"
+    outside_dir.mkdir()
+    outside_file = tmp_path / "outside.txt"
+    outside_file.write_text("rahasia", encoding="utf-8")
+
+    # Path validation
+    for bad in ("../evil.txt", "Download/../../evil.txt", "/etc/passwd", "", ".", None):
+        with pytest.raises(FmError):
+            fm.write_text("root-1", bad, "x")
+    with pytest.raises(FmError):
+        fm.write_text("nope", "a.txt", "x")
+    with pytest.raises(FmError):
+        fm.write_text("root-1", "tidak-ada-folder/a.txt", "x")
+    with pytest.raises(FmError):
+        fm.write_text("root-1", "Download", "x")
+    with pytest.raises(FmError):
+        fm.write_text("root-1", "Download/sub", "x")
+
+    # Size limit (bytes, not characters)
+    with pytest.raises(FmError):
+        fm.write_text("root-1", "Download/too-big.txt", "é" * 1_000_001)
+    assert not (storage / "Download" / "too-big.txt").exists()
+    with pytest.raises(FmError):
+        fm.write_text("root-1", "Download/too-big.txt", "x" * 2_000_001)
+
+    # Symlink target and symlink parent
+    try:
+        os.symlink(outside_file, storage / "link.txt")
+        os.symlink(outside_dir, storage / "linkdir")
+    except OSError:
+        return
+    with pytest.raises(FmError):
+        fm.write_text("root-1", "link.txt", "pwn")
+    assert outside_file.read_text(encoding="utf-8") == "rahasia"
+    with pytest.raises(FmError):
+        fm.write_text("root-1", "linkdir/new.txt", "pwn")
+    assert not (outside_dir / "new.txt").exists()
+    with pytest.raises(FmError):
+        fm.read_text("root-1", "link.txt")
+    (outside_dir / "outside.txt").write_text("rahasia", encoding="utf-8")
+    with pytest.raises(FmError):
+        fm.read_text("root-1", "linkdir/outside.txt")
+
+    # Read rejections
+    (storage / "Download" / "binary.bin").write_bytes(b"abc\x00def")
+    with pytest.raises(FmError):
+        fm.read_text("root-1", "Download/binary.bin")
+    (storage / "Download" / "invalid-utf8.txt").write_bytes(b"\xff\xfe\xfd")
+    with pytest.raises(FmError):
+        fm.read_text("root-1", "Download/invalid-utf8.txt")
+    (storage / "Download" / "max.txt").write_bytes(b"a" * 2_000_001)
+    with pytest.raises(FmError):
+        fm.read_text("root-1", "Download/max.txt")
+    with pytest.raises(FmError):
+        fm.read_text("root-1", "Download/catatan.txt", max_bytes=2)
+    with pytest.raises(FmError):
+        fm.read_text("root-1", "Download")
+    with pytest.raises(FmError):
+        fm.read_text("root-1", "Download/missing.txt")
+    with pytest.raises(FmError):
+        fm.read_text("root-1", "../outside.txt")
+    with pytest.raises(FmError):
+        fm.read_text("root-1", "/etc/passwd")
+
+
+def test_web_text_routes_roundtrip_and_errors(tmp_path):
+    app_root = tmp_path / "out"
+    app_root.mkdir()
+    storage = tmp_path / "storage"
+    storage.mkdir()
+    (storage / "note.txt").write_text("awal", encoding="utf-8")
+    (storage / "binary.bin").write_bytes(b"\x00\x01\x02")
+    info_dir = storage / "folder"
+    info_dir.mkdir()
+    client = create_app(
+        app_root,
+        allow_any_url=True,
+        fm_roots=[str(storage)],
+    ).test_client()
+
+    got = client.get("/api/fm/text?root=root-1&path=note.txt")
+    assert got.status_code == 200
+    body = got.get_json()
+    assert body["content"] == "awal"
+    assert body["root"] == "root-1" and body["path"] == "note.txt"
+
+    text = "halo ✨\nbaris baru"
+    saved = client.post("/api/fm/text", json={
+        "root": "root-1", "path": "note.txt", "content": text,
+    })
+    assert saved.status_code == 200
+    payload = saved.get_json()
+    assert payload["ok"] is True
+    assert payload["file"]["path"] == "note.txt"
+    assert payload["file"]["size"] == len(text.encode("utf-8"))
+    assert client.get("/api/fm/text?root=root-1&path=note.txt").get_json()["content"] == text
+
+    new = client.post("/api/fm/text", json={
+        "root": "root-1", "path": "sub/baru.txt", "content": "x",
+    })
+    assert new.status_code == 404
+    created = client.post("/api/fm/text", json={
+        "root": "root-1", "path": "baru.txt", "content": "baru",
+    })
+    assert created.status_code == 200
+    assert (storage / "baru.txt").read_text(encoding="utf-8") == "baru"
+
+    assert client.get("/api/fm/text?root=root-1&path=missing.txt").status_code == 404
+    assert client.get("/api/fm/text?root=root-1&path=../note.txt").status_code == 400
+    assert client.get("/api/fm/text?root=root-1&path=binary.bin").status_code == 400
+    assert client.get("/api/fm/text?root=root-1&path=folder").status_code == 400
+    assert client.post("/api/fm/text", json={
+        "root": "root-1", "path": "../evil.txt", "content": "x",
+    }).status_code == 400
+    assert client.post("/api/fm/text", json={
+        "root": "root-1", "path": "folder", "content": "x",
+    }).status_code == 400
+    assert client.post("/api/fm/text", json={
+        "root": "root-1", "path": "note.txt", "content": "x" * 2_000_001,
+    }).status_code == 400
+    assert client.post("/api/fm/text", data="bukan json", content_type="text/plain").status_code == 415

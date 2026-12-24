@@ -19,6 +19,7 @@ MAX_DUPLICATE_GROUPS = 500
 MAX_LARGE_RESULTS = 500
 MAX_DELETE_ITEMS = 500
 MAX_COUNT_PATHS = 200
+MAX_TEXT_BYTES = 2_000_000
 _MAX_NAME_LEN = 200
 LIST_CACHE_TTL = 3.0
 STATS_CACHE_TTL = 30.0
@@ -1028,6 +1029,115 @@ class FileManagerService:
             raise FmError("Tidak ada file yang diunggah.")
         self._invalidate()
         return saved
+
+    def read_text(self, root_id, rel_path, max_bytes: int = MAX_TEXT_BYTES) -> dict:
+        _root, target, rel = self._resolve(root_id, rel_path)
+        if not rel or not target.is_file():
+            raise FmError("Bukan sebuah file.")
+        try:
+            limit = int(max_bytes)
+        except (TypeError, ValueError) as exc:
+            raise FmError("Batas ukuran tidak valid.") from exc
+        if limit < 0:
+            raise FmError("Batas ukuran tidak valid.")
+        try:
+            st = target.stat()
+            if int(st.st_size) > limit:
+                raise FmError("File terlalu besar (maks 2 MB).")
+            data = target.read_bytes()
+        except FmError:
+            raise
+        except OSError as exc:
+            raise FmError(f"Gagal membaca file: {target.name}") from exc
+        if b"\x00" in data:
+            raise FmError("File biner tidak bisa dibuka sebagai teks.")
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise FmError("File biner tidak bisa dibuka sebagai teks.") from exc
+        try:
+            st = target.stat()
+        except OSError:
+            st = None
+        mtime_ms = int(st.st_mtime * 1000) if st is not None else 0
+        return {
+            "root": root_id,
+            "path": rel,
+            "name": target.name,
+            "size": len(data),
+            "mtime_ms": mtime_ms,
+            "content": text,
+            "abs_path": str(target),
+        }
+
+    def write_text(self, root_id, rel_path, content) -> dict:
+        if not isinstance(content, str):
+            raise FmError("Isi file harus berupa teks.")
+        root_spec = self._root(root_id)
+        root = Path(root_spec["path"]).resolve()
+        rel = _norm_rel(rel_path)
+        if not rel:
+            raise FmError("Path file tidak valid.")
+        raw_target = root.joinpath(*rel.split("/"))
+        if raw_target.is_symlink():
+            raise FmError("Symlink tidak didukung.")
+        try:
+            parent_resolved = raw_target.parent.resolve(strict=True)
+        except (OSError, RuntimeError) as exc:
+            raise FmError("Folder tujuan tidak ditemukan.") from exc
+        if parent_resolved != root and root not in parent_resolved.parents:
+            raise FmError("Path berada di luar root.")
+        target = parent_resolved / raw_target.name
+        if target.is_symlink():
+            raise FmError("Symlink tidak didukung.")
+        if target.exists() and not target.is_file():
+            raise FmError("Path adalah sebuah folder.")
+        data = content.encode("utf-8")
+        if len(data) > MAX_TEXT_BYTES:
+            raise FmError("Ukuran teks terlalu besar (maks 2 MB).")
+        mode = None
+        if target.exists():
+            try:
+                mode = os.stat(target).st_mode & 0o7777
+            except OSError:
+                mode = None
+        tmp_path = None
+        try:
+            fd, tmp_path = tempfile.mkstemp(prefix=".fmwrite-", suffix=".tmp", dir=parent_resolved)
+            try:
+                with os.fdopen(fd, "wb") as handle:
+                    handle.write(data)
+            except Exception:
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+                raise
+            if mode is not None:
+                try:
+                    os.chmod(tmp_path, mode)
+                except OSError:
+                    pass
+            os.replace(tmp_path, target)
+            tmp_path = None
+            st = os.stat(target)
+        except OSError as exc:
+            raise FmError(f"Gagal menulis file: {target.name}") from exc
+        finally:
+            if tmp_path is not None:
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
+        self._invalidate()
+        return {
+            "root": root_id,
+            "path": rel,
+            "name": target.name,
+            "size": len(data),
+            "mtime_ms": int(st.st_mtime * 1000),
+            "abs_path": str(target),
+        }
 
     def file_for_send(self, root_id, rel_path) -> Path:
         _root, target, rel = self._resolve(root_id, rel_path)

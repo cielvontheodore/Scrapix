@@ -9,6 +9,7 @@ import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -476,6 +477,51 @@ class MainActivity : Activity() {
                 Log.e(TAG, "fmRequestStorageAccess gagal", t)
             }
             return dispatched
+        }
+
+        @JavascriptInterface
+        fun termuxAvailable(): Boolean {
+            return try {
+                packageManager.getPackageInfo("com.termux", 0)
+                true
+            } catch (t: Throwable) {
+                Log.d(TAG, "Termux tidak tersedia: ${t.message}")
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun termuxRunCommand(command: String?, cwd: String?, background: Boolean): Boolean {
+            try {
+                if (command == null || command.isBlank()) return false
+                if (command.length > 8000) return false
+                if (cwd == null || cwd.isBlank() || cwd.length > 1000) return false
+                if (!cwd.startsWith("/")) return false
+                if (!termuxAvailable()) return false
+                val intent = Intent().apply {
+                    component = ComponentName(
+                        "com.termux",
+                        "com.termux.app.RunCommandService",
+                    )
+                    action = "com.termux.RUN_COMMAND"
+                    putExtra(
+                        "com.termux.RUN_COMMAND_PATH",
+                        "/data/data/com.termux/files/usr/bin/bash",
+                    )
+                    putExtra(
+                        "com.termux.RUN_COMMAND_ARGUMENTS",
+                        arrayOf("-lc", command),
+                    )
+                    putExtra("com.termux.RUN_COMMAND_WORKDIR", cwd)
+                    putExtra("com.termux.RUN_COMMAND_BACKGROUND", background)
+                    putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", 0)
+                }
+                applicationContext.startService(intent)
+                return true
+            } catch (t: Throwable) {
+                Log.e(TAG, "termuxRunCommand gagal: $command", t)
+                return false
+            }
         }
 
         @JavascriptInterface
