@@ -11,3 +11,5 @@ android/app/build/
 android/.idea/
 android/app/src/main/jniLibs/arm64-v8a/libffmpeg.so
 android/app/src/main/jniLibs/arm64-v8a/libquickjs.so
+android/app/src/main/jniLibs/arm64-v8a/libscrapix_fm.so
+rust/scrapix_fm/target/

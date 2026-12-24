@@ -23,6 +23,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import android.provider.Settings
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -70,6 +71,7 @@ class MainActivity : Activity() {
         private const val REQ_FILE_CHOOSER = 1002
         private const val REQ_LOGIN = 1003
         private const val REQ_NOTIFICATIONS = 1004
+        private const val REQ_FULL_STORAGE = 1005
         private const val CHANNEL_DOWNLOADS = "scrapix_downloads"
     }
 
@@ -356,6 +358,122 @@ class MainActivity : Activity() {
                 latch.await(2, TimeUnit.SECONDS)
             } catch (t: Throwable) {
                 Log.e(TAG, "shareText gagal", t)
+            }
+            return dispatched
+        }
+
+        @JavascriptInterface
+        fun fmShareFile(path: String?): Boolean {
+            return try {
+                val raw = path?.trim().orEmpty()
+                if (raw.isEmpty()) return false
+                val file = File(raw).absoluteFile
+                if (!file.isFile) return false
+                ShareStore.file = file
+                val uri = Uri.parse(
+                    "content://${packageName}.sharefileprovider/share/${Uri.encode(file.name)}",
+                )
+                val mime = guessMime(file.name)
+                val latch = CountDownLatch(1)
+                var dispatched = false
+                runOnUiThread {
+                    try {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = mime
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        send.clipData = ClipData.newUri(contentResolver, file.name, uri)
+                        val chooser = Intent.createChooser(send, "Bagikan via").apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        startActivity(chooser)
+                        dispatched = true
+                    } catch (t: Throwable) {
+                        Log.e(TAG, "fmShareFile gagal: $raw", t)
+                    } finally {
+                        latch.countDown()
+                    }
+                }
+                latch.await(2, TimeUnit.SECONDS)
+                dispatched
+            } catch (t: Throwable) {
+                Log.e(TAG, "fmShareFile gagal: $path", t)
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun fmStorageState(): String {
+            return try {
+                val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Environment.isExternalStorageManager()
+                } else {
+                    checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) ==
+                        PackageManager.PERMISSION_GRANTED &&
+                        checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
+                        PackageManager.PERMISSION_GRANTED
+                }
+                JSONObject().apply {
+                    put("granted", granted)
+                    put("sdk", Build.VERSION.SDK_INT)
+                }.toString()
+            } catch (t: Throwable) {
+                Log.e(TAG, "fmStorageState gagal", t)
+                JSONObject().apply {
+                    put("granted", false)
+                    put("sdk", Build.VERSION.SDK_INT)
+                }.toString()
+            }
+        }
+
+        @JavascriptInterface
+        fun fmRequestStorageAccess(): Boolean {
+            val latch = CountDownLatch(1)
+            var dispatched = false
+            try {
+                runOnUiThread {
+                    try {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            try {
+                                val intent = Intent(
+                                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                    Uri.parse("package:$packageName"),
+                                ).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                startActivity(intent)
+                                dispatched = true
+                            } catch (_: ActivityNotFoundException) {
+                                val fallback = Intent(
+                                    Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION,
+                                ).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                startActivity(fallback)
+                                dispatched = true
+                            }
+                        } else {
+                            requestPermissions(
+                                arrayOf(
+                                    android.Manifest.permission.READ_EXTERNAL_STORAGE,
+                                    android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                                ),
+                                REQ_FULL_STORAGE,
+                            )
+                            dispatched = true
+                        }
+                    } catch (t: Throwable) {
+                        Log.e(TAG, "fmRequestStorageAccess gagal", t)
+                    } finally {
+                        latch.countDown()
+                    }
+                }
+                latch.await(2, TimeUnit.SECONDS)
+            } catch (t: Throwable) {
+                Log.e(TAG, "fmRequestStorageAccess gagal", t)
             }
             return dispatched
         }
@@ -1148,10 +1266,21 @@ class MainActivity : Activity() {
                 val outdir = File(filesDir, "downloads").apply { mkdirs() }.absolutePath
                 val ffmpeg = File(applicationInfo.nativeLibraryDir, "libffmpeg.so").absolutePath
                 val quickjs = File(applicationInfo.nativeLibraryDir, "libquickjs.so").absolutePath
+                val rustFm = File(applicationInfo.nativeLibraryDir, "libscrapix_fm.so").absolutePath
+                val storageRoot = Environment.getExternalStorageDirectory().absolutePath
 
                 Thread {
                     try {
-                        module.callAttr("run", port, outdir, ffmpeg, quickjs, BuildConfig.BUILD_COMMIT)
+                        module.callAttr(
+                            "run",
+                            port,
+                            outdir,
+                            ffmpeg,
+                            quickjs,
+                            BuildConfig.BUILD_COMMIT,
+                            rustFm,
+                            storageRoot,
+                        )
                     } catch (t: Throwable) {
                         serverError = t.message ?: t.toString()
                         Log.e(TAG, "Python server stopped", t)

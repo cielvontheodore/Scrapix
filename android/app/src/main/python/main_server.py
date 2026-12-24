@@ -6,7 +6,8 @@ from pathlib import Path
 _server = None
 
 
-def run(port=8765, outdir=None, ffmpeg=None, quickjs=None, build_commit=None):
+def run(port=8765, outdir=None, ffmpeg=None, quickjs=None, build_commit=None,
+        rust_fm=None, storage_root=None):
     """Start the Flask app on loopback for the Android WebView."""
     global _server
     if ffmpeg and Path(ffmpeg).is_file():
@@ -15,6 +16,10 @@ def run(port=8765, outdir=None, ffmpeg=None, quickjs=None, build_commit=None):
         os.environ["SCRAPIX_QUICKJS"] = str(quickjs)
     if build_commit:
         os.environ["SCRAPIX_BUILD_COMMIT"] = str(build_commit)
+    if rust_fm and Path(rust_fm).is_file():
+        os.environ["SCRAPIX_RUST_FM"] = str(rust_fm)
+    if storage_root and Path(storage_root).is_dir():
+        os.environ["SCRAPIX_STORAGE_ROOT"] = str(storage_root)
 
     from werkzeug.serving import make_server
     from scrapix.web import create_app
