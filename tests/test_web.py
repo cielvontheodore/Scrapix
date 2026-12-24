@@ -1177,7 +1177,10 @@ def test_toolkit_files_notes_network_and_music_routes(client):
     post(client, "/api/files/write", {"path": "Music/Artist - Song.lrc", "content": "[00:01.00]Halo"})
     tracks = client.get("/api/music/list").get_json()["tracks"]
     assert len(tracks) == 1 and tracks[0]["title"] == "Song" and tracks[0]["has_lyrics"] is True
+    assert tracks[0]["has_art"] is False and tracks[0]["album"] == ""
     assert "Halo" in client.get("/api/music/lyrics?path=Music/Artist%20-%20Song.mp3").get_json()["lyrics"]
+    assert client.get("/api/music/art?path=Music/Artist%20-%20Song.mp3").status_code == 404
+    assert client.get("/api/music/art?path=../bad").status_code == 400
 
     # Notes + reminders.
     note = post(client, "/api/notes", {"title": "Catatan", "body": "Isi", "tags": ["x"], "checklist": [{"text": "a", "done": False}]})
@@ -1258,3 +1261,12 @@ def test_toolkit_qr_and_http_test(client):
     r = post(client, "/api/tools/http", {"url": "http://127.0.0.1:1/", "method": "GET"})
     # Port 1 tidak listening: request gagal -> 400 ToolkitError (bukan crash).
     assert r.status_code in (400, 200)
+
+def test_music_section_markup(client):
+    html = client.get("/").get_data(as_text=True)
+    assert 'id="view-music"' in html
+    assert 'data-nav="music"' in html
+    assert 'data-toolkit-tab="music"' not in html
+    assert 'id="musicCover"' in html
+    assert 'id="musicPlayAllBtn"' in html
+    assert "musicPlayQueue" in html

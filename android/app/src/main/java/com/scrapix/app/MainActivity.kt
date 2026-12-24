@@ -181,6 +181,57 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun musicPlayQueue(queueJson: String?, index: Int, repeatMode: String?): Boolean {
+            return try {
+                MusicService.playQueue(
+                    applicationContext,
+                    queueJson ?: "[]",
+                    index,
+                    repeatMode ?: "none",
+                )
+                true
+            } catch (t: Throwable) {
+                Log.e(TAG, "musicPlayQueue gagal", t)
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun musicPlay(): Boolean = runCatching { MusicService.play(applicationContext); true }.getOrElse { false }
+
+        @JavascriptInterface
+        fun musicPause(): Boolean = runCatching { MusicService.pause(applicationContext); true }.getOrElse { false }
+
+        @JavascriptInterface
+        fun musicToggle(): Boolean = runCatching { MusicService.toggle(applicationContext); true }.getOrElse { false }
+
+        @JavascriptInterface
+        fun musicNext(): Boolean = runCatching { MusicService.next(applicationContext); true }.getOrElse { false }
+
+        @JavascriptInterface
+        fun musicPrevious(): Boolean = runCatching { MusicService.previous(applicationContext); true }.getOrElse { false }
+
+        @JavascriptInterface
+        fun musicSeek(positionMs: Double): Boolean = runCatching {
+            MusicService.seek(applicationContext, positionMs.toLong().coerceAtLeast(0L))
+            true
+        }.getOrElse { false }
+
+        @JavascriptInterface
+        fun musicSetRepeat(mode: String?): Boolean = runCatching {
+            MusicService.setRepeat(applicationContext, mode ?: "none")
+            true
+        }.getOrElse { false }
+
+        @JavascriptInterface
+        fun musicStop(): Boolean = runCatching { MusicService.stop(applicationContext); true }.getOrElse { false }
+
+        @JavascriptInterface
+        fun musicGetState(): String = runCatching { MusicService.stateJson() }.getOrElse {
+            "{\"active\":false,\"playing\":false,\"index\":0,\"position\":0,\"duration\":0,\"title\":\"\",\"artist\":\"\",\"album\":\"\",\"queueLength\":0,\"repeat\":\"none\"}"
+        }
+
+        @JavascriptInterface
         fun getCacheBytes(): Long {
             val appData = File(applicationInfo.dataDir, "app_webview/Default")
             return directoryBytes(cacheDir) +
@@ -903,6 +954,17 @@ class MainActivity : Activity() {
         }
         CookieManager.getInstance().setAcceptCookie(true)
         webView.addJavascriptInterface(AndroidBridge(), "ScrapixAndroid")
+        MusicService.stateListener = { state ->
+            runOnUiThread {
+                if (webAppReady && !isFinishing && !isDestroyed && ::webView.isInitialized) {
+                    webView.evaluateJavascript(
+                        "window.__scrapixMusicState && window.__scrapixMusicState(" +
+                            JSONObject.quote(state) + ")",
+                        null,
+                    )
+                }
+            }
+        }
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -1157,6 +1219,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         webAppReady = false
+        MusicService.stateListener = null
         runCatching {
             if (playerFullscreenActive) {
                 playerFullscreenActive = false
