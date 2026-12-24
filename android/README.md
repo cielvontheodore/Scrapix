@@ -329,15 +329,23 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       **Nebeng** di menu **Toolkit**.
     - **Music** jadi menu sidebar sendiri (`#/music`, `MusicService.kt`): UI player
       Spotify-like dengan semua icon inline SVG (tanpa emoji), cover asli dari
-      embedded artwork, metadata title/artist/album/duration dari mutagen. Android
-      memakai foreground service `MusicService` (`foregroundServiceType=
-      mediaPlayback`, izin `FOREGROUND_SERVICE_MEDIA_PLAYBACK` + `WAKE_LOCK`) dengan
-      `MediaPlayer`, audio focus, queue dari JS bridge (`musicPlayQueue`,
-      `musicToggle`, `musicNext`, `musicPrevious`, `musicSeek`, `musicSetRepeat`,
-      `musicStop`, `musicGetState`), `MediaSession`, dan notifikasi **MediaStyle**
-      (prev/play-pause/next, judul/artis/cover, kontrol lock screen). Listener
-      `MusicService.stateListener` push state ke `window.__scrapixMusicState`; UI
-      polling posisi 500ms. Desktop fallback HTMLAudio + MediaSession browser.
+      embedded artwork, metadata title/artist/album/duration dari mutagen.
+      Form **Download dari YouTube** di atas (link preview `/api/probe`, search
+      yt-dlp `POST /api/music/search`, bitrate 128/192/320, progress/cancel,
+      `POST /api/music/download` commit MP3 ke folder `Music` dengan tag
+      `FFmpegMetadata`), **Your Library** tab Playlists/Albums/Artists/Songs,
+      Liked Songs + playlist custom via `MusicStore` (`music.json`, `GET/POST
+      /api/music/favorites`, `GET/POST/DELETE /api/music/playlists`), detail
+      playlist/album/artis, mini-player sticky, dan Now Playing sheet (lirik `.lrc`).
+      Android memakai foreground service `MusicService` (`foregroundServiceType=
+      mediaPlayback`, izin `FOREGROUND_SERVICE_MEDIA_PLAYBACK` + `WAKE_LOCK` +
+      `POST_NOTIFICATIONS`) dengan `MediaPlayer`, audio focus, queue dari JS bridge
+      (`musicPlayQueue`, `musicToggle`, `musicNext`, `musicPrevious`, `musicSeek`,
+      `musicSetRepeat`, `musicStop`, `musicGetState`), `MediaSession`, dan notifikasi
+      **MediaStyle** (prev/play-pause/next, judul/artis/cover, kontrol lock screen).
+      Listener `MusicService.stateListener` push state ke
+      `window.__scrapixMusicState`; UI polling posisi 500ms. Desktop fallback
+      HTMLAudio + MediaSession browser.
     - `notes_store.py`: JSON atomik `notes.json` (catatan: checklist/tag/pin/cari;
       pengingat: due_at/repeat/done) + endpoint `/api/notes`, `/api/reminders`;
       notifikasi via bridge Kotlin `notifyLocal` (tidak butuh izin exact alarm untuk

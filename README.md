@@ -155,13 +155,25 @@ The sidebar (desktop) / burger drawer (phone) opens:
   opsi yt-dlp custom yang tervalidasi (`--limit-rate`, `--no-part`, dll; flag
   berbahaya seperti `--exec`/plugin/output path diblokir), serta **log download**
   lengkap dengan tombol copy.
-- **Music** — section sidebar sendiri (`#/music`): player lokal ala Spotify dengan
-  semua icon SVG tanpa emoji: cover/artwork asli dari tag (mutagen), title/artist/
-  album/duration, upload lagu, favorit, search, shuffle/repeat, seek, lirik `.lrc`
-  sinkron. Di Android playback memakai **Kotlin MusicService** foreground service +
-  `MediaPlayer` + `MediaSession` + notifikasi **MediaStyle** (kontrol prev/play-pause/
-  next + lock screen, tetap jalan saat app di background); desktop fallback ke
-  HTMLAudio + MediaSession browser.
+- **Music** — section sidebar sendiri (`#/music`, semua icon inline SVG tanpa emoji):
+  - **Download dari YouTube** di paling atas: tempel link video (preview judul/channel/
+    durasi via `/api/probe`), atau ketik judul lagu lalu **Cari** (`POST /api/music/search`
+    via yt-dlp), pilih bitrate 128/192/320 kbps, progress + log + batal. Hasil MP3
+    (dengan tag metadata `FFmpegMetadata`) masuk otomatis ke folder `Music` dan muncul
+    di library.
+  - **Your Library** dengan tab **Playlists / Albums / Artists / Songs**: Liked Songs +
+    playlist custom (buat/ubah/hapus, tambah/hapus lagu, deskripsi), album & artis
+    dikelompokkan otomatis dari tag (mutagen), cover/artwork asli, pencarian library.
+    Favorit & playlist disimpan server-side lokal di `music.json` (`GET/POST
+    /api/music/favorites`, `GET/POST /api/music/playlists`, `DELETE /api/music/playlists/<id>`)
+    jadi tetap ada setelah reload/migrasi dari localStorage lama.
+  - **Detail playlist/album/artis** + **mini-player sticky** (cover, judul, artis,
+    prev/play-pause/next, progress) dan **Now Playing sheet** (cover besar, seek,
+    shuffle/repeat, favorit, lirik `.lrc` sinkron, upload lagu, muat ulang).
+  - Di Android playback memakai **Kotlin MusicService** foreground service +
+    `MediaPlayer` + `MediaSession` + notifikasi **MediaStyle** (kontrol prev/play-pause/
+    next + lock screen, tetap jalan saat app di background); desktop fallback ke
+    HTMLAudio + MediaSession browser.
 - **Toolkit** — satu menu berisi 6 tab:
   - **Files / Library** — file manager lokal Scrapix (browse, upload, buat folder,
     rename, hapus, compress zip, extract zip/tar/tar.gz/gz dengan proteksi
