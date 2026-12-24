@@ -141,12 +141,18 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    bawah auto-hide (tap halaman untuk toggle, badge halaman tetap terlihat); posisi
    halaman/zoom/rotasi/scroll tetap ada saat pindah menu.
    **PDF editor** (`pdf_edit.py`): tombol pensil membuka Edit mode berisi stabilo,
-   pen/coretan, teks (bottom sheet), pemilih warna, undo/redo, panel **Halaman**
-   (naik/turun, duplikat, putar per halaman, hapus, reset). Sidecar JSON disimpan
-   otomatis lewat `GET/PUT/DELETE /api/pdf/<id>/annotations`; tombol **Simpan**
-   memanggil `POST /api/pdf/<id>/save` (`mode=copy|overwrite`) untuk flatten anotasi
-   + urutan/rotasi halaman via `pdf_edit.py` (overlay `pypdf` + `fpdf2`), default
-   salinan baru, overwrite pakai konfirmasi klik kedua. `create_app` menerima
+   pen/coretan, **Catatan** (bottom sheet), pemilih warna, **Edit Teks** (tap objek
+   teks PDF → teks lama ditutup kotak warna latar hasil sampling canvas + teks baru
+   dengan warna/ukuran mendekati; bisa hapus teks; best-effort per objek teks, bukan
+   reflow paragraf), undo/redo, panel **Halaman** (naik/turun, duplikat, putar per
+   halaman, hapus, reset). Sidecar JSON (`annotations` tipe pen/highlight/text/replace,
+   `page_order`, `page_rotations`) disimpan otomatis lewat
+   `GET/PUT/DELETE /api/pdf/<id>/annotations`; tombol **Simpan** memanggil
+   `POST /api/pdf/<id>/save` (`mode=copy|overwrite`) untuk flatten anotasi + urutan/
+   rotasi halaman via `pdf_edit.py` (overlay `pypdf` + `fpdf2`), default salinan baru,
+   overwrite pakai konfirmasi klik kedua. Pinch zoom sekarang preview pakai
+   `transform: scale()` (tanpa reflow per frame), commit layout + rerender canvas
+   antrean dengan debounce saat jari dilepas. `create_app` menerima
    `pdf_store`/`pdf_inbox`; `main_server.py` memakai `filesDir/pdfs` dan
    `filesDir/pdf_inbox`.
    **DOCX library/editor** (`docx_store.py`, `docx_edit.py`): library lokal di

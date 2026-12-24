@@ -122,13 +122,19 @@ The sidebar (desktop) / burger drawer (phone) opens:
     the last page. Top-right **Riwayat** shows recently viewed PDFs with
     `terakhir hal X` and resumes there. On the Android APK, Scrapix also appears in
     **Open with / Share** for PDF files.
-  - **PDF editor** — Edit mode with highlight (stabilo), pen/freehand, text box and
-    color picker; undo/redo; page organizer (reorder, duplicate, rotate per page,
+  - **PDF editor** — Edit mode with highlight (stabilo), pen/freehand, **Catatan**
+    text box, color picker, and **Edit Teks** (tap an existing PDF text object → tap
+    replaces/erases it with a background patch whose color is sampled from the
+    rendered page + replacement text using the sampled text color/size, best-effort
+    per text run); undo/redo; page organizer (reorder, duplicate, rotate per page,
     delete, reset). Annotations/page layout are auto-saved as a JSON sidecar so they
     remain editable when reopened. Save opens a sheet: **Simpan salinan** (flattens
     annotations + page ops into a new PDF, original stays untouched) or **Timpa PDF
-    asli** (two-click confirm). Not a reflow/text-rewrite PDF editor; complex PDF text
-    changes remain best handled via PDF→DOCX→edit.
+    asli** (two-click confirm). Edit Teks is visual replacement of existing text runs,
+    not paragraph reflow; complex backgrounds/embedded-font paragraphs remain best
+    handled via PDF→DOCX→edit. Pinch zoom preview uses CSS transform during the
+    gesture and commits layout + debounced/queued canvas rerender on release (no
+    per-frame page reflow).
   - **DOCX viewer/editor** — import local `.docx`, read paragraphs/headings/lists/
     basic tables with formatting, and enter Edit mode for text editing, bold/italic/
     underline, headings H1–H3, alignment, bullet/numbered lists, table-cell text,
