@@ -399,6 +399,89 @@ def list_playlist(
     }]
 
 
+def search_music(query: str, limit: int = 12) -> list[dict]:
+    """Search YouTube music results without downloading anything."""
+    if not isinstance(query, str):
+        raise DownloadFailed("Kata kunci pencarian harus berupa teks.")
+    query = query.strip()
+    if not query:
+        raise DownloadFailed("Kata kunci pencarian tidak boleh kosong.")
+    if len(query) > 120:
+        raise DownloadFailed("Kata kunci pencarian terlalu panjang (maksimal 120 karakter).")
+    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 30:
+        raise DownloadFailed("Batas pencarian harus antara 1 dan 30.")
+
+    opts = {
+        "logger": _QuietLogger(),
+        "quiet": True,
+        "skip_download": True,
+        "extract_flat": True,
+        "noplaylist": False,
+    }
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(f"ytsearch{limit}:{query}", download=False)
+    except (DownloadError, DownloadCancelled) as e:
+        raise DownloadFailed(str(e)) from e
+
+    if not isinstance(info, dict):
+        return []
+    entries = info.get("entries")
+    if not isinstance(entries, list):
+        return []
+
+    results: list[dict] = []
+    for entry in entries:
+        if len(results) >= limit:
+            break
+        if not isinstance(entry, dict):
+            continue
+
+        entry_id = entry.get("id")
+        entry_id = str(entry_id) if entry_id else ""
+        ie_key = str(entry.get("ie_key") or "").lower()
+        raw_url = entry.get("url")
+        raw_url = raw_url if isinstance(raw_url, str) else ""
+        webpage_url = entry.get("webpage_url")
+        if isinstance(webpage_url, str) and webpage_url.startswith(("http://", "https://")):
+            url = webpage_url
+        elif entry_id and (
+            ie_key in ("youtube", "youtubetab") or not raw_url or len(entry_id) == 11
+        ):
+            url = f"https://www.youtube.com/watch?v={entry_id}"
+        elif raw_url.startswith(("http://", "https://")):
+            url = raw_url
+        else:
+            continue
+
+        title = entry.get("title") or "Tanpa judul"
+        uploader = entry.get("uploader") or entry.get("channel") or "YouTube"
+
+        duration = entry.get("duration")
+        if isinstance(duration, bool) or not isinstance(duration, (int, float)):
+            duration = 0
+
+        thumbnail = entry.get("thumbnail")
+        if not thumbnail:
+            thumbnail = ""
+            thumbnails = entry.get("thumbnails")
+            if isinstance(thumbnails, list):
+                for thumb in thumbnails:
+                    if isinstance(thumb, dict) and thumb.get("url"):
+                        thumbnail = str(thumb["url"])
+        else:
+            thumbnail = str(thumbnail)
+
+        results.append({
+            "url": url,
+            "title": str(title),
+            "uploader": str(uploader),
+            "duration": duration,
+            "thumbnail": thumbnail,
+        })
+    return results
+
+
 def probe(
     url: str,
     cookies: str | Path | None = None,
@@ -487,7 +570,8 @@ def download_media(
         q = abr or AUDIO_BITRATES[0]
         opts["format"] = f"ba[abr<={q}]/ba/b"
         opts["postprocessors"] = [
-            {"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": str(q)}
+            {"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": str(q)},
+            {"key": "FFmpegMetadata"},
         ]
     else:
         opts["format"] = video_format(height, abr, ffmpeg)
@@ -514,7 +598,8 @@ def download_media(
         q = abr or AUDIO_BITRATES[0]
         opts["format"] = f"ba[abr<={q}]/ba/b"
         opts["postprocessors"] = [
-            {"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": str(q)}
+            {"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": str(q)},
+            {"key": "FFmpegMetadata"},
         ]
         opts.pop("merge_output_format", None)
     else:
