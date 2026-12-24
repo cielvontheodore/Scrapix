@@ -204,8 +204,14 @@ The sidebar (desktop) / burger drawer (phone) opens:
   - **Code / Text Editor** — editor teks lokal dengan line number, buka/simpan via
     `/api/files/text` & `/api/files/write`, find/replace all.
   - **Nebeng** — sharing file + chat lokal lewat browser perangkat lain di Wi-Fi
-    yang sama (`nebeng.py`), PIN 6 digit, URL + QR, upload/download base64, chat
-    polling; server hanya aktif saat dinyalakan dan berhenti saat dimatikan.
+    yang sama (`nebeng.py` + `static/nebeng/`): UI ala Discord dengan navbar
+    Scrapix tanpa burger menu, login card di tengah (**Username + PIN**), channel
+    `# umum` (chat polling + grouping/date separator) dan `# file` (upload streaming
+    langsung tanpa base64 + progress/multi-file, auto-refresh, download), panel
+    **Anggota** online, dan tab channel di HP. Auth pakai session cookie
+    `HttpOnly; SameSite=Strict` (PIN tidak lagi di query URL), rate-limit salah PIN
+    (8 kali / 5 menit), file tetap di folder `Nebeng` (maks 50 MB/file); URL + QR +
+    PIN tetap dari Toolkit → Nebeng, server hanya aktif saat dinyalakan.
 - **Riwayat per section** — no global history sidebar anymore: each section has a
   top-right **Riwayat** button opening a slide-in drawer (Downloader downloads,
   Converter conversions, PDF viewed history, Anime watch/download history, Komik

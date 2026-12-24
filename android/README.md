@@ -360,9 +360,14 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       pengingat: due_at/repeat/done) + endpoint `/api/notes`, `/api/reminders`;
       notifikasi via bridge Kotlin `notifyLocal` (tidak butuh izin exact alarm untuk
       MVP in-app polling 15 detik).
-    - `nebeng.py`: HTTP server LAN sementara (`0.0.0.0` random port, PIN 6 digit,
-      upload/download file base64 + chat memory) + QR dari `qr_data_url`; dependency
-      `qrcode` ditambahkan ke Chaquopy/pyproject. UI tab **Nebeng**.
+    - `nebeng.py` + `static/nebeng/`: HTTP server LAN sementara (`0.0.0.0` random
+      port, PIN 6 digit + login Username, session cookie `HttpOnly; SameSite=Strict`,
+      rate-limit 8 percobaan PIN / 5 menit). UI ala Discord dengan navbar Scrapix
+      tanpa burger menu: login card tengah, channel `# umum` (chat polling) dan
+      `# file` (upload streaming raw + progress via XHR, auto-refresh file list,
+      download cookie-auth, maks 50 MB), panel Anggota online + tab channel di HP.
+      File tetap disimpan di folder `Nebeng`; QR dari `qr_data_url`; dependency
+      `qrcode` di Chaquopy/pyproject. Start/stop/URL/PIN/QR tetap di Toolkit → Nebeng.
     - Backup manual/auto harian (saat app dibuka) zip ke `outdir/Backups`.
     - **Update APK** (`UpdateManager.kt` + `UpdateFileProvider.kt`): tombol
       **Cek update** di bawah sidebar memanggil `GET /api/update/check` (GitHub release
