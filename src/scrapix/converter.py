@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape as xml_escape
 
 from .cancel import JobCancelled, check_cancel, run_process
-from .downloader import ffmpeg_path
+from .downloader import audio_output_codec, ffmpeg_path
 
 IMAGE_EXTS = ("jpg", "jpeg", "png", "webp", "bmp", "gif")
 AUDIO_EXTS = ("mp3", "m4a", "aac", "wav", "ogg", "flac", "opus")
@@ -232,9 +232,16 @@ def _run_ffmpeg(args: list[str], cancel=None) -> None:
 
 def _ffmpeg_convert(op_id: str, src: Path, outdir: Path, cancel=None) -> list[Path]:
     suffix = op_id.split("_", 1)[1]
+    audio_fallback_m4a = op_id == "audio_mp3" and audio_output_codec() == "m4a"
+    if audio_fallback_m4a:
+        suffix = "m4a"
     target = _unique_path(outdir, f"{_stem(src)}.{suffix}")
     if op_id == "audio_mp3":
-        args = ["-i", str(src), "-vn", "-c:a", "libmp3lame", "-q:a", "2", str(target)]
+        if audio_fallback_m4a:
+            args = ["-i", str(src), "-vn", "-c:a", "aac", "-b:a", "192k",
+                    "-movflags", "+faststart", str(target)]
+        else:
+            args = ["-i", str(src), "-vn", "-c:a", "libmp3lame", "-q:a", "2", str(target)]
     elif op_id == "audio_m4a":
         args = ["-i", str(src), "-vn", "-c:a", "aac", "-b:a", "192k",
                 "-movflags", "+faststart", str(target)]

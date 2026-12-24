@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import functools
 import io
 import os
 import re
@@ -64,6 +65,47 @@ def ffmpeg_path() -> str | None:
 
 def has_ffmpeg() -> bool:
     return ffmpeg_path() is not None
+
+
+@functools.lru_cache(maxsize=8)
+def _ffmpeg_encoder_set(binary: str) -> frozenset[str] | None:
+    """Return available FFmpeg encoder names, or None if probing fails."""
+    try:
+        proc = subprocess.run(
+            [binary, "-hide_banner", "-encoders"],
+            capture_output=True,
+            text=True,
+            timeout=8,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    stdout = proc.stdout or ""
+    if proc.returncode != 0 or "Encoders:" not in stdout:
+        return None
+    names: set[str] = set()
+    for line in stdout.splitlines():
+        match = re.match(r"^\s*[VAS][.A-Z]{5}\s+([^\s=]\S*)", line)
+        if match:
+            names.add(match.group(1))
+    return frozenset(names) if names else None
+
+
+def audio_output_codec(ffmpeg_bin: str | None = None) -> str:
+    """Prefer MP3 when FFmpeg supports it, otherwise fall back to AAC/M4A.
+
+    If encoder probing fails (fake binary in tests, broken install), keep the
+    historical MP3 default and let the actual conversion report the error.
+    """
+    binary = ffmpeg_bin or ffmpeg_path()
+    if not binary:
+        return "mp3"
+    encoders = _ffmpeg_encoder_set(binary)
+    if encoders is None:
+        return "mp3"
+    if "libmp3lame" in encoders or "libshine" in encoders:
+        return "mp3"
+    return "m4a"
 
 
 def _to_media_info(info: dict) -> MediaInfo:
@@ -540,7 +582,8 @@ def download_media(
     ffmpeg_bin = ffmpeg_path()
     ffmpeg = ffmpeg_bin is not None
     if kind == "audio" and not ffmpeg:
-        raise DownloadFailed("Audio MP3 butuh ffmpeg.")
+        raise DownloadFailed("Audio MP3/M4A butuh ffmpeg.")
+    audio_codec = audio_output_codec(ffmpeg_bin) if kind == "audio" else "mp3"
 
     # Audio is extracted in a private temp folder. yt-dlp deletes the source file
     # after extraction, and that source can share its name with a video the user
@@ -570,7 +613,7 @@ def download_media(
         q = abr or AUDIO_BITRATES[0]
         opts["format"] = f"ba[abr<={q}]/ba/b"
         opts["postprocessors"] = [
-            {"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": str(q)},
+            {"key": "FFmpegExtractAudio", "preferredcodec": audio_codec, "preferredquality": str(q)},
             {"key": "FFmpegMetadata"},
         ]
     else:
@@ -598,7 +641,7 @@ def download_media(
         q = abr or AUDIO_BITRATES[0]
         opts["format"] = f"ba[abr<={q}]/ba/b"
         opts["postprocessors"] = [
-            {"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": str(q)},
+            {"key": "FFmpegExtractAudio", "preferredcodec": audio_codec, "preferredquality": str(q)},
             {"key": "FFmpegMetadata"},
         ]
         opts.pop("merge_output_format", None)

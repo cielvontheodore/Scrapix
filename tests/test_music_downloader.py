@@ -201,3 +201,41 @@ def test_download_media_audio_includes_metadata_postprocessor(tmp_path, monkeypa
     assert captured["postprocessors"][0]["preferredcodec"] == "mp3"
     assert captured["noplaylist"] is True
     assert captured["outtmpl"].startswith(str(out))
+
+
+def test_audio_output_codec_falls_back_to_m4a_without_mp3_encoder(tmp_path, monkeypatch):
+    fake_ffmpeg = tmp_path / "ffmpeg-no-mp3"
+    fake_ffmpeg.write_text(
+        "#!/bin/sh\n"
+        "printf 'Encoders:\\n A....D aac                  AAC (Advanced Audio Coding)\\n'\n",
+        encoding="utf-8",
+    )
+    fake_ffmpeg.chmod(0o755)
+    monkeypatch.setenv("SCRAPIX_FFMPEG", str(fake_ffmpeg))
+    assert dl.audio_output_codec() == "m4a"
+
+    captured = {}
+    out = tmp_path / "out"
+
+    class FakeYDL:
+        def __init__(self, opts):
+            captured.update(opts)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def extract_info(self, url, download=False):
+            work = out.parent / "private-m4a"
+            work.mkdir(parents=True, exist_ok=True)
+            f = work / "clip.m4a"
+            f.write_bytes(b"x")
+            return {"requested_downloads": [{"filepath": str(f)}]}
+
+    monkeypatch.setattr(dl.yt_dlp, "YoutubeDL", FakeYDL)
+    path = dl.download_media("https://x.test/audio", out, kind="audio", abr=192)
+    assert path == out / "clip.m4a"
+    assert captured["postprocessors"][0]["preferredcodec"] == "m4a"
+    assert captured["postprocessors"][0]["preferredcodec"] != "mp3"

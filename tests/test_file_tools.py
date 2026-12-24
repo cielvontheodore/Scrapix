@@ -770,3 +770,14 @@ def test_qr_data_url():
         ft.qr_data_url("")
     with pytest.raises(ft.ToolkitError):
         ft.qr_data_url("abc", size=10)
+
+
+@pytest.mark.skipif(not HAS_FFMPEG, reason="ffmpeg not installed")
+def test_audio_trim_falls_back_to_m4a_when_encoder_missing(tmp_path: Path, monkeypatch):
+    wav = tmp_path / "tone.wav"
+    _make_wav(wav, 1.0)
+    monkeypatch.setattr(ft, "audio_output_codec", lambda: "m4a")
+    out = tmp_path / "out"
+    trimmed = ft.process_media("trim_media", wav, out, {"start": 0.1, "end": 0.6})[0]
+    assert trimmed.name == "tone_trim.m4a"
+    assert trimmed.stat().st_size > 100

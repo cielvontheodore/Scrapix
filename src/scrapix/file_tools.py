@@ -23,7 +23,7 @@ from urllib.parse import quote, urlparse
 
 from . import converter as _converter
 from .cancel import JobCancelled, check_cancel, run_process
-from .downloader import ffmpeg_path
+from .downloader import audio_output_codec, ffmpeg_path
 
 
 class ToolkitError(Exception):
@@ -1207,12 +1207,18 @@ def _trim_media(src: Path, outdir: Path, options: dict, cancel=None) -> list[Pat
             ],
         ]
     else:
-        target = _unique_path(outdir, f"{src.stem}_trim.mp3")
         base = ["-ss", f"{start:.3f}", "-i", str(src), "-t", f"{duration:.3f}", "-vn"]
-        attempts = [
-            base + ["-c:a", "libmp3lame", "-q:a", "2"],
-            base + ["-c:a", "mp3", "-q:a", "2"],
-        ]
+        if audio_output_codec() == "m4a":
+            target = _unique_path(outdir, f"{src.stem}_trim.m4a")
+            attempts = [
+                base + ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"],
+            ]
+        else:
+            target = _unique_path(outdir, f"{src.stem}_trim.mp3")
+            attempts = [
+                base + ["-c:a", "libmp3lame", "-q:a", "2"],
+                base + ["-c:a", "mp3", "-q:a", "2"],
+            ]
     _ffmpeg_fallback(attempts, target, cancel=cancel)
     check_cancel(cancel)
     return [target]

@@ -111,3 +111,17 @@ def test_unsupported_extension_and_input_count(tmp_path):
         cv.convert("image_jpg", [f], tmp_path / "out")
     with pytest.raises(cv.ConversionError):
         cv.convert("pdf_merge", [], tmp_path / "out")
+
+
+@pytest.mark.skipif(not HAS_FFMPEG, reason="ffmpeg not installed")
+def test_audio_mp3_falls_back_to_m4a_when_encoder_missing(tmp_path, monkeypatch):
+    wav = tmp_path / "tone.wav"
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
+         "-i", "sine=frequency=440:duration=1", str(wav)],
+        check=True,
+    )
+    monkeypatch.setattr(cv, "audio_output_codec", lambda: "m4a")
+    out = tmp_path / "out"
+    result = cv.convert("audio_mp3", [wav], out)[0]
+    assert result.suffix == ".m4a" and result.stat().st_size > 100
