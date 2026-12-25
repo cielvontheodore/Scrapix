@@ -73,7 +73,9 @@ class MainActivity : Activity() {
         private const val REQ_LOGIN = 1003
         private const val REQ_NOTIFICATIONS = 1004
         private const val REQ_FULL_STORAGE = 1005
+        private const val REQ_TERMUX = 1006
         private const val CHANNEL_DOWNLOADS = "scrapix_downloads"
+        private const val TERMUX_RUN_PERMISSION = "com.termux.permission.RUN_COMMAND"
     }
 
     private class PendingDownload(
@@ -490,14 +492,74 @@ class MainActivity : Activity() {
             }
         }
 
+        private var termuxLastErrorText = ""
+
+        private fun hasTermuxPermission(): Boolean {
+            return try {
+                checkSelfPermission(TERMUX_RUN_PERMISSION) == PackageManager.PERMISSION_GRANTED
+            } catch (t: Throwable) {
+                Log.w(TAG, "Gagal cek izin Termux: ${t.message}")
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun termuxPermissionGranted(): Boolean = hasTermuxPermission()
+
+        @JavascriptInterface
+        fun termuxRequestPermission(): Boolean {
+            if (hasTermuxPermission()) return true
+            val requested = AtomicBoolean(false)
+            val latch = CountDownLatch(1)
+            try {
+                runOnUiThread {
+                    try {
+                        requestPermissions(arrayOf(TERMUX_RUN_PERMISSION), REQ_TERMUX)
+                        requested.set(true)
+                    } catch (t: Throwable) {
+                        Log.e(TAG, "termuxRequestPermission gagal", t)
+                    } finally {
+                        latch.countDown()
+                    }
+                }
+                latch.await(2, TimeUnit.SECONDS)
+            } catch (t: Throwable) {
+                Log.e(TAG, "termuxRequestPermission gagal", t)
+            }
+            return requested.get()
+        }
+
+        @JavascriptInterface
+        fun termuxLastError(): String = termuxLastErrorText
+
         @JavascriptInterface
         fun termuxRunCommand(command: String?, cwd: String?, background: Boolean): Boolean {
             try {
-                if (command == null || command.isBlank()) return false
-                if (command.length > 8000) return false
-                if (cwd == null || cwd.isBlank() || cwd.length > 1000) return false
-                if (!cwd.startsWith("/")) return false
-                if (!termuxAvailable()) return false
+                termuxLastErrorText = ""
+                if (command == null || command.isBlank()) {
+                    termuxLastErrorText = "Perintah kosong"
+                    return false
+                }
+                if (command.length > 8000) {
+                    termuxLastErrorText = "Perintah terlalu panjang"
+                    return false
+                }
+                if (cwd == null || cwd.isBlank() || cwd.length > 1000) {
+                    termuxLastErrorText = "Folder kerja tidak valid"
+                    return false
+                }
+                if (!cwd.startsWith("/")) {
+                    termuxLastErrorText = "Folder kerja harus absolut"
+                    return false
+                }
+                if (!termuxAvailable()) {
+                    termuxLastErrorText = "Termux belum terpasang"
+                    return false
+                }
+                if (!hasTermuxPermission()) {
+                    termuxLastErrorText = "Izin RUN_COMMAND Termux belum diberikan"
+                    return false
+                }
                 val intent = Intent().apply {
                     component = ComponentName(
                         "com.termux",
@@ -517,11 +579,24 @@ class MainActivity : Activity() {
                     putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", 0)
                 }
                 applicationContext.startService(intent)
+                termuxLastErrorText = ""
                 return true
             } catch (t: Throwable) {
+                termuxLastErrorText = termuxErrorText(t)
                 Log.e(TAG, "termuxRunCommand gagal: $command", t)
                 return false
             }
+        }
+
+        private fun termuxErrorText(t: Throwable): String {
+            val raw = (t.javaClass.simpleName + ": " + (t.message ?: "")).take(220)
+            val hint = when {
+                t is SecurityException ->
+                    "Akses ditolak Android/Termux. Pastikan allow-external-apps=true, restart paksa Termux, dan izin RUN_COMMAND Scrapix aktif."
+                t is IllegalArgumentException -> "Intent Termux ditolak."
+                else -> "Gagal menghubungi layanan Termux. Coba restart paksa Termux."
+            }
+            return "$hint [$raw]".take(360)
         }
 
         @JavascriptInterface
@@ -1427,6 +1502,14 @@ class MainActivity : Activity() {
             }
         } else if (requestCode == REQ_NOTIFICATIONS) {
             // User answered the notification permission prompt; in-app toasts remain available.
+        } else if (requestCode == REQ_TERMUX) {
+            val granted = grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
+                val js = "window.__scrapixTermuxPermission && " +
+                    "window.__scrapixTermuxPermission(${if (granted) "true" else "false"})"
+                webView.evaluateJavascript(js, null)
+            }
         }
     }
 

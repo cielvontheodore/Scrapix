@@ -5643,8 +5643,10 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
               <div class="code-termux-steps">
                 <div><span>1</span><p>Install <b>Termux</b> dari F-Droid atau GitHub Releases (bukan Play Store lama).</p></div>
                 <div><span>2</span><p>Di Termux, izinkan perintah dari app lain:</p><code>mkdir -p ~/.termux &amp;&amp; echo allow-external-apps=true &gt;&gt; ~/.termux/termux.properties &amp;&amp; termux-reload-settings</code></div>
-                <div><span>3</span><p>Install runtime yang kamu butuh, misalnya:</p><code>pkg install python nodejs-lts git clang</code></div>
-                <div><span>4</span><p>Simpan file di root <b>Penyimpanan internal</b> lalu tekan <b>Jalankan di Termux</b> lagi.</p></div>
+                <div><span>3</span><p>Setelah mengubah properti itu, <b>hentikan paksa Termux</b> (Setelan → Aplikasi → Termux → Hentikan paksa), lalu buka lagi. Reload saja sering belum cukup.</p></div>
+                <div><span>4</span><p>Saat Scrapix minta izin Termux, pilih <b>Izinkan</b>. Bisa juga lewat Setelan → Aplikasi → Scrapix → Izin → <b>RUN_COMMAND</b>.</p></div>
+                <div><span>5</span><p>Install runtime yang kamu butuh, misalnya:</p><code>pkg install python nodejs-lts git clang</code></div>
+                <div><span>6</span><p>Simpan file di root <b>Penyimpanan internal</b> lalu tekan <b>Jalankan di Termux</b> lagi.</p></div>
               </div>
               <div class="code-termux-actions">
                 <button class="code-btn" id="codeTermuxRetryBtn" type="button">Cek ulang</button>
@@ -16956,6 +16958,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     quickTimer: 0, quickSeq: 0,
     previewSeq: 0,
     pendingOpen: null,
+    termuxPendingShell: null,
   };
 
   function codeLangByKey(key) {
@@ -18066,6 +18069,32 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     return idx > 0 ? value.slice(0, idx) : "/";
   }
 
+  function codeTermuxPermissionGranted(bridge) {
+    if (!bridge || typeof bridge.termuxPermissionGranted !== "function") return true;
+    try { return !!bridge.termuxPermissionGranted(); } catch { return false; }
+  }
+
+  function codeTermuxErrorDetail(bridge) {
+    try {
+      if (bridge && typeof bridge.termuxLastError === "function") {
+        return String(bridge.termuxLastError() || "").trim();
+      }
+    } catch {}
+    return "";
+  }
+
+  window.__scrapixTermuxPermission = function (granted) {
+    const shellOnly = codeState.termuxPendingShell === true;
+    codeState.termuxPendingShell = null;
+    if (granted) {
+      codeCloseTermuxHelp();
+      showToast("Izin Termux diberikan.");
+      codeRunInTermux(shellOnly);
+    } else {
+      codeTermuxOpenHelp("Izin Termux ditolak. Aktifkan lewat Setelan → Aplikasi → Scrapix → Izin (RUN_COMMAND), lalu tekan tombol Termux lagi.");
+    }
+  };
+
   async function codeRunInTermux(shellOnly) {
     const bridge = codeNativeBridge();
     if (!bridge) {
@@ -18080,6 +18109,20 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     }
     if (codeRootIsPrivateForTermux()) {
       showToast("File di folder private Scrapix tidak bisa diakses Termux. Pindah ke root Penyimpanan internal.", { ok: false, duration: 5000 });
+      return;
+    }
+    if (!codeTermuxPermissionGranted(bridge)) {
+      codeState.termuxPendingShell = shellOnly === true;
+      let requested = false;
+      try {
+        requested = typeof bridge.termuxRequestPermission === "function" ? !!bridge.termuxRequestPermission() : false;
+      } catch { requested = false; }
+      codeCloseSheet();
+      if (requested) {
+        codeTermuxOpenHelp("Izinkan akses Termux untuk Scrapix di dialog yang muncul. Perintah akan otomatis dijalankan setelah diizinkan.");
+      } else {
+        codeTermuxOpenHelp("Izin Termux belum diberikan dan dialog izin tidak bisa dibuka. Buka Setelan → Aplikasi → Scrapix → Izin, izinkan RUN_COMMAND, lalu coba lagi.");
+      }
       return;
     }
     let tab = codeActiveTab();
@@ -18116,7 +18159,14 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       showToast("Menjalankan di Termux...");
     } else {
       codeCloseSheet();
-      codeTermuxOpenHelp("Gagal mengirim perintah. Pastikan allow-external-apps=true sudah aktif di Termux.");
+      const detail = codeTermuxErrorDetail(bridge);
+      let status = "Gagal mengirim perintah ke Termux. Pastikan allow-external-apps=true sudah aktif, lalu restart paksa Termux (Setelan → Aplikasi → Termux → Hentikan paksa) dan buka lagi.";
+      if (/izin|permission|RUN_COMMAND/i.test(detail) && !/allow-external-apps/i.test(detail)) {
+        status = "Izin Termux belum diberikan. Tekan tombol Termux lagi lalu pilih Izinkan, atau aktifkan lewat Setelan → Aplikasi → Scrapix → Izin (RUN_COMMAND).";
+      } else if (/allow-external-apps/i.test(detail)) {
+        status = "Termux menolak perintah dari app lain. Jalankan perintah allow-external-apps=true di Termux, lalu restart paksa Termux dan buka lagi.";
+      }
+      codeTermuxOpenHelp(status + (detail ? " Detail: " + detail : ""));
     }
   }
 
@@ -18228,7 +18278,15 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       let available = false;
       try { available = bridge && typeof bridge.termuxAvailable === "function" && !!bridge.termuxAvailable(); } catch {}
       const statusEl = $("#codeTermuxStatus");
-      if (statusEl) statusEl.textContent = available ? "Termux terdeteksi. Tutup panduan lalu tekan tombol Termux lagi." : "Termux masih belum terdeteksi.";
+      if (statusEl) {
+        if (!available) {
+          statusEl.textContent = "Termux masih belum terdeteksi.";
+        } else if (!codeTermuxPermissionGranted(bridge)) {
+          statusEl.textContent = "Termux terdeteksi, tapi izin RUN_COMMAND belum diberikan. Tutup panduan lalu tekan tombol Termux untuk memunculkan dialog izin.";
+        } else {
+          statusEl.textContent = "Termux terdeteksi dan izin sudah ada. Tutup panduan lalu tekan tombol Termux lagi.";
+        }
+      }
     });
     bind("#codeTermuxOpenBtn", codeOpenTermuxShell);
     bind("#codeTermuxDownloadBtn", () => codeOpenExternal("https://github.com/termux/termux-app/releases"));

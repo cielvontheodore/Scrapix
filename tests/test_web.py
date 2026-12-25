@@ -1337,6 +1337,9 @@ def test_code_section_markup(client):
     assert 'id="toolkit-code"' not in html and 'id="codeArea"' not in html
     assert 'id="hashInput"' in html and 'id="qrInput"' in html
     assert "codeRunInTermux" in html and "termuxRunCommand" in html
+    assert "termuxPermissionGranted" in html and "termuxRequestPermission" in html
+    assert "termuxLastError" in html and "__scrapixTermuxPermission" in html
+    assert "Hentikan paksa" in html and "RUN_COMMAND" in html
 
 
 def test_nebeng_section_markup(client):

@@ -252,8 +252,10 @@ The sidebar (desktop) / burger drawer (phone) opens:
     wrap, ukuran font, search & replace, quick open (`Ctrl+P`), simpan (`Ctrl+S`), dan
     preview HTML (`srcdoc`) untuk file `.html/.htm`.
   - **Termux bridge (Android)**: tombol **Termux** menyimpan file lalu mengirim perintah
-    ke aplikasi Termux via intent `com.termux.RUN_COMMAND` (izin
-    `com.termux.permission.RUN_COMMAND`; Termux perlu `allow-external-apps=true`).
+    ke aplikasi Termux via intent `com.termux.RUN_COMMAND`. Scrapix memeriksa dan meminta
+    izin runtime `com.termux.permission.RUN_COMMAND` lewat dialog Android (otomatis lanjut
+    setelah diizinkan), lalu menampilkan diagnosa error dari bridge bila gagal. Termux
+    perlu `allow-external-apps=true` dan harus di-restart paksa setelah properti diubah.
     Interpreter otomatis `.py`→`python`, `.js`→`node`, `.sh`→`bash`, dll; file harus di
     penyimpanan bersama (bukan folder private app). Ada panduan setup + tombol buka
     halaman unduh Termux. Tanpa Termux, tombol menampilkan panduan.

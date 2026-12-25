@@ -365,12 +365,16 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       (butuh izin All files access), tree lazy + new/rename/delete, multi-tab dirty,
       CodeMirror 5 lokal (syntax highlight multi-bahasa, search/replace, word wrap,
       font size, preview HTML), baca/tulis `GET/POST /api/fm/text` (UTF-8 maks 2 MB,
-      atomic, path jail). **Termux bridge**: `ScrapixAndroid.termuxAvailable()` dan
+      atomic, path jail). **Termux bridge**: `ScrapixAndroid.termuxAvailable()`,
+      `termuxPermissionGranted()`, `termuxRequestPermission()`, `termuxLastError()`, dan
       `termuxRunCommand(command, cwd, background)` memakai intent
-      `com.termux.RUN_COMMAND` + izin `com.termux.permission.RUN_COMMAND`; Termux perlu
-      `allow-external-apps=true` (panduan ada di modal Code). File harus di shared
-      storage `/storage/emulated/0/...` karena Termux tidak bisa membaca folder private
-      app; `.py`→python, `.js`→node, `.sh`→bash, dll, atau buka shell di folder.
+      `com.termux.RUN_COMMAND` + izin runtime `com.termux.permission.RUN_COMMAND`
+      (dialog izin dipanggil dari bridge; `onRequestPermissionsResult` memanggil balik
+      `__scrapixTermuxPermission` untuk lanjut otomatis). Termux perlu
+      `allow-external-apps=true` + restart paksa setelah diubah (panduan ada di modal
+      Code). File harus di shared storage `/storage/emulated/0/...` karena Termux tidak
+      bisa membaca folder private app; `.py`→python, `.js`→node, `.sh`→bash, dll, atau
+      buka shell di folder. Kegagalan bridge menyimpan diagnosa di `termuxLastError()`.
     - **Notes** (`#/notes`) ala Apple Notes: desktop 3 panel (smart folder + tag, daftar
       catatan dengan search/group tanggal, editor autosave dengan checklist/tag/pin),
       mobile single-pane dengan FAB + Back Android menutup editor/modal; reminder
