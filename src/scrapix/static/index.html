@@ -4549,6 +4549,110 @@ body.view-convert .page-head { margin-bottom: 14px; }
   .cv-ops-label { width: auto; padding-top: 1px; }
 }
 
+/* ---------- Dokumen v2 ---------- */
+body.view-pdf .page { max-width: 980px; }
+body.view-pdf .page-head { margin-bottom: 14px; }
+.doc-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+#view-pdf .doc-tabs { display: inline-flex; gap: 3px; padding: 3px; margin: 0; width: auto; max-width: 100%; border-radius: 11px; border: 1px solid var(--border); background: #0c0d0e; }
+#view-pdf .doc-tab { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 650; white-space: nowrap; }
+#view-pdf .doc-tab svg { width: 13px; height: 13px; }
+#view-pdf .doc-tab:hover { color: var(--fg); }
+#view-pdf .doc-tab.active { background: var(--surface-3); color: #f1f5f4; box-shadow: 0 1px 2px rgba(0,0,0,.24); }
+#view-pdf .doc-tab .n { display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: rgba(255,255,255,.06); color: inherit; font-size: 8.5px; font-weight: 700; }
+#view-pdf .doc-tab.active .n { background: var(--accent-soft); color: #86efac; }
+.doc-top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.doc-view-meta { display: inline-flex; align-items: center; gap: 5px; font-size: 9.5px; color: var(--muted-2); }
+.doc-view-meta svg { width: 12px; height: 12px; color: #86efac; }
+.doc-history-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: #dbe1e7; font-size: 10.5px; font-weight: 600; cursor: pointer; }
+.doc-history-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.doc-history-btn svg { width: 13px; height: 13px; color: #9fb0a7; }
+
+.doc-panel { border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(180deg, #121315, #0f1012); box-shadow: 0 14px 34px rgba(0,0,0,.16); padding: 15px 15px 16px; margin-bottom: 12px; }
+.doc-panel[hidden] { display: none !important; }
+.doc-panel-head { display: flex; align-items: center; gap: 11px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+.doc-panel-ico { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; flex: none; border: 1px solid rgba(255,255,255,.045); }
+.doc-panel-ico svg { width: 18px; height: 18px; }
+.doc-panel-ico.pdf { background: rgba(251,113,133,.12); color: #fda4af; }
+.doc-panel-ico.docx { background: rgba(96,165,250,.12); color: #93c5fd; }
+.doc-panel-title { font-size: 14px; font-weight: 700; letter-spacing: -.015em; }
+.doc-panel-sub { margin-top: 3px; font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+.doc-panel-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+.doc-primary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-fg); font-size: 10.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.doc-primary-btn:hover:not(:disabled) { background: var(--accent-hover); }
+.doc-primary-btn:disabled { opacity: .55; cursor: wait; }
+.doc-primary-btn svg { width: 13px; height: 13px; }
+.doc-ghost-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: #dbe1e7; font-size: 10.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.doc-ghost-btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+.doc-ghost-btn:disabled { opacity: .55; cursor: wait; }
+.doc-ghost-btn svg { width: 13px; height: 13px; color: #9fb0a7; }
+.doc-count-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 999px; border: 1px solid var(--border); background: #101214; color: var(--muted); font-size: 9.5px; font-weight: 600; white-space: nowrap; }
+
+#view-pdf .pdf-list.doc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 0; }
+.doc-card { position: relative; border: 1px solid var(--border); border-radius: 13px; background: linear-gradient(180deg, #131416, #101113); padding: 10px 10px 8px; transition: border-color .15s ease, background .15s ease, transform .1s ease; min-width: 0; }
+.doc-card:hover { border-color: var(--border-strong); background: linear-gradient(180deg, #181a1d, #121315); }
+.doc-card:active { transform: scale(.998); }
+.doc-card.featured { border-color: rgba(34,197,94,.25); background: linear-gradient(180deg, rgba(34,197,94,.055), rgba(34,197,94,.015)); }
+.doc-open { display: flex; align-items: flex-start; gap: 11px; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.doc-thumb { position: relative; width: 64px; height: 84px; flex: none; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 3px 10px rgba(0,0,0,.22); display: flex; flex-direction: column; padding: 8px 7px; box-sizing: border-box; }
+.doc-thumb.pdf { background: linear-gradient(160deg, #232b28, #131917); }
+.doc-thumb.docx { background: linear-gradient(160deg, #1a2633, #111820); }
+.doc-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.doc-thumb.pdf:has(img) { padding: 0; }
+.doc-thumb-lines { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.doc-thumb-lines i { display: block; height: 3px; border-radius: 2px; background: rgba(255,255,255,.16); }
+.doc-thumb-lines i.short { width: 56%; }
+.doc-thumb-lines i.mid { width: 78%; }
+.doc-thumb-lines i.accent { width: 48%; background: rgba(34,197,94,.6); height: 4px; }
+.doc-thumb.docx .doc-thumb-lines i.accent { background: rgba(96,165,250,.72); }
+.doc-badge { position: absolute; right: 5px; bottom: 5px; padding: 2px 5px; border-radius: 4px; background: rgba(0,0,0,.66); color: #f1f5f9; font-size: 7.5px; font-weight: 800; letter-spacing: .04em; z-index: 2; }
+.doc-thumb.pdf .doc-badge { color: #fda4af; }
+.doc-thumb.docx .doc-badge { color: #93c5fd; }
+.doc-info { flex: 1; min-width: 0; display: block; }
+.doc-title-row { display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
+.doc-name { font-size: 11.5px; font-weight: 650; line-height: 1.35; color: #eef1f4; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.doc-flag { flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; border-radius: 999px; font-size: 8px; font-weight: 700; white-space: nowrap; }
+.doc-flag.green { color: #86efac; border: 1px solid var(--accent-line); background: var(--accent-soft); }
+.doc-flag.amber { color: #fcd34d; border: 1px solid rgba(251,191,36,.28); background: rgba(251,191,36,.12); }
+.doc-flag.blue { color: #93c5fd; border: 1px solid rgba(96,165,250,.25); background: rgba(96,165,250,.12); }
+.doc-flag.neutral { color: var(--muted); border: 1px solid var(--border); background: var(--surface-2); }
+.doc-meta { display: block; margin-top: 4px; font-size: 9.5px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.doc-date { display: block; margin-top: 2px; font-size: 9px; color: var(--muted-2); }
+.doc-progress { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+.doc-progress-track { height: 4px; flex: 1; border-radius: 999px; background: #1e2722; overflow: hidden; }
+.doc-progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #16a34a, #4ade80); }
+.doc-progress span { font-size: 8px; font-weight: 650; color: #86efac; white-space: nowrap; }
+.doc-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,.055); }
+.doc-open-hint { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 600; color: #86efac; }
+.doc-open-hint svg { width: 11px; height: 11px; }
+.doc-del { width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+.doc-del:hover { color: #fca5a5; background: rgba(248,113,113,.1); }
+.doc-del svg { width: 13px; height: 13px; }
+.doc-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 32px 16px; text-align: center; border: 1px dashed var(--border); border-radius: 13px; background: rgba(255,255,255,.012); color: var(--muted); }
+.doc-empty-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border); color: #9fb0a7; }
+.doc-empty-ico svg { width: 20px; height: 20px; }
+.doc-empty b { font-size: 12px; color: #dfe3e8; }
+.doc-empty span { max-width: 300px; font-size: 10px; line-height: 1.5; color: var(--muted-2); }
+.doc-tip { display: flex; align-items: flex-start; gap: 8px; padding: 10px 11px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,.015); font-size: 10px; line-height: 1.5; color: var(--muted); margin-bottom: 12px; }
+.doc-tip svg { width: 14px; height: 14px; color: #86efac; flex: none; margin-top: 1px; }
+.doc-tip b { color: #dbe1e8; font-weight: 600; }
+
+@media (max-width: 1023px) {
+  body.view-pdf .page { max-width: none; }
+}
+@media (max-width: 760px) {
+  #view-pdf .pdf-list.doc-grid { grid-template-columns: 1fr; }
+  .doc-view-meta { display: none; }
+}
+@media (max-width: 520px) {
+  .doc-panel { padding: 12px 12px 13px; }
+  .doc-panel-head { gap: 9px; }
+  .doc-panel-actions { gap: 6px; }
+  .doc-primary-btn, .doc-ghost-btn { flex: 1 1 auto; height: 35px; }
+  .doc-count-pill { margin-left: 0; width: 100%; justify-content: center; }
+  .doc-history-label { display: none; }
+  .doc-tip { font-size: 9.5px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -5610,54 +5714,83 @@ body.view-convert .page-head { margin-bottom: 14px; }
       </div>
 
       <div id="view-pdf" hidden>
-        <div class="doc-tabs" role="tablist" aria-label="Pilih jenis dokumen">
-          <button id="docTabPdf" class="doc-tab active" type="button" role="tab" aria-selected="true">PDF</button>
-          <button id="docTabDocx" class="doc-tab" type="button" role="tab" aria-selected="false">DOCX</button>
-        </div>
-        <section class="card" id="pdfLibraryCard">
-          <div class="card-head">
-            <span class="step">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+        <div class="doc-topbar">
+          <div class="doc-tabs" role="tablist" aria-label="Pilih jenis dokumen">
+            <button id="docTabPdf" class="doc-tab active" type="button" role="tab" aria-selected="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
+              PDF <span class="n" id="docPdfTabCount">0</span>
+            </button>
+            <button id="docTabDocx" class="doc-tab" type="button" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+              DOCX <span class="n" id="docDocxTabCount">0</span>
+            </button>
+          </div>
+          <div class="doc-top-right">
+            <span class="doc-view-meta">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg>
+              Tersimpan lokal · tanpa upload
             </span>
-            <div class="card-head-main">
-              <div>
-                <h2>Dokumen PDF</h2>
-                <p class="hint">File PDF tersimpan lokal — baca, beri anotasi, edit halaman, dan simpan salinan.</p>
-              </div>
-              <button id="historyPdfBtn" class="section-tool-btn" type="button" title="Riwayat PDF dilihat">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-                <span>Riwayat</span>
-              </button>
+            <button id="historyPdfBtn" class="doc-history-btn" type="button" title="Riwayat PDF dilihat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+              <span class="doc-history-label">Riwayat</span>
+            </button>
+          </div>
+        </div>
+
+        <section class="doc-panel" id="pdfLibraryCard">
+          <div class="doc-panel-head">
+            <span class="doc-panel-ico pdf">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+            </span>
+            <div>
+              <div class="doc-panel-title">Dokumen PDF</div>
+              <div class="doc-panel-sub">File PDF tersimpan lokal — baca, beri anotasi, edit halaman, dan simpan salinan.</div>
             </div>
           </div>
           <input type="file" id="pdfFile" class="visually-hidden" accept=".pdf,application/pdf" multiple tabindex="-1">
-          <div class="convert-pick-row">
-            <button id="pdfNewBtn" class="btn ghost" type="button">＋ Buat PDF</button>
-            <button id="pdfPick" class="btn ghost" type="button">Pilih PDF</button>
-            <span id="pdfSummary" class="convert-summary">Belum ada PDF.</span>
+          <div class="doc-panel-actions">
+            <button id="pdfNewBtn" class="doc-primary-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span class="doc-btn-label">Buat PDF</span>
+            </button>
+            <button id="pdfPick" class="doc-ghost-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <span class="doc-btn-label">Pilih PDF</span>
+            </button>
+            <span id="pdfSummary" class="doc-count-pill">Belum ada PDF.</span>
           </div>
-          <div id="pdfList" class="pdf-list"></div>
+          <div id="pdfList" class="pdf-list doc-grid"></div>
         </section>
-        <section class="card" id="docxLibraryCard" hidden>
-          <div class="card-head">
-            <span class="step">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+
+        <section class="doc-panel" id="docxLibraryCard" hidden>
+          <div class="doc-panel-head">
+            <span class="doc-panel-ico docx">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
             </span>
-            <div class="card-head-main">
-              <div>
-                <h2>Dokumen DOCX</h2>
-                <p class="hint">File Word (.docx) tersimpan lokal — baca, edit teks &amp; format dasar, simpan salinan.</p>
-              </div>
+            <div>
+              <div class="doc-panel-title">Dokumen DOCX</div>
+              <div class="doc-panel-sub">Baca dan edit dokumen Word lokal — teks, heading, list, tabel, serta format dasar.</div>
             </div>
           </div>
           <input type="file" id="docxFile" class="visually-hidden" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple tabindex="-1">
-          <div class="convert-pick-row">
-            <button id="docxNewBtn" class="btn ghost" type="button">＋ Buat DOCX</button>
-            <button id="docxPick" class="btn ghost" type="button">Pilih DOCX</button>
-            <span id="docxSummary" class="convert-summary">Belum ada DOCX.</span>
+          <div class="doc-panel-actions">
+            <button id="docxNewBtn" class="doc-primary-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span class="doc-btn-label">Buat DOCX</span>
+            </button>
+            <button id="docxPick" class="doc-ghost-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <span class="doc-btn-label">Pilih DOCX</span>
+            </button>
+            <span id="docxSummary" class="doc-count-pill">Belum ada DOCX.</span>
           </div>
-          <div id="docxList" class="pdf-list"></div>
+          <div id="docxList" class="pdf-list doc-grid"></div>
         </section>
+
+        <div class="doc-tip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span><b>Tips:</b> File PDF dan DOCX tersimpan lokal di perangkat. Anotasi PDF &amp; edit DOCX bisa disimpan sebagai salinan atau menimpa file asli — file asli tidak berubah sampai kamu menyimpan.</span>
+        </div>
 
         <div id="docxViewer" class="docx-viewer" hidden>
           <header class="docx-viewer-bar">
@@ -7931,6 +8064,7 @@ body.view-convert .page-head { margin-bottom: 14px; }
     }
     document.body.classList.toggle("view-downloader", view === "downloader");
     document.body.classList.toggle("view-convert", view === "convert");
+    document.body.classList.toggle("view-pdf", view === "pdf");
     document.body.classList.toggle("view-files", view === "files");
     document.body.classList.toggle("view-compress", view === "compress");
     document.body.classList.toggle("view-notes", view === "notes");
@@ -11866,68 +12000,130 @@ body.view-convert .page-head { margin-bottom: 14px; }
     return bits.join(" · ");
   }
 
+  function docThumbLinesHtml(kind) {
+    const badge = kind === "docx" ? "DOCX" : "PDF";
+    return '<span class="doc-thumb-lines"><i class="accent"></i><i></i><i class="mid"></i><i class="short"></i><i class="mid"></i><i></i><i class="short"></i></span>' +
+      '<span class="doc-badge">' + badge + "</span>";
+  }
+  function docMakeThumb(entry, kind) {
+    const thumb = document.createElement("span");
+    thumb.className = "doc-thumb " + kind;
+    if (kind === "pdf" && entry.has_thumb) {
+      const img = document.createElement("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.src = pdfThumbUrl(entry);
+      img.onerror = () => { thumb.innerHTML = docThumbLinesHtml("pdf"); };
+      const badge = document.createElement("span");
+      badge.className = "doc-badge";
+      badge.textContent = "PDF";
+      thumb.append(img, badge);
+    } else {
+      thumb.innerHTML = docThumbLinesHtml(kind);
+    }
+    return thumb;
+  }
+  function docMakeFlag(text, cls) {
+    const flag = document.createElement("span");
+    flag.className = "doc-flag " + cls;
+    flag.textContent = text;
+    return flag;
+  }
+  function docEmptyNode(kind) {
+    const empty = document.createElement("div");
+    empty.className = "doc-empty";
+    const docx = kind === "docx";
+    empty.innerHTML = '<span class="doc-empty-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg></span>' +
+      "<b>" + (docx ? "Belum ada DOCX" : "Belum ada PDF") + "</b>" +
+      "<span>" + (docx
+        ? "Tekan Buat DOCX atau Pilih DOCX untuk mulai."
+        : "Tekan Buat PDF atau Pilih PDF, atau buka file PDF dari aplikasi lain lalu pilih Scrapix.") + "</span>";
+    return empty;
+  }
+  function docArrowSvg() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
+  }
+  function docTrashSvg() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>';
+  }
+
   function renderPdfLibrary() {
     const list = $("#pdfList");
-    const files = pdfState.library;
-    $("#pdfSummary").textContent = files.length
-      ? files.length + " PDF tersimpan"
-      : "Belum ada PDF.";
+    const files = pdfState.library || [];
+    const summary = $("#pdfSummary");
+    if (summary) summary.textContent = files.length ? files.length + " PDF tersimpan" : "Belum ada PDF.";
+    const tabCount = $("#docPdfTabCount");
+    if (tabCount) tabCount.textContent = String(files.length);
+    if (!list) return;
     if (!files.length) {
-      const empty = document.createElement("div");
-      empty.className = "pdf-empty";
-      empty.textContent = "Belum ada PDF. Tekan Pilih PDF, atau buka file PDF dari aplikasi lain lalu pilih Scrapix.";
-      list.replaceChildren(empty);
+      list.replaceChildren(docEmptyNode("pdf"));
       return;
     }
     list.replaceChildren(...files.map((entry) => {
-      const card = document.createElement("div");
-      card.className = "pdf-card";
+      const card = document.createElement("article");
+      card.className = "doc-card" + (entry.last_page > 1 ? " featured" : "");
       const open = document.createElement("button");
       open.type = "button";
-      open.className = "pdf-open";
-      const thumb = document.createElement("div");
-      thumb.className = "pdf-thumb";
-      if (entry.has_thumb) {
-        const img = document.createElement("img");
-        img.alt = "";
-        img.loading = "lazy";
-        img.src = pdfThumbUrl(entry);
-        img.onerror = () => {
-          img.remove();
-          thumb.classList.add("pdf-thumb-empty");
-          thumb.textContent = "PDF";
-        };
-        thumb.append(img);
-      } else {
-        thumb.classList.add("pdf-thumb-empty");
-        thumb.textContent = "PDF";
-      }
-      const info = document.createElement("div");
-      info.className = "pdf-card-info";
-      const name = document.createElement("div");
-      name.className = "pdf-card-name";
+      open.className = "doc-open";
+      open.setAttribute("aria-label", "Buka " + (entry.name || "PDF"));
+      open.append(docMakeThumb(entry, "pdf"));
+      const info = document.createElement("span");
+      info.className = "doc-info";
+      const row = document.createElement("span");
+      row.className = "doc-title-row";
+      const name = document.createElement("span");
+      name.className = "doc-name";
       name.textContent = entry.name || "document.pdf";
-      const meta = document.createElement("div");
-      meta.className = "pdf-card-meta";
-      meta.textContent = pdfMetaText(entry);
-      info.append(name, meta);
-      open.append(thumb, info);
+      row.append(name);
+      if (entry.has_edits) row.append(docMakeFlag("Anotasi", "amber"));
+      if (entry.last_page > 1) row.append(docMakeFlag("Terakhir dibuka", "green"));
+      info.append(row);
+      const meta = document.createElement("span");
+      meta.className = "doc-meta";
+      meta.textContent = (entry.pages ? entry.pages + " halaman" : "Halaman ?") + " · " + fmtBytes(entry.size || 0);
+      info.append(meta);
+      if (entry.added_at) {
+        const date = document.createElement("span");
+        date.className = "doc-date";
+        date.textContent = "Ditambahkan " + formatDate(entry.added_at);
+        info.append(date);
+      }
+      if (entry.last_page > 1 && entry.pages) {
+        const prog = document.createElement("span");
+        prog.className = "doc-progress";
+        const track = document.createElement("span");
+        track.className = "doc-progress-track";
+        const fill = document.createElement("span");
+        fill.className = "doc-progress-fill";
+        fill.style.width = Math.max(4, Math.min(100, Math.round(entry.last_page / Math.max(1, entry.pages) * 100))) + "%";
+        track.append(fill);
+        const label = document.createElement("span");
+        label.textContent = "Hal " + entry.last_page + " / " + entry.pages;
+        prog.append(track, label);
+        info.append(prog);
+      }
+      open.append(info);
       open.onclick = () => {
         const target = "#/pdf/read/" + encodeURIComponent(entry.id);
         if (location.hash === target) openPdfFromLibrary(entry);
         else location.hash = target;
       };
-
+      const foot = document.createElement("div");
+      foot.className = "doc-card-foot";
+      const hint = document.createElement("span");
+      hint.className = "doc-open-hint";
+      hint.innerHTML = (entry.last_page > 1 ? "Lanjut baca hal " + entry.last_page : "Buka dokumen") + docArrowSvg();
       const del = document.createElement("button");
       del.type = "button";
-      del.className = "pdf-delete-btn";
+      del.className = "doc-del";
       del.setAttribute("aria-label", "Hapus " + (entry.name || "PDF"));
-      del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>';
+      del.innerHTML = docTrashSvg();
       del.onclick = (e) => {
         e.stopPropagation();
         deletePdfEntry(entry);
       };
-      card.append(open, del);
+      foot.append(hint, del);
+      card.append(open, foot);
       return card;
     }));
   }
@@ -11985,6 +12181,13 @@ body.view-convert .page-head { margin-bottom: 14px; }
     }
   }
 
+  function setDocButtonLabel(btn, text) {
+    if (!btn) return;
+    const label = btn.querySelector(".doc-btn-label");
+    if (label) label.textContent = text;
+    else btn.textContent = text;
+  }
+
   async function importPdfFiles(fileList) {
     const files = [...fileList].filter((file) => file && (
       /\.pdf$/i.test(file.name || "") ||
@@ -12002,7 +12205,7 @@ body.view-convert .page-head { margin-bottom: 14px; }
     showError("");
     const btn = $("#pdfPick");
     btn.disabled = true;
-    btn.textContent = "Mengimpor...";
+    setDocButtonLabel(btn, "Mengimpor...");
     try {
       const fd = new FormData();
       for (const file of files) fd.append("files", file, file.name);
@@ -12026,7 +12229,7 @@ body.view-convert .page-head { margin-bottom: 14px; }
       showError("Gagal mengimpor PDF: " + e.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = "Pilih PDF";
+      setDocButtonLabel(btn, "Pilih PDF");
     }
   }
 
@@ -14861,53 +15064,73 @@ body.view-convert .page-head { margin-bottom: 14px; }
 
   function renderDocxLibrary() {
     const list = $("#docxList");
-    const files = docxState.library;
+    const files = docxState.library || [];
     const summary = $("#docxSummary");
-    if (summary) {
-      summary.textContent = files.length ? files.length + " DOCX tersimpan" : "Belum ada DOCX.";
-    }
+    if (summary) summary.textContent = files.length ? files.length + " DOCX tersimpan" : "Belum ada DOCX.";
+    const tabCount = $("#docDocxTabCount");
+    if (tabCount) tabCount.textContent = String(files.length);
     if (!list) return;
     if (!files.length) {
-      const empty = document.createElement("div");
-      empty.className = "pdf-empty";
-      empty.textContent = "Belum ada DOCX. Tekan Pilih DOCX untuk mengimpor dokumen Word lokal.";
-      list.replaceChildren(empty);
+      list.replaceChildren(docEmptyNode("docx"));
       return;
     }
     list.replaceChildren(...files.map((entry) => {
-      const card = document.createElement("div");
-      card.className = "pdf-card";
+      const card = document.createElement("article");
+      card.className = "doc-card";
       const open = document.createElement("button");
       open.type = "button";
-      open.className = "pdf-open";
-      const thumb = document.createElement("div");
-      thumb.className = "pdf-thumb docx-card-thumb";
-      thumb.innerHTML = "DOCX<small>" + (entry.paragraphs || 0) + " par</small>";
-      const info = document.createElement("div");
-      info.className = "pdf-card-info";
-      const name = document.createElement("div");
-      name.className = "pdf-card-name";
+      open.className = "doc-open";
+      open.setAttribute("aria-label", "Buka " + (entry.name || "DOCX"));
+      open.append(docMakeThumb(entry, "docx"));
+      const info = document.createElement("span");
+      info.className = "doc-info";
+      const row = document.createElement("span");
+      row.className = "doc-title-row";
+      const name = document.createElement("span");
+      name.className = "doc-name";
       name.textContent = entry.name || "document.docx";
-      const meta = document.createElement("div");
-      meta.className = "pdf-card-meta";
-      meta.textContent = docxMetaText(entry);
-      info.append(name, meta);
-      open.append(thumb, info);
+      row.append(name);
+      if (entry.updated_at && entry.added_at && entry.updated_at > entry.added_at + 1) {
+        row.append(docMakeFlag("Diedit", "blue"));
+      }
+      info.append(row);
+      const meta = document.createElement("span");
+      meta.className = "doc-meta";
+      const bits = [(entry.paragraphs || 0) + " paragraf"];
+      if (entry.tables) bits.push(entry.tables + " tabel");
+      bits.push(fmtBytes(entry.size || 0));
+      meta.textContent = bits.join(" · ");
+      info.append(meta);
+      const stamp = entry.updated_at && entry.added_at && entry.updated_at > entry.added_at + 1
+        ? entry.updated_at : (entry.added_at || entry.updated_at);
+      if (stamp) {
+        const date = document.createElement("span");
+        date.className = "doc-date";
+        date.textContent = (entry.updated_at > entry.added_at + 1 ? "Diedit " : "Ditambahkan ") + formatDate(stamp);
+        info.append(date);
+      }
+      open.append(info);
       open.onclick = () => {
         const target = "#/docx/read/" + encodeURIComponent(entry.id);
         if (location.hash === target) openDocxFromHash(entry.id);
         else location.hash = target;
       };
+      const foot = document.createElement("div");
+      foot.className = "doc-card-foot";
+      const hint = document.createElement("span");
+      hint.className = "doc-open-hint";
+      hint.innerHTML = "Buka dokumen" + docArrowSvg();
       const del = document.createElement("button");
       del.type = "button";
-      del.className = "pdf-delete-btn";
+      del.className = "doc-del";
       del.setAttribute("aria-label", "Hapus " + (entry.name || "DOCX"));
-      del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>';
+      del.innerHTML = docTrashSvg();
       del.onclick = (e) => {
         e.stopPropagation();
         deleteDocxEntry(entry);
       };
-      card.append(open, del);
+      foot.append(hint, del);
+      card.append(open, foot);
       return card;
     }));
   }
@@ -14940,7 +15163,7 @@ body.view-convert .page-head { margin-bottom: 14px; }
     const btn = $("#docxPick");
     if (btn) {
       btn.disabled = true;
-      btn.textContent = "Mengimpor...";
+      setDocButtonLabel(btn, "Mengimpor...");
     }
     try {
       const fd = new FormData();
@@ -14961,7 +15184,7 @@ body.view-convert .page-head { margin-bottom: 14px; }
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = "Pilih DOCX";
+        setDocButtonLabel(btn, "Pilih DOCX");
       }
     }
   }

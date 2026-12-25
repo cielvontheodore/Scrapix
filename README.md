@@ -126,7 +126,9 @@ The sidebar (desktop) / burger drawer (phone) is grouped into **Ambil Konten**,
     simpan/download. File diproses lokal lewat `/api/tools/media` (maks 200 MB).
   - Pembuat stiker WA statis/animasi sudah dihapus dari UI dan backend.
 - **Dokumen (PDF + DOCX)** — unified local document library with **PDF** and **DOCX**
-  tabs; files stay on-device and are never uploaded.
+  tabs; files stay on-device and are never uploaded. Library UI v2 memakai topbar tab
+  dengan badge jumlah + tombol Riwayat, panel dokumen dengan kartu thumbnail/meta/flag
+  anotasi + progress baca terakhir, tombol Buat/Pilih, empty state, dan panel tips lokal.
   - **PDF viewer** — previews + file details (name, pages, size, date). Tap a preview
     for a fullscreen-style reader (bundled PDF.js): **continuous vertical scroll**
     with pages fit to screen width on a neutral canvas (lazy-rendered/virtualized for

@@ -1639,3 +1639,62 @@ def test_update_check_route_errors(client, monkeypatch):
     monkeypatch.setattr(web_mod.requests, "get", lambda *a, **k: BadStatus())
     r2 = client.get("/api/update/check")
     assert r2.status_code == 502 and "GitHub API error HTTP 403" in r2.get_json()["error"]
+
+
+def test_documents_v2_markup(client):
+    html = client.get("/").get_data(as_text=True)
+
+    assert 'id="view-pdf"' in html
+
+    old_ids = (
+        "docTabPdf",
+        "docTabDocx",
+        "historyPdfBtn",
+        "pdfLibraryCard",
+        "pdfFile",
+        "pdfNewBtn",
+        "pdfPick",
+        "pdfSummary",
+        "pdfList",
+        "docxLibraryCard",
+        "docxFile",
+        "docxNewBtn",
+        "docxPick",
+        "docxSummary",
+        "docxList",
+        "docxViewer",
+    )
+    for element_id in old_ids:
+        assert f'id="{element_id}"' in html
+
+    for cls in (
+        "doc-topbar",
+        "doc-top-right",
+        "doc-view-meta",
+        "doc-history-btn",
+        "doc-primary-btn",
+        "doc-ghost-btn",
+        "doc-btn-label",
+        "doc-count-pill",
+        "doc-grid",
+        "doc-tip",
+    ):
+        assert cls in html
+    assert 'id="docPdfTabCount"' in html
+    assert 'id="docDocxTabCount"' in html
+
+    for text in ("Tersimpan lokal", "Tips:", "Dokumen PDF", "Dokumen DOCX"):
+        assert text in html
+
+    pdf_tag = re.search(r'<[^>]*id="pdfLibraryCard"[^>]*>', html)
+    docx_tag = re.search(r'<[^>]*id="docxLibraryCard"[^>]*>', html)
+    assert pdf_tag and "doc-panel" in pdf_tag.group(0)
+    assert not re.search(r"\bhidden\b", pdf_tag.group(0))
+    assert docx_tag and "doc-panel" in docx_tag.group(0)
+    assert re.search(r"\bhidden\b", docx_tag.group(0))
+
+    for button_id in ("pdfNewBtn", "pdfPick"):
+        match = re.search(
+            rf'<button[^>]*id="{button_id}"[^>]*>(.*?)</button>', html, re.S
+        )
+        assert match and "doc-btn-label" in match.group(1)
