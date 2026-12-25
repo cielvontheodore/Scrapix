@@ -4415,6 +4415,140 @@ body.view-downloader .page-head { margin-bottom: 14px; }
   .dl-batch-actions .dl-ghost-btn, .dl-batch-actions .dl-primary-btn { flex: 1 1 auto; }
 }
 
+/* ---------- Konverter v2 ---------- */
+body.view-convert .page { max-width: 880px; }
+body.view-convert .page-head { margin-bottom: 14px; }
+.cv-topbar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.cv-history-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: #dbe1e7; font-size: 10.5px; font-weight: 600; cursor: pointer; }
+.cv-history-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.cv-history-btn svg { width: 13px; height: 13px; color: #9fb0a7; }
+.cv-panel { border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(180deg, #121315, #0f1012); box-shadow: 0 14px 34px rgba(0,0,0,.16); padding: 14px 15px 15px; margin-bottom: 12px; }
+.cv-panel:last-child { margin-bottom: 0; }
+.cv-wb-head { display: flex; align-items: center; gap: 11px; padding-bottom: 12px; margin-bottom: 13px; border-bottom: 1px solid var(--border); }
+.cv-wb-ico { width: 37px; height: 37px; border-radius: 11px; display: grid; place-items: center; flex: none; background: rgba(96,165,250,.12); color: #93c5fd; border: 1px solid rgba(96,165,250,.18); }
+.cv-wb-ico svg { width: 18px; height: 18px; }
+.cv-wb-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.cv-wb-title { font-size: 14px; font-weight: 700; letter-spacing: -.015em; }
+.cv-wb-sub { margin-top: 3px; font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+.cv-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; border: 1px solid var(--border); background: #121416; color: var(--muted); font-size: 9px; font-weight: 700; white-space: nowrap; }
+.cv-pill.cv-pill-green { color: #86efac; border-color: var(--accent-line); background: var(--accent-soft); }
+.cv-pill.cv-pill-blue { color: #93c5fd; border-color: rgba(96,165,250,.25); background: rgba(96,165,250,.12); }
+.cv-wb-body { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap: 14px; align-items: start; }
+
+.cv-dz { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 268px; padding: 13px; border-radius: 14px; border: 1.5px dashed #3a3f46; background: rgba(255,255,255,.015); color: var(--muted); transition: border-color .15s ease, background .15s ease; cursor: pointer; outline: 0; }
+.cv-dz:hover, .cv-dz:focus-visible { border-color: var(--accent-line); background: rgba(34,197,94,.035); }
+.cv-dz.selected { border-style: solid; border-color: rgba(34,197,94,.28); background: linear-gradient(180deg, rgba(34,197,94,.055), rgba(255,255,255,.012)); justify-content: flex-start; align-items: stretch; cursor: default; }
+.cv-dz.selected:hover { border-color: rgba(34,197,94,.4); }
+.cv-dz-selected { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0 10px; }
+.cv-file-thumb { position: relative; width: 118px; height: 100px; border-radius: 12px; display: grid; place-items: center; overflow: hidden; background: linear-gradient(135deg, #153326, #1f6b45 48%, #0d1f17); border: 1px solid rgba(255,255,255,.12); color: #eafff2; flex: none; }
+.cv-file-thumb::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 25%, rgba(134,239,172,.28), transparent 45%), radial-gradient(circle at 80% 80%, rgba(96,165,250,.16), transparent 45%); }
+.cv-file-thumb svg { position: relative; width: 32px; height: 32px; opacity: .92; }
+.cv-file-ext { position: absolute; right: 7px; bottom: 7px; padding: 2px 5px; border-radius: 5px; background: rgba(0,0,0,.62); color: #f1f5f9; font-size: 8px; font-weight: 700; letter-spacing: .03em; }
+.cv-file-info { text-align: center; min-width: 0; max-width: 100%; }
+.cv-file-name { font-size: 12px; font-weight: 650; color: #eef1f4; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-file-meta { margin-top: 3px; font-size: 10px; color: var(--muted); overflow-wrap: anywhere; }
+.cv-file-actions { display: flex; justify-content: center; gap: 6px; margin-top: 2px; }
+.cv-dz-hint { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: auto; padding-top: 9px; border-top: 1px dashed rgba(255,255,255,.08); font-size: 9px; color: var(--muted-2); text-align: center; }
+.cv-dz.selected .cv-dz-hint { margin-top: 10px; }
+.cv-dz-hint svg { width: 11px; height: 11px; color: #86efac; flex: none; }
+.cv-dz-empty { display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; }
+.cv-dz-empty-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border); color: #aab1ba; }
+.cv-dz-empty-ico svg { width: 20px; height: 20px; }
+.cv-dz-empty b { display: block; font-size: 12px; color: #dfe3e8; }
+.cv-dz-empty span:not(.cv-dz-empty-ico) { display: block; margin-top: 2px; font-size: 10px; color: var(--muted-2); }
+.cv-empty-formats { margin-top: 3px; font-size: 9px; color: var(--muted-2); }
+
+.cv-opt-panel { min-width: 0; display: flex; flex-direction: column; }
+.cv-opt-empty { min-height: 268px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; text-align: center; padding: 18px; border-radius: 14px; border: 1px dashed var(--border); background: rgba(255,255,255,.012); color: var(--muted); }
+.cv-empty-ico { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border); color: #9fb0a7; }
+.cv-empty-ico svg { width: 18px; height: 18px; }
+.cv-opt-empty b { font-size: 12px; color: #dfe3e8; }
+.cv-opt-empty p { margin: 0; max-width: 240px; font-size: 10px; line-height: 1.5; color: var(--muted-2); }
+.cv-opt-form { min-width: 0; }
+.cv-opt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+.cv-opt-title { font-size: 12px; font-weight: 700; color: #eef1f4; }
+.cv-opt-sub { margin-top: 3px; font-size: 10px; color: var(--muted); }
+.cv-detect-pill { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; border: 1px solid var(--accent-line); background: var(--accent-soft); color: #86efac; font-size: 9px; font-weight: 700; white-space: nowrap; }
+.cv-format-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.cv-fmt-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: linear-gradient(180deg, #131416, #101113); color: var(--fg); text-align: left; cursor: pointer; }
+.cv-fmt-card:hover { border-color: var(--border-strong); background: linear-gradient(180deg, #181a1d, #121315); }
+.cv-fmt-card.selected { border-color: var(--accent-line); background: linear-gradient(180deg, rgba(34,197,94,.13), rgba(34,197,94,.035)); }
+.cv-fmt-top { display: flex; align-items: center; gap: 7px; }
+.cv-fmt-ico { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none; border: 1px solid rgba(255,255,255,.045); }
+.cv-fmt-ico svg { width: 13px; height: 13px; }
+.cv-fmt-ico.green { background: var(--accent-soft); color: #86efac; }
+.cv-fmt-ico.blue { background: rgba(96,165,250,.12); color: #93c5fd; }
+.cv-fmt-ico.amber { background: rgba(251,191,36,.12); color: #fcd34d; }
+.cv-fmt-ico.purple { background: rgba(167,139,250,.13); color: #c4b5fd; }
+.cv-fmt-ico.pink { background: rgba(251,113,133,.12); color: #fda4af; }
+.cv-fmt-card b { font-size: 11px; font-weight: 700; letter-spacing: .01em; }
+.cv-fmt-card small { font-size: 9px; line-height: 1.35; color: var(--muted); }
+.cv-fmt-check { position: absolute; top: 8px; right: 8px; width: 15px; height: 15px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: none; place-items: center; }
+.cv-fmt-check svg { width: 9px; height: 9px; }
+.cv-fmt-card.selected .cv-fmt-check { display: grid; }
+.cv-note-box { display: flex; gap: 6px; align-items: flex-start; margin-top: 9px; padding: 8px 9px; border-radius: 9px; border: 1px solid var(--border); background: rgba(255,255,255,.014); font-size: 9.5px; line-height: 1.45; color: var(--muted); }
+.cv-note-box svg { width: 12px; height: 12px; color: #86efac; flex: none; margin-top: 1px; }
+.cv-primary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-fg); font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.cv-primary-btn:hover:not(:disabled) { background: var(--accent-hover); }
+.cv-primary-btn:disabled { opacity: .55; cursor: wait; }
+.cv-primary-btn svg { width: 14px; height: 14px; }
+.cv-primary-btn.cv-block { width: 100%; margin-top: 10px; }
+.cv-ghost-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 33px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: #dbe1e7; font-size: 10px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.cv-ghost-btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+.cv-ghost-btn:disabled { opacity: .5; cursor: default; }
+.cv-ghost-btn svg { width: 12px; height: 12px; color: #9fb0a7; }
+.cv-ghost-btn.cv-small { height: 29px; padding: 0 8px; font-size: 9px; }
+.cv-ghost-btn.cv-danger { color: #fca5a5; border-color: rgba(248,113,113,.25); background: rgba(248,113,113,.06); }
+.cv-ghost-btn.cv-danger svg { color: #fca5a5; }
+.cv-opt-hint { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 8px; font-size: 9px; color: var(--muted-2); text-align: center; }
+.cv-opt-hint svg { width: 11px; height: 11px; color: #86efac; flex: none; }
+.cv-opt-limit { margin-top: 6px; text-align: center; font-size: 9px; line-height: 1.45; color: var(--muted-2); }
+
+.cv-result-panel { margin-top: 12px; }
+.cv-result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.cv-result-title { font-size: 12px; font-weight: 700; color: #eef1f4; }
+.cv-result-sub { margin-top: 3px; font-size: 10px; color: var(--muted); line-height: 1.45; }
+.cv-status-chip { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(96,165,250,.25); background: rgba(96,165,250,.12); color: #93c5fd; font-size: 9px; font-weight: 700; white-space: nowrap; }
+.cv-status-chip.done { color: #86efac; border-color: var(--accent-line); background: var(--accent-soft); }
+.cv-status-chip.error { color: #fca5a5; border-color: rgba(248,113,113,.3); background: rgba(248,113,113,.08); }
+.cv-progress-wrap { min-width: 0; }
+.cv-progress-wrap progress { display: block; width: 100%; height: 7px; border-radius: 999px; background: #1a241e; border: 1px solid rgba(34,197,94,.14); overflow: hidden; }
+.cv-progress-wrap progress::-webkit-progress-bar { background: #1a241e; }
+.cv-progress-wrap progress::-webkit-progress-value { background: linear-gradient(90deg, #16a34a, #4ade80); border-radius: 999px; }
+.cv-progress-wrap progress::-moz-progress-bar { background: linear-gradient(90deg, #16a34a, #4ade80); border-radius: 999px; }
+.cv-progress-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+.cv-progress-row:empty { display: none; }
+.cv-result-files { margin-top: 8px; }
+.cv-result-files:empty { margin-top: 0; }
+.cv-result-files .file { margin-top: 7px; }
+
+.cv-ops-panel { margin-top: 12px; }
+.cv-ops-head { margin-bottom: 11px; }
+.cv-ops-title { font-size: 12px; font-weight: 700; color: #eef1f4; }
+.cv-ops-sub { margin-top: 3px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+.cv-ops-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 14px; }
+.cv-ops-group { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.cv-ops-label { flex: none; width: 88px; padding-top: 4px; font-size: 9px; font-weight: 700; color: var(--muted-2); text-transform: uppercase; letter-spacing: .05em; }
+.cv-ops-chips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.cv-ops-chips span { padding: 3px 7px; border-radius: 6px; border: 1px solid var(--border); background: #0f1113; color: #b8c0c7; font-size: 9px; font-weight: 600; }
+
+@media (max-width: 1023px) {
+  body.view-convert .page { max-width: none; }
+}
+@media (max-width: 760px) {
+  .cv-wb-body { grid-template-columns: 1fr; gap: 12px; }
+  .cv-dz { min-height: 0; }
+  .cv-opt-empty { min-height: 150px; }
+  .cv-ops-groups { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .cv-panel { padding: 12px 12px 13px; }
+  .cv-history-label { display: none; }
+  .cv-wb-head { gap: 9px; }
+  .cv-ops-group { flex-direction: column; gap: 4px; }
+  .cv-ops-label { width: auto; padding-top: 1px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -5120,48 +5254,127 @@ body.view-downloader .page-head { margin-bottom: 14px; }
       </div>
 
       <div id="view-convert" hidden>
-        <section class="card">
-          <div class="card-head">
-            <span class="step">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/></svg>
+        <div class="cv-topbar">
+          <button id="historyConvertBtn" class="cv-history-btn" type="button" title="Riwayat konversi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+            <span class="cv-history-label">Riwayat</span>
+          </button>
+        </div>
+
+        <section class="cv-panel">
+          <div class="cv-wb-head">
+            <span class="cv-wb-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/></svg>
             </span>
-            <div class="card-head-main">
-              <div>
-                <h2>Konverter file</h2>
-                <p class="hint">Gambar, audio, video, PDF, DOCX — diproses lokal.</p>
+            <div>
+              <div class="cv-wb-title-row">
+                <span class="cv-wb-title">Konversi file</span>
+                <span class="cv-pill cv-pill-green">Lokal</span>
+                <span class="cv-pill cv-pill-blue">Maks 200 MB</span>
               </div>
-              <button id="historyConvertBtn" class="section-tool-btn" type="button" title="Riwayat konversi">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-                <span>Riwayat</span>
+              <div class="cv-wb-sub">Pilih file, tentukan format tujuan, lalu konversi. File asli tidak diubah.</div>
+            </div>
+          </div>
+
+          <div class="cv-wb-body">
+            <div class="cv-dz" id="cvDropzone" role="button" tabindex="0" aria-label="Pilih file">
+              <input type="file" id="convertFile" class="visually-hidden" multiple tabindex="-1">
+              <div class="cv-dz-selected" id="cvDzSelected" hidden>
+                <div class="cv-file-thumb">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg>
+                  <span class="cv-file-ext" id="cvFileExt">FILE</span>
+                </div>
+                <div class="cv-file-info">
+                  <div class="cv-file-name" id="convertSummary">Belum ada file dipilih.</div>
+                  <div class="cv-file-meta" id="cvFileMeta">Pilih file untuk mulai konversi.</div>
+                </div>
+                <div class="cv-file-actions">
+                  <button id="convertPick" class="cv-ghost-btn cv-small" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                    Ganti file
+                  </button>
+                </div>
+              </div>
+              <div class="cv-dz-empty" id="cvDzEmpty">
+                <span class="cv-dz-empty-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                </span>
+                <div><b>Tarik file ke sini</b><span>atau klik untuk pilih file</span></div>
+                <div class="cv-empty-formats">Gambar · Audio · Video · PDF · DOCX</div>
+              </div>
+              <div class="cv-dz-hint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                <span id="cvDzHint">Gambar · Audio · Video · PDF · DOCX · maks 200 MB</span>
+              </div>
+            </div>
+
+            <div class="cv-opt-panel" id="convertOpts">
+              <div class="cv-opt-empty" id="cvOptsEmpty">
+                <span class="cv-empty-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/></svg>
+                </span>
+                <b>Mau jadi apa?</b>
+                <p id="cvOptsEmptyText">Pilih file dulu untuk melihat format tujuan yang tersedia.</p>
+              </div>
+              <div class="cv-opt-form" id="cvOptsForm" hidden>
+                <div class="cv-opt-head">
+                  <div>
+                    <div class="cv-opt-title">Mau jadi apa?</div>
+                    <div class="cv-opt-sub" id="cvOptSub">Format tujuan untuk file</div>
+                  </div>
+                  <span class="cv-detect-pill" id="cvDetectPill">File terdeteksi</span>
+                </div>
+                <div class="cv-format-grid" id="convertOpGrid"></div>
+                <select id="convertOp" class="visually-hidden" aria-hidden="true" tabindex="-1"></select>
+                <div class="cv-note-box" id="cvConvertNoteBox">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+                  <span id="convertNote"></span>
+                </div>
+                <button id="convertGo" class="cv-primary-btn cv-block" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/></svg>
+                  <span id="cvConvertLabel">Convert</span>
+                </button>
+                <div class="cv-opt-hint">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg>
+                  Diproses di perangkat · tanpa upload ke server luar.
+                </div>
+                <div class="cv-opt-limit">Maks 200 MB per file. Beberapa operasi PDF/DOCX bersifat best-effort.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="cv-panel cv-result-panel" id="convertProgCard" hidden>
+          <div class="cv-result-head">
+            <div>
+              <div class="cv-result-title" id="cvResultTitle">Proses konversi</div>
+              <div class="cv-result-sub" id="convertProgText">Memulai...</div>
+            </div>
+            <span class="cv-status-chip" id="cvStatusChip">Memproses…</span>
+          </div>
+          <div class="cv-progress-wrap" id="cvProgressWrap">
+            <progress id="convertBar" max="100" hidden></progress>
+            <div class="cv-progress-row">
+              <button id="convertProgCancel" class="cv-ghost-btn cv-danger cv-small" type="button" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                <span class="cv-btn-label">Batalkan</span>
               </button>
             </div>
           </div>
-          <input type="file" id="convertFile" class="visually-hidden" multiple tabindex="-1">
-          <div class="convert-pick-row">
-            <button id="convertPick" class="btn ghost" type="button">Pilih file</button>
-            <span id="convertSummary" class="convert-summary">Belum ada file dipilih.</span>
-          </div>
-          <div id="convertOpts" hidden>
-            <div class="field convert-field">
-              <label for="convertOp">Mau jadi apa?</label>
-              <select id="convertOp"></select>
-            </div>
-            <p class="hint convert-note" id="convertNote" hidden></p>
-            <button id="convertGo" class="btn" type="button">Convert</button>
-          </div>
-          <p class="hint convert-note">Maks 200 MB per file. Beberapa operasi PDF/DOCX bersifat best-effort.</p>
+          <div id="convertFiles" class="file-list cv-result-files"></div>
         </section>
-        <section class="card" id="convertProgCard" hidden>
-          <div class="card-head">
-            <span class="step">↓</span>
-            <div>
-              <h2>Proses konversi</h2>
-              <p class="hint" id="convertProgText">Memulai...</p>
-            </div>
+
+        <section class="cv-panel cv-ops-panel">
+          <div class="cv-ops-head">
+            <div class="cv-ops-title">Operasi yang didukung</div>
+            <div class="cv-ops-sub">Semua berjalan lokal lewat FFmpeg, Pillow, pypdf, dan python-docx.</div>
           </div>
-          <progress id="convertBar" max="100" hidden></progress>
-          <div class="job-actions"><button id="convertProgCancel" class="btn ghost job-cancel" type="button" hidden>✕ Batalkan</button></div>
-          <div id="convertFiles" class="file-list"></div>
+          <div class="cv-ops-groups">
+            <div class="cv-ops-group"><span class="cv-ops-label">Gambar</span><div class="cv-ops-chips"><span>JPG</span><span>PNG</span><span>WEBP</span><span>PDF</span></div></div>
+            <div class="cv-ops-group"><span class="cv-ops-label">Audio &amp; Video</span><div class="cv-ops-chips"><span>MP3</span><span>M4A</span><span>WAV</span><span>FLAC</span><span>MP4</span><span>GIF</span></div></div>
+            <div class="cv-ops-group"><span class="cv-ops-label">PDF</span><div class="cv-ops-chips"><span>Gabung</span><span>Pisah</span><span>Putar 90°</span><span>TXT</span><span>DOCX</span></div></div>
+            <div class="cv-ops-group"><span class="cv-ops-label">DOCX</span><div class="cv-ops-chips"><span>PDF</span></div></div>
+          </div>
         </section>
       </div>
 
@@ -6782,9 +6995,13 @@ body.view-downloader .page-head { margin-bottom: 14px; }
     }
   }
 
+  function hasCancelLabel(btn) {
+    return !!(btn && btn.querySelector(".dl-btn-label, .cv-btn-label"));
+  }
+
   function setCancelButtonText(btn, text) {
     if (!btn) return;
-    const label = btn.querySelector(".dl-btn-label");
+    const label = btn.querySelector(".dl-btn-label, .cv-btn-label");
     if (label) {
       label.textContent = String(text || "").replace(/^✕\s*/, "");
       return;
@@ -6803,7 +7020,7 @@ body.view-downloader .page-head { margin-bottom: 14px; }
       setCancelButtonText(btn, "Membatalkan...");
     } else {
       btn.disabled = false;
-      setCancelButtonText(btn, btn.querySelector(".dl-btn-label") ? "Batalkan" : "✕ Batalkan");
+      setCancelButtonText(btn, hasCancelLabel(btn) ? "Batalkan" : "✕ Batalkan");
     }
   }
 
@@ -6817,7 +7034,7 @@ body.view-downloader .page-head { margin-bottom: 14px; }
     } catch (e) {
       delete btn.dataset.armed;
       btn.disabled = false;
-      setCancelButtonText(btn, btn.querySelector(".dl-btn-label") ? "Batalkan" : "✕ Batalkan");
+      setCancelButtonText(btn, hasCancelLabel(btn) ? "Batalkan" : "✕ Batalkan");
       showError(e.message || "Gagal membatalkan.");
     }
   }
@@ -7713,6 +7930,7 @@ body.view-downloader .page-head { margin-bottom: 14px; }
       $("#view-" + name).hidden = name !== view;
     }
     document.body.classList.toggle("view-downloader", view === "downloader");
+    document.body.classList.toggle("view-convert", view === "convert");
     document.body.classList.toggle("view-files", view === "files");
     document.body.classList.toggle("view-compress", view === "compress");
     document.body.classList.toggle("view-notes", view === "notes");
@@ -11277,21 +11495,135 @@ body.view-downloader .page-head { margin-bottom: 14px; }
     return i >= 0 ? name.slice(i + 1).toLowerCase() : "";
   }
 
+  const CONVERT_OP_META = {
+    image_jpg: ["JPG", "green", "Kualitas tinggi · kompatibel"],
+    image_png: ["PNG", "blue", "Transparan · kualitas penuh"],
+    image_webp: ["WEBP", "amber", "Ukuran kecil untuk web"],
+    image_pdf: ["PDF", "purple", "Satu atau beberapa gambar → PDF"],
+    audio_mp3: ["MP3", "green", "Paling kompatibel · hemat ukuran"],
+    audio_m4a: ["M4A", "blue", "AAC hemat ukuran"],
+    audio_wav: ["WAV", "amber", "Tanpa kompresi · untuk editing"],
+    audio_flac: ["FLAC", "purple", "Lossless · arsip"],
+    video_mp4: ["MP4", "green", "Video MPEG-4"],
+    video_gif: ["GIF", "pink", "Animasi GIF"],
+    pdf_merge: ["Gabung", "blue", "Gabung 2 PDF atau lebih"],
+    pdf_split: ["Pisah", "amber", "Pecah PDF per halaman"],
+    pdf_rotate: ["Putar", "purple", "Putar semua halaman 90°"],
+    pdf_to_txt: ["TXT", "green", "Ambil teks dari PDF"],
+    pdf_to_docx: ["DOCX", "blue", "Konversi teks ke Word"],
+    docx_to_pdf: ["PDF", "purple", "Word ke PDF (sederhana)"],
+  };
+  const CONVERT_AUDIO_EXTS = ["mp3", "m4a", "aac", "wav", "flac", "ogg", "opus"];
+  const CONVERT_VIDEO_EXTS = ["mp4", "mov", "mkv", "webm", "avi", "m4v", "3gp", "ts"];
+  const CONVERT_IMAGE_EXTS = ["jpg", "jpeg", "png", "webp", "gif", "bmp", "tif", "tiff"];
+
+  function convertOpMeta(op) {
+    const preset = CONVERT_OP_META[op && op.id];
+    if (preset) return preset;
+    return [String((op && op.output) || "FILE").toUpperCase(), "blue", String((op && op.label) || "")];
+  }
+  function convertFmtIcon(opId) {
+    const head = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    if (String(opId).startsWith("audio_")) return head + '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    if (String(opId).startsWith("video_")) return head + '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>';
+    if (String(opId).startsWith("image_")) return head + '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg>';
+    return head + '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>';
+  }
+  function convertKindForExts(exts) {
+    const set = new Set((exts || []).filter(Boolean));
+    if (!set.size) return { sub: "Format tujuan untuk file", detect: "File terdeteksi", hint: "Pilih file untuk melihat format tujuan" };
+    const all = (pool) => [...set].every((e) => pool.includes(e));
+    if (all(CONVERT_IMAGE_EXTS)) return { sub: "Format tujuan untuk gambar", detect: "Gambar terdeteksi", hint: "Gambar · JPG, PNG, WEBP · tarik file lain untuk mengganti" };
+    if (all(CONVERT_AUDIO_EXTS)) return { sub: "Format tujuan untuk audio", detect: "Audio terdeteksi", hint: "Audio · MP3, M4A, WAV, FLAC · tarik file lain untuk mengganti" };
+    if (all(CONVERT_VIDEO_EXTS)) return { sub: "Format tujuan untuk video", detect: "Video terdeteksi", hint: "Video · MP4, GIF · tarik file lain untuk mengganti" };
+    if (all(CONVERT_AUDIO_EXTS.concat(CONVERT_VIDEO_EXTS))) return { sub: "Format tujuan untuk audio atau video", detect: "Audio / Video terdeteksi", hint: "Audio / Video · MP3, M4A, WAV, FLAC, MP4, GIF" };
+    if (all(["pdf"])) return { sub: "Operasi untuk dokumen PDF", detect: "PDF terdeteksi", hint: "PDF · gabung, pisah, putar 90°, TXT, DOCX" };
+    if (all(["docx"])) return { sub: "Format tujuan untuk dokumen Word", detect: "DOCX terdeteksi", hint: "DOCX · konversi ke PDF" };
+    return { sub: "Format tujuan untuk file", detect: "File terdeteksi", hint: "Pilih format tujuan yang tersedia" };
+  }
+  function convertButtonLabel(op, meta) {
+    if (!op) return "Convert";
+    if (op.id === "pdf_merge") return "Gabung PDF";
+    if (op.id === "pdf_split") return "Pisah PDF";
+    if (op.id === "pdf_rotate") return "Putar PDF 90°";
+    return "Convert ke " + meta[0];
+  }
+  function cvSetResultState(title, chipText, mode) {
+    const titleEl = $("#cvResultTitle"), chip = $("#cvStatusChip");
+    if (titleEl) titleEl.textContent = title;
+    if (chip) {
+      chip.textContent = chipText;
+      chip.classList.toggle("done", mode === "done");
+      chip.classList.toggle("error", mode === "error");
+    }
+  }
+
   function renderConvertSummary(extra) {
+    const summary = $("#convertSummary");
+    const meta = $("#cvFileMeta");
+    const extEl = $("#cvFileExt");
+    const selected = $("#cvDzSelected");
+    const empty = $("#cvDzEmpty");
+    const dropzone = $("#cvDropzone");
     if (!convertFiles.length) {
-      $("#convertSummary").textContent = "Belum ada file dipilih.";
+      if (summary) summary.textContent = "Belum ada file dipilih.";
+      if (meta) meta.textContent = "Pilih file untuk mulai konversi.";
+      if (extEl) extEl.textContent = "FILE";
+      if (selected) selected.hidden = true;
+      if (empty) empty.hidden = false;
+      if (dropzone) dropzone.classList.remove("selected");
+      const hint = $("#cvDzHint");
+      if (hint) hint.textContent = "Gambar · Audio · Video · PDF · DOCX · maks 200 MB";
       return;
     }
-    const base = convertFiles.map((f) => (f.name || "file") + " (" + fmtBytes(f.size || 0) + ")").join(" · ");
-    $("#convertSummary").textContent = extra ? base + " — " + extra : base;
+    const first = convertFiles[0];
+    const totalSize = convertFiles.reduce((sum, f) => sum + (Number(f.size) || 0), 0);
+    const names = convertFiles.map((f) => f.name || "file");
+    if (summary) {
+      summary.textContent = convertFiles.length > 1 ? names.join(", ") : names[0];
+      summary.title = names.join(", ") + (extra ? " — " + extra : "");
+    }
+    if (meta) {
+      meta.textContent = fmtBytes(totalSize) + " · " + (convertFiles.length > 1 ? convertFiles.length + " file" : "siap dikonversi") + (extra ? " — " + extra : "");
+    }
+    if (extEl) extEl.textContent = fileExt(first.name || "").toUpperCase() || "FILE";
+    if (selected) selected.hidden = false;
+    if (empty) empty.hidden = true;
+    if (dropzone) dropzone.classList.add("selected");
+    const kind = convertKindForExts(convertFiles.map((f) => fileExt(f.name || "")));
+    const optSub = $("#cvOptSub"), detect = $("#cvDetectPill"), hint = $("#cvDzHint");
+    if (optSub) optSub.textContent = kind.sub;
+    if (detect) detect.textContent = kind.detect;
+    if (hint) hint.textContent = kind.hint;
   }
 
   function updateConvertNote() {
     const note = $("#convertNote");
+    const box = $("#cvConvertNoteBox");
     const op = convertOpsAvailable.find((o) => o.id === $("#convertOp").value);
-    const text = op && op.note ? op.note : "";
-    note.textContent = text;
-    note.hidden = !text;
+    const meta = op ? convertOpMeta(op) : null;
+    const text = op
+      ? ((op.note && String(op.note).trim()) || ("Format tujuan: " + meta[0] + " · " + meta[2] + ". Hasil disimpan di folder Download."))
+      : "";
+    if (note) {
+      note.textContent = text;
+      note.hidden = !text;
+    }
+    if (box) box.hidden = !text;
+    const label = $("#cvConvertLabel");
+    if (label && op) label.textContent = convertButtonLabel(op, meta);
+  }
+
+  function syncConvertOpUi() {
+    const sel = $("#convertOp");
+    if (!sel) return;
+    const grid = $("#convertOpGrid");
+    if (grid) {
+      grid.querySelectorAll(".cv-fmt-card").forEach((card) => {
+        card.classList.toggle("selected", card.dataset.op === sel.value);
+      });
+    }
+    updateConvertNote();
   }
 
   function renderConvertOps() {
@@ -11303,6 +11635,9 @@ body.view-downloader .page-head { margin-bottom: 14px; }
       return exts.length > 0 && exts.every((e) => op.input.includes(e));
     });
     const sel = $("#convertOp");
+    const form = $("#cvOptsForm");
+    const empty = $("#cvOptsEmpty");
+    const grid = $("#convertOpGrid");
     sel.replaceChildren(...convertOpsAvailable.map((op) => {
       const option = document.createElement("option");
       option.value = op.id;
@@ -11310,17 +11645,53 @@ body.view-downloader .page-head { margin-bottom: 14px; }
       return option;
     }));
     if (!convertOpsAvailable.length) {
-      $("#convertOpts").hidden = true;
-      $("#convertNote").hidden = true;
-      renderConvertSummary("belum ada operasi yang cocok");
+      if (form) form.hidden = true;
+      if (empty) empty.hidden = false;
+      if (grid) grid.replaceChildren();
+      const emptyText = $("#cvOptsEmptyText");
+      if (emptyText) {
+        emptyText.textContent = convertFiles.length
+          ? "Belum ada operasi yang cocok untuk file ini."
+          : "Pilih file dulu untuk melihat format tujuan yang tersedia.";
+      }
+      renderConvertSummary(convertFiles.length ? "belum ada operasi yang cocok" : "");
       return;
     }
+    if (empty) empty.hidden = true;
+    if (form) form.hidden = false;
+    if (grid) {
+      grid.innerHTML = convertOpsAvailable.map((op) => {
+        const meta = convertOpMeta(op);
+        return '<button class="cv-fmt-card' + (op.id === sel.value ? " selected" : "") + '" type="button" data-op="' + tkEsc(op.id) + '" data-ext="' + tkEsc(meta[0]) + '">' +
+          '<span class="cv-fmt-top"><span class="cv-fmt-ico ' + meta[1] + '">' + convertFmtIcon(op.id) + '</span><b>' + tkEsc(meta[0]) + '</b></span>' +
+          '<small>' + tkEsc(meta[2]) + '</small>' +
+          '<span class="cv-fmt-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span>' +
+          "</button>";
+      }).join("");
+      grid.querySelectorAll(".cv-fmt-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          sel.value = card.dataset.op;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+      });
+    }
     renderConvertSummary("");
-    $("#convertOpts").hidden = false;
     updateConvertNote();
   }
 
   $("#convertPick").onclick = () => $("#convertFile").click();
+  const cvDropzone = $("#cvDropzone");
+  if (cvDropzone) {
+    cvDropzone.addEventListener("click", (ev) => {
+      if (ev.target.closest("#convertPick") || ev.target.closest("#convertFile")) return;
+      if (!convertBusy) $("#convertFile").click();
+    });
+    cvDropzone.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      ev.preventDefault();
+      if (!convertBusy) $("#convertFile").click();
+    });
+  }
   $("#convertFile").addEventListener("change", () => {
     const picked = Array.from($("#convertFile").files || []);
     $("#convertFile").value = "";
@@ -11335,34 +11706,45 @@ body.view-downloader .page-head { margin-bottom: 14px; }
     $("#convertProgCard").hidden = true;
     renderConvertOps();
   });
-  $("#convertOp").addEventListener("change", updateConvertNote);
+  $("#convertOp").addEventListener("change", syncConvertOpUi);
 
   function renderConvertJob(id, job) {
     const txt = $("#convertProgText"), cancelBtn = $("#convertProgCancel");
+    const wrap = $("#cvProgressWrap");
     if (job.status === "queued") {
+      cvSetResultState("Proses konversi", "Antre", "active");
       txt.textContent = "Antre...";
+      if (wrap) wrap.hidden = false;
       updateJobCancel(cancelBtn, id, true, job);
     }
     if (job.status === "running") {
+      cvSetResultState("Proses konversi", "Memproses…", "active");
       updateJobCancel(cancelBtn, id, true, job);
+      if (wrap) wrap.hidden = false;
       txt.textContent = job.cancelling ? "Membatalkan..." : "Memproses konversi...";
     }
     if (job.status === "cancelled") {
+      cvSetResultState("Dibatalkan", "Dibatalkan", "active");
       txt.textContent = "Dibatalkan.";
+      if (wrap) wrap.hidden = true;
       $("#convertFiles").replaceChildren();
       $("#convertBar").hidden = true;
       updateJobCancel(cancelBtn, id, false, job);
     }
     if (job.status === "error") {
+      cvSetResultState("Konversi gagal", "Gagal", "error");
       updateJobCancel(cancelBtn, id, false, job);
       $("#convertBar").hidden = true;
+      if (wrap) wrap.hidden = true;
       $("#convertProgCard").hidden = true;
       showError(job.message || "Konversi gagal.");
       notifyResult("Konversi gagal", job.message || "Gagal.", false);
     }
     if (job.status === "done") {
+      cvSetResultState("Hasil konversi", "Selesai", "done");
       updateJobCancel(cancelBtn, id, false, job);
       $("#convertBar").hidden = true;
+      if (wrap) wrap.hidden = true;
       const files = Array.isArray(job.files) ? job.files : [];
       if (!files.length) {
         txt.textContent = "Selesai.";
@@ -11409,7 +11791,10 @@ body.view-downloader .page-head { margin-bottom: 14px; }
     delete cancelBtn.dataset.armed;
     cancelBtn.dataset.jobId = "";
     cancelBtn.hidden = true;
+    cvSetResultState("Proses konversi", "Memproses…", "active");
     $("#convertProgCard").hidden = false;
+    const wrap = $("#cvProgressWrap");
+    if (wrap) wrap.hidden = false;
     $("#convertFiles").replaceChildren();
     $("#convertBar").hidden = false;
     $("#convertBar").removeAttribute("value");
@@ -11431,6 +11816,7 @@ body.view-downloader .page-head { margin-bottom: 14px; }
       await pollConvert(data.id);
       if (!$("#view-history").hidden) loadHistory();
     } catch (e) {
+      cvSetResultState("Konversi gagal", "Gagal", "error");
       showError(e.message);
       $("#convertProgCard").hidden = true;
     } finally {

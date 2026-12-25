@@ -113,6 +113,9 @@ The sidebar (desktop) / burger drawer (phone) is grouped into **Ambil Konten**,
 - **Konverter** — local file conversion: image (JPG/PNG/WEBP, image→PDF), audio/video
   (MP3/M4A/WAV/FLAC, video→MP4/GIF), PDF (merge, split, rotate, PDF→TXT,
   best-effort PDF→DOCX) and DOCX→PDF (simple best-effort). No upload to outside servers.
+  UI workbench (`#/convert`) memakai dropzone/file card, grid kartu format tujuan
+  (sesuai operasi yang tersedia untuk file terpilih), panel hasil/progres dengan
+  tombol Batalkan, serta panel **Operasi yang didukung**; semua ID/logika lama tetap.
 - **Kompres** — section sidebar sendiri (`#/compress`) dengan UI tool picker + workbench:
   - **Kompres**: Kompres Foto (kualitas, max sisi, JPG/WEBP/PNG), Kompres Video
     (preset Hemat/Seimbang/Tinggi + target MB opsional), Kompres PDF (optimasi content

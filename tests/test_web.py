@@ -1338,6 +1338,52 @@ def test_downloader_v2_markup_and_categories(client):
         assert f'id="{element_id}"' in html
 
 
+def test_converter_v2_markup(client):
+    html = client.get("/").get_data(as_text=True)
+
+    assert 'id="view-convert"' in html
+
+    def tag_for(element_id):
+        m = re.search(rf'<[^>]*\bid="{re.escape(element_id)}"[^>]*>', html)
+        assert m, f"missing element id={element_id}"
+        return m.group(0)
+
+    for element_id in (
+        "historyConvertBtn", "cvDropzone", "convertFile", "convertPick",
+        "cvDzSelected", "cvDzEmpty", "cvFileExt", "convertSummary", "cvFileMeta",
+        "convertOpts", "cvOptsEmpty", "cvOptsForm", "cvOptSub", "cvDetectPill",
+        "convertOpGrid", "convertOp", "cvConvertNoteBox", "convertNote",
+        "convertGo", "cvConvertLabel", "convertProgCard", "cvResultTitle",
+        "cvStatusChip", "convertBar", "convertProgCancel", "convertFiles",
+    ):
+        assert f'id="{element_id}"' in html, f"missing id={element_id}"
+
+    assert "cv-history-btn" in tag_for("historyConvertBtn")
+    assert re.search(r'class="[^"]*\bcv-panel\b[^"]*"', html)
+    assert re.search(r'class="[^"]*\bcv-wb-head\b[^"]*"', html)
+    assert re.search(r'class="[^"]*\bcv-wb-body\b[^"]*"', html)
+    assert "cv-dz" in tag_for("cvDropzone")
+    assert "cv-format-grid" in tag_for("convertOpGrid")
+    assert "cv-result-panel" in tag_for("convertProgCard")
+    assert re.search(r'class="[^"]*\bcv-ops-panel\b[^"]*"', html)
+
+    for text in (
+        "Operasi yang didukung",
+        "Mau jadi apa?",
+        "Gambar",
+        "Audio &amp; Video",
+    ):
+        assert text in html, f"missing text={text!r}"
+
+    for hidden_id in ("convertProgCard", "cvOptsForm", "cvDzSelected"):
+        assert re.search(r'\bhidden\b', tag_for(hidden_id)), (
+            f"{hidden_id} should have hidden attribute"
+        )
+    assert not re.search(r'\bhidden\b', tag_for("cvOptsEmpty")), (
+        "cvOptsEmpty should not have hidden attribute"
+    )
+
+
 def test_files_section_markup(client):
     html = client.get("/").get_data(as_text=True)
     assert 'data-nav="files"' in html and 'href="#/files"' in html
