@@ -4256,6 +4256,165 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   .page-title { order: 3; flex-basis: 100%; }
 }
 
+/* ---------- Sidebar categories & Downloader v2 ---------- */
+.sidebar { overflow-y: auto; scrollbar-width: none; }
+.sidebar::-webkit-scrollbar { display: none; }
+.sidebar nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-group { display: flex; flex-direction: column; gap: 2px; }
+.nav-group + .nav-group { margin-top: 10px; }
+.sidebar .nav-label { margin-bottom: 4px; font-size: 0.625rem; font-weight: 650; letter-spacing: 0.09em; text-transform: uppercase; color: #646a73; }
+
+body.view-downloader .page { max-width: 840px; }
+body.view-downloader .page-head { margin-bottom: 14px; }
+
+.dl-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 13px; }
+.dl-seg-control { display: inline-flex; gap: 3px; padding: 3px; border-radius: 10px; border: 1px solid var(--border); background: #0c0d0e; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.dl-seg-control::-webkit-scrollbar { display: none; }
+.dl-seg-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.dl-seg-btn svg { width: 12px; height: 12px; }
+.dl-seg-btn:hover { color: var(--fg); }
+.dl-seg-btn.active { background: var(--surface-3); color: #f1f5f4; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.dl-history-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: #dbe1e7; font-size: 10.5px; font-weight: 600; cursor: pointer; }
+.dl-history-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.dl-history-btn svg { width: 13px; height: 13px; color: #9fb0a7; }
+
+.dl-panel { border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(180deg, #121315, #0f1012); box-shadow: 0 14px 34px rgba(0,0,0,.16); padding: 14px 15px 15px; margin-bottom: 12px; }
+.dl-panel:last-child { margin-bottom: 0; }
+.dl-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+.dl-panel-title { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: -.01em; color: #eef1f4; }
+.dl-panel-title .dl-num { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 6px; background: var(--accent-soft); color: #86efac; font-size: 9px; font-weight: 750; }
+.dl-panel-sub { margin-top: 3px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+.dl-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; border: 1px solid var(--border); background: #121416; color: var(--muted); font-size: 9px; font-weight: 700; white-space: nowrap; flex: none; }
+.dl-pill.dl-pill-green { color: #86efac; border-color: var(--accent-line); background: var(--accent-soft); }
+.dl-pill:empty { display: none; }
+
+.dl-link-row { display: flex; gap: 7px; align-items: stretch; }
+.dl-link-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; height: 42px; padding: 0 6px 0 11px; border-radius: 11px; border: 1px solid var(--border); background: #0c0e0f; margin: 0; }
+.dl-link-field:focus-within { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+.dl-link-field > svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
+.dl-link-field input { flex: 1; width: auto; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; background: transparent; color: #e8ecef; font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; box-shadow: none; appearance: none; }
+.dl-link-field input::placeholder { color: var(--muted-2); }
+.dl-link-field input:focus, .dl-link-field input:hover { border: 0; background: transparent; box-shadow: none; }
+.dl-field-icon-btn { width: 29px; height: 29px; flex: none; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+.dl-field-icon-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--fg); }
+.dl-field-icon-btn:disabled { opacity: .35; cursor: default; }
+.dl-field-icon-btn svg { width: 14px; height: 14px; }
+.dl-primary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 42px; padding: 0 14px; border: 0; border-radius: 11px; background: var(--accent); color: var(--accent-fg); font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.dl-primary-btn:hover:not(:disabled) { background: var(--accent-hover); }
+.dl-primary-btn:disabled { opacity: .55; cursor: wait; }
+.dl-primary-btn svg { width: 14px; height: 14px; }
+.dl-primary-btn.dl-block { width: 100%; height: 40px; margin-top: 12px; }
+.dl-check-btn { height: 42px; }
+.dl-ghost-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: #dbe1e7; font-size: 10.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.dl-ghost-btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+.dl-ghost-btn:disabled { opacity: .5; cursor: default; }
+.dl-ghost-btn svg { width: 13px; height: 13px; color: #9fb0a7; flex: none; }
+.dl-ghost-btn.dl-danger { color: #fca5a5; border-color: rgba(248,113,113,.25); background: rgba(248,113,113,.06); }
+.dl-ghost-btn.dl-danger svg { color: #fca5a5; }
+.dl-ghost-btn.dl-small-btn { height: 29px; padding: 0 9px; font-size: 9.5px; margin-top: 7px; }
+
+.dl-site-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 9px; }
+.dl-muted-label { font-size: 9.5px; color: var(--muted-2); margin-right: 1px; }
+.dl-site-chip { padding: 3px 7px; border-radius: 6px; border: 1px solid var(--border); background: #0f1113; color: #b8c0c7; font-size: 9px; font-weight: 600; }
+.dl-site-chip.yt { color: #fda4af; } .dl-site-chip.tt { color: #93c5fd; } .dl-site-chip.ig { color: #f9a8d4; } .dl-site-chip.x { color: #cbd5e1; }
+
+.dl-preview { display: flex; gap: 11px; margin-top: 12px; padding: 9px; border-radius: 13px; border: 1px solid var(--border); background: rgba(11,13,14,.66); align-items: stretch; overflow: visible; }
+.dl-preview .preview-media { position: relative; width: 156px; min-height: 92px; flex: none; aspect-ratio: auto; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,.06); background: linear-gradient(135deg, #153326, #1f6b45 48%, #0d1f17); color: var(--muted-2); display: grid; place-items: center; }
+.dl-preview .preview-media::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 25%, rgba(134,239,172,.28), transparent 45%), radial-gradient(circle at 80% 80%, rgba(96,165,250,.16), transparent 45%); pointer-events: none; }
+.dl-preview .preview-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dl-preview .preview-media.no-img img { display: none; }
+.dl-preview .thumb-fallback { position: relative; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(4,12,7,.6); border: 1px solid rgba(255,255,255,.18); color: #eafff2; backdrop-filter: blur(4px); }
+.dl-preview .thumb-fallback svg { width: 15px; height: 15px; opacity: 1; margin-left: 2px; }
+.dl-preview .preview-body { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 2px 1px; min-width: 0; flex: 1; }
+.dl-preview .preview-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.dl-preview-top { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.dl-preview .pill { flex: none; padding: 3px 7px; font-size: 9px; font-weight: 700; line-height: 1.35; }
+.dl-preview .pill.green, .dl-preview .pill.dl-pill-green { color: #86efac; background: var(--accent-soft); border-color: var(--accent-line); }
+.dl-preview .pill.off { color: var(--muted); background: var(--surface-2); border-color: var(--border); }
+.dl-preview #previewSite { color: #93c5fd; background: rgba(96,165,250,.12); border-color: rgba(96,165,250,.25); }
+.dl-preview .preview-title { font-size: 12px; font-weight: 650; line-height: 1.35; color: #eef1f4; overflow-wrap: anywhere; }
+.dl-preview .preview-meta { margin-top: 0; font-size: 10px; color: var(--muted); overflow-wrap: anywhere; }
+.dl-preview .preview-hint { margin-top: 2px; font-size: 9px; }
+
+.dl-kind-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.dl-kind-list .kind-row { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 9px; padding: 11px; border-radius: 12px; border: 1px solid var(--border); background: linear-gradient(180deg, #131416, #101113); transition: border-color .15s ease, background .15s ease; }
+.dl-kind-list .kind-row:hover { border-color: var(--border-strong); background: linear-gradient(180deg, #181a1d, #121315); }
+.dl-kind-list .kind-row.selected { border-color: var(--accent-line); background: linear-gradient(180deg, rgba(34,197,94,.13), rgba(34,197,94,.035)); }
+.dl-kind-list .kind-label { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 11.5px; font-weight: 650; }
+.dl-kind-list .kind-label svg { width: 30px; height: 30px; padding: 7px; box-sizing: border-box; border-radius: 9px; flex: none; background: var(--accent-soft); color: #86efac; border: 1px solid rgba(255,255,255,.045); }
+.dl-kind-list .kind-row .btn { width: 100%; height: 33px; margin: 0; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: #dbe1e7; font-size: 10.5px; font-weight: 700; }
+.dl-kind-list .kind-row .btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+.dl-kind-list .kind-row.selected .btn { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.dl-kind-list .kind-row.selected .btn:hover:not(:disabled) { background: var(--accent-hover); }
+
+.dl-quality-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dl-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.dl-field label { display: block; margin: 0; font-size: 9.5px; font-weight: 600; color: var(--muted); }
+.dl-field select, .dl-batch-area, .dl-advanced-area { width: 100%; margin: 0; border-radius: 8px; border: 1px solid var(--border); background-color: #0f1113; color: #e3e8ec; font-size: 10.5px; outline: 0; box-shadow: none; }
+.dl-field select { height: 35px; padding: 0 30px 0 9px; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2390929b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 9px center; }
+.dl-field select:focus, .dl-field select:hover, .dl-batch-area:focus, .dl-batch-area:hover, .dl-advanced-area:focus, .dl-advanced-area:hover { border-color: var(--accent-line); background-color: #0f1113; box-shadow: none; }
+.dl-advanced { margin-top: 10px; padding: 8px 9px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,.014); }
+.dl-advanced summary { cursor: pointer; font-size: 10px; font-weight: 600; color: var(--muted); list-style: none; display: flex; align-items: center; gap: 5px; }
+.dl-advanced summary::-webkit-details-marker { display: none; }
+.dl-advanced summary::before { content: "+"; display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 5px; background: var(--accent-soft); color: #86efac; font-size: 10px; font-weight: 700; }
+.dl-advanced[open] summary::before { content: "−"; }
+.dl-advanced-area { display: block; min-height: 56px; margin-top: 8px; padding: 7px 9px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; line-height: 1.5; background-image: none; }
+.dl-advanced p { margin: 6px 0 0; font-size: 9px; line-height: 1.45; color: var(--muted-2); }
+.dl-footnote { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 9px; font-size: 9px; color: var(--muted-2); text-align: center; }
+.dl-footnote svg { width: 11px; height: 11px; color: #86efac; flex: none; }
+
+.dl-progress-panel { margin-top: 12px; }
+.dl-progress-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.dl-progress-sub { margin-top: 3px; font-size: 10px; line-height: 1.45; color: var(--muted); }
+.dl-progress-panel progress { display: block; width: 100%; height: 7px; border-radius: 999px; background: #1a241e; border: 1px solid rgba(34,197,94,.14); overflow: hidden; }
+.dl-progress-panel progress::-webkit-progress-bar { background: #1a241e; }
+.dl-progress-panel progress::-webkit-progress-value { background: linear-gradient(90deg, #16a34a, #4ade80); border-radius: 999px; transition: width .25s ease; }
+.dl-progress-panel progress::-moz-progress-bar { background: linear-gradient(90deg, #16a34a, #4ade80); border-radius: 999px; }
+.dl-log { margin-top: 10px; border-radius: 9px; border: 1px solid var(--border); background: #0b0d0e; padding: 8px 9px; }
+.dl-log summary { cursor: pointer; font-size: 9.5px; font-weight: 600; color: var(--muted); list-style: none; display: flex; align-items: center; gap: 5px; }
+.dl-log summary::-webkit-details-marker { display: none; }
+.dl-log summary::before { content: "+"; display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 5px; background: var(--accent-soft); color: #86efac; font-size: 10px; font-weight: 700; }
+.dl-log[open] summary::before { content: "−"; }
+.dl-log .tool-pre { margin: 8px 0 0; padding: 0; max-height: 130px; border: 0; background: transparent; box-shadow: none; font-size: 9px; line-height: 1.55; color: #b8c4bd; }
+.dl-progress-panel .file-list { margin-top: 8px; }
+
+.dl-batch-area { display: block; min-height: 118px; padding: 10px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; line-height: 1.65; }
+.dl-batch-options { display: grid; grid-template-columns: minmax(0, 260px); gap: 8px; margin-top: 10px; }
+.dl-batch-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; margin-top: 12px; }
+.dl-batch-actions .dl-primary-btn { height: 34px; border-radius: 9px; }
+.dl-batch-info { margin-top: 10px; padding: 8px 9px; border-radius: 9px; border: 1px solid var(--border); background: rgba(255,255,255,.015); font-size: 9.5px; line-height: 1.45; color: var(--muted); }
+.dl-batch-info:empty { display: none; }
+.dl-batch-list:empty { display: none; }
+.dl-batch-list { margin-top: 10px; }
+.dl-batch-list .batch-item { border-radius: 10px; background: #0f1113; }
+
+@media (max-width: 1023px) {
+  body.view-downloader .page { max-width: none; }
+}
+@media (max-width: 720px) {
+  .dl-preview .preview-media { width: 118px; min-height: 78px; }
+  .dl-panel { padding: 12px 12px 13px; }
+}
+@media (max-width: 520px) {
+  .dl-topbar { gap: 6px; }
+  .dl-history-btn { padding: 8px 9px; }
+  .dl-history-btn span { display: none; }
+  .dl-link-row { flex-wrap: wrap; }
+  .dl-link-field { flex: 1 1 100%; }
+  .dl-check-btn { flex: 1 1 100%; height: 38px; }
+  .dl-preview { padding: 8px; gap: 9px; }
+  .dl-preview .preview-media { width: 102px; min-height: 70px; }
+  .dl-preview .preview-title { font-size: 11px; }
+  .dl-kind-list { grid-template-columns: 1fr; }
+  .dl-kind-list .kind-row { flex-direction: row; align-items: center; gap: 8px; padding: 9px 10px; }
+  .dl-kind-list .kind-label { flex: 1; min-width: 0; }
+  .dl-kind-list .kind-row .btn { flex: none; width: auto; padding: 0 12px; }
+  .dl-quality-grid { grid-template-columns: 1fr; }
+  .dl-batch-options { grid-template-columns: 1fr; }
+  .dl-batch-actions { justify-content: stretch; }
+  .dl-batch-actions .dl-ghost-btn, .dl-batch-actions .dl-primary-btn { flex: 1 1 auto; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -4281,69 +4440,78 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     </div>
 
     <nav aria-label="Navigasi utama">
-      <div class="nav-label">Tools</div>
-      <a class="nav-item active" href="#/" data-nav="downloader" aria-current="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-        Downloader
-      </a>
-      <a class="nav-item" href="#/anime" data-nav="anime">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/><path d="M8 2v3M16 2v3"/></svg>
-        Anime
-      </a>
-      <a class="nav-item" href="#/comic" data-nav="comic">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5Z"/></svg>
-        Komik
-      </a>
-      <a class="nav-item" href="#/convert" data-nav="convert">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/></svg>
-        Konverter
-      </a>
-      <a class="nav-item" href="#/compress" data-nav="compress">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5H3"/><path d="M3 8l5-5"/><path d="M16 21v-5h5"/><path d="M21 16l-5 5"/><rect x="6" y="9" width="12" height="6" rx="2"/></svg>
-        Kompres
-      </a>
-      <a class="nav-item" href="#/pdf" data-nav="pdf">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
-        Dokumen
-      </a>
-      <a class="nav-item" href="#/notes" data-nav="notes">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M15 3v5h5M8 12h7M8 16h5"/></svg>
-        Notes
-      </a>
-      <a class="nav-item" href="#/music" data-nav="music">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-        Music
-      </a>
-      <a class="nav-item" href="#/nebeng" data-nav="nebeng">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>
-        Nebeng
-      </a>
-      <a class="nav-item" href="#/files" data-nav="files">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
-        Files
-      </a>
-      <a class="nav-item" href="#/code" data-nav="code">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>
-        Code
-      </a>
-      <a class="nav-item" href="#/toolkit" data-nav="toolkit">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94Z"/></svg>
-        Toolkit
-      </a>
-
-      <div class="nav-label nav-gap">Lainnya</div>
-      <a class="nav-item" href="#/storage" data-nav="storage">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
-        Penyimpanan
-      </a>
-      <a class="nav-item" href="#/sites" data-nav="sites">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
-        Situs didukung
-      </a>
-      <a class="nav-item" href="#/cookies" data-nav="cookies">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9 4 4 0 0 0 4 4 4 4 0 0 0 4 4 4 4 0 0 0 1 1Z"/><circle cx="8.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="12" cy="15" r=".75" fill="currentColor"/><circle cx="15.5" cy="10.5" r=".75" fill="currentColor"/></svg>
-        Cookies &amp; panduan
-      </a>
+      <div class="nav-group">
+        <div class="nav-label">Ambil Konten</div>
+        <a class="nav-item active" href="#/" data-nav="downloader" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          Downloader
+        </a>
+        <a class="nav-item" href="#/anime" data-nav="anime">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/><path d="M8 2v3M16 2v3"/></svg>
+          Anime
+        </a>
+        <a class="nav-item" href="#/comic" data-nav="comic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5Z"/></svg>
+          Komik
+        </a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Media &amp; Dokumen</div>
+        <a class="nav-item" href="#/convert" data-nav="convert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/></svg>
+          Konverter
+        </a>
+        <a class="nav-item" href="#/compress" data-nav="compress">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5H3"/><path d="M3 8l5-5"/><path d="M16 21v-5h5"/><path d="M21 16l-5 5"/><rect x="6" y="9" width="12" height="6" rx="2"/></svg>
+          Kompres
+        </a>
+        <a class="nav-item" href="#/pdf" data-nav="pdf">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+          Dokumen
+        </a>
+        <a class="nav-item" href="#/music" data-nav="music">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          Music
+        </a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Produktivitas</div>
+        <a class="nav-item" href="#/notes" data-nav="notes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M15 3v5h5M8 12h7M8 16h5"/></svg>
+          Notes
+        </a>
+        <a class="nav-item" href="#/files" data-nav="files">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+          Files
+        </a>
+        <a class="nav-item" href="#/code" data-nav="code">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>
+          Code
+        </a>
+        <a class="nav-item" href="#/toolkit" data-nav="toolkit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94Z"/></svg>
+          Toolkit
+        </a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Sistem &amp; Jaringan</div>
+        <a class="nav-item" href="#/nebeng" data-nav="nebeng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>
+          Nebeng
+        </a>
+        <a class="nav-item" href="#/storage" data-nav="storage">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
+          Penyimpanan
+        </a>
+        <a class="nav-item" href="#/sites" data-nav="sites">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+          Situs didukung
+        </a>
+        <a class="nav-item" href="#/cookies" data-nav="cookies">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9 4 4 0 0 0 4 4 4 4 0 0 0 4 4 4 4 0 0 0 1 1Z"/><circle cx="8.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="12" cy="15" r=".75" fill="currentColor"/><circle cx="15.5" cy="10.5" r=".75" fill="currentColor"/></svg>
+          Cookies &amp; panduan
+        </a>
+      </div>
     </nav>
 
     <div class="side-bottom">
@@ -4447,135 +4615,177 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       </div>
 
       <div id="view-downloader">
-        <section class="card" id="linkCard">
-          <div class="card-head">
-            <span class="step">1</span>
-            <div class="card-head-main">
-              <div>
-                <h2>Tempel link</h2>
-                <p class="hint">Situs akan dideteksi otomatis.</p>
-              </div>
-              <button id="historyDownloaderBtn" class="section-tool-btn" type="button" title="Riwayat download">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-                <span>Riwayat</span>
-              </button>
-            </div>
+        <div class="dl-topbar">
+          <div class="dl-seg-control" role="tablist" aria-label="Mode download">
+            <button id="dlTabSingle" class="dl-seg-btn active" type="button" role="tab" aria-selected="true" data-dl-tab="single">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1L11 5"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2a5 5 0 0 0 7.1 7.1L13 19"/></svg>
+              Single link
+            </button>
+            <button id="dlTabBatch" class="dl-seg-btn" type="button" role="tab" aria-selected="false" data-dl-tab="batch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              Batch &amp; Playlist
+            </button>
           </div>
-          <div class="input-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            <input id="url" type="url" inputmode="url" placeholder="Tempel link di sini" autocomplete="off" autocapitalize="off" spellcheck="false">
-            <div class="input-actions">
-              <button id="copyLink" class="input-btn" type="button" aria-label="Salin link" title="Salin link" disabled>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              </button>
-              <button id="pasteLink" class="input-btn" type="button" aria-label="Tempel link" title="Tempel link">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 13h6M9 17h4"/></svg>
-              </button>
-            </div>
-          </div>
-          <button id="check" class="btn" type="button">Lanjut</button>
+          <button id="historyDownloaderBtn" class="dl-history-btn" type="button" title="Riwayat download">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+            <span>Riwayat</span>
+          </button>
+        </div>
 
-          <div class="preview" id="preview" hidden>
-            <div class="preview-media no-img" id="previewMedia">
-              <img id="previewThumb" alt="" referrerpolicy="no-referrer">
-              <span class="thumb-fallback" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>
-              </span>
+        <div id="dlSinglePane">
+          <section class="dl-panel" id="linkCard">
+            <div class="dl-panel-head">
+              <div class="dl-panel-title"><span class="dl-num">1</span>Tempel link</div>
+              <span class="dl-pill dl-pill-green">Deteksi otomatis</span>
             </div>
-            <div class="preview-body">
-              <div class="preview-copy">
-                <div class="preview-title" id="previewTitle"></div>
-                <div class="preview-meta" id="previewMeta"></div>
-                <div class="preview-hint" id="previewHint" hidden>
-                  <a href="#/cookies">Buka Cookies &amp; panduan →</a>
+            <div class="dl-link-row">
+              <label class="dl-link-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1L11 5"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2a5 5 0 0 0 7.1 7.1L13 19"/></svg>
+                <input id="url" type="url" inputmode="url" placeholder="Tempel link di sini" autocomplete="off" autocapitalize="off" spellcheck="false">
+                <button id="copyLink" class="dl-field-icon-btn" type="button" aria-label="Salin link" title="Salin link" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+                <button id="pasteLink" class="dl-field-icon-btn" type="button" aria-label="Tempel link" title="Tempel link">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 13h6M9 17h4"/></svg>
+                </button>
+              </label>
+              <button id="check" class="dl-primary-btn dl-check-btn" type="button">
+                <span class="dl-btn-label">Lanjut</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </button>
+            </div>
+            <div class="dl-site-chips">
+              <span class="dl-muted-label">Didukung:</span>
+              <span class="dl-site-chip yt">YouTube</span>
+              <span class="dl-site-chip tt">TikTok</span>
+              <span class="dl-site-chip ig">Instagram</span>
+              <span class="dl-site-chip x">X</span>
+              <span class="dl-site-chip">Facebook</span>
+            </div>
+
+            <div class="preview dl-preview" id="preview" hidden>
+              <div class="preview-media no-img" id="previewMedia">
+                <img id="previewThumb" alt="" referrerpolicy="no-referrer">
+                <span class="thumb-fallback" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>
+                </span>
+              </div>
+              <div class="preview-body">
+                <div class="preview-copy">
+                  <div class="dl-preview-top">
+                    <span class="pill green" id="previewReadyPill">Preview siap</span>
+                    <span class="pill" id="previewSite"></span>
+                  </div>
+                  <div class="preview-title" id="previewTitle"></div>
+                  <div class="preview-meta" id="previewMeta"></div>
+                  <div class="preview-hint" id="previewHint" hidden>
+                    <a href="#/cookies">Buka Cookies &amp; panduan →</a>
+                  </div>
                 </div>
               </div>
-              <span class="pill" id="previewSite"></span>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section class="card" id="kindCard" hidden>
-          <div class="card-head">
-            <span class="step">2</span>
-            <div class="card-head-main">
+          <section class="dl-panel" id="kindCard" hidden>
+            <div class="dl-panel-head">
               <div>
-                <h2>Download apa?</h2>
-                <p class="hint">Pilih jenis konten yang mau diambil.</p>
+                <div class="dl-panel-title">Pilih jenis</div>
+                <div class="dl-panel-sub">Download apa? Pilih jenis konten yang mau diambil.</div>
               </div>
-              <span class="pill" id="siteBadge"></span>
+              <span class="dl-pill" id="siteBadge"></span>
             </div>
-          </div>
-          <div id="kinds" class="kind-list"></div>
-        </section>
+            <div id="kinds" class="kind-list dl-kind-list"></div>
+          </section>
 
-        <section class="card" id="qualCard" hidden>
-          <div class="card-head">
-            <span class="step">3</span>
-            <div>
-              <h2>Kualitas</h2>
-              <p class="hint" id="qualHint">Atur resolusi video dan bitrate audio.</p>
-            </div>
-          </div>
-          <div class="quality-grid">
-            <div id="heightWrap" class="field">
-              <label for="height">Kualitas Video</label>
-              <select id="height"></select>
-            </div>
-            <div class="field">
-              <label for="abr" id="abrLabel">Kualitas Audio</label>
-              <select id="abr"></select>
-            </div>
-          </div>
-          <details class="adv-details">
-            <summary>Opsi yt-dlp custom (power user)</summary>
-            <textarea id="ytdlpExtraArgs" rows="2" placeholder="Contoh: --limit-rate 2M --no-part" spellcheck="false"></textarea>
-            <p class="hint">Flag berbahaya (exec/plugin/output path) diblokir. Dipakai untuk probe + download.</p>
-          </details>
-          <button id="go" class="btn" type="button">Download Sekarang</button>
-        </section>
-
-        <section class="card" id="progCard" hidden>
-          <div class="card-head">
-            <span class="step">↓</span>
-            <div>
-              <h2>Progres download</h2>
-              <p class="hint" id="progText">Memulai...</p>
-            </div>
-          </div>
-          <progress id="bar" max="100"></progress>
-          <div class="job-actions"><button id="progCancel" class="btn ghost job-cancel" type="button" hidden>✕ Batalkan</button></div>
-          <details id="downloadLogBox" class="adv-details" hidden>
-            <summary>Log download</summary>
-            <pre id="downloadLog" class="tool-pre"></pre>
-            <button id="copyDownloadLog" class="btn ghost small-btn" type="button">Copy log</button>
-          </details>
-          <div id="files" class="file-list"></div>
-        </section>
-
-        <section class="card" id="batchCard">
-          <div class="card-head">
-            <span class="step">≡</span>
-            <div class="card-head-main">
+          <section class="dl-panel" id="qualCard" hidden>
+            <div class="dl-panel-head">
               <div>
-                <h2>Batch &amp; Playlist</h2>
-                <p class="hint">Tempel beberapa URL (satu per baris) atau ambil daftar dari link playlist.</p>
+                <div class="dl-panel-title">Kualitas &amp; opsi</div>
+                <div class="dl-panel-sub" id="qualHint">Atur resolusi video dan bitrate audio.</div>
               </div>
             </div>
-          </div>
-          <textarea id="batchUrls" rows="3" placeholder="https://www.youtube.com/watch?v=...&#10;https://vt.tiktok.com/..." spellcheck="false"></textarea>
-          <div class="batch-row">
-            <select id="batchKind">
-              <option value="video">Video</option>
-              <option value="audio">Audio (MP3)</option>
-              <option value="image">Gambar</option>
-            </select>
-            <button id="batchPlaylistBtn" class="btn ghost" type="button">Ambil dari playlist</button>
-            <button id="batchStartBtn" class="btn" type="button">Mulai batch</button>
-          </div>
-          <div id="batchStatus" class="hint"></div>
-          <div id="batchList" class="batch-list"></div>
-        </section>
+            <div class="dl-quality-grid">
+              <div id="heightWrap" class="dl-field">
+                <label for="height">Kualitas Video</label>
+                <select id="height"></select>
+              </div>
+              <div class="dl-field">
+                <label for="abr" id="abrLabel">Kualitas Audio</label>
+                <select id="abr"></select>
+              </div>
+            </div>
+            <details class="dl-advanced">
+              <summary>Opsi yt-dlp custom (power user)</summary>
+              <textarea id="ytdlpExtraArgs" class="dl-advanced-area" rows="2" placeholder="Contoh: --limit-rate 2M --no-part" spellcheck="false"></textarea>
+              <p>Flag berbahaya (exec/plugin/output path) diblokir. Dipakai untuk probe + download.</p>
+            </details>
+            <button id="go" class="dl-primary-btn dl-block" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <span>Download Sekarang</span>
+            </button>
+            <div class="dl-footnote">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg>
+              Disimpan ke folder Download · diproses lokal di perangkat.
+            </div>
+          </section>
+
+          <section class="dl-panel dl-progress-panel" id="progCard" hidden>
+            <div class="dl-progress-head">
+              <div>
+                <div class="dl-panel-title">Progres download</div>
+                <div class="dl-progress-sub" id="progText">Memulai...</div>
+              </div>
+              <button id="progCancel" class="dl-ghost-btn dl-danger" type="button" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                <span class="dl-btn-label">Batalkan</span>
+              </button>
+            </div>
+            <progress id="bar" max="100"></progress>
+            <details id="downloadLogBox" class="dl-log" hidden>
+              <summary>Log download</summary>
+              <pre id="downloadLog" class="tool-pre"></pre>
+              <button id="copyDownloadLog" class="dl-ghost-btn dl-small-btn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                Copy log
+              </button>
+            </details>
+            <div id="files" class="file-list"></div>
+          </section>
+        </div>
+
+        <div id="dlBatchPane" hidden>
+          <section class="dl-panel" id="batchCard">
+            <div class="dl-panel-head">
+              <div>
+                <div class="dl-panel-title">Batch &amp; Playlist</div>
+                <div class="dl-panel-sub">Tempel beberapa URL (satu per baris) atau ambil daftar dari link playlist.</div>
+              </div>
+            </div>
+            <textarea id="batchUrls" class="dl-batch-area" rows="4" placeholder="https://www.youtube.com/watch?v=...&#10;https://vt.tiktok.com/..." spellcheck="false"></textarea>
+            <div class="dl-batch-options">
+              <div class="dl-field">
+                <label for="batchKind">Jenis konten</label>
+                <select id="batchKind">
+                  <option value="video">Video</option>
+                  <option value="audio">Audio (MP3)</option>
+                  <option value="image">Gambar</option>
+                </select>
+              </div>
+            </div>
+            <div class="dl-batch-actions">
+              <button id="batchPlaylistBtn" class="dl-ghost-btn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h10"/><path d="m17 14 4 3-4 3v-6Z"/></svg>
+                Ambil dari playlist
+              </button>
+              <button id="batchStartBtn" class="dl-primary-btn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                Mulai batch
+              </button>
+            </div>
+            <div id="batchStatus" class="dl-batch-info"></div>
+            <div id="batchList" class="batch-list dl-batch-list"></div>
+          </section>
+        </div>
       </div>
 
       <div id="view-anime" hidden>
@@ -6572,6 +6782,16 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     }
   }
 
+  function setCancelButtonText(btn, text) {
+    if (!btn) return;
+    const label = btn.querySelector(".dl-btn-label");
+    if (label) {
+      label.textContent = String(text || "").replace(/^✕\s*/, "");
+      return;
+    }
+    btn.textContent = text;
+  }
+
   function updateJobCancel(btn, jobId, visible, job) {
     if (!btn) return;
     btn.hidden = !visible;
@@ -6580,10 +6800,10 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     const armed = btn.dataset.armed && btn.dataset.armed === jobId;
     if ((job && job.cancelling) || armed) {
       btn.disabled = true;
-      btn.textContent = "Membatalkan...";
+      setCancelButtonText(btn, "Membatalkan...");
     } else {
       btn.disabled = false;
-      btn.textContent = "✕ Batalkan";
+      setCancelButtonText(btn, btn.querySelector(".dl-btn-label") ? "Batalkan" : "✕ Batalkan");
     }
   }
 
@@ -6591,13 +6811,13 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     if (!jobId) return;
     btn.dataset.armed = jobId;
     btn.disabled = true;
-    btn.textContent = "Membatalkan...";
+    setCancelButtonText(btn, "Membatalkan...");
     try {
       await api("/api/jobs/" + encodeURIComponent(jobId) + "/cancel", {}, "POST");
     } catch (e) {
       delete btn.dataset.armed;
       btn.disabled = false;
-      btn.textContent = "✕ Batalkan";
+      setCancelButtonText(btn, btn.querySelector(".dl-btn-label") ? "Batalkan" : "✕ Batalkan");
       showError(e.message || "Gagal membatalkan.");
     }
   }
@@ -6717,6 +6937,11 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     $("#preview").hidden = false;
     $("#previewSite").textContent = site.label;
     $("#previewHint").hidden = true;
+    const readyPill = $("#previewReadyPill");
+    if (readyPill) {
+      readyPill.textContent = info ? "Preview siap" : "Preview tidak tersedia";
+      readyPill.classList.toggle("off", !info);
+    }
     if (!info) {
       const msg = error ? String(error) : "Info link tidak bisa dimuat.";
       $("#previewTitle").textContent = "Preview tidak tersedia";
@@ -6842,8 +7067,10 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     st.site = site;
     resetAfterLink();
     const btn = $("#check");
+    const checkLabel = btn.querySelector(".dl-btn-label");
     btn.disabled = true;
-    btn.textContent = "Mengecek...";
+    if (checkLabel) checkLabel.textContent = "Mengecek...";
+    else btn.textContent = "Mengecek...";
     busy = true;
     try {
       const info = await api("/api/probe", { url, extra_args: getYtdlpExtraArgs() });
@@ -6861,7 +7088,8 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     } finally {
       busy = false;
       btn.disabled = false;
-      btn.textContent = "Lanjut";
+      if (checkLabel) checkLabel.textContent = "Lanjut";
+      else btn.textContent = "Lanjut";
     }
   }
 
@@ -7443,7 +7671,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     const sidebar = $("#sidebar");
     const backdrop = $("#backdrop");
     if (sidebar) sidebar.classList.add("open");
-    if (backdrop) backdrop.hidden = false;
+    if (backdrop) { backdrop.hidden = false; backdrop.classList.add("open"); }
     const menuBtn = $("#menuBtn");
     if (menuBtn) menuBtn.setAttribute("aria-expanded", "true");
     document.body.classList.add("menu-open");
@@ -7454,7 +7682,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     const sidebar = $("#sidebar");
     const backdrop = $("#backdrop");
     if (sidebar) sidebar.classList.remove("open");
-    if (backdrop) backdrop.hidden = true;
+    if (backdrop) { backdrop.hidden = true; backdrop.classList.remove("open"); }
     const menuBtn = $("#menuBtn");
     if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
     document.body.classList.remove("menu-open");
@@ -7484,6 +7712,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     for (const name of ["downloader", "history", "storage", "sites", "cookies", "convert", "pdf", "compress", "notes", "anime", "comic", "music", "files", "code", "nebeng", "toolkit"]) {
       $("#view-" + name).hidden = name !== view;
     }
+    document.body.classList.toggle("view-downloader", view === "downloader");
     document.body.classList.toggle("view-files", view === "files");
     document.body.classList.toggle("view-compress", view === "compress");
     document.body.classList.toggle("view-notes", view === "notes");
@@ -7574,6 +7803,20 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   }
 
   /* ---- downloader events ---- */
+  const dlTabButtons = [...document.querySelectorAll("[data-dl-tab]")];
+  function setDownloaderTab(tab) {
+    const batch = tab === "batch";
+    dlTabButtons.forEach((btn) => {
+      const on = btn.dataset.dlTab === (batch ? "batch" : "single");
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    const single = $("#dlSinglePane");
+    const batchPane = $("#dlBatchPane");
+    if (single) single.hidden = batch;
+    if (batchPane) batchPane.hidden = !batch;
+  }
+  dlTabButtons.forEach((btn) => btn.addEventListener("click", () => setDownloaderTab(btn.dataset.dlTab)));
   $("#check").onclick = checkLink;
   $("#url").addEventListener("keydown", (e) => { if (e.key === "Enter") checkLink(); });
   $("#url").addEventListener("input", () => {
@@ -25928,7 +26171,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     menuSwipeResetVisuals();
     if (!closing && dragging) {
       const backdrop = $("#backdrop");
-      if (backdrop) backdrop.hidden = true;
+      if (backdrop) { backdrop.hidden = true; backdrop.classList.remove("open"); }
     }
     menuSwipe.tracking = false;
     menuSwipe.closing = false;

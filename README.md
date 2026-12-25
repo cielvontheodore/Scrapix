@@ -42,10 +42,13 @@ expose it with `--host 0.0.0.0` on a network you do not trust.
 
 Flow: paste link (with **Copy/Paste** buttons inside the input) -> **Lanjut** -> preview
 (thumbnail/title) + only the content kinds the site supports -> quality -> download.
-TikTok photo posts detect as foto + musik: choose **Gambar / Foto** or
-**Video dari Foto + Lagu** (composed to MP4 with FFmpeg).
+UI Downloader memakai topbar **Single link / Batch & Playlist** + tombol **Riwayat**,
+kartu link/preview baru, kartu jenis konten, kartu kualitas & opsi yt-dlp, serta kartu
+progres dengan log collapsible. TikTok photo posts detect as foto + musik: choose
+**Gambar / Foto** or **Video dari Foto + Lagu** (composed to MP4 with FFmpeg).
 
-The sidebar (desktop) / burger drawer (phone) opens:
+The sidebar (desktop) / burger drawer (phone) is grouped into **Ambil Konten**,
+**Media & Dokumen**, **Produktivitas**, and **Sistem & Jaringan**, and opens:
 - **Anime** — YouTube-style home feed + search, stream, and download anime episodes
   via Miruro (Python port of ani-cli 5.2.4). Home (`/api/anime/home`, cached 10 min with
   stale fallback when the provider is down) shows a spotlight carousel plus **Lagi

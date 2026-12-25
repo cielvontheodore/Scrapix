@@ -1,5 +1,6 @@
 import base64
 import io
+import re
 import time
 
 import pytest
@@ -1277,6 +1278,64 @@ def test_toolkit_mini_api_and_extra_tools(client):
     assert post(client, "/api/tools/tls", {"url": "http://example.com"}).status_code == 400
     r = client.get("/api/tools/backups")
     assert r.status_code == 200 and isinstance(r.get_json()["backups"], list)
+
+
+def test_downloader_v2_markup_and_categories(client):
+    html = client.get("/").get_data(as_text=True)
+
+    # Categorized sidebar groups and labels.
+    assert "Ambil Konten" in html
+    assert "Media &amp; Dokumen" in html
+    assert "Produktivitas" in html
+    assert "Sistem &amp; Jaringan" in html
+    nav_groups = re.findall(r'class="[^"]*\bnav-group\b[^"]*"', html)
+    assert len(nav_groups) >= 4
+    for nav in (
+        "downloader", "anime", "comic", "convert", "compress", "pdf", "notes",
+        "files", "code", "toolkit", "nebeng", "storage", "sites", "cookies",
+    ):
+        assert f'data-nav="{nav}"' in html
+
+    def tag_for(element_id):
+        m = re.search(rf'<[^>]*\bid="{re.escape(element_id)}"[^>]*>', html)
+        assert m, f"missing element id={element_id}"
+        return m.group(0)
+
+    # Downloader v2 topbar, panes, cards, preview, quality, progress, and batch.
+    assert 'id="view-downloader"' in html
+    assert re.search(r'class="[^"]*\bdl-topbar\b[^"]*"', html)
+    assert 'data-dl-tab="single"' in tag_for("dlTabSingle")
+    assert 'data-dl-tab="batch"' in tag_for("dlTabBatch")
+    assert "dl-history-btn" in tag_for("historyDownloaderBtn")
+    assert 'id="dlSinglePane"' in html and 'id="dlBatchPane"' in html
+    assert re.search(r'<[^>]*\bid="dlBatchPane"[^>]*\bhidden\b', html)
+
+    for element_id in (
+        "linkCard", "url", "pasteLink", "copyLink", "check", "preview",
+        "previewMedia", "previewThumb", "previewTitle", "previewMeta",
+        "previewHint", "previewSite", "previewReadyPill",
+        "kindCard", "siteBadge", "kinds",
+        "qualCard", "qualHint", "heightWrap", "height", "abr", "abrLabel",
+        "ytdlpExtraArgs", "go",
+        "progCard", "progText", "bar", "progCancel", "downloadLogBox",
+        "downloadLog", "copyDownloadLog", "files",
+        "batchCard", "batchUrls", "batchKind", "batchPlaylistBtn",
+        "batchStartBtn", "batchStatus", "batchList",
+    ):
+        assert f'id="{element_id}"' in html, f"missing id={element_id}"
+
+    for card_id in ("linkCard", "kindCard", "qualCard", "progCard", "batchCard"):
+        assert "dl-panel" in tag_for(card_id), f"{card_id} missing dl-panel class"
+    assert "dl-preview" in tag_for("preview")
+    assert "dl-kind-list" in tag_for("kinds")
+    for hidden_id in ("preview", "kindCard", "qualCard", "progCard", "dlBatchPane"):
+        assert re.search(rf'<[^>]*\bid="{hidden_id}"[^>]*\bhidden\b', html), (
+            f"{hidden_id} should be hidden initially"
+        )
+
+    # Mobile burger menu hooks.
+    for element_id in ("menuBtn", "sidebar", "backdrop", "menuClose"):
+        assert f'id="{element_id}"' in html
 
 
 def test_files_section_markup(client):
