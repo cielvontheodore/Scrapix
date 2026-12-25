@@ -1262,6 +1262,23 @@ def test_toolkit_qr_and_http_test(client):
     # Port 1 tidak listening: request gagal -> 400 ToolkitError (bukan crash).
     assert r.status_code in (400, 200)
 
+def test_toolkit_mini_api_and_extra_tools(client):
+    r = post(client, "/api/tools/echo?page=1", {"name": "Scrapix"})
+    assert r.status_code == 200
+    data = r.get_json()
+    assert data["method"] == "POST" and data["args"]["page"] == "1"
+    assert data["json"]["name"] == "Scrapix"
+    r = client.get("/api/tools/echo?x=1")
+    assert r.status_code == 200 and r.get_json()["method"] == "GET" and r.get_json()["args"]["x"] == "1"
+    r = client.delete("/api/tools/echo", json={})
+    assert r.status_code == 200 and r.get_json()["method"] == "DELETE"
+    assert post(client, "/api/tools/http", {"url": "https://example.test/", "method": "TRACE"}).status_code == 400
+    assert post(client, "/api/tools/dns", {"host": "bad host!"}).status_code == 400
+    assert post(client, "/api/tools/tls", {"url": "http://example.com"}).status_code == 400
+    r = client.get("/api/tools/backups")
+    assert r.status_code == 200 and isinstance(r.get_json()["backups"], list)
+
+
 def test_files_section_markup(client):
     html = client.get("/").get_data(as_text=True)
     assert 'data-nav="files"' in html and 'href="#/files"' in html
@@ -1277,7 +1294,8 @@ def test_files_section_markup(client):
     assert 'data-toolkit-tab="network"' not in html
     assert 'data-toolkit-tab="code"' not in html
     assert 'id="toolkit-code"' not in html
-    assert 'id="toolkit-network"' in html
+    assert 'id="tkSearch"' in html and 'id="tkTabs"' in html
+    assert 'id="tkToolList"' in html and 'id="tkWorkbench"' in html
     assert "sticker_static" not in html and "Stiker WA" not in html
     assert "/api/fm/list" in html and "/api/fm/upload" in html
     assert "/api/fm/counts" in html and "/api/fm/thumb" in html
@@ -1335,7 +1353,8 @@ def test_code_section_markup(client):
     assert "/api/fm/text" in html
     assert "codeEnterView" in html and "codeSuspendView" in html
     assert 'id="toolkit-code"' not in html and 'id="codeArea"' not in html
-    assert 'id="hashInput"' in html and 'id="qrInput"' in html
+    assert "tkHttpTemplate" in html and "tkHashTemplate" in html and "Mini API Client" in html
+    assert "/api/tools/echo" in html and "/api/tools/backups" in html
     assert "codeRunInTermux" in html and "termuxRunCommand" in html
     assert "termuxPermissionGranted" in html and "termuxRequestPermission" in html
     assert "termuxLastError" in html and "__scrapixTermuxPermission" in html

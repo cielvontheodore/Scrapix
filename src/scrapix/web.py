@@ -521,7 +521,7 @@ def create_app(
             abort(403, "Host tidak diizinkan")
         # JSON-only non-GET: a web page on another site cannot send this cross-origin.
         # Local uploads are multipart but require a custom header (CORS preflight).
-        if request.method in ("POST", "PUT", "DELETE") and not request.is_json:
+        if request.method in ("POST", "PUT", "DELETE", "PATCH") and not request.is_json:
             upload = (
                 request.headers.get("X-Scrapix-Request") == "1"
                 and request.mimetype == "multipart/form-data"
@@ -2745,6 +2745,41 @@ def create_app(
             abort(404, "Pengingat tidak ditemukan")
         return jsonify(ok=True)
 
+    @app.route("/api/tools/echo", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+    def tool_echo():
+        return jsonify(
+            ok=True,
+            method=request.method,
+            args=dict(request.args),
+            headers={k: v for k, v in request.headers.items()},
+            content_type=request.content_type or "",
+            json=request.get_json(silent=True),
+            body=request.get_data(as_text=True)[:100000],
+        )
+
+    @app.post("/api/tools/dns")
+    def tool_dns():
+        data = request.get_json(silent=True) or {}
+        record_type = data.get("type") or data.get("record_type") or "A"
+        try:
+            return jsonify(file_tools.dns_lookup(
+                data.get("host"), str(record_type)
+            ))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+
+    @app.post("/api/tools/tls")
+    def tool_tls():
+        data = request.get_json(silent=True) or {}
+        target = data.get("url") or data.get("host") or data.get("target") or ""
+        port = data.get("port")
+        if port in (None, ""):
+            port = None
+        try:
+            return jsonify(file_tools.tls_inspect(target, port=port))
+        except file_tools.ToolkitError as exc:
+            abort(400, str(exc))
+
     @app.post("/api/tools/ping")
     def tool_ping():
         data = request.get_json(silent=True) or {}
@@ -2859,6 +2894,32 @@ def create_app(
             return jsonify(ok=True, name=name, path=str(target.relative_to(outdir)), size=target.stat().st_size, files=count)
         except OSError as exc:
             abort(500, f"Gagal backup: {exc}")
+
+    @app.get("/api/tools/backups")
+    def tool_backups():
+        backup_dir = outdir / "Backups"
+        if not backup_dir.is_dir():
+            return jsonify(backups=[])
+        items = []
+        try:
+            candidates = list(backup_dir.glob("*.zip"))
+        except OSError:
+            candidates = []
+        for path in candidates:
+            try:
+                if not path.is_file():
+                    continue
+                st = path.stat()
+            except OSError:
+                continue
+            items.append({
+                "name": path.name,
+                "size": int(st.st_size),
+                "mtime": float(st.st_mtime),
+                "path": f"Backups/{path.name}",
+            })
+        items.sort(key=lambda item: item["mtime"], reverse=True)
+        return jsonify(backups=items[:50])
 
     def _nebeng_public() -> dict:
         try:

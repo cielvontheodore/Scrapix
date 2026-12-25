@@ -5,12 +5,14 @@ import binascii
 import gzip
 import hashlib
 import io
+import ipaddress
 import json
 import math
 import os
 import re
 import shutil
 import socket
+import ssl
 import stat
 import subprocess
 import tarfile
@@ -1784,7 +1786,7 @@ def http_test(
     if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
         raise ToolkitError("URL harus menggunakan http atau https yang valid.")
     verb = str(method or "GET").upper()
-    if verb not in ("GET", "POST", "PUT", "DELETE", "HEAD"):
+    if verb not in ("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"):
         raise ToolkitError("Method HTTP tidak didukung.")
     if headers is None:
         header_dict: dict[str, str] = {}
@@ -1847,6 +1849,266 @@ def http_test(
         raise
     except Exception as exc:
         raise ToolkitError(f"Permintaan HTTP gagal: {exc}") from exc
+
+
+def _validate_dns_host(host: str, record_type: str) -> str:
+    if not isinstance(host, str):
+        raise ToolkitError("Host tidak valid.")
+    value = host.strip()
+    if not value:
+        raise ToolkitError("Host tidak boleh kosong.")
+    if len(value) > 253:
+        raise ToolkitError("Host terlalu panjang (maksimal 253 karakter).")
+    if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in value):
+        raise ToolkitError("Host mengandung spasi atau karakter kontrol.")
+    ip_text = value[:-1] if value.endswith(".") else value
+    try:
+        ipaddress.ip_address(ip_text)
+    except ValueError:
+        pattern = (
+            r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+            r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.?"
+        )
+        if not re.fullmatch(pattern, value):
+            raise ToolkitError(
+                "Host tidak valid (gunakan nama domain atau alamat IP)."
+            )
+    else:
+        if record_type not in ("A", "AAAA"):
+            raise ToolkitError("Alamat IP hanya didukung untuk record A/AAAA.")
+    return value
+
+
+def _dns_socket_fallback(host: str, record_type: str, reason: Exception) -> dict:
+    family = socket.AF_INET if record_type == "A" else socket.AF_INET6
+    try:
+        infos = socket.getaddrinfo(host, None, family)
+    except OSError as exc:
+        raise ToolkitError(f"DNS lookup gagal: {exc}") from exc
+    addresses = sorted({
+        str(info[4][0])
+        for info in infos
+        if isinstance(info, (tuple, list))
+        and len(info) > 4
+        and isinstance(info[4], (tuple, list))
+        and info[4]
+    })
+    if not addresses:
+        raise ToolkitError(f"DNS lookup gagal: {reason}")
+    return {
+        "host": host,
+        "type": record_type,
+        "records": addresses,
+        "source": "socket",
+    }
+
+
+def dns_lookup(host: str, record_type: str = "A") -> dict:
+    rtype = str(record_type or "A").strip().upper()
+    if rtype not in ("A", "AAAA", "MX", "TXT", "NS", "CNAME"):
+        raise ToolkitError("Tipe record DNS harus A, AAAA, MX, TXT, NS, atau CNAME.")
+    target = _validate_dns_host(host, rtype)
+    try:
+        import requests
+    except ImportError as exc:
+        raise ToolkitError("Library requests belum terpasang.") from exc
+
+    try:
+        response = requests.get(
+            "https://cloudflare-dns.com/dns-query",
+            params={"name": target, "type": rtype},
+            headers={"Accept": "application/dns-json"},
+            timeout=8,
+        )
+        status_code = int(getattr(response, "status_code", 200))
+        if status_code >= 400:
+            raise OSError(f"HTTP {status_code}")
+        raise_for_status = getattr(response, "raise_for_status", None)
+        if callable(raise_for_status):
+            raise_for_status()
+        payload = response.json()
+    except (requests.RequestException, OSError, ValueError) as exc:
+        if rtype in ("A", "AAAA"):
+            return _dns_socket_fallback(target, rtype, exc)
+        raise ToolkitError(f"DNS lookup gagal: {exc}") from exc
+
+    if not isinstance(payload, dict):
+        raise ToolkitError("Respon DNS tidak valid.")
+    dns_status = payload.get("Status", 0)
+    try:
+        dns_status = int(dns_status)
+    except (TypeError, ValueError):
+        dns_status = -1
+    if dns_status != 0:
+        if dns_status == 3:
+            raise ToolkitError("Domain tidak ditemukan.")
+        raise ToolkitError(f"DNS lookup gagal (status {dns_status}).")
+    records: list[str] = []
+    answers = payload.get("Answer")
+    if isinstance(answers, list):
+        for answer in answers:
+            if not isinstance(answer, dict):
+                continue
+            data = answer.get("data")
+            if data is None:
+                continue
+            text = str(data)
+            if (
+                rtype == "TXT"
+                and len(text) >= 2
+                and text.startswith('"')
+                and text.endswith('"')
+            ):
+                text = text[1:-1]
+            records.append(text)
+    return {
+        "host": target,
+        "type": rtype,
+        "records": records,
+        "source": "doh",
+    }
+
+
+_CERT_NAME_LABELS = {
+    "commonName": "CN",
+    "organizationName": "O",
+    "organizationalUnitName": "OU",
+    "countryName": "C",
+    "stateOrProvinceName": "ST",
+    "localityName": "L",
+    "serialNumber": "SERIALNUMBER",
+    "emailAddress": "emailAddress",
+    "domainComponent": "DC",
+}
+
+
+def _format_cert_name(name: Any) -> str:
+    if not name:
+        return ""
+    parts: list[str] = []
+    for rdn in name:
+        if not isinstance(rdn, (tuple, list)):
+            continue
+        for attr in rdn:
+            if not isinstance(attr, (tuple, list)) or len(attr) < 2:
+                continue
+            key = str(attr[0])
+            value = str(attr[1])
+            parts.append(f"{_CERT_NAME_LABELS.get(key, key)}={value}")
+    return ", ".join(parts)
+
+
+def tls_inspect(
+    url_or_host: str,
+    port: int | None = None,
+    timeout: float = 6.0,
+) -> dict:
+    if not isinstance(url_or_host, str):
+        raise ToolkitError("Host atau URL tidak valid.")
+    raw = url_or_host.strip()
+    if not raw:
+        raise ToolkitError("Host atau URL tidak boleh kosong.")
+    if "://" in raw:
+        scheme = raw.split("://", 1)[0].strip().lower()
+        if scheme != "https":
+            raise ToolkitError("Gunakan https:// atau host saja.")
+    else:
+        raw = "https://" + raw
+
+    try:
+        parsed = urlparse(raw)
+        parsed_host = parsed.hostname
+    except ValueError as exc:
+        raise ToolkitError("URL tidak valid.") from exc
+    host = _validate_host(parsed_host or "")
+
+    port_value: int
+    if port is not None and port != "":
+        try:
+            port_value = int(port)
+        except (TypeError, ValueError) as exc:
+            raise ToolkitError("Port harus angka 1-65535.") from exc
+        if isinstance(port, bool) or port_value < 1 or port_value > 65535:
+            raise ToolkitError("Port harus angka 1-65535.")
+    else:
+        try:
+            parsed_port = parsed.port
+        except ValueError as exc:
+            raise ToolkitError("Port harus angka 1-65535.") from exc
+        port_value = 443 if parsed_port is None else int(parsed_port)
+        if port_value < 1 or port_value > 65535:
+            raise ToolkitError("Port harus angka 1-65535.")
+
+    try:
+        timeout_value = float(timeout)
+    except (TypeError, ValueError) as exc:
+        raise ToolkitError("Timeout tidak valid.") from exc
+    if not math.isfinite(timeout_value) or timeout_value <= 0:
+        raise ToolkitError("Timeout tidak valid.")
+    timeout_value = min(timeout_value, 15.0)
+
+    raw_sock = None
+    tls_sock = None
+    try:
+        raw_sock = socket.create_connection(
+            (host, port_value), timeout=timeout_value
+        )
+        context = ssl.create_default_context()
+        tls_sock = context.wrap_socket(raw_sock, server_hostname=host)
+        raw_sock = None
+        cert = tls_sock.getpeercert() or {}
+        if not isinstance(cert, dict):
+            raise ToolkitError("Sertifikat TLS tidak valid.")
+        subject = _format_cert_name(cert.get("subject"))
+        issuer = _format_cert_name(cert.get("issuer"))
+        try:
+            not_before_ts = ssl.cert_time_to_seconds(cert["notBefore"])
+            not_after_ts = ssl.cert_time_to_seconds(cert["notAfter"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ToolkitError("Tanggal sertifikat TLS tidak valid.") from exc
+        valid_from = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(not_before_ts))
+        valid_to = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(not_after_ts))
+        days_left = int(math.floor((not_after_ts - time.time()) / 86400))
+        san: list[str] = []
+        for entry in cert.get("subjectAltName") or ():
+            if (
+                isinstance(entry, (tuple, list))
+                and len(entry) >= 2
+                and str(entry[0]) == "DNS"
+            ):
+                name = str(entry[1])
+                if name and name not in san:
+                    san.append(name)
+        protocol = tls_sock.version() or ""
+        cipher_info = tls_sock.cipher()
+        cipher = str(cipher_info[0]) if cipher_info else ""
+        return {
+            "host": host,
+            "port": port_value,
+            "subject": subject,
+            "issuer": issuer,
+            "valid_from": valid_from,
+            "valid_to": valid_to,
+            "days_left": days_left,
+            "san": san,
+            "protocol": protocol,
+            "cipher": cipher,
+        }
+    except ToolkitError:
+        raise
+    except (OSError, ssl.SSLError, ValueError) as exc:
+        raise ToolkitError(f"Gagal memeriksa TLS: {exc}") from exc
+    finally:
+        if tls_sock is not None:
+            try:
+                tls_sock.close()
+            except OSError:
+                pass
+        elif raw_sock is not None:
+            try:
+                raw_sock.close()
+            except OSError:
+                pass
 
 
 # ---------------------------------------------------------------------------
@@ -1970,6 +2232,8 @@ __all__ = [
     "check_port",
     "wake_on_lan",
     "http_test",
+    "dns_lookup",
+    "tls_inspect",
     "hash_text",
     "base64_transform",
     "json_tool",

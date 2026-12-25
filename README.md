@@ -270,10 +270,23 @@ The sidebar (desktop) / burger drawer (phone) opens:
     installer lewat `UpdateFileProvider`; kalau izin “Install unknown apps” belum
     aktif, app membuka Settings untuk mengizinkan Scrapix. Tidak ada silent install.
   - Di browser/desktop tombol membuka halaman release GitHub.
-- **Toolkit** — satu halaman **Network & Utilities** (Files, Kompres, Notes, dan Code
-  sekarang jadi section sidebar sendiri): ping, cek port, Wake-on-LAN, HTTP tester,
-  backup zip manual + auto-backup harian saat app dibuka, hash
-  (md5/sha1/sha256/sha512), base64 encode/decode, JSON format/minify, QR generator.
+- **Toolkit** — section workbench dengan pencarian tool, tab kategori (Web & API,
+  Jaringan, Teks, Data, Sistem), daftar tool di kiri dan workbench di kanan (mobile:
+  kartu horizontal + workbench di bawah), plus tombol **Coba contoh** dan panduan
+  singkat di tiap tool:
+  - **HTTP Client (Mini API Client)**: method GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS,
+    params & headers table, auth None/Bearer/Basic, body JSON/Raw/None, format JSON,
+    response Body/Headers + status/waktu/ukuran, copy response, copy as cURL, simpan
+    request & riwayat lokal (`localStorage`), dan endpoint demo lokal
+    `GET/POST/PUT/PATCH/DELETE/OPTIONS /api/tools/echo`.
+  - **Jaringan**: Ping, Cek Port, Wake-on-LAN, DNS Lookup (`A/AAAA/MX/TXT/NS/CNAME`
+    via Cloudflare DoH + fallback socket), TLS Inspector (subject/issuer, masa berlaku,
+    sisa hari, SAN, protocol/cipher).
+  - **Teks**: Hash (MD5/SHA-1/SHA-256/SHA-512), Base64 encode/decode, UUID generator,
+    Regex Tester.
+  - **Data**: JSON format/minify, QR Generator, Timestamp converter (Unix ↔ lokal/UTC).
+  - **Sistem**: Backup zip manual + auto-backup harian + daftar riwayat backup
+    (`GET /api/tools/backups`) dengan tombol unduh.
 - **Nebeng** — section sidebar sendiri (`#/nebeng`), berbagi file + chat lokal lewat
   browser perangkat lain di Wi-Fi yang sama (`nebeng.py` + `static/nebeng/`):
   - Panel pemilik: tombol nyalakan/matikan, URL tamu + tombol salin, PIN besar, QR,

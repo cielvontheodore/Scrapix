@@ -7,6 +7,7 @@ import json
 import socket
 import subprocess
 import threading
+import time
 import zipfile
 from pathlib import Path
 
@@ -664,6 +665,17 @@ def test_http_test_with_mock(monkeypatch: pytest.MonkeyPatch):
     assert captured["kwargs"]["stream"] is True
     assert captured["closed"] is True
 
+    patch_result = ft.http_test("https://example.test/start", method="patch")
+    assert patch_result["status"] == 201
+    assert captured["method"] == "PATCH"
+
+    options_result = ft.http_test("https://example.test/start", method="OPTIONS")
+    assert options_result["status"] == 201
+    assert captured["method"] == "OPTIONS"
+
+    with pytest.raises(ft.ToolkitError):
+        ft.http_test("https://example.test/start", method="TRACE")
+
     def failing_request(*args, **kwargs):
         raise requests.ConnectionError("no route")
 
@@ -674,9 +686,251 @@ def test_http_test_with_mock(monkeypatch: pytest.MonkeyPatch):
     with pytest.raises(ft.ToolkitError):
         ft.http_test("ftp://example.test/")
     with pytest.raises(ft.ToolkitError):
-        ft.http_test("https://example.test/", method="PATCH")
-    with pytest.raises(ft.ToolkitError):
         ft.http_test("not a url")
+
+
+def test_dns_lookup_validation_and_doh(monkeypatch: pytest.MonkeyPatch):
+    import requests
+
+    for bad_host in ("", "   ", "bad host", "bad_host!", "a" * 254, "-bad.com", "bad..com"):
+        with pytest.raises(ft.ToolkitError):
+            ft.dns_lookup(bad_host)
+    for bad_host in (None, 123):
+        with pytest.raises(ft.ToolkitError):
+            ft.dns_lookup(bad_host)  # type: ignore[arg-type]
+    with pytest.raises(ft.ToolkitError):
+        ft.dns_lookup("example.com", "PTR")
+    with pytest.raises(ft.ToolkitError):
+        ft.dns_lookup("93.184.216.34", "MX")
+
+    calls: list[dict] = []
+    payloads = {
+        "A": {
+            "Status": 0,
+            "Answer": [
+                {"name": "example.com", "type": 1, "data": "93.184.216.34"},
+                {"name": "example.com", "type": 1, "data": "93.184.216.35"},
+            ],
+        },
+        "MX": {
+            "Status": 0,
+            "Answer": [{"name": "example.com", "type": 15, "data": "10 mail.example.com."}],
+        },
+        "TXT": {
+            "Status": 0,
+            "Answer": [{"name": "example.com", "type": 16, "data": '"v=spf1 -all"'}],
+        },
+    }
+
+    class FakeResponse:
+        status_code = 200
+
+        def __init__(self, payload):
+            self.payload = payload
+
+        def json(self):
+            return self.payload
+
+    def fake_get(url, params=None, headers=None, timeout=None):
+        calls.append({
+            "url": url,
+            "params": dict(params or {}),
+            "headers": dict(headers or {}),
+            "timeout": timeout,
+        })
+        return FakeResponse(payloads[params["type"]])
+
+    monkeypatch.setattr(requests, "get", fake_get)
+    a_result = ft.dns_lookup("example.com.")
+    assert a_result == {
+        "host": "example.com.",
+        "type": "A",
+        "records": ["93.184.216.34", "93.184.216.35"],
+        "source": "doh",
+    }
+    assert calls[-1] == {
+        "url": "https://cloudflare-dns.com/dns-query",
+        "params": {"name": "example.com.", "type": "A"},
+        "headers": {"Accept": "application/dns-json"},
+        "timeout": 8,
+    }
+    mx_result = ft.dns_lookup("example.com", "mx")
+    assert mx_result["type"] == "MX"
+    assert mx_result["records"] == ["10 mail.example.com."]
+    assert mx_result["source"] == "doh"
+    txt_result = ft.dns_lookup("example.com", "TXT")
+    assert txt_result["records"] == ["v=spf1 -all"]
+
+    monkeypatch.setattr(
+        requests, "get", lambda *a, **k: FakeResponse({"Status": 3})
+    )
+    with pytest.raises(ft.ToolkitError, match="Domain tidak ditemukan"):
+        ft.dns_lookup("missing.example", "A")
+
+
+def test_dns_lookup_socket_fallback(monkeypatch: pytest.MonkeyPatch):
+    import requests
+
+    def fail_get(*args, **kwargs):
+        raise requests.ConnectionError("offline")
+
+    monkeypatch.setattr(requests, "get", fail_get)
+    lookups: list[tuple] = []
+
+    def fake_getaddrinfo(host, port, family=0, *args, **kwargs):
+        lookups.append((host, port, family))
+        if family == socket.AF_INET:
+            return [
+                (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("10.0.0.2", 0)),
+                (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("10.0.0.1", 0)),
+                (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("10.0.0.2", 0)),
+            ]
+        if family == socket.AF_INET6:
+            return [
+                (
+                    socket.AF_INET6, socket.SOCK_STREAM, 6, "",
+                    ("2001:db8::1", 0, 0, 0),
+                )
+            ]
+        return []
+
+    monkeypatch.setattr(socket, "getaddrinfo", fake_getaddrinfo)
+    result = ft.dns_lookup("example.com")
+    assert result == {
+        "host": "example.com",
+        "type": "A",
+        "records": ["10.0.0.1", "10.0.0.2"],
+        "source": "socket",
+    }
+    assert lookups[-1][2] == socket.AF_INET
+
+    result6 = ft.dns_lookup("example.com", "AAAA")
+    assert result6["records"] == ["2001:db8::1"]
+    assert result6["source"] == "socket"
+    assert lookups[-1][2] == socket.AF_INET6
+
+    with pytest.raises(ft.ToolkitError, match="DNS lookup gagal"):
+        ft.dns_lookup("example.com", "MX")
+
+    def broken_getaddrinfo(*args, **kwargs):
+        raise socket.gaierror("no dns")
+
+    monkeypatch.setattr(socket, "getaddrinfo", broken_getaddrinfo)
+    with pytest.raises(ft.ToolkitError, match="DNS lookup gagal"):
+        ft.dns_lookup("example.com", "A")
+
+
+def test_tls_inspect_validation():
+    with pytest.raises(ft.ToolkitError, match="Gunakan https"):
+        ft.tls_inspect("http://example.com")
+    for bad in ("", "   ", "ftp://example.com", "https://", "https://bad host"):
+        with pytest.raises(ft.ToolkitError):
+            ft.tls_inspect(bad)
+    with pytest.raises(ft.ToolkitError):
+        ft.tls_inspect(123)  # type: ignore[arg-type]
+    with pytest.raises(ft.ToolkitError):
+        ft.tls_inspect("example.com:99999")
+    with pytest.raises(ft.ToolkitError):
+        ft.tls_inspect("example.com:abc")
+    for bad_port in (0, 65536, -1, "abc", True):
+        with pytest.raises(ft.ToolkitError):
+            ft.tls_inspect("example.com", port=bad_port)  # type: ignore[arg-type]
+
+
+def test_tls_inspect_mocked_certificate(monkeypatch: pytest.MonkeyPatch):
+    now = time.time()
+    valid_from_ts = int(now) - 10 * 86400
+    valid_to_ts = int(now) + 12 * 86400 + 3600
+    cert = {
+        "subject": (
+            (("commonName", "example.com"),),
+            (("organizationName", "Example Org"),),
+        ),
+        "issuer": (
+            (("commonName", "Example CA"),),
+            (("organizationName", "CA Org"),),
+        ),
+        "notBefore": time.strftime("%b %d %H:%M:%S %Y GMT", time.gmtime(valid_from_ts)),
+        "notAfter": time.strftime("%b %d %H:%M:%S %Y GMT", time.gmtime(valid_to_ts)),
+        "subjectAltName": (
+            ("DNS", "example.com"),
+            ("DNS", "www.example.com"),
+            ("IP Address", "93.184.216.34"),
+        ),
+    }
+    captured: dict = {"conns": [], "wraps": [], "raw": [], "tls": []}
+
+    class FakeRaw:
+        def __init__(self):
+            self.closed = False
+
+        def close(self):
+            self.closed = True
+
+    class FakeTLS:
+        def __init__(self):
+            self.closed = False
+
+        def getpeercert(self):
+            return cert
+
+        def version(self):
+            return "TLSv1.3"
+
+        def cipher(self):
+            return ("TLS_AES_256_GCM_SHA384", "TLSv1.3", 256)
+
+        def close(self):
+            self.closed = True
+
+    class FakeContext:
+        def wrap_socket(self, sock, server_hostname=None):
+            captured["wraps"].append((sock, server_hostname))
+            tls = FakeTLS()
+            captured["tls"].append(tls)
+            return tls
+
+    def fake_create_connection(address, timeout=None):
+        raw = FakeRaw()
+        captured["raw"].append(raw)
+        captured["conns"].append((address, timeout))
+        return raw
+
+    monkeypatch.setattr(ft.socket, "create_connection", fake_create_connection)
+    monkeypatch.setattr(ft.ssl, "create_default_context", lambda: FakeContext())
+
+    result = ft.tls_inspect("https://example.com:8443/path", timeout=30)
+    assert captured["conns"][0] == (("example.com", 8443), 15.0)
+    assert captured["wraps"][0][0] is captured["raw"][0]
+    assert captured["wraps"][0][1] == "example.com"
+    assert result == {
+        "host": "example.com",
+        "port": 8443,
+        "subject": "CN=example.com, O=Example Org",
+        "issuer": "CN=Example CA, O=CA Org",
+        "valid_from": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(valid_from_ts)),
+        "valid_to": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(valid_to_ts)),
+        "days_left": 12,
+        "san": ["example.com", "www.example.com"],
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+    }
+    assert captured["tls"][0].closed is True
+
+    overridden = ft.tls_inspect("example.com:8443", port=9443, timeout=1)
+    assert captured["conns"][-1] == (("example.com", 9443), 1.0)
+    assert overridden["host"] == "example.com"
+    assert overridden["port"] == 9443
+    assert captured["tls"][-1].closed is True
+
+
+def test_tls_inspect_connection_error(monkeypatch: pytest.MonkeyPatch):
+    def fail_connect(*args, **kwargs):
+        raise OSError("connection refused")
+
+    monkeypatch.setattr(ft.socket, "create_connection", fail_connect)
+    with pytest.raises(ft.ToolkitError, match="Gagal memeriksa TLS"):
+        ft.tls_inspect("example.com")
 
 
 # ---------------------------------------------------------------------------

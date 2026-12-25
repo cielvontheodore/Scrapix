@@ -378,6 +378,12 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       label sesi; sesi hasil “Jalankan di Termux” ditahan dengan `exec bash -l` setelah
       command selesai agar output/exit code tidak hilang saat sesi langsung tertutup.
       Kegagalan bridge menyimpan diagnosa di `termuxLastError()`.
+    - **Toolkit** (`#/toolkit`): workbench dengan search + tab kategori, daftar tool
+      dan panel kerja. **HTTP Client** (mini API client: GET/POST/PUT/PATCH/DELETE/
+      HEAD/OPTIONS, params/headers/auth/body, response viewer, copy cURL, simpan +
+      history lokal, demo `/api/tools/echo`), **DNS Lookup**, **TLS Inspector**,
+      Ping, Cek Port, Wake-on-LAN, Hash, Base64, UUID, Regex Tester, JSON, QR,
+      Timestamp, dan **Backup manager** (buat + daftar + unduh zip).
     - **Notes** (`#/notes`) ala Apple Notes: desktop 3 panel (smart folder + tag, daftar
       catatan dengan search/group tanggal, editor autosave dengan checklist/tag/pin),
       mobile single-pane dengan FAB + Back Android menutup editor/modal; reminder

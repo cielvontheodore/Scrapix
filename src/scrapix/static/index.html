@@ -2392,6 +2392,290 @@ body.pdf-reader-open, body.history-open { overflow: hidden; }
 .toolkit-grid .field { margin: 6px 0; }
 .toolkit-grid textarea, .toolkit-grid input, .toolkit-grid select { width: 100%; box-sizing: border-box; }
 .qr-out { margin-top: 10px; }
+
+/* ---------- Toolkit v2 (tool list + workbench) ---------- */
+body.view-toolkit .page { max-width: 1180px; }
+body.view-toolkit .page-head { margin-bottom: 14px; }
+.tk-shell { min-width: 0; }
+.tk-search-row { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+.tk-search-box {
+  flex: 1; display: flex; align-items: center; gap: 9px; min-width: 0; height: 42px; padding: 0 11px;
+  border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.tk-search-box:focus-within { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+.tk-search-box svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
+.tk-search-box input { flex: 1; width: auto; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; background: transparent; color: var(--fg); font-size: 13px; box-shadow: none; appearance: none; }
+.tk-search-box input:focus, .tk-search-box input:hover { border: 0; background: transparent; box-shadow: none; }
+.tk-search-box input::placeholder { color: var(--muted-2); }
+.tk-kbd { flex: none; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-size: 10px; font-weight: 600; }
+.tk-quick-meta { display: flex; align-items: center; gap: 6px; flex: none; }
+.tk-meta-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: #cbd1d8; font-size: 10.5px; font-weight: 600; white-space: nowrap;
+}
+.tk-meta-chip svg { width: 12px; height: 12px; color: #86efac; }
+.tk-tabs { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 3px; margin-bottom: 14px; scrollbar-width: none; }
+.tk-tabs::-webkit-scrollbar { display: none; }
+.tk-tab {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  font-size: 11.5px; font-weight: 600; white-space: nowrap; transition: all .15s ease; cursor: pointer;
+}
+.tk-tab:hover { color: var(--fg); border-color: var(--border-strong); }
+.tk-tab.active { color: #d9fbe8; border-color: var(--accent-line); background: var(--accent-soft); }
+.tk-tab-count { font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 999px; background: rgba(255,255,255,.06); opacity: .8; }
+.tk-tab.active .tk-tab-count { background: rgba(34,197,94,.18); }
+.tk-layout { display: grid; grid-template-columns: 306px minmax(0, 1fr); gap: 15px; align-items: start; }
+.tk-list-panel { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 11px; min-height: 200px; }
+.tk-list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 3px 9px; }
+.tk-list-head b { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #cbd1d8; }
+.tk-list-head span { font-size: 10px; color: var(--muted-2); }
+.tk-tool-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.tk-tool-item {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  min-width: 0; padding: 10px; text-align: left; border-radius: 12px;
+  border: 1px solid var(--border); background: linear-gradient(180deg, #131416, #101113);
+  color: var(--fg); transition: border-color .15s ease, background .15s ease, transform .1s ease; cursor: pointer;
+}
+.tk-tool-item:hover { border-color: var(--border-strong); background: linear-gradient(180deg, #181a1d, #121315); }
+.tk-tool-item:active { transform: scale(.99); }
+.tk-tool-item.active { border-color: var(--accent-line); background: linear-gradient(180deg, rgba(34,197,94,.13), rgba(34,197,94,.035)); box-shadow: inset 0 0 0 1px rgba(34,197,94,.06); }
+.tk-ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; border: 1px solid rgba(255,255,255,.045); }
+.tk-ico svg { width: 15px; height: 15px; }
+.tk-ico-green { background: var(--accent-soft); color: #86efac; }
+.tk-ico-blue { background: rgba(96,165,250,.12); color: #93c5fd; }
+.tk-ico-amber { background: rgba(251,191,36,.12); color: #fcd34d; }
+.tk-ico-purple { background: rgba(167,139,250,.13); color: #c4b5fd; }
+.tk-ico-pink { background: rgba(251,113,133,.12); color: #fda4af; }
+.tk-tool-name { display: block; font-size: 11px; font-weight: 650; line-height: 1.25; color: #eef1f4; }
+.tk-tool-cat { display: block; margin-top: 2px; font-size: 9px; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tk-net-dot { position: absolute; top: 9px; right: 9px; width: 5px; height: 5px; border-radius: 50%; background: #60a5fa; opacity: .8; }
+.tk-empty-tools { grid-column: 1 / -1; padding: 22px 10px; text-align: center; font-size: 11px; line-height: 1.5; color: var(--muted); }
+.tk-workbench { min-width: 0; }
+.tk-wb-card {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: linear-gradient(180deg, #121315, #0f1012);
+  box-shadow: 0 18px 44px rgba(0,0,0,.24); overflow: hidden;
+}
+.tk-wb-head { display: flex; align-items: flex-start; gap: 11px; padding: 14px 15px 12px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.012); }
+.tk-wb-head .tk-ico { width: 37px; height: 37px; border-radius: 11px; }
+.tk-wb-head .tk-ico svg { width: 18px; height: 18px; }
+.tk-wb-head-text { min-width: 0; flex: 1; }
+.tk-wb-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.tk-wb-title-row h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.015em; }
+.tk-wb-sub { margin: 3px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
+.tk-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; font-size: 9px; font-weight: 700; letter-spacing: .02em; border: 1px solid var(--border); color: var(--muted); background: #121416; white-space: nowrap; }
+.tk-pill-green { color: #86efac; border-color: var(--accent-line); background: var(--accent-soft); }
+.tk-pill-blue { color: #93c5fd; border-color: rgba(96,165,250,.25); background: rgba(96,165,250,.12); }
+.tk-wb-actions { display: flex; align-items: flex-start; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+.tk-icon-btn { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: #cbd1d8; cursor: pointer; }
+.tk-icon-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.tk-icon-btn svg { width: 14px; height: 14px; }
+.tk-ghost-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface-2); color: #dbe1e7; font-size: 10.5px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.tk-ghost-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.tk-ghost-btn svg { width: 12px; height: 12px; color: #9fb0a7; }
+.tk-primary-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 13px; border-radius: 9px;
+  border: 0; background: var(--accent); color: var(--accent-fg); font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.tk-primary-btn:hover:not(:disabled) { background: var(--accent-hover); }
+.tk-primary-btn:disabled { opacity: .55; cursor: wait; }
+.tk-primary-btn svg { width: 14px; height: 14px; }
+.tk-wb-body { padding: 13px 15px 15px; }
+
+/* HTTP client */
+.tk-request-bar { display: flex; align-items: stretch; gap: 7px; }
+.tk-method-sel {
+  width: 102px; flex: none; padding: 0 28px 0 11px; height: 38px; border-radius: 10px;
+  border: 1px solid var(--border); background: #0c0e0f; color: #86efac; font-size: 11px; font-weight: 750; letter-spacing: .02em;
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2390929b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center;
+}
+.tk-method-sel[data-method="POST"] { color: #93c5fd; }
+.tk-method-sel[data-method="PUT"], .tk-method-sel[data-method="PATCH"] { color: #fcd34d; }
+.tk-method-sel[data-method="DELETE"] { color: #fca5a5; }
+.tk-method-sel[data-method="HEAD"], .tk-method-sel[data-method="OPTIONS"] { color: #c4b5fd; }
+.tk-url-field {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 11px;
+  border-radius: 10px; border: 1px solid var(--border); background: #0c0e0f;
+}
+.tk-url-field:focus-within { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+.tk-url-field svg { width: 14px; height: 14px; color: var(--muted-2); flex: none; }
+.tk-url-field input { flex: 1; width: auto; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; background: transparent; color: #e8ecef; font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; box-shadow: none; appearance: none; }
+.tk-url-field input:focus, .tk-url-field input:hover { border: 0; background: transparent; box-shadow: none; }
+.tk-send-btn { height: 38px; padding: 0 15px; }
+.tk-learn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; }
+.tk-learn-label { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; color: var(--muted-2); margin-right: 2px; }
+.tk-learn-label svg { width: 12px; height: 12px; color: #86efac; }
+.tk-sample-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 7px;
+  border: 1px solid var(--border); background: #101214; color: #b8c0c7; font-size: 10px; font-weight: 600; cursor: pointer;
+}
+.tk-sample-chip:hover { border-color: var(--accent-line); color: #d9fbe8; background: rgba(34,197,94,.05); }
+.tk-sample-chip b { font-size: 9.5px; letter-spacing: .02em; }
+.tk-sample-chip.get b { color: #86efac; } .tk-sample-chip.post b { color: #93c5fd; } .tk-sample-chip.del b { color: #fca5a5; }
+.tk-api-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 11px; align-items: stretch; }
+.tk-pane { min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 12px; background: #0b0d0e; overflow: hidden; }
+.tk-pane-head { display: flex; align-items: center; gap: 2px; padding: 6px 7px 0; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.012); min-height: 37px; }
+.tk-pane-tab {
+  position: relative; display: inline-flex; align-items: center; gap: 5px; padding: 7px 8px 8px; border: 0; background: transparent;
+  color: var(--muted); font-size: 10.5px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.tk-pane-tab:hover { color: var(--fg); }
+.tk-pane-tab.active { color: #f1f5f4; }
+.tk-pane-tab.active::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
+.tk-pane-tab.disabled { opacity: .42; }
+.tk-pane-tab .n { font-size: 8.5px; padding: 1px 4px; border-radius: 999px; background: rgba(255,255,255,.07); color: #cbd1d8; }
+.tk-pane-tab.active .n { background: var(--accent-soft); color: #86efac; }
+.tk-pane-tools { margin-left: auto; display: flex; align-items: center; gap: 4px; padding-bottom: 5px; }
+.tk-mini-icon-btn { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; }
+.tk-mini-icon-btn:hover { background: var(--surface-2); border-color: var(--border); color: var(--fg); }
+.tk-mini-icon-btn svg { width: 12px; height: 12px; }
+.tk-pane-body { padding: 9px; flex: 1; min-height: 240px; }
+.tk-kv-row { display: grid; grid-template-columns: 16px 72px minmax(0, 1fr) 22px; gap: 5px; align-items: center; margin-bottom: 5px; }
+.tk-check { width: 14px; height: 14px; margin: 0 auto; padding: 0; border: 1px solid var(--border-strong); border-radius: 4px; background: #0f1113; box-shadow: none; appearance: auto; -webkit-appearance: checkbox; accent-color: var(--accent); }
+.tk-check:hover { border-color: var(--border-strong); }
+.tk-check:focus { border-color: var(--accent-line); background: #0f1113; box-shadow: none; }
+.tk-kv-input {
+  width: 100%; height: 27px; min-width: 0; margin: 0; padding: 0 7px; border-radius: 6px; border: 1px solid var(--border);
+  background: #0f1113; color: #e3e8ec; font-size: 10px; outline: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  box-shadow: none; appearance: none;
+}
+.tk-kv-input:focus, .tk-kv-input:hover { border-color: var(--accent-line); box-shadow: none; background: #0f1113; }
+.tk-kv-input.key { color: #b8e0c8; }
+.tk-mini-trash { width: 22px; height: 22px; display: grid; place-items: center; border: 0; border-radius: 5px; background: transparent; color: var(--muted-2); cursor: pointer; }
+.tk-mini-trash:hover { background: rgba(248,113,113,.1); color: #fca5a5; }
+.tk-mini-trash svg { width: 11px; height: 11px; }
+.tk-add-row-btn { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 4px 6px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 9.5px; font-weight: 600; cursor: pointer; }
+.tk-add-row-btn:hover { color: #86efac; background: var(--accent-soft); }
+.tk-add-row-btn svg { width: 10px; height: 10px; }
+.tk-body-area {
+  width: 100%; min-height: 164px; resize: vertical; margin: 0; padding: 9px; border-radius: 8px; border: 1px solid var(--border);
+  background: #0f1113; color: #dbe3e8; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; line-height: 1.55; outline: 0;
+}
+.tk-body-area:focus, .tk-body-area:hover { border-color: var(--accent-line); background: #0f1113; box-shadow: none; }
+.tk-body-area:disabled { opacity: .5; }
+.tk-segmented { display: inline-flex; padding: 3px; border-radius: 8px; border: 1px solid var(--border); background: #0f1113; gap: 2px; margin-bottom: 8px; }
+.tk-seg-btn { padding: 5px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 600; cursor: pointer; }
+.tk-seg-btn.active { background: var(--surface-3); color: #f1f5f4; }
+.tk-field-label { display: block; margin: 0 0 5px; font-size: 9.5px; font-weight: 600; color: var(--muted); }
+.tk-auth-form { display: grid; gap: 9px; }
+.tk-auth-input { width: 100%; height: 29px; margin: 0; padding: 0 8px; border-radius: 7px; border: 1px solid var(--border); background: #0f1113; color: #e3e8ec; font-size: 10.5px; outline: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; box-shadow: none; }
+.tk-auth-input:focus, .tk-auth-input:hover { border-color: var(--accent-line); background: #0f1113; box-shadow: none; }
+.tk-pane-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 9px; border-top: 1px solid var(--border); background: rgba(255,255,255,.012); }
+.tk-pane-foot .hint { margin-left: auto; font-size: 9px; color: var(--muted-2); }
+.tk-response .tk-pane-head { padding-left: 10px; }
+.tk-status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 999px; background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.25); color: #86efac; font-size: 9.5px; font-weight: 700; white-space: nowrap; }
+.tk-status-pill.error { background: rgba(248,113,113,.1); border-color: rgba(248,113,113,.24); color: #fca5a5; }
+.tk-resp-meta { display: inline-flex; align-items: center; gap: 8px; margin-left: 4px; font-size: 9.5px; color: var(--muted-2); white-space: nowrap; }
+.tk-code-view { margin: 0; padding: 2px 2px 4px; overflow: auto; max-height: 206px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; line-height: 1.65; color: #cfd8df; tab-size: 2; white-space: pre; }
+.tk-code-view .ln { display: inline-block; width: 19px; color: #4c525a; user-select: none; }
+.tk-code-view .j-k { color: #93c5fd; } .tk-code-view .j-s { color: #a7f3d0; } .tk-code-view .j-n { color: #fcd34d; } .tk-code-view .j-b { color: #c4b5fd; } .tk-code-view .j-p { color: #6b7280; }
+.tk-empty-code { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 150px; font-size: 10.5px; color: var(--muted-2); text-align: center; padding: 12px; white-space: normal; font-family: Inter, system-ui, sans-serif; line-height: 1.5; }
+.tk-headers-table { width: 100%; border-collapse: collapse; font-size: 9.5px; line-height: 1.5; }
+.tk-headers-table td { padding: 4px 5px; border-bottom: 1px solid rgba(255,255,255,.045); vertical-align: top; word-break: break-word; }
+.tk-headers-table td:first-child { width: 42%; color: #9fb0a7; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.tk-headers-table td:last-child { color: #dbe3e8; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.tk-tip-strip { display: flex; align-items: center; gap: 9px; margin-top: 11px; padding: 9px 11px; border-radius: 11px; border: 1px solid var(--border); background: rgba(255,255,255,.015); }
+.tk-tip-ico { width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 7px; background: var(--accent-soft); color: #86efac; }
+.tk-tip-ico svg { width: 13px; height: 13px; }
+.tk-tip-strip p { margin: 0; flex: 1; min-width: 0; font-size: 10px; line-height: 1.45; color: var(--muted); }
+.tk-tip-strip p b { color: #dbe3e8; font-weight: 600; }
+.tk-tip-link { flex: none; border: 0; background: transparent; color: #86efac; font-size: 10px; font-weight: 600; padding: 4px 2px; cursor: pointer; }
+.tk-tip-link:hover { color: #bbf7d0; }
+.tk-http-drawer { margin-top: 10px; border: 1px solid var(--border); border-radius: 11px; background: #0c0e0f; overflow: hidden; }
+.tk-drawer-head { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-bottom: 1px solid var(--border); }
+.tk-drawer-title { font-size: 10px; font-weight: 700; color: #dbe3e8; margin-right: auto; }
+.tk-drawer-tab { padding: 4px 8px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 9.5px; font-weight: 600; cursor: pointer; }
+.tk-drawer-tab.active { color: #d9fbe8; border-color: var(--accent-line); background: var(--accent-soft); }
+.tk-drawer-list { max-height: 190px; overflow: auto; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
+.tk-drawer-item { display: flex; align-items: center; gap: 7px; padding: 6px 7px; border: 1px solid var(--border); border-radius: 8px; background: #0f1113; min-width: 0; }
+.tk-drawer-item button.load { flex: 1; min-width: 0; border: 0; background: transparent; color: #e3e8ec; text-align: left; padding: 0; cursor: pointer; font: inherit; }
+.tk-drawer-item .m { display: inline-block; min-width: 38px; font-size: 8.5px; font-weight: 750; color: #86efac; }
+.tk-drawer-item .u { font-size: 9.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-drawer-item .sub { display: block; margin-top: 2px; font-size: 8.5px; color: var(--muted-2); }
+.tk-drawer-empty { padding: 14px 8px; text-align: center; font-size: 10px; color: var(--muted-2); }
+
+/* Generic tool workbench */
+.tk-generic-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 10px; }
+.tk-field-wrap { display: flex; flex-direction: column; gap: 5px; margin-bottom: 9px; }
+.tk-field-wrap:last-child { margin-bottom: 0; }
+.tk-field-wrap label { font-size: 9.5px; font-weight: 600; color: var(--muted); }
+.tk-text-input, .tk-select-input, .tk-text-area {
+  width: 100%; margin: 0; border-radius: 8px; border: 1px solid var(--border); background: #0f1113; color: #e3e8ec; outline: 0;
+  font-size: 11px; padding: 8px 9px; box-shadow: none;
+}
+.tk-text-input, .tk-select-input { height: 34px; padding-top: 0; padding-bottom: 0; }
+.tk-select-input { padding-right: 30px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2390929b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; appearance: none; -webkit-appearance: none; }
+.tk-text-area { min-height: 112px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; line-height: 1.55; }
+.tk-text-input:focus, .tk-text-input:hover, .tk-select-input:focus, .tk-select-input:hover, .tk-text-area:focus, .tk-text-area:hover { border-color: var(--accent-line); background: #0f1113; box-shadow: none; }
+.tk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; }
+.tk-output-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 9px; border-bottom: 1px solid var(--border); }
+.tk-output-head span { font-size: 9.5px; font-weight: 600; color: var(--muted); }
+.tk-out { margin: 0; padding: 10px; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; line-height: 1.6; color: #cfd8df; min-height: 140px; max-height: 320px; overflow: auto; }
+.tk-uuid-list { display: flex; flex-direction: column; gap: 5px; padding: 9px; }
+.tk-uuid-row { display: flex; align-items: center; gap: 6px; padding: 6px 7px; border-radius: 7px; border: 1px solid var(--border); background: #0f1113; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; color: #cfe8d8; }
+.tk-uuid-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tk-qr-out { display: grid; place-items: center; padding: 12px; min-height: 150px; }
+.tk-qr-out img { width: min(220px, 70%); height: auto; border-radius: 10px; background: #fff; padding: 9px; display: block; }
+.tk-qr-out .tk-qr-empty { font-size: 10px; color: var(--muted-2); text-align: center; }
+.tk-backup-list { display: flex; flex-direction: column; gap: 6px; padding: 9px; }
+.tk-backup-row { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: #0f1113; min-width: 0; }
+.tk-backup-row .tk-ico { width: 26px; height: 26px; border-radius: 7px; }
+.tk-backup-meta { min-width: 0; flex: 1; }
+.tk-backup-meta b { display: block; font-size: 10px; font-weight: 600; color: #e8ecef; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-backup-meta small { display: block; margin-top: 1px; font-size: 9px; color: var(--muted-2); }
+.tk-backup-row a.tk-mini-icon-btn { text-decoration: none; }
+.tk-regex-mark { background: rgba(34,197,94,.25); color: #d9fbe8; border-radius: 2px; padding: 0 1px; }
+.tk-check-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; color: #cbd1d8; cursor: pointer; margin: 0; }
+.tk-check-inline input { accent-color: var(--accent); width: 14px; height: 14px; margin: 0; padding: 0; border-radius: 4px; appearance: auto; -webkit-appearance: checkbox; box-shadow: none; }
+.tk-quick-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tk-http-guide { margin-top: 8px; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #0c0e0f; font-size: 10px; line-height: 1.65; color: var(--muted); }
+.tk-http-guide b { color: #dbe3e8; }
+.tk-http-guide code { padding: 1px 4px; border-radius: 4px; background: var(--surface-2); color: #a5d6a7; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; }
+.tk-out.is-error { color: #fca5a5; }
+@media (max-width: 1120px) {
+  .tk-layout { grid-template-columns: 276px minmax(0, 1fr); }
+  .tk-api-grid { grid-template-columns: 1fr; }
+  .tk-pane-body { min-height: 0; }
+  .tk-code-view { max-height: 240px; }
+}
+@media (max-width: 960px) {
+  body.view-toolkit .page { max-width: none; }
+  .tk-quick-meta { display: none; }
+  .tk-layout { display: flex; flex-direction: column; gap: 12px; }
+  .tk-list-panel { width: 100%; padding: 9px; min-height: 0; }
+  .tk-list-head { padding: 1px 3px 7px; }
+  .tk-tool-list { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; }
+  .tk-tool-list::-webkit-scrollbar { display: none; }
+  .tk-tool-item { flex: 0 0 122px; padding: 9px; gap: 7px; }
+  .tk-workbench { width: 100%; }
+  .tk-generic-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .tk-wb-head { padding: 12px 12px 10px; }
+  .tk-wb-head .tk-ico { width: 34px; height: 34px; }
+  .tk-wb-actions .ghost-label { display: none; }
+  .tk-wb-body { padding: 11px 12px 12px; }
+  .tk-request-bar { flex-wrap: wrap; }
+  .tk-method-sel { width: 96px; }
+  .tk-url-field { flex: 1 1 170px; }
+  .tk-send-btn { flex: 1 1 100%; height: 36px; }
+  .tk-pane-tab { padding-left: 6px; padding-right: 6px; font-size: 10px; }
+  .tk-pane-tab .n { display: none; }
+  .tk-pane-body { padding: 8px; }
+  .tk-kv-row { grid-template-columns: 15px 66px minmax(0, 1fr) 20px; gap: 4px; }
+  .tk-kv-input { font-size: 9.5px; padding: 0 6px; }
+  .tk-tip-strip { align-items: flex-start; }
+  .tk-tip-link { display: none; }
+  .tk-pane-foot .hint { display: none; }
+  .tk-kbd { display: none; }
+}
 .qr-out img, .qr-img { display: block; width: min(240px, 70vw); height: auto; border-radius: 10px; background: #fff; padding: 8px; }
 /* ---------- Nebeng section ---------- */
 .nebeng-hero-card { padding: 26px 22px; text-align: center; display: flex; flex-direction: column; align-items: center; }
@@ -5403,85 +5687,27 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       </div>
 
       <div id="view-toolkit" hidden>
-        <div id="toolkit-network" class="toolkit-panel">
-          <div class="toolkit-grid">
-            <section class="card">
-              <h2>Ping</h2>
-              <div class="field"><label for="netPingHost">Host</label><input id="netPingHost" type="text" value="8.8.8.8" spellcheck="false"></div>
-              <button id="netPingBtn" class="btn" type="button">Ping</button>
-              <pre id="netPingOut" class="tool-pre" hidden></pre>
-            </section>
-            <section class="card">
-              <h2>Cek Port</h2>
-              <div class="toolkit-option-grid">
-                <div class="field"><label for="netPortHost">Host</label><input id="netPortHost" type="text" value="127.0.0.1" spellcheck="false"></div>
-                <div class="field"><label for="netPortPort">Port</label><input id="netPortPort" type="number" min="1" max="65535" value="80"></div>
-              </div>
-              <button id="netPortBtn" class="btn" type="button">Cek port</button>
-              <pre id="netPortOut" class="tool-pre" hidden></pre>
-            </section>
-            <section class="card">
-              <h2>Wake-on-LAN</h2>
-              <div class="field"><label for="netWolMac">MAC address</label><input id="netWolMac" type="text" placeholder="AA:BB:CC:DD:EE:FF" spellcheck="false"></div>
-              <button id="netWolBtn" class="btn" type="button">Kirim magic packet</button>
-              <div id="netWolOut" class="hint"></div>
-            </section>
-            <section class="card">
-              <h2>HTTP Tester</h2>
-              <div class="field"><label for="httpUrl">URL</label><input id="httpUrl" type="url" placeholder="https://example.com" spellcheck="false"></div>
-              <div class="toolkit-option-grid">
-                <div class="field"><label for="httpMethod">Method</label><select id="httpMethod"><option>GET</option><option>POST</option><option>HEAD</option></select></div>
-                <div class="field"><label for="httpHeaders">Headers (Key: Value per baris)</label><textarea id="httpHeaders" rows="2"></textarea></div>
-              </div>
-              <div class="field"><label for="httpBody">Body (opsional)</label><textarea id="httpBody" rows="2"></textarea></div>
-              <button id="httpTestBtn" class="btn" type="button">Kirim request</button>
-              <pre id="httpTestOut" class="tool-pre" hidden></pre>
-            </section>
-            <section class="card">
-              <h2>Backup</h2>
-              <p class="hint">Zip folder Scrapix (downloads + file hasil) ke folder Backups. Bisa manual atau otomatis saat aplikasi dibuka.</p>
-              <button id="backupBtn" class="btn" type="button">Backup sekarang</button>
-              <label class="check-inline"><input id="backupAuto" type="checkbox"> Auto backup harian saat app dibuka</label>
-              <div id="backupOut" class="hint"></div>
-            </section>
-            <section class="card">
-              <h2>Hash</h2>
-              <textarea id="hashInput" rows="2" placeholder="Teks..."></textarea>
-              <div class="toolkit-actions">
-                <select id="hashAlgo"><option value="sha256">SHA-256</option><option value="sha1">SHA-1</option><option value="md5">MD5</option><option value="sha512">SHA-512</option></select>
-                <button id="hashBtn" class="btn" type="button">Hash</button>
-              </div>
-              <pre id="hashOut" class="tool-pre" hidden></pre>
-            </section>
-            <section class="card">
-              <h2>Base64</h2>
-              <textarea id="base64Input" rows="2" placeholder="Teks / base64..."></textarea>
-              <div class="toolkit-actions">
-                <button id="base64EncBtn" class="btn" type="button">Encode</button>
-                <button id="base64DecBtn" class="btn ghost" type="button">Decode</button>
-              </div>
-              <pre id="base64Out" class="tool-pre" hidden></pre>
-            </section>
-            <section class="card">
-              <h2>JSON</h2>
-              <textarea id="jsonInput" rows="3" placeholder='{"a":1}'></textarea>
-              <div class="toolkit-actions">
-                <button id="jsonFormatBtn" class="btn" type="button">Format</button>
-                <button id="jsonMinifyBtn" class="btn ghost" type="button">Minify</button>
-              </div>
-              <pre id="jsonOut" class="tool-pre" hidden></pre>
-            </section>
-            <section class="card">
-              <h2>QR Generator</h2>
-              <input id="qrInput" type="text" placeholder="Teks / link...">
-              <button id="qrBtn" class="btn" type="button">Buat QR</button>
-              <div id="qrOut" class="qr-out"></div>
-            </section>
+        <div class="tk-shell" id="toolkitShell">
+          <div class="tk-search-row">
+            <label class="tk-search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="tkSearch" type="search" placeholder="Cari tool, misal: http, hash, json, qr..." autocomplete="off" spellcheck="false" aria-label="Cari tool">
+              <span class="tk-kbd">/</span>
+            </label>
+            <div class="tk-quick-meta">
+              <span class="tk-meta-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span id="tkToolCount">14 tool</span></span>
+              <span class="tk-meta-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg>Offline-first</span>
+            </div>
+          </div>
+          <div class="tk-tabs" id="tkTabs"></div>
+          <div class="tk-layout">
+            <aside class="tk-list-panel">
+              <div class="tk-list-head"><b>Daftar tool</b><span id="tkListCount">14 tool</span></div>
+              <div class="tk-tool-list" id="tkToolList"></div>
+            </aside>
+            <section class="tk-workbench" id="tkWorkbench"></section>
           </div>
         </div>
-
-
-
       </div>
 
       <div id="view-code" hidden>
@@ -6185,7 +6411,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     files: ["Files", "Kelola file di perangkat dan folder Scrapix."],
     code: ["Code", "Editor kode lokal — file explorer, tab, syntax highlighting, dan pencarian."],
     nebeng: ["Nebeng", "Berbagi file dan chat lokal lewat Wi-Fi yang sama."],
-    toolkit: ["Toolkit", "Network tools dan utilitas teks."],
+    toolkit: ["Toolkit", "Kirim request API, cek jaringan, olah teks dan data — semua di satu tempat."],
     storage: ["Penyimpanan", "Kelola file, riwayat, dan cache lokal."],
     history: ["Riwayat", "Download dan konversi yang sudah selesai."],
     sites: ["Situs didukung", "Jenis konten yang bisa diambil dari tiap situs."],
@@ -7262,6 +7488,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     document.body.classList.toggle("view-compress", view === "compress");
     document.body.classList.toggle("view-notes", view === "notes");
     document.body.classList.toggle("view-code", view === "code");
+    document.body.classList.toggle("view-toolkit", view === "toolkit");
     const meta = VIEW_META[view];
     $("#pageTitle").textContent = meta[0];
     $("#pageSubtitle").textContent = meta[1];
@@ -7280,6 +7507,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     if (view === "notes") notesEnterView();
     if (view === "files") fxEnterView();
     if (view === "code") codeEnterView();
+    if (view === "toolkit") toolkitEnterView();
     if (view === "nebeng") nebengEnterView();
     if (view === "pdf") {
       handlePdfRoute(pdfReadMatch);
@@ -22644,92 +22872,1387 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   }
 
 
-  /* ---- network + backup ---- */
-  async function toolkitPing() {
-    const out = $("#netPingOut");
-    if (out) { out.hidden = false; out.textContent = "Ping..."; }
+  /* ---- Toolkit v2: browser, workbench, Mini API Client, tools & backup ---- */
+  const TK_SAVED_KEY = "scrapix-toolkit-http-saved-v1";
+  const TK_HISTORY_KEY = "scrapix-toolkit-http-history-v1";
+  const TK_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
+  const TK_CATS = [
+    { id: "all", label: "Semua" },
+    { id: "web", label: "Web & API" },
+    { id: "net", label: "Jaringan" },
+    { id: "text", label: "Teks" },
+    { id: "data", label: "Data" },
+    { id: "sys", label: "Sistem" },
+  ];
+  const TK_CAT_LABEL = { web: "Web & API", net: "Jaringan", text: "Teks", data: "Data", sys: "Sistem" };
+  const TK_TOOLS = [
+    { id: "http", name: "HTTP Client", cat: "web", online: true, desc: "Kirim request GET, POST, DELETE, dan lainnya seperti Postman mini." },
+    { id: "json", name: "JSON", cat: "data", online: false, desc: "Format rapi atau minify JSON." },
+    { id: "uuid", name: "UUID", cat: "text", online: false, desc: "Buat ID unik acak." },
+    { id: "dns", name: "DNS Lookup", cat: "net", online: true, desc: "Cari IP dan record dari nama domain." },
+    { id: "ping", name: "Ping", cat: "net", online: true, desc: "Cek apakah host bisa dijangkau." },
+    { id: "port", name: "Cek Port", cat: "net", online: true, desc: "Tes port TCP terbuka atau tertutup." },
+    { id: "wol", name: "Wake-on-LAN", cat: "net", online: true, desc: "Kirim magic packet ke MAC address." },
+    { id: "tls", name: "TLS Inspector", cat: "net", online: true, desc: "Lihat sertifikat HTTPS dan masa berlakunya." },
+    { id: "hash", name: "Hash", cat: "text", online: false, desc: "MD5, SHA-1, SHA-256, SHA-512." },
+    { id: "base64", name: "Base64", cat: "text", online: false, desc: "Encode dan decode teks Base64." },
+    { id: "regex", name: "Regex Tester", cat: "text", online: false, desc: "Uji pola regex dan lihat hasil cocoknya." },
+    { id: "qr", name: "QR Generator", cat: "data", online: false, desc: "Ubah teks atau link jadi QR." },
+    { id: "timestamp", name: "Timestamp", cat: "data", online: false, desc: "Konversi Unix timestamp dan tanggal." },
+    { id: "backup", name: "Backup", cat: "sys", online: false, desc: "Zip folder Scrapix, manual atau harian." },
+  ];
+  const TK_ICONS = {
+    http: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    dns: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/>',
+    ping: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    port: '<path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0Z"/><path d="M12 17v5"/>',
+    wol: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
+    tls: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/>',
+    hash: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+    base64: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
+    regex: '<path d="M12 4v5M9 5.5l6 3M15 5.5l-6 3"/><rect x="4" y="14" width="16" height="5" rx="2"/>',
+    json: '<path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/>',
+    qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2v2h-2z"/>',
+    uuid: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h7M15 9h2"/>',
+    timestamp: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    backup: '<path d="M4 7a2 2 0 0 1 2-2h5l2 2h5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M12 11v6M9 14h6"/>',
+  };
+  const TK_ICO_CLASS = {
+    http: "tk-ico-green", dns: "tk-ico-blue", ping: "tk-ico-green", port: "tk-ico-blue",
+    wol: "tk-ico-purple", tls: "tk-ico-green", hash: "tk-ico-amber", base64: "tk-ico-purple",
+    regex: "tk-ico-pink", json: "tk-ico-blue", qr: "tk-ico-green", uuid: "tk-ico-amber",
+    timestamp: "tk-ico-blue", backup: "tk-ico-purple",
+  };
+  const tkState = {
+    initialized: false,
+    cat: "all",
+    query: "",
+    tool: "http",
+    http: {
+      method: "GET",
+      url: "/api/tools/echo",
+      params: [
+        { key: "page", value: "1", enabled: true },
+        { key: "limit", value: "10", enabled: true },
+      ],
+      headers: [{ key: "Accept", value: "application/json", enabled: true }],
+      auth: { mode: "none", token: "", user: "", pass: "" },
+      bodyMode: "json",
+      body: "",
+      lastResponse: null,
+      saved: [],
+      history: [],
+      drawerOpen: false,
+      drawerTab: "saved",
+      sending: false,
+    },
+  };
+
+  function tkEsc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => (
+      { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+    ));
+  }
+  function tkClone(value) {
+    try { return JSON.parse(JSON.stringify(value)); } catch { return value; }
+  }
+  function tkIcon(id) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (TK_ICONS[id] || TK_ICONS.http) + "</svg>";
+  }
+  function tkTool(id) {
+    return TK_TOOLS.find((t) => t.id === id) || TK_TOOLS[0];
+  }
+  function tkFilteredTools() {
+    const q = String(tkState.query || "").trim().toLowerCase();
+    return TK_TOOLS.filter((t) => {
+      if (tkState.cat !== "all" && t.cat !== tkState.cat) return false;
+      if (!q) return true;
+      return (t.name + " " + t.desc + " " + TK_CAT_LABEL[t.cat]).toLowerCase().includes(q);
+    });
+  }
+  function tkRenderTabs() {
+    const box = $("#tkTabs");
+    if (!box) return;
+    box.innerHTML = TK_CATS.map((c) => {
+      const n = c.id === "all" ? TK_TOOLS.length : TK_TOOLS.filter((t) => t.cat === c.id).length;
+      return '<button class="tk-tab' + (tkState.cat === c.id ? " active" : "") +
+        '" type="button" data-tk-cat="' + c.id + '">' + tkEsc(c.label) +
+        '<span class="tk-tab-count">' + n + "</span></button>";
+    }).join("");
+    box.querySelectorAll("[data-tk-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (tkState.cat === btn.dataset.tkCat) return;
+        tkState.cat = btn.dataset.tkCat;
+        tkRefreshToolBrowser();
+      });
+    });
+  }
+  function tkRenderToolList() {
+    const box = $("#tkToolList");
+    if (!box) return;
+    const list = tkFilteredTools();
+    const count = $("#tkListCount");
+    const total = $("#tkToolCount");
+    if (count) count.textContent = list.length + " tool";
+    if (total) total.textContent = TK_TOOLS.length + " tool";
+    if (!list.length) {
+      box.innerHTML = '<div class="tk-empty-tools">Tidak ada tool yang cocok.<br>Coba kata lain atau ganti kategori.</div>';
+      return;
+    }
+    box.innerHTML = list.map((t) => (
+      '<button class="tk-tool-item' + (tkState.tool === t.id ? " active" : "") +
+      '" type="button" data-tk-tool="' + t.id + '">' +
+      '<span class="tk-ico ' + TK_ICO_CLASS[t.id] + '">' + tkIcon(t.id) + "</span>" +
+      '<span><span class="tk-tool-name">' + tkEsc(t.name) + '</span><span class="tk-tool-cat">' +
+      tkEsc(TK_CAT_LABEL[t.cat]) + "</span></span>" +
+      (t.online ? '<span class="tk-net-dot" title="Butuh internet"></span>' : "") +
+      "</button>"
+    )).join("");
+    box.querySelectorAll("[data-tk-tool]").forEach((btn) => {
+      btn.addEventListener("click", () => tkSelectTool(btn.dataset.tkTool));
+    });
+  }
+  function tkRefreshToolBrowser() {
+    const list = tkFilteredTools();
+    if (list.length && !list.some((t) => t.id === tkState.tool)) {
+      if (tkState.tool === "http") tkHttpSyncFromDom();
+      tkState.tool = list[0].id;
+      tkRenderWorkbench();
+    }
+    tkRenderTabs();
+    tkRenderToolList();
+  }
+  function tkSelectTool(id) {
+    if (!TK_TOOLS.some((t) => t.id === id)) return;
+    if (tkState.tool === id) return;
+    if (tkState.tool === "http") tkHttpSyncFromDom();
+    tkState.tool = id;
+    tkRenderToolList();
+    tkRenderWorkbench();
+  }
+  function tkRenderWorkbench() {
+    const box = $("#tkWorkbench");
+    if (!box) return;
+    const t = tkTool(tkState.tool);
+    if (t.id === "http") {
+      box.innerHTML = tkHttpTemplate(t);
+      tkBindHttp();
+    } else if (t.id === "json") {
+      box.innerHTML = tkJsonTemplate(t);
+      tkBindJson();
+    } else if (t.id === "uuid") {
+      box.innerHTML = tkUuidTemplate(t);
+      tkBindUuid();
+    } else if (t.id === "dns") {
+      box.innerHTML = tkDnsTemplate(t);
+      tkBindDns();
+    } else if (t.id === "ping") {
+      box.innerHTML = tkPingTemplate(t);
+      tkBindPing();
+    } else if (t.id === "port") {
+      box.innerHTML = tkPortTemplate(t);
+      tkBindPort();
+    } else if (t.id === "wol") {
+      box.innerHTML = tkWolTemplate(t);
+      tkBindWol();
+    } else if (t.id === "tls") {
+      box.innerHTML = tkTlsTemplate(t);
+      tkBindTls();
+    } else if (t.id === "hash") {
+      box.innerHTML = tkHashTemplate(t);
+      tkBindHash();
+    } else if (t.id === "base64") {
+      box.innerHTML = tkBase64Template(t);
+      tkBindBase64();
+    } else if (t.id === "regex") {
+      box.innerHTML = tkRegexTemplate(t);
+      tkBindRegex();
+    } else if (t.id === "qr") {
+      box.innerHTML = tkQrTemplate(t);
+      tkBindQr();
+    } else if (t.id === "timestamp") {
+      box.innerHTML = tkTimestampTemplate(t);
+      tkBindTimestamp();
+    } else {
+      box.innerHTML = tkBackupTemplate(t);
+      tkBindBackup();
+    }
+  }
+  function tkWbHead(t, extra, actions) {
+    return '<div class="tk-wb-head">' +
+      '<span class="tk-ico ' + TK_ICO_CLASS[t.id] + '">' + tkIcon(t.id) + "</span>" +
+      '<div class="tk-wb-head-text"><div class="tk-wb-title-row"><h2>' + tkEsc(t.name) + "</h2>" +
+      (t.online ? '<span class="tk-pill tk-pill-blue">Online</span>' : '<span class="tk-pill tk-pill-green">Offline</span>') +
+      (extra || "") + '</div><p class="tk-wb-sub">' + tkEsc(t.desc) + "</p></div>" +
+      '<div class="tk-wb-actions">' + (actions || "") + "</div></div>";
+  }
+  function tkGenericWorkbench(t, inputHtml, actionsHtml, outputHtml) {
+    return '<div class="tk-wb-card">' + tkWbHead(t) +
+      '<div class="tk-wb-body"><div class="tk-generic-grid">' +
+      '<div class="tk-pane"><div class="tk-pane-head"><button class="tk-pane-tab active" type="button">Input</button>' +
+      '<span class="tk-pane-tools"><span class="tk-pill ' + (t.online ? "tk-pill-blue" : "tk-pill-green") +
+      '" style="font-size:8.5px;padding:2px 6px;">' + (t.online ? "Butuh internet" : "Tanpa internet") + "</span></span></div>" +
+      '<div class="tk-pane-body" style="min-height:0;">' + inputHtml +
+      '<div class="tk-actions">' + actionsHtml + "</div>" +
+      '<p style="margin:10px 0 0;font-size:9.5px;line-height:1.5;color:var(--muted-2);">Klik <b style="color:#cbd1d8;font-weight:600;">Coba contoh</b> buat lihat cara pakainya. Tool ini hanya alat bantu dan tidak mengubah data lain.</p>' +
+      "</div></div>" +
+      '<div class="tk-pane"><div class="tk-pane-head"><button class="tk-pane-tab active" type="button">Hasil</button>' +
+      '<span class="tk-pane-tools"><button class="tk-mini-icon-btn" type="button" data-tk-copy-out title="Copy hasil">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></span></div>' +
+      '<div class="tk-pane-body" style="min-height:0;padding:0;">' + outputHtml + "</div></div>" +
+      "</div></div></div>";
+  }
+  function tkField(label, inner) {
+    return '<div class="tk-field-wrap"><label>' + tkEsc(label) + "</label>" + inner + "</div>";
+  }
+  function tkBindCopyOut(root) {
+    if (!root) return;
+    root.querySelectorAll("[data-tk-copy-out]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const pane = btn.closest(".tk-pane");
+        const out = pane && pane.querySelector(".tk-out, .tk-uuid-list, .tk-regex-box");
+        const text = out ? String(out.textContent || "") : "";
+        if (!text.trim()) { showToast("Belum ada hasil untuk disalin.", { ok: false }); return; }
+        const ok = await copyToClipboard(text);
+        showToast(ok ? "Hasil disalin." : "Gagal menyalin.", { ok: !!ok });
+      });
+    });
+  }
+
+  /* ---- HTTP Client (Mini API Client) ---- */
+  function tkHttpEnabledCount(rows) {
+    return (rows || []).filter((r) => r && r.enabled && String(r.key || "").trim()).length;
+  }
+  function tkHttpKvRow(kind, row) {
+    return '<div class="tk-kv-row">' +
+      '<input class="tk-check" type="checkbox"' + (row && row.enabled ? " checked" : "") + ' aria-label="Aktifkan">' +
+      '<input class="tk-kv-key tk-kv-input key" value="' + tkEsc(row && row.key || "") + '" placeholder="key" spellcheck="false">' +
+      '<input class="tk-kv-val tk-kv-input" value="' + tkEsc(row && row.value || "") + '" placeholder="value" spellcheck="false">' +
+      '<button class="tk-mini-trash" type="button" data-kv-remove title="Hapus baris">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>';
+  }
+  function tkHttpTemplate(t) {
+    const st = tkState.http;
+    const method = TK_METHODS.includes(st.method) ? st.method : "GET";
+    const methodOptions = TK_METHODS.map((m) => '<option' + (m === method ? " selected" : "") + ">" + m + "</option>").join("");
+    const auth = st.auth || { mode: "none", token: "", user: "", pass: "" };
+    const authMode = ["none", "bearer", "basic"].includes(auth.mode) ? auth.mode : "none";
+    const bodyMode = ["json", "raw", "none"].includes(st.bodyMode) ? st.bodyMode : "json";
+    const hasBody = !["GET", "HEAD", "OPTIONS"].includes(method);
+    const paramRows = (st.params || []).map((r) => tkHttpKvRow("params", r)).join("");
+    const headerRows = (st.headers || []).map((r) => tkHttpKvRow("headers", r)).join("");
+    const seg = (mode, active, label) => '<button class="tk-seg-btn' + (active ? " active" : "") + '" type="button" data-auth-mode="' + mode + '">' + label + "</button>";
+    const bodySeg = (mode, active, label) => '<button class="tk-seg-btn' + (active ? " active" : "") + '" type="button" data-body-mode="' + mode + '">' + label + "</button>";
+    return '<div class="tk-wb-card">' + tkWbHead(t, '<span class="tk-pill">Mini API Client</span>',
+      '<button class="tk-ghost-btn" type="button" id="tkHttpSaveBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4Z"/></svg><span class="ghost-label">Simpan</span></button>' +
+      '<button class="tk-icon-btn" type="button" id="tkHttpDrawerBtn" title="Tersimpan & riwayat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>') +
+      '<div class="tk-wb-body">' +
+      '<div class="tk-request-bar">' +
+      '<select class="tk-method-sel" id="tkHttpMethod" data-method="' + method + '" aria-label="HTTP method">' + methodOptions + "</select>" +
+      '<label class="tk-url-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1L11 5"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2a5 5 0 0 0 7.1 7.1L13 19"/></svg>' +
+      '<input id="tkHttpUrl" type="text" value="' + tkEsc(st.url) + '" placeholder="https://api.example.com/..." spellcheck="false" autocomplete="off"></label>' +
+      '<button class="tk-primary-btn tk-send-btn" id="tkHttpSend" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><span>Kirim</span></button></div>' +
+      '<div class="tk-learn-row"><span class="tk-learn-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>Contoh cepat:</span>' +
+      '<button class="tk-sample-chip get" type="button" data-http-sample="GET"><b>GET</b> Ambil data</button>' +
+      '<button class="tk-sample-chip post" type="button" data-http-sample="POST"><b>POST</b> Kirim JSON</button>' +
+      '<button class="tk-sample-chip del" type="button" data-http-sample="DELETE"><b>DELETE</b> Hapus data</button></div>' +
+      '<div class="tk-api-grid">' +
+      '<div class="tk-pane"><div class="tk-pane-head">' +
+      '<button class="tk-pane-tab active" type="button" data-rtab="params">Params <span class="n" id="tkParamsCount">' + tkHttpEnabledCount(st.params) + "</span></button>" +
+      '<button class="tk-pane-tab" type="button" data-rtab="headers">Headers <span class="n" id="tkHeadersCount">' + tkHttpEnabledCount(st.headers) + "</span></button>" +
+      '<button class="tk-pane-tab" type="button" data-rtab="auth">Auth</button>' +
+      '<button class="tk-pane-tab' + (hasBody ? "" : " disabled") + '" type="button" data-rtab="body">Body</button>' +
+      '<span class="tk-pane-tools"><button class="tk-mini-icon-btn" type="button" title="Tambah baris" id="tkQuickAddBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></span></div>' +
+      '<div class="tk-pane-body">' +
+      '<div data-rpane="params"><div id="tkParamsRows">' + paramRows + '</div><button class="tk-add-row-btn" type="button" data-add-row="params"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Tambah param</button></div>' +
+      '<div data-rpane="headers" hidden><div id="tkHeadersRows">' + headerRows + '</div><button class="tk-add-row-btn" type="button" data-add-row="headers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Tambah header</button></div>' +
+      '<div data-rpane="auth" hidden><div class="tk-auth-form">' +
+      '<div><span class="tk-field-label">Tipe auth</span><span class="tk-segmented" style="margin-bottom:0;">' + seg("none", authMode === "none", "None") + seg("bearer", authMode === "bearer", "Bearer") + seg("basic", authMode === "basic", "Basic") + "</span></div>" +
+      '<div data-auth-panel="none"' + (authMode === "none" ? "" : " hidden") + '><div style="font-size:9.5px;line-height:1.5;color:var(--muted-2);">Tanpa header Authorization. Pilih Bearer atau Basic kalau API butuh login.</div></div>' +
+      '<div data-auth-panel="bearer"' + (authMode === "bearer" ? "" : " hidden") + '><label class="tk-field-label" for="tkAuthToken">Bearer token</label><input class="tk-auth-input" id="tkAuthToken" style="width:100%;" value="' + tkEsc(auth.token) + '" placeholder="token..." spellcheck="false" autocomplete="off"></div>' +
+      '<div data-auth-panel="basic"' + (authMode === "basic" ? "" : " hidden") + '><label class="tk-field-label" for="tkAuthUser">Username</label><input class="tk-auth-input" id="tkAuthUser" style="width:100%;margin-bottom:7px;" value="' + tkEsc(auth.user) + '" placeholder="username" spellcheck="false" autocomplete="off"><label class="tk-field-label" for="tkAuthPass">Password</label><input class="tk-auth-input" id="tkAuthPass" style="width:100%;" type="password" value="' + tkEsc(auth.pass) + '" placeholder="password" autocomplete="off"></div>' +
+      '<div style="font-size:9px;line-height:1.45;color:var(--muted-2);">Header <code>Authorization</code> otomatis ditambahkan saat request dikirim.</div>' +
+      "</div></div>" +
+      '<div data-rpane="body" hidden><div class="tk-segmented">' + bodySeg("json", bodyMode === "json", "JSON") + bodySeg("raw", bodyMode === "raw", "Raw") + bodySeg("none", bodyMode === "none", "None") + "</div>" +
+      '<textarea class="tk-body-area" spellcheck="false" id="tkHttpBody"' + ((!hasBody || bodyMode === "none") ? " disabled" : "") + ' placeholder="' + (hasBody ? (bodyMode === "json" ? '{"key":"value"}' : "Body request...") : "Method " + method + " tidak mengirim body.") + '">' + tkEsc(st.body) + "</textarea>" +
+      '<div class="tk-actions"><button class="tk-ghost-btn" type="button" data-format-json><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg>Format JSON</button><span style="font-size:9px;color:var(--muted-2);" id="tkBodyNote">' + (hasBody ? "Body aktif untuk " + method + "." : "GET/HEAD/OPTIONS tidak mengirim body.") + "</span></div></div>" +
+      "</div>" +
+      '<div class="tk-pane-foot">' +
+      '<button class="tk-ghost-btn" type="button" id="tkCopyCurlBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copy as cURL</button>' +
+      '<button class="tk-ghost-btn" type="button" id="tkSaveReqBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4Z"/></svg>Simpan request</button>' +
+      '<span class="hint">History tersimpan lokal</span></div></div>' +
+      '<div class="tk-pane tk-response"><div class="tk-pane-head">' +
+      '<span class="tk-status-pill" id="tkRespStatus"><span class="dot on" style="width:5px;height:5px;box-shadow:none;"></span><span id="tkRespStatusText">Menunggu</span></span>' +
+      '<span class="tk-resp-meta"><span id="tkRespTime">—</span><span>·</span><span id="tkRespSize">—</span></span>' +
+      '<span class="tk-pane-tools"><button class="tk-mini-icon-btn" type="button" id="tkCopyRespBtn" title="Copy response"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></span></div>' +
+      '<div class="tk-pane-head" style="min-height:33px;padding:4px 7px 0;">' +
+      '<button class="tk-pane-tab active" type="button" data-restab="body">Body</button>' +
+      '<button class="tk-pane-tab" type="button" data-restab="headers">Headers <span class="n" id="tkRespHeadersCount">0</span></button>' +
+      '<span class="tk-pane-tools" style="padding-bottom:4px;"><span class="tk-pill" id="tkRespTypePill" style="font-size:8.5px;padding:2px 6px;">—</span></span></div>' +
+      '<div class="tk-pane-body" style="padding:9px 10px;"><div data-respane="body"><pre class="tk-code-view" id="tkRespBody"></pre></div><div data-respane="headers" hidden><div id="tkRespHeaders"></div></div></div>' +
+      '<div class="tk-pane-foot"><span class="hint" style="margin-left:0;" id="tkRespFoot">Respons lewat server lokal Scrapix</span></div></div>' +
+      "</div>" +
+      '<div class="tk-http-drawer" id="tkHttpDrawer" hidden></div>' +
+      '<div class="tk-tip-strip"><span class="tk-tip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>' +
+      '<p><b>Belajar singkat:</b> GET buat ambil data, POST buat kirim data baru, DELETE buat hapus. Request dikirim lewat server lokal, jadi tetap jalan di HP.</p>' +
+      '<button class="tk-tip-link" type="button" id="tkGuideBtn">Panduan singkat</button></div>' +
+      '<div class="tk-http-guide" id="tkHttpGuide" hidden>' +
+      '<b>Panduan singkat:</b><br>• <b>Params</b> = tambahan di URL setelah <code>?</code> (contoh <code>?page=1</code>).<br>• <b>Headers</b> = info tambahan ke server, misal <code>Accept: application/json</code>.<br>• <b>Auth</b> = login API; Bearer kirim <code>Authorization: Bearer token</code>.<br>• <b>Body</b> = data yang dikirim untuk POST/PUT/PATCH/DELETE.<br>• <b>Copy as cURL</b> = salin request sebagai perintah terminal buat Termux/PC.<br>• <b>Simpan request</b> & tombol riwayat = daftar request lokal di HP ini.' +
+      "</div>" +
+      "</div></div>";
+  }
+
+  function tkHttpSyncFromDom() {
+    const root = $("#tkWorkbench");
+    if (!root) return;
+    const methodEl = $("#tkHttpMethod");
+    if (!methodEl) return;
+    const st = tkState.http;
+    st.method = TK_METHODS.includes(methodEl.value) ? methodEl.value : "GET";
+    st.url = (($("#tkHttpUrl")) || {}).value || "";
+    const readRows = (sel) => [...root.querySelectorAll(sel + " .tk-kv-row")].map((row) => ({
+      enabled: !!(row.querySelector(".tk-check") && row.querySelector(".tk-check").checked),
+      key: row.querySelector(".tk-kv-key") ? row.querySelector(".tk-kv-key").value : "",
+      value: row.querySelector(".tk-kv-val") ? row.querySelector(".tk-kv-val").value : "",
+    }));
+    st.params = readRows("#tkParamsRows");
+    st.headers = readRows("#tkHeadersRows");
+    const authActive = root.querySelector("[data-auth-mode].active");
+    st.auth.mode = authActive ? authActive.dataset.authMode : "none";
+    st.auth.token = ($("#tkAuthToken")) ? $("#tkAuthToken").value : "";
+    st.auth.user = ($("#tkAuthUser")) ? $("#tkAuthUser").value : "";
+    st.auth.pass = ($("#tkAuthPass")) ? $("#tkAuthPass").value : "";
+    const bodyActive = root.querySelector("[data-body-mode].active");
+    st.bodyMode = bodyActive ? bodyActive.dataset.bodyMode : "json";
+    st.body = ($("#tkHttpBody")) ? $("#tkHttpBody").value : "";
+  }
+  function tkHttpRefreshCounts() {
+    const root = $("#tkWorkbench");
+    if (!root) return;
+    const count = (sel) => [...root.querySelectorAll(sel + " .tk-kv-row")].filter((row) => {
+      const cb = row.querySelector(".tk-check");
+      const key = row.querySelector(".tk-kv-key");
+      return cb && cb.checked && key && key.value.trim();
+    }).length;
+    const p = $("#tkParamsCount");
+    const h = $("#tkHeadersCount");
+    if (p) p.textContent = String(count("#tkParamsRows"));
+    if (h) h.textContent = String(count("#tkHeadersRows"));
+  }
+  function tkHttpApplyBodyMode() {
+    const st = tkState.http;
+    const hasBody = !["GET", "HEAD", "OPTIONS"].includes(st.method);
+    const area = $("#tkHttpBody");
+    if (!area) return;
+    const disabled = !hasBody || st.bodyMode === "none";
+    area.disabled = disabled;
+    if (!hasBody) area.placeholder = "Method " + st.method + " tidak mengirim body.";
+    else if (st.bodyMode === "none") area.placeholder = "Body tidak dipakai (mode None).";
+    else area.placeholder = st.bodyMode === "json" ? '{"key":"value"}' : "Body request...";
+    const fmt = document.querySelector("#tkWorkbench [data-format-json]");
+    if (fmt) fmt.style.display = disabled ? "none" : "";
+  }
+  function tkHttpApplyMethodState() {
+    const st = tkState.http;
+    const sel = $("#tkHttpMethod");
+    if (sel) sel.dataset.method = st.method;
+    const hasBody = !["GET", "HEAD", "OPTIONS"].includes(st.method);
+    const bodyTab = document.querySelector('#tkWorkbench [data-rtab="body"]');
+    if (bodyTab) bodyTab.classList.toggle("disabled", !hasBody);
+    const note = $("#tkBodyNote");
+    if (note) note.textContent = hasBody ? "Body aktif untuk " + st.method + "." : "GET/HEAD/OPTIONS tidak mengirim body.";
+    tkHttpApplyBodyMode();
+  }
+  function tkHttpBuildUrl() {
+    const st = tkState.http;
+    let raw = String(st.url || "").trim();
+    if (!raw) throw new Error("URL belum diisi.");
+    if (raw.startsWith("/")) raw = location.origin + raw;
+    else if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(raw)) raw = "https://" + raw;
+    let url;
+    try { url = new URL(raw); } catch { throw new Error("URL tidak valid."); }
+    if (!/^https?:$/.test(url.protocol)) throw new Error("URL harus http:// atau https://.");
+    (st.params || []).forEach((p) => {
+      if (p.enabled && String(p.key || "").trim()) url.searchParams.set(String(p.key).trim(), String(p.value || ""));
+    });
+    return url.toString();
+  }
+  function tkHttpBtoa(value) {
+    try { return btoa(unescape(encodeURIComponent(value))); } catch { return btoa(value); }
+  }
+  function tkHttpBuildHeaders() {
+    const st = tkState.http;
+    const headers = {};
+    (st.headers || []).forEach((h) => {
+      if (h.enabled && String(h.key || "").trim()) headers[String(h.key).trim()] = String(h.value || "");
+    });
+    const auth = st.auth || { mode: "none", token: "", user: "", pass: "" };
+    if (auth.mode === "bearer" && String(auth.token || "").trim()) {
+      headers["Authorization"] = "Bearer " + String(auth.token).trim();
+    } else if (auth.mode === "basic" && (auth.user || auth.pass)) {
+      headers["Authorization"] = "Basic " + tkHttpBtoa(String(auth.user || "") + ":" + String(auth.pass || ""));
+    }
+    return headers;
+  }
+  function tkHttpBodyForSend(headers) {
+    const st = tkState.http;
+    const hasBody = !["GET", "HEAD", "OPTIONS"].includes(st.method);
+    if (!hasBody || st.bodyMode === "none" || !st.body) return null;
+    if (st.bodyMode === "json" && !Object.keys(headers).some((k) => k.toLowerCase() === "content-type")) {
+      headers["Content-Type"] = "application/json";
+    }
+    return st.body;
+  }
+  function tkHttpNormalizeRow(x) {
+    return { key: String(x && x.key != null ? x.key : ""), value: String(x && x.value != null ? x.value : ""), enabled: !(x && x.enabled === false) };
+  }
+  function tkHttpNormalizeSnapshot(x) {
+    x = x && typeof x === "object" ? x : {};
+    const method = TK_METHODS.includes(String(x.method || "").toUpperCase()) ? String(x.method).toUpperCase() : "GET";
+    const authMode = ["none", "bearer", "basic"].includes(x.auth && x.auth.mode) ? x.auth.mode : "none";
+    const bodyMode = ["json", "raw", "none"].includes(x.bodyMode) ? x.bodyMode : "json";
+    const auth = x.auth && typeof x.auth === "object" ? x.auth : {};
+    return {
+      name: String(x.name || ""),
+      method,
+      url: String(x.url || ""),
+      params: Array.isArray(x.params) ? x.params.map(tkHttpNormalizeRow) : [],
+      headers: Array.isArray(x.headers) ? x.headers.map(tkHttpNormalizeRow) : [],
+      auth: { mode: authMode, token: String(auth.token || ""), user: String(auth.user || ""), pass: String(auth.pass || "") },
+      bodyMode,
+      body: String(x.body || ""),
+      status: Number(x.status || 0),
+      elapsed_ms: Number(x.elapsed_ms || 0),
+      error: String(x.error || ""),
+      at: Number(x.at || Date.now()),
+    };
+  }
+  function tkHttpLoadStorage() {
+    const st = tkState.http;
     try {
-      const data = await api("/api/tools/ping", { host: $("#netPingHost").value.trim(), count: 3 });
-      if (out) out.textContent = (data.reachable ? "Reachable" : "Tidak reachable") + "\n" + (data.output || "");
+      const rawSaved = localStorage.getItem(TK_SAVED_KEY);
+      const saved = rawSaved ? JSON.parse(rawSaved) : [];
+      if (Array.isArray(saved)) st.saved = saved.map(tkHttpNormalizeSnapshot).filter((x) => x.name || x.url).slice(0, 30);
+    } catch {}
+    try {
+      const rawHistory = localStorage.getItem(TK_HISTORY_KEY);
+      const history = rawHistory ? JSON.parse(rawHistory) : [];
+      if (Array.isArray(history)) st.history = history.map(tkHttpNormalizeSnapshot).filter((x) => x.url).slice(0, 20);
+    } catch {}
+  }
+  function tkHttpStore() {
+    const st = tkState.http;
+    try { localStorage.setItem(TK_SAVED_KEY, JSON.stringify(st.saved || [])); } catch {}
+    try { localStorage.setItem(TK_HISTORY_KEY, JSON.stringify(st.history || [])); } catch {}
+  }
+  function tkHttpSnapshot(name) {
+    const st = tkState.http;
+    return tkHttpNormalizeSnapshot({
+      name: name || "",
+      method: st.method,
+      url: st.url,
+      params: st.params,
+      headers: st.headers,
+      auth: st.auth,
+      bodyMode: st.bodyMode,
+      body: st.body,
+      at: Date.now(),
+    });
+  }
+  function tkHttpPushHistory(url, status, elapsed, error) {
+    const st = tkState.http;
+    const item = tkHttpSnapshot("");
+    item.status = Number(status || 0);
+    item.elapsed_ms = Number(elapsed || 0);
+    item.error = String(error || "");
+    item.at = Date.now();
+    st.history = [item, ...(st.history || []).filter((h) => !(h.method === item.method && h.url === item.url))].slice(0, 20);
+    tkHttpStore();
+    if (st.drawerOpen) tkHttpRenderDrawer();
+  }
+  function tkHttpLoadSnapshot(snap) {
+    const st = tkState.http;
+    const norm = tkHttpNormalizeSnapshot(snap);
+    st.method = norm.method;
+    st.url = norm.url;
+    st.params = tkClone(norm.params);
+    st.headers = tkClone(norm.headers);
+    st.auth = tkClone(norm.auth);
+    st.bodyMode = norm.bodyMode;
+    st.body = norm.body;
+    st.drawerOpen = false;
+    tkRenderWorkbench();
+    showToast("Request dimuat.");
+  }
+  async function tkHttpSend() {
+    if (tkState.http.sending) return;
+    tkHttpSyncFromDom();
+    const st = tkState.http;
+    let target;
+    try { target = tkHttpBuildUrl(); } catch (e) { showToast(e.message, { ok: false }); return; }
+    const headers = tkHttpBuildHeaders();
+    const body = tkHttpBodyForSend(headers);
+    const method = st.method;
+    const btn = $("#tkHttpSend");
+    const label = btn ? btn.querySelector("span") : null;
+    st.sending = true;
+    if (btn) btn.disabled = true;
+    if (label) label.textContent = "Mengirim...";
+    const started = Date.now();
+    try {
+      const data = await api("/api/tools/http", { url: target, method, headers, body });
+      st.lastResponse = { ok: true, ...data, requestUrl: target, requestMethod: method };
+      st.sending = false;
+      if (btn) btn.disabled = false;
+      if (label) label.textContent = "Kirim";
+      tkHttpRenderResponse();
+      tkHttpPushHistory(target, data.status, data.elapsed_ms || (Date.now() - started), "");
+    } catch (e) {
+      const message = (e && e.message) || "Request gagal";
+      st.lastResponse = { ok: false, error: message, requestUrl: target, requestMethod: method };
+      st.sending = false;
+      if (btn) btn.disabled = false;
+      if (label) label.textContent = "Kirim";
+      tkHttpRenderResponse();
+      showToast("Request gagal: " + message, { ok: false, duration: 5000 });
+      tkHttpPushHistory(target, 0, Date.now() - started, message);
+    }
+  }
+  async function tkHttpLoadSample(kind) {
+    tkHttpSyncFromDom();
+    const st = tkState.http;
+    const k = String(kind || "GET").toUpperCase();
+    if (k === "POST") {
+      st.method = "POST";
+      st.url = "/api/tools/echo";
+      st.params = [];
+      st.headers = [
+        { key: "Accept", value: "application/json", enabled: true },
+        { key: "Content-Type", value: "application/json", enabled: true },
+      ];
+      st.auth = { mode: "none", token: "", user: "", pass: "" };
+      st.bodyMode = "json";
+      st.body = '{\n  "name": "Scrapix",\n  "role": "toolkit"\n}';
+    } else if (k === "DELETE") {
+      st.method = "DELETE";
+      st.url = "/api/tools/echo";
+      st.params = [{ key: "target", value: "user-1", enabled: true }];
+      st.headers = [
+        { key: "Accept", value: "application/json", enabled: true },
+        { key: "Content-Type", value: "application/json", enabled: true },
+      ];
+      st.auth = { mode: "none", token: "", user: "", pass: "" };
+      st.bodyMode = "json";
+      st.body = "{}";
+    } else {
+      st.method = "GET";
+      st.url = "/api/tools/echo";
+      st.params = [
+        { key: "page", value: "1", enabled: true },
+        { key: "limit", value: "10", enabled: true },
+      ];
+      st.headers = [{ key: "Accept", value: "application/json", enabled: true }];
+      st.auth = { mode: "none", token: "", user: "", pass: "" };
+      st.bodyMode = "json";
+      st.body = "";
+    }
+    st.drawerOpen = false;
+    tkRenderWorkbench();
+    await tkHttpSend();
+  }
+  function tkHttpSaveRequest() {
+    tkHttpSyncFromDom();
+    const st = tkState.http;
+    const def = (st.method + " " + (st.url || "request")).slice(0, 60);
+    let rawName = null;
+    try { rawName = window.prompt("Nama request:", def); } catch { rawName = null; }
+    if (rawName === null) return;
+    const name = String(rawName || "").trim() || def;
+    const snap = tkHttpSnapshot(name);
+    st.saved = [snap, ...(st.saved || []).filter((x) => x.name !== name)].slice(0, 30);
+    tkHttpStore();
+    showToast("Request disimpan: " + name);
+    if (st.drawerOpen) tkHttpRenderDrawer();
+  }
+  async function tkHttpCopyCurl() {
+    tkHttpSyncFromDom();
+    let target;
+    try { target = tkHttpBuildUrl(); } catch (e) { showToast(e.message, { ok: false }); return; }
+    const st = tkState.http;
+    const headers = tkHttpBuildHeaders();
+    const body = tkHttpBodyForSend(headers);
+    const q = (v) => "'" + String(v).replace(/'/g, "'\\''") + "'";
+    let cmd = "curl -X " + st.method + " " + q(target);
+    Object.entries(headers).forEach(([k, v]) => { cmd += " \\\n  -H " + q(k + ": " + v); });
+    if (body != null) cmd += " \\\n  --data-raw " + q(body);
+    const ok = await copyToClipboard(cmd);
+    showToast(ok ? "cURL disalin ke clipboard." : "Gagal menyalin cURL.", { ok: !!ok });
+  }
+  function tkHighlightJsonLine(line) {
+    const re = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/g;
+    let out = "";
+    let last = 0;
+    let m;
+    while ((m = re.exec(line))) {
+      out += tkEsc(line.slice(last, m.index));
+      if (m[0].startsWith('"')) {
+        out += '<span class="' + (m[2] ? "j-k" : "j-s") + '">' + tkEsc(m[1]) + "</span>";
+        if (m[2]) out += '<span class="j-p">' + tkEsc(m[2]) + "</span>";
+      } else if (m[0] === "true" || m[0] === "false" || m[0] === "null") {
+        out += '<span class="j-b">' + m[0] + "</span>";
+      } else {
+        out += '<span class="j-n">' + m[0] + "</span>";
+      }
+      last = re.lastIndex;
+    }
+    out += tkEsc(line.slice(last));
+    return out;
+  }
+  function tkHttpRenderResponse() {
+    const st = tkState.http;
+    const data = st.lastResponse;
+    const pill = $("#tkRespStatus");
+    const statusText = $("#tkRespStatusText");
+    const timeEl = $("#tkRespTime");
+    const sizeEl = $("#tkRespSize");
+    const typePill = $("#tkRespTypePill");
+    const bodyEl = $("#tkRespBody");
+    const headersEl = $("#tkRespHeaders");
+    const headersCount = $("#tkRespHeadersCount");
+    const foot = $("#tkRespFoot");
+    if (!bodyEl || !pill) return;
+    const setEmptyBody = (msg) => {
+      bodyEl.textContent = "";
+      bodyEl.innerHTML = '<div class="tk-empty-code">' + tkEsc(msg) + "</div>";
+    };
+    const setEmptyHeaders = (msg) => {
+      if (headersEl) headersEl.innerHTML = '<div class="tk-drawer-empty">' + tkEsc(msg) + "</div>";
+      if (headersCount) headersCount.textContent = "0";
+    };
+    if (!data) {
+      pill.classList.remove("error");
+      if (statusText) statusText.textContent = "Menunggu";
+      if (timeEl) timeEl.textContent = "—";
+      if (sizeEl) sizeEl.textContent = "—";
+      if (typePill) typePill.textContent = "—";
+      setEmptyBody("Belum ada request. Klik Kirim atau pilih Contoh cepat.");
+      setEmptyHeaders("Belum ada header.");
+      if (foot) foot.textContent = "Respons lewat server lokal Scrapix";
+      return;
+    }
+    if (data.ok === false || data.error) {
+      pill.classList.add("error");
+      if (statusText) statusText.textContent = "Error";
+      if (timeEl) timeEl.textContent = "—";
+      if (sizeEl) sizeEl.textContent = "—";
+      if (typePill) typePill.textContent = "ERR";
+      bodyEl.textContent = "Gagal: " + (data.error || "Request gagal");
+      setEmptyHeaders("Tidak ada header.");
+      if (foot) foot.textContent = "Gagal menghubungi server lokal Scrapix";
+      return;
+    }
+    const status = Number(data.status || 0);
+    const statusLabel = status + (status === 200 ? " OK" : status === 201 ? " Created" : status === 204 ? " No Content" : status === 400 ? " Bad Request" : status === 401 ? " Unauthorized" : status === 403 ? " Forbidden" : status === 404 ? " Not Found" : status === 500 ? " Server Error" : "");
+    pill.classList.toggle("error", status >= 400 || status === 0);
+    if (statusText) statusText.textContent = statusLabel || "OK";
+    if (timeEl) timeEl.textContent = (data.elapsed_ms != null ? data.elapsed_ms + " ms" : "—");
+    const raw = String(data.body || "");
+    let size = raw.length;
+    try { size = new TextEncoder().encode(raw).length; } catch {}
+    if (sizeEl) sizeEl.textContent = fmtBytes(size);
+    const headers = data.headers && typeof data.headers === "object" ? data.headers : {};
+    const keys = Object.keys(headers);
+    if (headersCount) headersCount.textContent = String(keys.length);
+    if (headersEl) {
+      headersEl.innerHTML = keys.length
+        ? '<table class="tk-headers-table">' + keys.map((k) => "<tr><td>" + tkEsc(k) + "</td><td>" + tkEsc(headers[k]) + "</td></tr>").join("") + "</table>"
+        : '<div class="tk-drawer-empty">Tidak ada header.</div>';
+    }
+    const ct = String(headers["Content-Type"] || headers["content-type"] || "").toLowerCase();
+    if (!raw) {
+      if (typePill) typePill.textContent = "EMPTY";
+      setEmptyBody("Tidak ada body respons.");
+    } else {
+      let jsonObj = null;
+      if (ct.includes("json") || /^\s*[\[{]/.test(raw)) {
+        try { jsonObj = JSON.parse(raw); } catch {}
+      }
+      if (jsonObj !== null) {
+        const pretty = JSON.stringify(jsonObj, null, 2);
+        bodyEl.innerHTML = pretty.split("\n").map((line, i) => '<span class="ln">' + (i + 1) + "</span>" + tkHighlightJsonLine(line)).join("\n");
+        if (typePill) typePill.textContent = "JSON";
+      } else {
+        bodyEl.textContent = raw;
+        if (typePill) typePill.textContent = ct.includes("html") ? "HTML" : ct.includes("xml") ? "XML" : ct.includes("image") ? "IMAGE" : "TEXT";
+      }
+    }
+    if (foot) foot.textContent = (data.requestMethod || st.method || "GET") + " " + (data.url || data.requestUrl || "");
+  }
+  function tkHttpRenderDrawer() {
+    const drawer = $("#tkHttpDrawer");
+    if (!drawer) return;
+    const st = tkState.http;
+    drawer.hidden = !st.drawerOpen;
+    if (!st.drawerOpen) return;
+    const tab = st.drawerTab === "history" ? "history" : "saved";
+    const items = tab === "history" ? (st.history || []) : (st.saved || []);
+    const title = tab === "history" ? "Riwayat" : "Tersimpan";
+    let listHtml = "";
+    if (!items.length) {
+      listHtml = '<div class="tk-drawer-empty">' + (tab === "history" ? "Belum ada riwayat request." : "Belum ada request tersimpan. Tekan Simpan request.") + "</div>";
+    } else {
+      listHtml = items.map((item, i) => {
+        const sub = tab === "history"
+          ? (item.error ? "Gagal · " + item.error : (item.status ? "HTTP " + item.status + " · " + (item.elapsed_ms || 0) + " ms" : "Request")) +
+            " · " + new Date(item.at || Date.now()).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+          : (item.method + " · " + new Date(item.at || Date.now()).toLocaleDateString("id-ID"));
+        return '<div class="tk-drawer-item">' +
+          '<button class="load" type="button" data-http-load="' + tab + '" data-index="' + i + '">' +
+          '<span class="m">' + tkEsc(item.method) + '</span><span class="u">' + tkEsc(item.url || "(tanpa URL)") + "</span>" +
+          '<span class="sub">' + tkEsc((tab === "saved" ? (item.name || "Request") + " · " : "") + sub) + "</span></button>" +
+          (tab === "saved"
+            ? '<button class="tk-mini-trash" type="button" data-http-del="' + i + '" title="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'
+            : "") +
+          "</div>";
+      }).join("");
+    }
+    drawer.innerHTML = '<div class="tk-drawer-head">' +
+      '<span class="tk-drawer-title">Daftar request</span>' +
+      '<button class="tk-drawer-tab' + (tab === "saved" ? " active" : "") + '" type="button" data-http-drawer-tab="saved">Tersimpan (' + (st.saved || []).length + ")</button>" +
+      '<button class="tk-drawer-tab' + (tab === "history" ? " active" : "") + '" type="button" data-http-drawer-tab="history">Riwayat (' + (st.history || []).length + ")</button>" +
+      (tab === "history" && items.length ? '<button class="tk-mini-trash" type="button" data-http-clear-history title="Bersihkan riwayat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' : "") +
+      "</div>" +
+      '<div class="tk-drawer-list">' + listHtml + "</div>";
+    drawer.querySelectorAll("[data-http-drawer-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        st.drawerTab = btn.dataset.httpDrawerTab === "history" ? "history" : "saved";
+        tkHttpRenderDrawer();
+      });
+    });
+    drawer.querySelectorAll("[data-http-load]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const source = btn.dataset.httpLoad === "history" ? st.history : st.saved;
+        const snap = source[Number(btn.dataset.index)];
+        if (snap) tkHttpLoadSnapshot(snap);
+      });
+    });
+    drawer.querySelectorAll("[data-http-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        st.saved.splice(Number(btn.dataset.httpDel), 1);
+        tkHttpStore();
+        tkHttpRenderDrawer();
+      });
+    });
+    const clear = drawer.querySelector("[data-http-clear-history]");
+    if (clear) clear.addEventListener("click", () => {
+      st.history = [];
+      tkHttpStore();
+      tkHttpRenderDrawer();
+    });
+  }
+  function tkBindHttp() {
+    const root = $("#tkWorkbench");
+    if (!root) return;
+    const methodSel = $("#tkHttpMethod");
+    if (methodSel) {
+      methodSel.addEventListener("change", () => {
+        tkHttpSyncFromDom();
+        tkHttpApplyMethodState();
+      });
+    }
+    root.querySelectorAll("[data-rtab]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        root.querySelectorAll("[data-rtab]").forEach((x) => x.classList.toggle("active", x === tab));
+        root.querySelectorAll("[data-rpane]").forEach((p) => { p.hidden = p.dataset.rpane !== tab.dataset.rtab; });
+      });
+    });
+    root.querySelectorAll("[data-restab]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        root.querySelectorAll("[data-restab]").forEach((x) => x.classList.toggle("active", x === tab));
+        root.querySelectorAll("[data-respane]").forEach((p) => { p.hidden = p.dataset.respane !== tab.dataset.restab; });
+      });
+    });
+    root.querySelectorAll("[data-add-row]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const kind = btn.dataset.addRow;
+        const rows = root.querySelector(kind === "params" ? "#tkParamsRows" : "#tkHeadersRows");
+        if (!rows) return;
+        const holder = document.createElement("div");
+        holder.innerHTML = tkHttpKvRow(kind, { key: "", value: "", enabled: true });
+        const row = holder.firstElementChild;
+        rows.appendChild(row);
+        const input = row.querySelector(".tk-kv-key");
+        if (input) input.focus();
+        tkHttpRefreshCounts();
+      });
+    });
+    root.onclick = (ev) => {
+      if (!root.querySelector("#tkHttpUrl")) return;
+      const rm = ev.target.closest("[data-kv-remove]");
+      if (rm) {
+        const row = rm.closest(".tk-kv-row");
+        if (row) row.remove();
+        tkHttpRefreshCounts();
+      }
+    };
+    root.onchange = (ev) => {
+      if (!root.querySelector("#tkHttpUrl")) return;
+      if (ev.target && ev.target.classList && ev.target.classList.contains("tk-check")) tkHttpRefreshCounts();
+      if (ev.target && ev.target.id === "tkHttpMethod") tkHttpApplyMethodState();
+    };
+    root.oninput = (ev) => {
+      if (!root.querySelector("#tkHttpUrl")) return;
+      if (ev.target && (ev.target.classList.contains("tk-kv-input") || ev.target.classList.contains("tk-check"))) tkHttpRefreshCounts();
+    };
+    root.querySelectorAll("[data-auth-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tkHttpSyncFromDom();
+        const mode = btn.dataset.authMode;
+        tkState.http.auth.mode = mode;
+        root.querySelectorAll("[data-auth-mode]").forEach((b) => b.classList.toggle("active", b === btn));
+        root.querySelectorAll("[data-auth-panel]").forEach((p) => { p.hidden = p.dataset.authPanel !== mode; });
+      });
+    });
+    root.querySelectorAll("[data-body-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tkHttpSyncFromDom();
+        tkState.http.bodyMode = btn.dataset.bodyMode;
+        root.querySelectorAll("[data-body-mode]").forEach((b) => b.classList.toggle("active", b === btn));
+        tkHttpApplyBodyMode();
+      });
+    });
+    root.querySelectorAll("[data-http-sample]").forEach((btn) => {
+      btn.addEventListener("click", () => { tkHttpLoadSample(btn.dataset.httpSample); });
+    });
+    const send = $("#tkHttpSend");
+    if (send) send.addEventListener("click", tkHttpSend);
+    const urlInput = $("#tkHttpUrl");
+    if (urlInput) urlInput.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") { ev.preventDefault(); tkHttpSend(); }
+    });
+    const saveBtn = $("#tkHttpSaveBtn");
+    if (saveBtn) saveBtn.addEventListener("click", tkHttpSaveRequest);
+    const saveReq = $("#tkSaveReqBtn");
+    if (saveReq) saveReq.addEventListener("click", tkHttpSaveRequest);
+    const drawerBtn = $("#tkHttpDrawerBtn");
+    if (drawerBtn) drawerBtn.addEventListener("click", () => {
+      tkHttpSyncFromDom();
+      tkState.http.drawerOpen = !tkState.http.drawerOpen;
+      tkHttpRenderDrawer();
+    });
+    const copyCurl = $("#tkCopyCurlBtn");
+    if (copyCurl) copyCurl.addEventListener("click", tkHttpCopyCurl);
+    const copyResp = $("#tkCopyRespBtn");
+    if (copyResp) copyResp.addEventListener("click", async () => {
+      const data = tkState.http.lastResponse;
+      const text = data && data.ok && data.body != null ? String(data.body) : "";
+      if (!text) { showToast("Belum ada body respons untuk disalin.", { ok: false }); return; }
+      const ok = await copyToClipboard(text);
+      showToast(ok ? "Response disalin." : "Gagal menyalin.", { ok: !!ok });
+    });
+    root.querySelectorAll("[data-format-json]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const area = $("#tkHttpBody");
+        if (!area) return;
+        try {
+          area.value = JSON.stringify(JSON.parse(area.value), null, 2);
+          tkState.http.body = area.value;
+          showToast("JSON dirapikan.");
+        } catch { showToast("JSON tidak valid.", { ok: false }); }
+      });
+    });
+    const guideBtn = $("#tkGuideBtn");
+    if (guideBtn) guideBtn.addEventListener("click", () => {
+      const guide = $("#tkHttpGuide");
+      if (guide) guide.hidden = !guide.hidden;
+      guideBtn.textContent = guide && guide.hidden ? "Panduan singkat" : "Sembunyikan";
+    });
+    tkHttpApplyMethodState();
+    tkHttpRefreshCounts();
+    tkHttpRenderResponse();
+    tkHttpRenderDrawer();
+  }
+
+  /* ---- Simple tools ---- */
+  function tkJsonTemplate(t) {
+    return tkGenericWorkbench(t,
+      tkField("JSON input", '<textarea class="tk-text-area" id="tkJsonInput" spellcheck="false" placeholder=\'{"a":1}\'>{"name":"Scrapix","tools":14,"offline":true}</textarea>'),
+      '<button class="tk-primary-btn" id="tkJsonFmt" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 4 4-4 4M12 16h7"/></svg>Format</button>' +
+      '<button class="tk-ghost-btn" id="tkJsonMin" type="button">Minify</button>' +
+      '<button class="tk-ghost-btn" id="tkJsonExample" type="button">Coba contoh JSON</button>',
+      '<pre class="tk-out" id="tkJsonOut">Hasil JSON akan muncul di sini.</pre>'
+    );
+  }
+  async function tkRunJson(mode) {
+    const input = $("#tkJsonInput");
+    const out = $("#tkJsonOut");
+    if (!input || !out) return;
+    try {
+      const data = await api("/api/tools/json", { text: input.value, mode });
+      if (data.valid === false) {
+        out.textContent = "JSON tidak valid: " + (data.error || "cek tanda kutip/koma.");
+        showToast("JSON tidak valid.", { ok: false });
+        return;
+      }
+      out.textContent = data.output || "";
+    } catch (e) {
+      out.textContent = "Gagal: " + e.message;
+    }
+  }
+  function tkBindJson() {
+    const root = $("#tkWorkbench");
+    const fmt = $("#tkJsonFmt"); if (fmt) fmt.addEventListener("click", () => tkRunJson("format"));
+    const min = $("#tkJsonMin"); if (min) min.addEventListener("click", () => tkRunJson("minify"));
+    const ex = $("#tkJsonExample");
+    if (ex) ex.addEventListener("click", () => {
+      const input = $("#tkJsonInput");
+      if (input) input.value = '{"name":"Scrapix","tools":14,"offline":true}';
+      tkRunJson("format");
+    });
+    tkBindCopyOut(root);
+  }
+
+  function tkUuidTemplate(t) {
+    return tkGenericWorkbench(t,
+      tkField("Jumlah UUID", '<select class="tk-select-input" id="tkUuidCount"><option value="1">1 UUID</option><option value="3" selected>3 UUID</option><option value="5">5 UUID</option><option value="10">10 UUID</option></select>'),
+      '<button class="tk-primary-btn" id="tkUuidBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Generate</button>' +
+      '<button class="tk-ghost-btn" id="tkUuidExample" type="button">Coba contoh</button>',
+      '<div class="tk-uuid-list" id="tkUuidOut"><div class="tk-drawer-empty">Klik Generate untuk membuat UUID.</div></div>'
+    );
+  }
+  function tkMakeUuid() {
+    try {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+    } catch {}
+    const bytes = new Uint8Array(16);
+    try { (window.crypto || window.msCrypto).getRandomValues(bytes); }
+    catch {
+      for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+    return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+  }
+  function tkRunUuid() {
+    const sel = $("#tkUuidCount");
+    const box = $("#tkUuidOut");
+    if (!box) return;
+    const n = Math.max(1, Math.min(20, Number(sel ? sel.value : 3) || 3));
+    const ids = Array.from({ length: n }, () => tkMakeUuid());
+    box.innerHTML = ids.map((id) => (
+      '<div class="tk-uuid-row"><span>' + tkEsc(id) + '</span>' +
+      '<button class="tk-mini-icon-btn" type="button" data-uuid-copy title="Copy UUID">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>'
+    )).join("");
+    box.querySelectorAll("[data-uuid-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const row = btn.closest(".tk-uuid-row");
+        const text = row && row.querySelector("span") ? row.querySelector("span").textContent : "";
+        if (!text) return;
+        const ok = await copyToClipboard(text);
+        showToast(ok ? "UUID disalin." : "Gagal menyalin.", { ok: !!ok });
+      });
+    });
+  }
+  function tkBindUuid() {
+    const root = $("#tkWorkbench");
+    const btn = $("#tkUuidBtn"); if (btn) btn.addEventListener("click", tkRunUuid);
+    const ex = $("#tkUuidExample"); if (ex) ex.addEventListener("click", () => { const sel = $("#tkUuidCount"); if (sel) sel.value = "3"; tkRunUuid(); });
+    tkBindCopyOut(root);
+  }
+
+  function tkDnsTemplate(t) {
+    return tkGenericWorkbench(t,
+      tkField("Domain / host", '<input class="tk-text-input" id="tkDnsHost" value="example.com" placeholder="example.com" spellcheck="false" autocomplete="off">') +
+      tkField("Tipe record", '<select class="tk-select-input" id="tkDnsType"><option value="A">A — alamat IPv4</option><option value="AAAA">AAAA — alamat IPv6</option><option value="MX">MX — mail server</option><option value="TXT">TXT — teks</option><option value="NS">NS — nameserver</option><option value="CNAME">CNAME — alias</option></select>'),
+      '<button class="tk-primary-btn" id="tkDnsBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Lookup</button>' +
+      '<button class="tk-ghost-btn" id="tkDnsExample" type="button">Coba example.com</button>',
+      '<pre class="tk-out" id="tkDnsOut">Hasil DNS akan muncul di sini.</pre>'
+    );
+  }
+  async function tkRunDns() {
+    const host = ($("#tkDnsHost") && $("#tkDnsHost").value || "").trim();
+    const type = $("#tkDnsType") ? $("#tkDnsType").value : "A";
+    const out = $("#tkDnsOut");
+    if (!host) { showToast("Isi domain dulu.", { ok: false }); return; }
+    if (out) out.textContent = "Mencari " + type + " untuk " + host + "...";
+    try {
+      const data = await api("/api/tools/dns", { host, type });
+      const records = Array.isArray(data.records) ? data.records : [];
+      if (out) out.textContent = host + " · " + (data.type || type) + " · sumber: " + (data.source || "-") + "\n\n" +
+        (records.length ? records.map((r, i) => (i + 1) + ". " + r).join("\n") : "Tidak ada record ditemukan.");
     } catch (e) {
       if (out) out.textContent = "Gagal: " + e.message;
     }
   }
+  function tkBindDns() {
+    const root = $("#tkWorkbench");
+    const btn = $("#tkDnsBtn"); if (btn) btn.addEventListener("click", tkRunDns);
+    const ex = $("#tkDnsExample"); if (ex) ex.addEventListener("click", () => {
+      const host = $("#tkDnsHost"); if (host) host.value = "example.com";
+      const type = $("#tkDnsType"); if (type) type.value = "A";
+      tkRunDns();
+    });
+    tkBindCopyOut(root);
+  }
 
-  async function toolkitCheckPort() {
-    const out = $("#netPortOut");
-    if (out) { out.hidden = false; out.textContent = "Mengecek port..."; }
+  function tkPingTemplate(t) {
+    return tkGenericWorkbench(t,
+      tkField("Host / IP", '<input class="tk-text-input" id="tkPingHost" value="8.8.8.8" placeholder="8.8.8.8 atau example.com" spellcheck="false" autocomplete="off">'),
+      '<button class="tk-primary-btn" id="tkPingBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Ping</button>' +
+      '<button class="tk-ghost-btn" id="tkPingExample" type="button">Ping 8.8.8.8</button>',
+      '<pre class="tk-out" id="tkPingOut">Hasil ping akan muncul di sini.</pre>'
+    );
+  }
+  async function tkRunPing() {
+    const out = $("#tkPingOut");
+    const host = ($("#tkPingHost") && $("#tkPingHost").value || "").trim();
+    if (!host) { showToast("Isi host dulu.", { ok: false }); return; }
+    if (out) out.textContent = "Ping " + host + "...";
     try {
-      const data = await api("/api/tools/port", {
-        host: $("#netPortHost").value.trim(),
-        port: Number($("#netPortPort").value),
-      });
+      const data = await api("/api/tools/ping", { host, count: 3 });
+      if (out) out.textContent = (data.reachable ? "Reachable" : "Tidak reachable") + "\n\n" + (data.output || "");
+    } catch (e) { if (out) out.textContent = "Gagal: " + e.message; }
+  }
+  function tkBindPing() {
+    const root = $("#tkWorkbench");
+    const btn = $("#tkPingBtn"); if (btn) btn.addEventListener("click", tkRunPing);
+    const ex = $("#tkPingExample"); if (ex) ex.addEventListener("click", () => { const host = $("#tkPingHost"); if (host) host.value = "8.8.8.8"; tkRunPing(); });
+    tkBindCopyOut(root);
+  }
+
+  function tkPortTemplate(t) {
+    return tkGenericWorkbench(t,
+      tkField("Host / IP", '<input class="tk-text-input" id="tkPortHost" value="127.0.0.1" placeholder="127.0.0.1" spellcheck="false" autocomplete="off">') +
+      tkField("Port", '<input class="tk-text-input" id="tkPortPort" type="number" min="1" max="65535" value="80">'),
+      '<button class="tk-primary-btn" id="tkPortBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0Z"/><path d="M12 17v5"/></svg>Cek port</button>' +
+      '<button class="tk-ghost-btn" id="tkPortExample" type="button">Coba 1.1.1.1:443</button>',
+      '<pre class="tk-out" id="tkPortOut">Status port akan muncul di sini.</pre>'
+    );
+  }
+  async function tkRunPort() {
+    const out = $("#tkPortOut");
+    const host = ($("#tkPortHost") && $("#tkPortHost").value || "").trim();
+    const port = Number($("#tkPortPort") ? $("#tkPortPort").value : 0);
+    if (out) out.textContent = "Mengecek " + host + ":" + port + "...";
+    try {
+      const data = await api("/api/tools/port", { host, port });
       if (out) out.textContent = data.open
         ? "Port TERBUKA" + (data.latency_ms != null ? " · " + data.latency_ms + " ms" : "")
         : "Port tertutup / tidak bisa konek" + (data.error ? " — " + data.error : "");
-    } catch (e) {
-      if (out) out.textContent = "Gagal: " + e.message;
-    }
+    } catch (e) { if (out) out.textContent = "Gagal: " + e.message; }
+  }
+  function tkBindPort() {
+    const root = $("#tkWorkbench");
+    const btn = $("#tkPortBtn"); if (btn) btn.addEventListener("click", tkRunPort);
+    const ex = $("#tkPortExample"); if (ex) ex.addEventListener("click", () => {
+      const host = $("#tkPortHost"); if (host) host.value = "1.1.1.1";
+      const port = $("#tkPortPort"); if (port) port.value = "443";
+      tkRunPort();
+    });
+    tkBindCopyOut(root);
   }
 
-  async function toolkitWol() {
-    const out = $("#netWolOut");
+  function tkWolTemplate(t) {
+    return tkGenericWorkbench(t,
+      tkField("MAC address", '<input class="tk-text-input" id="tkWolMac" placeholder="AA:BB:CC:DD:EE:FF" spellcheck="false" autocomplete="off">'),
+      '<button class="tk-primary-btn" id="tkWolBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>Kirim magic packet</button>' +
+      '<button class="tk-ghost-btn" id="tkWolExample" type="button">Contoh MAC</button>',
+      '<pre class="tk-out" id="tkWolOut">Status kirim magic packet akan muncul di sini.</pre>'
+    );
+  }
+  async function tkRunWol() {
+    const out = $("#tkWolOut");
+    const mac = ($("#tkWolMac") && $("#tkWolMac").value || "").trim();
+    if (!mac) { showToast("Isi MAC address dulu.", { ok: false }); return; }
+    if (out) out.textContent = "Mengirim magic packet...";
     try {
-      await api("/api/tools/wol", { mac: $("#netWolMac").value.trim() });
-      if (out) out.textContent = "Magic packet terkirim.";
-    } catch (e) {
-      if (out) out.textContent = "Gagal: " + e.message;
-    }
+      const data = await api("/api/tools/wol", { mac });
+      if (out) out.textContent = "Magic packet terkirim ke " + (data.mac || mac) + ".";
+    } catch (e) { if (out) out.textContent = "Gagal: " + e.message; }
+  }
+  function tkBindWol() {
+    const root = $("#tkWorkbench");
+    const btn = $("#tkWolBtn"); if (btn) btn.addEventListener("click", tkRunWol);
+    const ex = $("#tkWolExample"); if (ex) ex.addEventListener("click", () => { const mac = $("#tkWolMac"); if (mac) mac.value = "AA:BB:CC:DD:EE:FF"; tkRunWol(); });
+    tkBindCopyOut(root);
   }
 
-  async function toolkitHttpTest() {
-    const out = $("#httpTestOut");
-    if (out) { out.hidden = false; out.textContent = "Mengirim request..."; }
+  function tkTlsTemplate(t) {
+    return tkGenericWorkbench(t,
+      tkField("URL / host HTTPS", '<input class="tk-text-input" id="tkTlsUrl" value="https://example.com" placeholder="https://example.com" spellcheck="false" autocomplete="off">'),
+      '<button class="tk-primary-btn" id="tkTlsBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg>Cek sertifikat</button>' +
+      '<button class="tk-ghost-btn" id="tkTlsExample" type="button">Coba example.com</button>',
+      '<pre class="tk-out" id="tkTlsOut">Info sertifikat akan muncul di sini.</pre>'
+    );
+  }
+  async function tkRunTls() {
+    const out = $("#tkTlsOut");
+    const url = ($("#tkTlsUrl") && $("#tkTlsUrl").value || "").trim();
+    if (!url) { showToast("Isi URL/host dulu.", { ok: false }); return; }
+    if (out) out.textContent = "Mengecek sertifikat...";
     try {
-      const data = await api("/api/tools/http", {
-        url: $("#httpUrl").value.trim(),
-        method: $("#httpMethod").value,
-        headers: $("#httpHeaders").value,
-        body: $("#httpBody").value,
-      });
-      if (out) {
-        out.textContent = "HTTP " + data.status + " · " + data.elapsed_ms + " ms\n" +
-          Object.entries(data.headers || {}).map(([k, v]) => k + ": " + v).join("\n") +
-          "\n\n" + (data.body || "");
+      const data = await api("/api/tools/tls", { url });
+      if (out) out.textContent = [
+        "Host: " + data.host + ":" + data.port,
+        "Subject: " + (data.subject || "-"),
+        "Issuer: " + (data.issuer || "-"),
+        "Berlaku: " + (data.valid_from || "-") + " → " + (data.valid_to || "-"),
+        "Sisa: " + (data.days_left != null ? data.days_left + " hari" : "-"),
+        "SAN: " + ((Array.isArray(data.san) && data.san.length) ? data.san.join(", ") : "-"),
+        "TLS: " + (data.protocol || "-") + (data.cipher ? " · " + data.cipher : ""),
+      ].join("\n");
+    } catch (e) { if (out) out.textContent = "Gagal: " + e.message; }
+  }
+  function tkBindTls() {
+    const root = $("#tkWorkbench");
+    const btn = $("#tkTlsBtn"); if (btn) btn.addEventListener("click", tkRunTls);
+    const ex = $("#tkTlsExample"); if (ex) ex.addEventListener("click", () => { const url = $("#tkTlsUrl"); if (url) url.value = "https://example.com"; tkRunTls(); });
+    tkBindCopyOut(root);
+  }
+
+  function tkHashTemplate(t) {
+    return tkGenericWorkbench(t,
+      tkField("Teks", '<textarea class="tk-text-area" id="tkHashInput" spellcheck="false" placeholder="Teks yang mau di-hash...">hello</textarea>') +
+      tkField("Algoritma", '<select class="tk-select-input" id="tkHashAlgo"><option value="sha256">SHA-256</option><option value="sha1">SHA-1</option><option value="md5">MD5</option><option value="sha512">SHA-512</option></select>'),
+      '<button class="tk-primary-btn" id="tkHashBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>Hash</button>' +
+      '<button class="tk-ghost-btn" id="tkHashExample" type="button">Coba contoh</button>',
+      '<pre class="tk-out" id="tkHashOut">Hash akan muncul di sini.</pre>'
+    );
+  }
+  async function tkRunHash() {
+    const input = $("#tkHashInput");
+    const out = $("#tkHashOut");
+    if (!input || !out) return;
+    try {
+      const data = await api("/api/tools/hash", { text: input.value, algo: $("#tkHashAlgo").value });
+      out.textContent = String(data.algo || "").toUpperCase() + " (" + data.bits + " bit)\n" + data.hex;
+    } catch (e) { out.textContent = "Gagal: " + e.message; }
+  }
+  function tkBindHash() {
+    const root = $("#tkWorkbench");
+    const btn = $("#tkHashBtn"); if (btn) btn.addEventListener("click", tkRunHash);
+    const ex = $("#tkHashExample"); if (ex) ex.addEventListener("click", () => {
+      const input = $("#tkHashInput"); if (input) input.value = "hello";
+      const algo = $("#tkHashAlgo"); if (algo) algo.value = "sha256";
+      tkRunHash();
+    });
+    tkBindCopyOut(root);
+  }
+
+  function tkBase64Template(t) {
+    return tkGenericWorkbench(t,
+      tkField("Teks / Base64", '<textarea class="tk-text-area" id="tkBase64Input" spellcheck="false" placeholder="Teks atau base64...">Scrapix Toolkit</textarea>'),
+      '<button class="tk-primary-btn" id="tkBase64Enc" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>Encode</button>' +
+      '<button class="tk-ghost-btn" id="tkBase64Dec" type="button">Decode</button>' +
+      '<button class="tk-ghost-btn" id="tkBase64Example" type="button">Coba contoh</button>',
+      '<pre class="tk-out" id="tkBase64Out">Hasil Base64 akan muncul di sini.</pre>'
+    );
+  }
+  async function tkRunBase64(mode) {
+    const input = $("#tkBase64Input");
+    const out = $("#tkBase64Out");
+    if (!input || !out) return;
+    try {
+      const data = await api("/api/tools/base64", { text: input.value, mode });
+      out.textContent = data.output || "";
+    } catch (e) { out.textContent = "Gagal: " + e.message; }
+  }
+  function tkBindBase64() {
+    const root = $("#tkWorkbench");
+    const enc = $("#tkBase64Enc"); if (enc) enc.addEventListener("click", () => tkRunBase64("encode"));
+    const dec = $("#tkBase64Dec"); if (dec) dec.addEventListener("click", () => tkRunBase64("decode"));
+    const ex = $("#tkBase64Example"); if (ex) ex.addEventListener("click", () => { const input = $("#tkBase64Input"); if (input) input.value = "Scrapix Toolkit"; tkRunBase64("encode"); });
+    tkBindCopyOut(root);
+  }
+
+  function tkRegexTemplate(t) {
+    return tkGenericWorkbench(t,
+      tkField("Pola regex", '<input class="tk-text-input" id="tkRegexPattern" value="scrapix" placeholder="misal: \\bscrapix\\b" spellcheck="false" autocomplete="off">') +
+      tkField("Flags", '<input class="tk-text-input" id="tkRegexFlags" value="gi" placeholder="gi" spellcheck="false" autocomplete="off">') +
+      tkField("Teks yang diuji", '<textarea class="tk-text-area" id="tkRegexText" spellcheck="false">Scrapix Toolkit — scrapix.local\nBelajar regex itu seru.</textarea>'),
+      '<button class="tk-primary-btn" id="tkRegexBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 4 4-4 4M12 16h7"/></svg>Uji</button>' +
+      '<button class="tk-ghost-btn" id="tkRegexExample" type="button">Coba contoh</button>',
+      '<div class="tk-out tk-regex-box" id="tkRegexOut">Hasil regex akan muncul di sini.</div>'
+    );
+  }
+  function tkRunRegex() {
+    const out = $("#tkRegexOut");
+    if (!out) return;
+    const pattern = ($("#tkRegexPattern") && $("#tkRegexPattern").value) || "";
+    const flagsRaw = ($("#tkRegexFlags") && $("#tkRegexFlags").value) || "";
+    const text = ($("#tkRegexText") && $("#tkRegexText").value) || "";
+    if (!pattern) { out.textContent = "Isi pola regex dulu."; return; }
+    let flags = flagsRaw;
+    if (!flags.includes("g")) flags += "g";
+    let re;
+    try { re = new RegExp(pattern, flags); }
+    catch (e) { out.textContent = "Pola tidak valid: " + e.message; return; }
+    const matches = [];
+    let m;
+    let guard = 0;
+    while ((m = re.exec(text)) !== null && guard < 500) {
+      guard++;
+      matches.push({ index: m.index, length: m[0].length, text: m[0], groups: m.groups || null });
+      if (m[0] === "") re.lastIndex++;
+    }
+    if (!matches.length) {
+      out.innerHTML = '<div style="font-size:10px;color:var(--muted);">0 match · teks tidak cocok dengan pola.</div><div style="margin-top:8px;white-space:pre-wrap;">' + tkEsc(text) + "</div>";
+      return;
+    }
+    let pos = 0;
+    let html = "";
+    matches.forEach((x) => {
+      if (x.index > pos) html += tkEsc(text.slice(pos, x.index));
+      html += '<span class="tk-regex-mark">' + tkEsc(x.text) + "</span>";
+      pos = x.index + x.length;
+    });
+    if (pos < text.length) html += tkEsc(text.slice(pos));
+    out.innerHTML = '<div style="font-size:10px;color:var(--muted);margin-bottom:8px;">' + matches.length + " match ditemukan</div>" +
+      '<div style="white-space:pre-wrap;margin-bottom:10px;">' + html + "</div>" +
+      '<div style="font-size:9.5px;line-height:1.6;color:var(--muted);">' +
+      matches.slice(0, 30).map((x, i) => "[" + i + "] \"" + tkEsc(x.text) + "\" @ " + x.index + "-" + (x.index + x.length)).join("<br>") +
+      (matches.length > 30 ? "<br>…" : "") + "</div>";
+  }
+  function tkBindRegex() {
+    const root = $("#tkWorkbench");
+    const btn = $("#tkRegexBtn"); if (btn) btn.addEventListener("click", tkRunRegex);
+    const ex = $("#tkRegexExample"); if (ex) ex.addEventListener("click", () => {
+      const p = $("#tkRegexPattern"); if (p) p.value = "scrapix";
+      const f = $("#tkRegexFlags"); if (f) f.value = "gi";
+      const t = $("#tkRegexText"); if (t) t.value = "Scrapix Toolkit — scrapix.local\nBelajar regex itu seru.";
+      tkRunRegex();
+    });
+    tkBindCopyOut(root);
+  }
+
+  function tkQrTemplate(t) {
+    return tkGenericWorkbench(t,
+      tkField("Teks / link", '<input class="tk-text-input" id="tkQrInput" value="https://scrapix.local" placeholder="Teks / link..." spellcheck="false" autocomplete="off">'),
+      '<button class="tk-primary-btn" id="tkQrBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Buat QR</button>' +
+      '<button class="tk-ghost-btn" id="tkQrExample" type="button">Contoh link</button>',
+      '<div class="tk-qr-out" id="tkQrOut"><div class="tk-qr-empty">QR akan muncul di sini.</div></div>'
+    );
+  }
+  async function tkRunQr() {
+    const input = $("#tkQrInput");
+    const out = $("#tkQrOut");
+    if (!input || !out) return;
+    const text = String(input.value || "").trim();
+    if (!text) { showToast("Isi teks/URL dulu.", { ok: false }); return; }
+    try {
+      const data = await api("/api/tools/qr", { text });
+      const img = document.createElement("img");
+      img.src = data.data_url;
+      img.alt = "QR " + text;
+      out.replaceChildren(img);
+    } catch (e) { showToast("Gagal buat QR: " + e.message, { ok: false }); }
+  }
+  function tkBindQr() {
+    const root = $("#tkWorkbench");
+    const btn = $("#tkQrBtn"); if (btn) btn.addEventListener("click", tkRunQr);
+    const ex = $("#tkQrExample"); if (ex) ex.addEventListener("click", () => { const input = $("#tkQrInput"); if (input) input.value = "https://scrapix.local"; tkRunQr(); });
+    tkBindCopyOut(root);
+  }
+
+  function tkTimestampTemplate(t) {
+    return tkGenericWorkbench(t,
+      tkField("Unix timestamp atau tanggal", '<input class="tk-text-input" id="tkTimestampInput" value="" placeholder="1766636700 atau 2026-12-25T11:25" spellcheck="false" autocomplete="off">'),
+      '<button class="tk-primary-btn" id="tkTimestampBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Konversi</button>' +
+      '<button class="tk-ghost-btn" id="tkTimestampNow" type="button">Sekarang</button>',
+      '<pre class="tk-out" id="tkTimestampOut">Hasil konversi akan muncul di sini.</pre>'
+    );
+  }
+  function tkRunTimestamp() {
+    const input = $("#tkTimestampInput");
+    const out = $("#tkTimestampOut");
+    if (!input || !out) return;
+    const raw = String(input.value || "").trim();
+    if (!raw) { out.textContent = "Isi Unix timestamp atau string tanggal dulu."; return; }
+    let date;
+    if (/^-?\d+(\.\d+)?$/.test(raw)) {
+      const num = Number(raw);
+      const ms = Math.abs(num) >= 1e12 ? num : num * 1000;
+      date = new Date(ms);
+    } else {
+      date = new Date(raw);
+    }
+    if (!date || Number.isNaN(date.getTime())) {
+      out.textContent = "Format tidak dikenali. Contoh: 1766636700 atau 2026-12-25T11:25.";
+      return;
+    }
+    const ms = date.getTime();
+    const sec = Math.floor(ms / 1000);
+    let localFull = "";
+    let localTime = "";
+    try { localFull = date.toLocaleString("id-ID", { dateStyle: "full", timeStyle: "medium" }); }
+    catch { localFull = date.toString(); }
+    try { localTime = date.toLocaleString("id-ID"); } catch { localTime = date.toString(); }
+    out.textContent = [
+      "Unix (detik): " + sec,
+      "Unix (milidetik): " + ms,
+      "Lokal: " + localFull,
+      "UTC: " + date.toISOString(),
+      "ISO lokal: " + localTime,
+    ].join("\n");
+  }
+  function tkBindTimestamp() {
+    const root = $("#tkWorkbench");
+    const btn = $("#tkTimestampBtn"); if (btn) btn.addEventListener("click", tkRunTimestamp);
+    const now = $("#tkTimestampNow"); if (now) now.addEventListener("click", () => {
+      const input = $("#tkTimestampInput"); if (input) input.value = String(Math.floor(Date.now() / 1000));
+      tkRunTimestamp();
+    });
+    const input = $("#tkTimestampInput");
+    if (input) input.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); tkRunTimestamp(); } });
+    tkBindCopyOut(root);
+  }
+
+  /* ---- Backup ---- */
+  function tkBackupTemplate(t) {
+    return '<div class="tk-wb-card">' + tkWbHead(t) +
+      '<div class="tk-wb-body"><div class="tk-generic-grid">' +
+      '<div class="tk-pane"><div class="tk-pane-head"><button class="tk-pane-tab active" type="button">Backup</button></div>' +
+      '<div class="tk-pane-body" style="min-height:0;">' +
+      '<p style="margin:0 0 10px;font-size:10.5px;line-height:1.55;color:var(--muted);">Zip folder Scrapix (downloads + file hasil) ke folder <b style="color:#dbe3e8;">Backups</b>. Bisa manual atau otomatis saat aplikasi dibuka.</p>' +
+      '<div class="tk-actions" style="margin-top:0;"><button class="tk-primary-btn" id="tkBackupBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h5l2 2h5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M12 11v6M9 14h6"/></svg>Backup sekarang</button></div>' +
+      '<label class="tk-check-inline" style="margin-top:11px;"><input id="tkBackupAuto" type="checkbox"> Auto backup harian saat app dibuka</label>' +
+      '<div id="tkBackupOut" class="hint" style="margin-top:10px;font-size:10px;line-height:1.5;color:var(--muted);"></div>' +
+      "</div></div>" +
+      '<div class="tk-pane"><div class="tk-pane-head"><button class="tk-pane-tab active" type="button">Riwayat backup</button><span class="tk-pane-tools"><button class="tk-mini-icon-btn" type="button" id="tkBackupRefresh" title="Muat ulang daftar backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></span></div>' +
+      '<div class="tk-pane-body" style="min-height:0;padding:0;"><div class="tk-backup-list" id="tkBackupList"><div class="tk-drawer-empty">Memuat backup...</div></div></div></div>' +
+      "</div></div></div>";
+  }
+  function tkBackupDate(mtime) {
+    try {
+      return new Date(Number(mtime || 0) * 1000).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+    } catch { return new Date(Number(mtime || 0) * 1000).toString(); }
+  }
+  async function tkLoadBackups() {
+    const box = $("#tkBackupList");
+    if (!box) return;
+    box.innerHTML = '<div class="tk-drawer-empty">Memuat backup...</div>';
+    try {
+      const data = await api("/api/tools/backups");
+      const list = Array.isArray(data.backups) ? data.backups : [];
+      if (!list.length) {
+        box.innerHTML = '<div class="tk-drawer-empty">Belum ada backup. Tekan Backup sekarang.</div>';
+        return;
       }
+      box.innerHTML = list.map((b) => (
+        '<div class="tk-backup-row"><span class="tk-ico tk-ico-purple">' + tkIcon("backup") + "</span>" +
+        '<span class="tk-backup-meta"><b>' + tkEsc(b.name || "backup.zip") + "</b><small>" + tkEsc(tkBackupDate(b.mtime)) + " · " + tkEsc(fmtBytes(Number(b.size) || 0)) + "</small></span>" +
+        '<a class="tk-mini-icon-btn" href="/api/files/download?path=' + encodeURIComponent(b.path || ("Backups/" + (b.name || ""))) + '" download title="Unduh backup">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 19h16"/></svg></a></div>'
+      )).join("");
     } catch (e) {
-      if (out) out.textContent = "Gagal: " + e.message;
+      box.innerHTML = '<div class="tk-drawer-empty">Gagal memuat backup: ' + tkEsc(e.message) + "</div>";
     }
   }
-
-  const AUTO_BACKUP_KEY = "scrapix-auto-backup-v1";
-
-  function autoBackupPrefs() {
-    try {
-      const raw = localStorage.getItem(AUTO_BACKUP_KEY);
-      const val = raw ? JSON.parse(raw) : null;
-      return val && typeof val === "object" ? val : { enabled: false, last: 0 };
-    } catch { return { enabled: false, last: 0 }; }
-  }
-
-  function saveAutoBackupPrefs(prefs) {
-    try { localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(prefs || {})); } catch {}
-  }
-
-  async function maybeAutoBackup(force = false) {
-    const prefs = autoBackupPrefs();
-    if (!prefs.enabled) return;
-    if (!force && Date.now() - Number(prefs.last || 0) < 24 * 3600 * 1000) return;
-    try {
-      const data = await api("/api/tools/backup", {});
-      saveAutoBackupPrefs({ ...prefs, last: Date.now() });
-      const out = $("#backupOut");
-      if (out) out.textContent = "Auto backup: " + data.path + " · " + fmtBytes(data.size || 0);
-    } catch {}
-  }
-
-  async function toolkitBackup() {
-    const out = $("#backupOut");
+  async function tkRunBackup() {
+    const out = $("#tkBackupOut");
     if (out) out.textContent = "Membuat backup zip...";
     try {
       const data = await api("/api/tools/backup", {});
@@ -22737,68 +24260,88 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
       const prefs = autoBackupPrefs();
       saveAutoBackupPrefs({ ...prefs, last: Date.now() });
       showToast("Backup selesai: " + data.name);
+      await tkLoadBackups();
     } catch (e) {
       if (out) out.textContent = "Gagal backup: " + e.message;
+      showToast("Gagal backup: " + e.message, { ok: false });
     }
   }
-
-  function setupAutoBackup() {
-    const cb = $("#backupAuto");
+  function tkBindBackup() {
+    const btn = $("#tkBackupBtn");
+    if (btn) btn.addEventListener("click", tkRunBackup);
+    const refresh = $("#tkBackupRefresh");
+    if (refresh) refresh.addEventListener("click", tkLoadBackups);
+    const cb = $("#tkBackupAuto");
     if (cb) {
       cb.checked = !!autoBackupPrefs().enabled;
       cb.addEventListener("change", () => {
         const prefs = autoBackupPrefs();
         saveAutoBackupPrefs({ ...prefs, enabled: cb.checked });
-        if (cb.checked) maybeAutoBackup(false);
+        if (cb.checked) maybeAutoBackup(false).catch(() => {});
       });
     }
+    tkLoadBackups();
+  }
+
+  /* ---- Auto backup (manual + daily on open) ---- */
+  const AUTO_BACKUP_KEY = "scrapix-auto-backup-v1";
+  function autoBackupPrefs() {
+    try {
+      const raw = localStorage.getItem(AUTO_BACKUP_KEY);
+      const val = raw ? JSON.parse(raw) : null;
+      return val && typeof val === "object" ? val : { enabled: false, last: 0 };
+    } catch { return { enabled: false, last: 0 }; }
+  }
+  function saveAutoBackupPrefs(prefs) {
+    try { localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(prefs || {})); } catch {}
+  }
+  async function maybeAutoBackup(force = false) {
+    const prefs = autoBackupPrefs();
+    if (!prefs.enabled) return;
+    if (!force && Date.now() - Number(prefs.last || 0) < 24 * 3600 * 1000) return;
+    try {
+      const data = await api("/api/tools/backup", {});
+      saveAutoBackupPrefs({ ...prefs, last: Date.now() });
+      const out = $("#tkBackupOut");
+      if (out) out.textContent = "Auto backup: " + data.path + " · " + fmtBytes(data.size || 0);
+      if (tkState.tool === "backup") tkLoadBackups();
+    } catch {}
+  }
+  function setupAutoBackup() {
     setTimeout(() => { maybeAutoBackup(false).catch(() => {}); }, 1600);
   }
 
-  /* ---- tools ---- */
-  async function toolkitHash() {
-    const out = $("#hashOut");
-    try {
-      const data = await api("/api/tools/hash", { text: $("#hashInput").value, algo: $("#hashAlgo").value });
-      if (out) { out.hidden = false; out.textContent = data.hex; }
-    } catch (e) { if (out) { out.hidden = false; out.textContent = "Gagal: " + e.message; } }
-  }
-
-  async function toolkitBase64(mode) {
-    const out = $("#base64Out");
-    try {
-      const data = await api("/api/tools/base64", { text: $("#base64Input").value, mode });
-      if (out) { out.hidden = false; out.textContent = data.output; }
-    } catch (e) { if (out) { out.hidden = false; out.textContent = "Gagal: " + e.message; } }
-  }
-
-  async function toolkitJson(mode) {
-    const out = $("#jsonOut");
-    try {
-      const data = await api("/api/tools/json", { text: $("#jsonInput").value, mode });
-      if (out) { out.hidden = false; out.textContent = data.output; }
-      if (mode !== "validate" && data.valid === false) showToast("JSON tidak valid: " + (data.error || ""), { ok: false });
-    } catch (e) { if (out) { out.hidden = false; out.textContent = "Gagal: " + e.message; } }
-  }
-
-  async function toolkitQr() {
-    const out = $("#qrOut");
-    const text = String($("#qrInput") ? $("#qrInput").value : "").trim();
-    if (!text) {
-      showToast("Isi teks/URL dulu.", { ok: false });
-      return;
+  function toolkitInit() {
+    if (tkState.initialized) return;
+    tkState.initialized = true;
+    tkHttpLoadStorage();
+    const search = $("#tkSearch");
+    if (search) {
+      search.addEventListener("input", () => {
+        tkState.query = search.value;
+        const list = tkFilteredTools();
+        if (list.length && !list.some((t) => t.id === tkState.tool)) {
+          if (tkState.tool === "http") tkHttpSyncFromDom();
+          tkState.tool = list[0].id;
+          tkRenderWorkbench();
+        }
+        tkRenderToolList();
+      });
     }
-    try {
-      const data = await api("/api/tools/qr", { text });
-      if (out) {
-        const img = document.createElement("img");
-        img.src = data.data_url;
-        img.alt = "QR";
-        out.replaceChildren(img);
-      }
-    } catch (e) {
-      showToast("Gagal buat QR: " + e.message, { ok: false });
-    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "/" || viewName() !== "toolkit") return;
+      const tag = (e.target && e.target.tagName) || "";
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable)) return;
+      e.preventDefault();
+      if (search) search.focus();
+    });
+    tkRenderTabs();
+    tkRenderToolList();
+    tkRenderWorkbench();
+  }
+  function toolkitEnterView() {
+    if (!tkState.initialized) toolkitInit();
+    if (tkState.tool === "backup") tkLoadBackups();
   }
 
   /* ---- Nebeng ---- */
@@ -23287,19 +24830,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     }
   });
 
-  // Network/backup events
-  if ($("#netPingBtn")) $("#netPingBtn").onclick = toolkitPing;
-  if ($("#netPortBtn")) $("#netPortBtn").onclick = toolkitCheckPort;
-  if ($("#netWolBtn")) $("#netWolBtn").onclick = toolkitWol;
-  if ($("#httpTestBtn")) $("#httpTestBtn").onclick = toolkitHttpTest;
-  if ($("#backupBtn")) $("#backupBtn").onclick = toolkitBackup;
-
-  if ($("#hashBtn")) $("#hashBtn").onclick = toolkitHash;
-  if ($("#base64EncBtn")) $("#base64EncBtn").onclick = () => toolkitBase64("encode");
-  if ($("#base64DecBtn")) $("#base64DecBtn").onclick = () => toolkitBase64("decode");
-  if ($("#jsonFormatBtn")) $("#jsonFormatBtn").onclick = () => toolkitJson("format");
-  if ($("#jsonMinifyBtn")) $("#jsonMinifyBtn").onclick = () => toolkitJson("minify");
-  if ($("#qrBtn")) $("#qrBtn").onclick = toolkitQr;
+  // Toolkit bindings are managed by toolkitInit()/tkBind*() after the workbench renders.
 
   // Files v2 events
   fxBindEvents();
@@ -23319,6 +24850,7 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
   function initToolkitAndShare() {
     initYtdlpExtraArgs();
     startReminderPolling();
+    toolkitInit();
     setupAutoBackup();
   }
 
