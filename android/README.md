@@ -216,7 +216,7 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
 10. Riwayat per section: menu global "Riwayat" dihapus dari sidebar. Tombol pojok
     kanan atas ada di Downloader (`#historyDownloaderBtn`), Konverter
     (`#historyConvertBtn`), Dokumen/PDF (`#historyPdfBtn`), Anime
-    (`#animeDownloadHistoryBtn` di kiri + `#animeWatchHistoryBtn` di kanan), dan Komik
+    (`#animeDownloadHistoryBtn` + `#animeWatchHistoryBtn` di topbar kanan), dan Komik
     (`#historyComicBtn` dengan tab Dibaca/Diunduh). Satu
     drawer `#historyDrawer` dengan backdrop; data dari `/api/history?scope=downloader|
     convert|anime|comic`, `/api/pdf/history`, dan reading store server-side
@@ -236,33 +236,42 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     `thumbnail` agar grouping & badge `Terdownload ✓` akurat.
 11. Anime: beranda ala YouTube dari `/api/anime/home` (parse data Miruro: spotlight,
     Lagi Ramai, Episode Terbaru, Segera Tayang; cache 10 menit + fallback data lama
-    saat provider error), grid search, detail episode, dan **Lanjut Nonton**
-    (watch history server-side + mirror localStorage `scrapix-anime-watch-history-v1`:
-    show/episode/detik/complete; kartu beranda ambil entry belum selesai terbaru;
-    riwayat lengkap + grouping per anime ada di tombol pojok kanan atas). Streaming
-    memakai hls.js bundled (`src/scrapix/static/vendor/hls.min.js`, ikut
-    di-cache service worker) lewat proxy HLS lokal bertoken `/api/anime/hls/<token>`
-    (rewrite m3u8 + URI key/subtitle, teruskan `Range`, inject `Origin`/`Referer`
-    provider, token berlaku 4 jam). Pilihan Sub/Dub dan kualitas. Player custom
-    (tanpa `<video controls>` native): overlay gelap-emerald dengan seek bar hijau
-    (played/buffer/thumb + drag seek), tombol play/pause di kiri bawah DAN tombol
-    besar di tengah video (tampil saat play maupun pause selama chrome terlihat),
-    tombol skip dengan arrow SVG hijau, waktu elapsed/total, spinner buffering,
-    tombol fullscreen; top bar kiri menampilkan judul anime + `Episode N` dan kanan
-    sengaja kosong (tanpa tombol X). Subtitle bisa diatur via slider X/Y (0–100) +
-    preset **Kiri / Kanan / Atas / Bawah** + ukuran 70–180%; panel **Aa** di kontrol
-    bawah tersedia juga di fullscreen, ada live preview `Contoh subtitle`. Saat
-    chrome sembunyi subtitle turun ke posisi X/Y; saat chrome muncul digeser aman
-    kalau bakal nabrak kontrol/top bar (reposisi instan, tanpa transisi left/top,
-    jadi cue 1 vs 2 baris nggak kelihatan meluncur). Chrome
-    (top bar + bottom controls) auto-hide setelah `anime_controls_timeout` (default
-    3 dtk, 1–30 dtk), tap video toggle, tetap tampil saat pause. Tahan video ±420ms
-    = 2× speed sementara (lepas restore kecepatan sebelumnya), double tap/klik kiri
-    35% = mundur, kanan 35% = maju sebesar `anime_skip_seconds` (default 10 dtk,
-    2–60 dtk), tengah = play/pause. Indikator skip pakai arrow SVG hijau + teks
-    (tanpa emoji); double-tap beruntun di sisi yang sama numpuk (mis. 3× double-tap
-    = +30 dtk, total ditampilkan dan reset kalau pindah sisi/jeda). Dua setting itu
-    ada di kartu player dan tersimpan di reading store server-side
+    saat provider error). Backend tidak lagi memotong rail di 12/24 item; frontend
+    menampilkan semua item rail + tombol **Lihat semua (N)** ke grid penuh, kartu
+    hasil pencarian memakai grid yang sama, dan kartu beranda membuka halaman detail
+    dengan hero lebar, aksi **Putar Eps N / Download Episode**, player di atas kartu
+    **Daftar Episode** yang bisa dicari, penanda episode ditonton/resume, serta
+    **Lanjut Nonton** (watch history server-side + mirror localStorage
+    `scrapix-anime-watch-history-v1`: show/episode/detik/complete; kartu beranda ambil
+    entry belum selesai terbaru; riwayat lengkap + grouping per anime ada di tombol
+    pojok kanan atas). Top bar berisi search field lebar + tombol **Riwayat Download /
+    Riwayat Nonton**. Streaming memakai hls.js bundled
+    (`src/scrapix/static/vendor/hls.min.js`, ikut di-cache service worker) lewat proxy
+    HLS lokal bertoken `/api/anime/hls/<token>` (rewrite m3u8 + URI key/subtitle,
+    teruskan `Range`, inject `Origin`/`Referer` provider, token berlaku 4 jam).
+    Pilihan Sub/Dub dan kualitas. Player custom (tanpa `<video controls>` native):
+    overlay gelap-emerald dengan seek bar hijau (played/buffer/thumb + drag seek),
+    tombol play/pause di kiri bawah DAN tombol besar di tengah video (tampil saat
+    play maupun pause selama chrome terlihat), tombol skip dengan arrow SVG hijau,
+    waktu elapsed/total, spinner buffering, tombol volume + slider volume inline
+    (mute mengingat volume sebelumnya), tombol fullscreen; top bar kiri menampilkan
+    judul anime + `Episode N · Sub/Dub` dan kanan chip kualitas. Tombol **Aa** membuka
+    panel **Pengaturan Subtitle** (slider X/Y 0–100 + preset **Kiri / Kanan / Atas /
+    Bawah** + ukuran 70–180%, live preview `Contoh subtitle`) di bawah watch bar &
+    di atas Daftar Episode; tombol gear membuka panel **Pengaturan Pemutar** (Skip
+    2× tap, Kontrol hilang, hint gestur). Saat fullscreen kedua panel dipindah
+    mengambang ke dalam `#animePlayer` lalu dikembalikan ke bawah watch bar saat
+    keluar. Saat chrome sembunyi subtitle turun ke posisi X/Y; saat chrome muncul
+    digeser aman kalau bakal nabrak kontrol/top bar (reposisi instan, tanpa transisi
+    left/top, jadi cue 1 vs 2 baris nggak kelihatan meluncur). Chrome (top bar +
+    bottom controls) auto-hide setelah `anime_controls_timeout` (default 3 dtk, 1–30
+    dtk), tap video toggle, tetap tampil saat pause. Tahan video ±420ms = 2× speed
+    sementara (lepas restore kecepatan sebelumnya), double tap/klik kiri 35% = mundur,
+    kanan 35% = maju sebesar `anime_skip_seconds` (default 10 dtk, 2–60 dtk), tengah =
+    play/pause. Indikator skip pakai arrow SVG hijau + teks (tanpa emoji); double-tap
+    beruntun di sisi yang sama numpuk (mis. 3× double-tap = +30 dtk, total
+    ditampilkan dan reset kalau pindah sisi/jeda). Dua setting itu ada di panel
+    Pengaturan Pemutar dan tersimpan di reading store server-side
     (`PUT /api/reading/prefs`, mirror localStorage `scrapix-anime-skip-seconds-v1` /
     `scrapix-anime-controls-timeout-v1`; subtitle X/Y/size pakai
     `anime_subtitle_x|y|size` + key lokal masing-masing).

@@ -319,11 +319,11 @@ def _parse_home(raw: str) -> dict:
         raise AnimeError("Format beranda provider berubah.")
     sections = []
     if airing:
-        sections.append({"id": "trending", "title": "Lagi Ramai", "items": airing[:12]})
+        sections.append({"id": "trending", "title": "Lagi Ramai", "items": airing})
     if latest:
-        sections.append({"id": "latest", "title": "Episode Terbaru", "items": latest[:24]})
+        sections.append({"id": "latest", "title": "Episode Terbaru", "items": latest})
     if upcoming:
-        sections.append({"id": "upcoming", "title": "Segera Tayang", "items": upcoming[:12]})
+        sections.append({"id": "upcoming", "title": "Segera Tayang", "items": upcoming})
     return {
         "provider": PROVIDER_LABEL,
         "spotlight": airing[:5],

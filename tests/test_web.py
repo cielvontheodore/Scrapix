@@ -66,6 +66,65 @@ def test_pdf_viewer_continuous_gesture_markup(client):
     assert "pdfPageIndexForScroll" in html
 
 
+def test_anime_v2_markup(client):
+    html = client.get("/").get_data(as_text=True)
+
+    public_ids = [
+        "view-anime", "animeProviderHint", "animeQuery", "animeSearchBtn",
+        "animeDownloadHistoryBtn", "animeWatchHistoryBtn", "animeHome",
+        "animeHero", "animeContinueCard", "animeHomeStatus",
+        "animeHomeSections", "animeDetailView", "animeDetailHero",
+        "animeWatchCard", "animeProgCard", "animeEpCard",
+        "animeSubtitlePanel", "animePlayerSettings", "animeSkipSeconds",
+        "animeControlsTimeout", "animeSubtitleBtn", "animeSettingsBtn",
+        "animeFullscreenBtn", "animeVolumeBtn", "animeVolumeSlider",
+        "animeSkipToast", "animePlayBtn", "animeBackBtn",
+        "animeForwardBtn", "animeQuality", "animeSubtitle", "animeDownload",
+        "animeModeSub", "animeModeDub", "animeVideo", "animePlayer",
+        "animeHeroPlay", "animeDetailPlay", "animeEpSearch", "animeEpisodes",
+        "animeAllView", "animeAllGrid", "animeAllBack", "animeSearchView",
+        "animeResults", "animeBackHome", "animeShowBack",
+        "animeSubtitleOverlay", "animeSubtitleClose", "animeSettingsClose",
+    ]
+    for element_id in public_ids:
+        assert f'id="{element_id}"' in html, element_id
+
+    new_markup = [
+        'class="an-topbar"', 'class="an-hero"', "an-rail", 'class="an-grid"',
+        'class="an-detail-hero"', 'class="an-ep-panel"',
+        'class="an-watch-panel"', "an-side-panel", "an-setting-grid",
+        "an-sub-presets", "an-ep-search", "an-poster-fallback",
+    ]
+    for marker in new_markup:
+        assert marker in html, marker
+
+    # Detail view order: hero, then watch/player card, then episode card.
+    assert (
+        html.index('id="animeDetailHero"')
+        < html.index('id="animeWatchCard"')
+        < html.index('id="animeEpCard"')
+    )
+
+    # Player controls: volume, subtitle panel with presets/ranges, settings.
+    assert 'data-sub-range="x"' in html
+    assert 'data-sub-range="y"' in html
+    assert 'data-sub-range="size"' in html
+    for preset in ("left", "right", "top", "bottom"):
+        assert f'data-sub-preset="{preset}"' in html, preset
+    assert 'id="animeVolume"' in html
+    assert 'id="animeVolumeSlider"' in html
+    assert 'id="animeSkipSeconds"' in html
+    assert 'id="animeControlsTimeout"' in html
+    assert "an-sub-sliders" in html
+
+    # Old duplicate subtitle settings block and old anime search card are gone.
+    assert "animeSubtitleSettings" not in html
+    assert 'id="animeSearchCard"' not in html
+
+    # Anime route toggles the body view class.
+    assert 'classList.toggle("view-anime"' in html
+
+
 def test_config_lists_sites(client):
     cfg = client.get("/api/config").get_json()
     assert [s["key"] for s in cfg["sites"]] == [

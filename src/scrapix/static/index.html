@@ -1450,6 +1450,289 @@ body.anime-fullscreen-open { overflow: hidden; }
   color: #86efac;
 }
 
+/* ---------- Anime v2 ---------- */
+body.view-anime .page { max-width: 1100px; }
+body.view-anime .page-head { margin-bottom: 14px; }
+
+.an-topbar { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; flex-wrap: wrap; }
+.an-search { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 7px; height: 40px; margin: 0; padding: 0 5px 0 11px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); }
+.an-search:focus-within { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+.an-search > svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
+.an-search input { flex: 1; width: auto; min-width: 0; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--fg); font-size: 12px; box-shadow: none; appearance: none; }
+.an-search input:hover, .an-search input:focus { border: 0; background: transparent; box-shadow: none; }
+.an-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.an-search input::placeholder { color: var(--muted-2); }
+.an-search-btn { flex: none; height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-fg); font: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+.an-search-btn:hover:not(:disabled) { background: var(--accent-hover); }
+.an-search-btn:disabled { opacity: .55; cursor: wait; }
+.an-top-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.an-history-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: #dbe1e7; font: inherit; font-size: 10.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.an-history-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.an-history-btn svg { width: 14px; height: 14px; color: #9fb0a7; flex: none; }
+.an-provider-hint { display: none; }
+
+/* anime home */
+.an-home[hidden], .an-hero[hidden], .an-continue[hidden] { display: none !important; }
+.an-hero { position: relative; overflow: hidden; min-height: 300px; margin-bottom: 13px; border-radius: 18px; border: 1px solid var(--border); background: #101113; box-shadow: 0 16px 42px rgba(0, 0, 0, .25); }
+.an-hero-backdrop { position: absolute; inset: 0; background: linear-gradient(120deg, #1f3b32 0%, #152331 45%, #241b35 100%); background-position: center; background-size: cover; opacity: .55; filter: blur(18px) saturate(1.2); transform: scale(1.12); }
+.an-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 10, 10, .96) 0%, rgba(8, 10, 10, .82) 48%, rgba(8, 10, 10, .36) 100%), linear-gradient(0deg, rgba(8, 10, 10, .78), transparent 45%); pointer-events: none; }
+.an-hero-inner { position: relative; z-index: 1; display: flex; align-items: center; gap: 22px; padding: 22px 24px; min-height: 300px; }
+.an-hero-poster { position: relative; flex: none; width: 166px; height: 236px; border-radius: 13px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .14); background: #101214; box-shadow: 0 18px 42px rgba(0, 0, 0, .55); }
+.an-hero-cover { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
+.an-hero-copy { flex: 1; min-width: 0; }
+.an-eyebrow { display: inline-flex; align-items: center; gap: 5px; font-size: 8.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #86efac; }
+.an-eyebrow svg { width: 12px; height: 12px; flex: none; }
+.an-hero-copy h2 { margin: 6px 0 7px; font-size: 27px; line-height: 1.1; font-weight: 750; letter-spacing: -.03em; color: #f8fafc; }
+.an-hero-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 9px; }
+.an-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; border: 1px solid var(--border); background: rgba(15, 16, 18, .7); color: #cbd1d8; font-size: 9px; font-weight: 650; line-height: 1.3; backdrop-filter: blur(4px); }
+.an-chip.green { color: #86efac; border-color: var(--accent-line); background: rgba(34, 197, 94, .13); }
+.an-chip.amber { color: #fcd34d; border-color: rgba(251, 191, 36, .25); background: rgba(251, 191, 36, .12); }
+.an-hero-desc { margin: 0; max-width: 560px; font-size: 11.5px; line-height: 1.55; color: #b8c1c9; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.an-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.an-primary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-fg); font: inherit; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background .15s ease, opacity .15s ease; }
+.an-primary-btn:hover:not(:disabled) { background: var(--accent-hover); }
+.an-primary-btn:disabled { opacity: .5; cursor: default; }
+.an-primary-btn svg { width: 13px; height: 13px; flex: none; }
+.an-ghost-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .13); background: rgba(20, 22, 24, .6); color: #e8ecef; font: inherit; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; backdrop-filter: blur(6px); transition: background .15s ease, border-color .15s ease, opacity .15s ease; }
+.an-ghost-btn:hover:not(:disabled) { background: rgba(32, 35, 38, .85); border-color: rgba(255, 255, 255, .22); }
+.an-ghost-btn:disabled { opacity: .5; cursor: default; }
+.an-ghost-btn svg { width: 13px; height: 13px; flex: none; }
+.an-hero-dots { display: flex; align-items: center; gap: 5px; margin-left: 4px; }
+.an-hero-dot { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .3); cursor: pointer; transition: width .15s ease, background .15s ease; }
+.an-hero-dot.on { width: 17px; background: #86efac; }
+.an-poster-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.an-poster-fallback::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 28% 22%, rgba(255, 255, 255, .26), transparent 42%), radial-gradient(circle at 80% 82%, rgba(0, 0, 0, .34), transparent 48%); }
+.an-poster-fallback::after { content: ""; position: absolute; inset: -20% -10%; background: repeating-linear-gradient(120deg, transparent 0 12px, rgba(255, 255, 255, .045) 12px 14px); }
+.an-poster-initials { position: relative; z-index: 1; font-size: 34px; font-weight: 850; letter-spacing: -.06em; text-shadow: 0 4px 18px rgba(0, 0, 0, .3); }
+.an-hero-poster .an-poster-initials { font-size: 46px; }
+
+.an-continue { display: flex; align-items: center; gap: 11px; margin-bottom: 15px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--accent-line); background: linear-gradient(135deg, rgba(34, 197, 94, .12), #101214 62%); }
+.an-continue-poster { position: relative; width: 42px; height: 58px; flex: none; border-radius: 7px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .12); background: #101214; }
+.an-continue-cover { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
+.an-continue-poster .an-poster-initials { font-size: 16px; }
+.an-continue-copy { flex: 1; min-width: 0; }
+.an-continue-copy .an-eyebrow { font-size: 8px; margin-bottom: 2px; }
+.an-continue-title { font-size: 11.5px; font-weight: 650; color: #eef1f4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.an-continue-meta { margin-top: 3px; font-size: 9px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.an-continue-progress { height: 4px; margin-top: 6px; border-radius: 999px; background: #1d2822; overflow: hidden; max-width: 320px; }
+.an-continue-progress i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #16a34a, #4ade80); border-radius: inherit; }
+.an-continue .an-primary-btn { height: 33px; padding: 0 12px; font-size: 10px; flex: none; }
+
+.an-home-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 11px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 13px; }
+.an-home-status[hidden] { display: none !important; }
+.an-retry-btn { height: 32px; font-size: 10px; }
+.an-home-foot { display: flex; justify-content: center; margin: 2px 0 4px; }
+.an-refresh-btn { padding: 6px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; }
+.an-refresh-btn:hover { color: #86efac; background: var(--accent-soft); }
+
+.an-rail { margin-bottom: 15px; position: relative; }
+.an-rail-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.an-rail-title-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.an-rail-title { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: -.015em; color: #eef1f4; }
+.an-rail-count { padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border); background: #101214; color: var(--muted); font-size: 8.5px; font-weight: 650; white-space: nowrap; }
+.an-rail-actions { display: flex; align-items: center; gap: 5px; flex: none; }
+.an-see-all { border: 0; background: transparent; color: #86efac; font: inherit; font-size: 9.5px; font-weight: 650; padding: 4px 4px; white-space: nowrap; cursor: pointer; }
+.an-see-all:hover { color: #bbf7d0; text-decoration: underline; }
+.an-arrow-btn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: #dbe1e7; cursor: pointer; }
+.an-arrow-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.an-arrow-btn svg { width: 13px; height: 13px; }
+.an-rail-scroll { display: flex; gap: 10px; overflow-x: auto; padding: 2px 1px 8px; scroll-snap-type: x proximity; scrollbar-width: thin; scroll-behavior: smooth; scrollbar-color: #2a2c31 transparent; }
+.an-card { flex: none; width: 146px; padding: 0; border: 0; background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; scroll-snap-align: start; }
+.an-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
+.an-card-poster { position: relative; width: 146px; aspect-ratio: 2 / 3; border-radius: 11px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); box-shadow: 0 10px 22px rgba(0, 0, 0, .2); transition: transform .18s ease, border-color .18s ease; }
+.an-card:hover .an-card-poster { transform: translateY(-2px); border-color: var(--border-strong); }
+.an-card-poster img { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; }
+.an-card-poster .an-poster-initials { font-size: 34px; }
+.an-card-badge { position: absolute; left: 6px; top: 6px; z-index: 2; padding: 3px 6px; border-radius: 6px; background: rgba(5, 8, 7, .74); color: #f1f5f4; font-size: 8px; font-weight: 700; backdrop-filter: blur(5px); }
+.an-card-badge.score { color: #fcd34d; }
+.an-card-badge.hot { color: #86efac; }
+.an-card-play { position: absolute; right: 7px; bottom: 7px; z-index: 2; width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; background: rgba(34, 197, 94, .94); color: #04150a; opacity: 0; transform: translateY(4px); transition: opacity .16s ease, transform .16s ease; }
+.an-card:hover .an-card-play { opacity: 1; transform: none; }
+.an-card-play svg { width: 12px; height: 12px; margin-left: 1px; }
+.an-card-title { margin-top: 6px; font-size: 10.5px; font-weight: 650; line-height: 1.32; color: #eef1f4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.an-card-meta { margin-top: 2px; font-size: 8.5px; color: var(--muted); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* all + search views */
+.an-all-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.an-all-head-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.an-back-btn { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: #dbe1e7; font: inherit; font-size: 10px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.an-back-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.an-back-btn svg { width: 12px; height: 12px; flex: none; }
+.an-all-title { font-size: 16px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.an-all-count { margin-top: 2px; font-size: 9.5px; color: var(--muted); }
+.an-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 14px 10px; }
+.an-grid .an-card { width: auto; min-width: 0; }
+.an-grid .an-card-poster { width: 100%; }
+.an-grid .an-empty { grid-column: 1 / -1; padding: 26px 12px; text-align: center; font-size: 11px; color: var(--muted); border: 1px dashed var(--border); border-radius: 12px; }
+.an-search-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.an-search-head h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+.an-search-sub { margin: 3px 0 0; font-size: 10px; color: var(--muted); }
+.an-search-sub[hidden] { display: none !important; }
+
+/* detail */
+.an-detail-hero { position: relative; overflow: hidden; border-radius: 17px; border: 1px solid var(--border); margin-bottom: 13px; background: #101113; }
+.an-detail-bg { position: absolute; inset: 0; opacity: .55; background: linear-gradient(120deg, #1f3b32 0%, #152331 48%, #241b35 100%); background-position: center; background-size: cover; filter: blur(18px) saturate(1.2); transform: scale(1.12); }
+.an-detail-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 10, 10, .96) 0%, rgba(8, 10, 10, .82) 55%, rgba(8, 10, 10, .42) 100%), linear-gradient(0deg, rgba(8, 10, 10, .72), transparent 50%); pointer-events: none; }
+.an-detail-inner { position: relative; z-index: 1; display: flex; gap: 17px; padding: 18px; align-items: flex-start; }
+.an-detail-poster { position: relative; width: 132px; height: 188px; flex: none; border-radius: 11px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .13); background: #101214; box-shadow: 0 14px 34px rgba(0, 0, 0, .5); }
+.an-detail-cover { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
+.an-detail-poster .an-poster-initials { font-size: 38px; }
+.an-detail-copy { flex: 1; min-width: 0; }
+.an-detail-copy h2 { margin: 5px 0 7px; font-size: 22px; line-height: 1.15; font-weight: 750; letter-spacing: -.025em; }
+.an-detail-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+.an-detail-desc { margin: 0; max-width: 660px; font-size: 11px; line-height: 1.55; color: #c0c8cf; }
+.an-detail-desc[hidden], .an-detail-meta[hidden] { display: none !important; }
+.an-detail-copy .an-hero-actions { margin-top: 12px; }
+
+/* episode panel */
+.an-ep-panel { padding: 14px 15px 15px; border: 1px solid var(--border); border-radius: 15px; background: linear-gradient(180deg, #121315, #0f1012); box-shadow: 0 14px 32px rgba(0, 0, 0, .16); margin-bottom: 12px; }
+.an-ep-panel[hidden] { display: none !important; }
+.an-prog-panel { margin-bottom: 12px; }
+.an-ep-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 11px; flex-wrap: wrap; }
+.an-ep-title { font-size: 12px; font-weight: 700; color: #eef1f4; }
+.an-ep-sub { margin-top: 3px; font-size: 9.5px; color: var(--muted); }
+.an-ep-search { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 9px; margin: 0; border-radius: 9px; border: 1px solid var(--border); background: #0d0f10; width: min(100%, 180px); }
+.an-ep-search:focus-within { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+.an-ep-search svg { width: 12px; height: 12px; color: var(--muted); flex: none; }
+.an-ep-search input { flex: 1; width: auto; min-width: 0; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--fg); font-size: 10px; box-shadow: none; appearance: none; }
+.an-ep-search input:hover, .an-ep-search input:focus { border: 0; background: transparent; box-shadow: none; }
+.an-ep-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.an-ep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; max-height: 300px; overflow: auto; padding-right: 3px; }
+.an-ep-btn { position: relative; height: 36px; padding: 0 6px; border-radius: 9px; border: 1px solid var(--border); background: #121416; color: #dfe5ea; font: inherit; font-size: 10px; font-weight: 650; cursor: pointer; }
+.an-ep-btn:hover { border-color: var(--border-strong); background: var(--surface-3); }
+.an-ep-btn.active { border-color: var(--accent-line); background: var(--accent-soft); color: #86efac; }
+.an-ep-btn.watched::after { content: ""; position: absolute; right: 6px; top: 6px; width: 5px; height: 5px; border-radius: 50%; background: #4ade80; }
+.an-ep-btn.resume:not(.active) { border-color: rgba(251, 191, 36, .32); color: #fcd34d; }
+.an-ep-empty { grid-column: 1 / -1; padding: 16px; text-align: center; font-size: 10px; color: var(--muted); }
+
+/* watch panel above episodes */
+.an-watch-panel { margin-bottom: 12px; border: 1px solid var(--border); border-radius: 15px; overflow: hidden; background: linear-gradient(180deg, #121315, #0f1012); box-shadow: 0 14px 32px rgba(0, 0, 0, .2); }
+.an-watch-panel[hidden] { display: none !important; }
+.an-watch-panel .an-player { margin: 0; border: 0; border-radius: 0; }
+.an-watch-panel .anime-player-top { min-height: 56px; padding: 10px 14px 22px; }
+.an-watch-panel .anime-player-bottom { padding: 24px 12px 9px; }
+.an-quality-chip { flex: none; padding: 3px 7px; border-radius: 6px; background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .15); color: #d9efe1; font-size: 8.5px; font-weight: 700; backdrop-filter: blur(5px); }
+.an-watch-panel .anime-subtitle-overlay { padding: 2px 8px; border-radius: 5px; background: rgba(0, 0, 0, .28); font-weight: 650; line-height: 1.35; }
+.an-seek-row { display: flex; align-items: center; gap: 9px; }
+.an-seek-row .anime-seek-wrap { flex: 1; min-width: 0; margin-bottom: 0; }
+.an-seek-row .anime-time { flex: none; margin-left: 0; font-size: 9px; color: #d4e2d8; }
+.an-seek-row #animeElapsed { color: inherit; font-weight: 600; }
+.an-seek-row .anime-time-sep { color: #9ca3af; }
+.an-watch-panel .anime-player-buttons { margin-top: 3px; gap: 4px; }
+.an-watch-panel .anime-pbtn { height: 32px; min-width: 32px; padding: 0 7px; border-radius: 8px; font-size: 9.5px; font-weight: 650; }
+.an-watch-panel .anime-pbtn svg { width: 15px; height: 15px; }
+.an-watch-panel .anime-skip-btn svg { width: 14px; height: 14px; }
+.an-watch-panel .anime-aa-btn { font-size: 11px; font-weight: 700; }
+.an-watch-panel .an-gear-btn svg { width: 16px; height: 16px; }
+.anime-pbtn.active, .anime-aa-btn[aria-expanded="true"], #animeSettingsBtn[aria-expanded="true"] { background: var(--accent-soft); color: #86efac; }
+.an-volume { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+.an-volume-range { -webkit-appearance: auto; appearance: auto; width: 62px; height: 4px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: transparent; box-shadow: none; accent-color: var(--accent); cursor: pointer; }
+.an-volume-range:hover, .an-volume-range:focus { border: 0; background: transparent; box-shadow: none; }
+.an-volume .an-vol-off { display: none; }
+.an-volume.muted .an-vol-on { display: none; }
+.an-volume.muted .an-vol-off { display: block; }
+
+.an-watch-bar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 9px; padding: 10px 12px 12px; border-top: 1px solid var(--border); background: rgba(10, 12, 12, .7); }
+.an-mode-group { display: inline-flex; gap: 3px; padding: 3px; border-radius: 9px; border: 1px solid var(--border); background: #0c0d0e; }
+.an-mode { height: 29px; padding: 0 11px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 9.5px; font-weight: 700; cursor: pointer; }
+.an-mode.on { background: var(--accent-soft); color: #86efac; }
+.an-watch-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.an-watch-field[hidden] { display: none !important; }
+.an-watch-field label { display: block; margin: 0; font-size: 8.5px; font-weight: 600; color: var(--muted-2); }
+.an-watch-field select { width: auto; min-width: 104px; height: 31px; margin: 0; padding: 0 25px 0 8px; border-radius: 8px; border: 1px solid var(--border); background-color: #0f1113; color: #dfe5ea; font: inherit; font-size: 9.5px; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2390929b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; background-size: 11px; box-shadow: none; }
+.an-watch-field select:hover, .an-watch-field select:focus { border-color: var(--accent-line); background-color: #0f1113; box-shadow: none; }
+.an-watch-meta { flex: 1 1 140px; min-width: 0; padding-bottom: 7px; font-size: 9px; color: var(--muted-2); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.an-watch-dl { margin-left: auto; height: 32px; padding: 0 11px; font-size: 9.5px; flex: none; border-color: var(--border); background: var(--surface-2); color: #dbe1e7; backdrop-filter: none; }
+.an-watch-dl:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+
+.an-side-panel { border-top: 1px solid var(--border); background: rgba(10, 12, 12, .82); padding: 11px 13px 13px; }
+.an-side-panel[hidden] { display: none !important; }
+.an-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.an-panel-head b { display: block; font-size: 10.5px; font-weight: 700; color: #eef1f4; }
+.an-panel-head span { display: block; margin-top: 2px; font-size: 9px; color: var(--muted); }
+.an-panel-close { width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.an-panel-close:hover { background: var(--surface-2); color: var(--fg); }
+.an-panel-close svg { width: 12px; height: 12px; }
+.an-sub-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+.an-sub-preset { height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--border); background: #101214; color: #cbd1d8; font: inherit; font-size: 9.5px; font-weight: 600; cursor: pointer; }
+.an-sub-preset:hover { border-color: var(--border-strong); color: var(--fg); }
+.an-sub-preset.on { border-color: var(--accent-line); background: var(--accent-soft); color: #86efac; }
+.an-sub-sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.an-sub-range { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; font-size: 9px; font-weight: 600; color: var(--muted); }
+.an-sub-range span:first-child { width: 30px; flex: none; }
+.an-sub-range span:last-child { width: 32px; flex: none; text-align: right; color: #cbd1d8; font-variant-numeric: tabular-nums; }
+.an-sub-range input[type="range"] { -webkit-appearance: auto; appearance: auto; flex: 1; width: auto; min-width: 0; height: 4px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: transparent; box-shadow: none; accent-color: var(--accent); cursor: pointer; }
+.an-sub-range input[type="range"]:hover, .an-sub-range input[type="range"]:focus { border: 0; background: transparent; box-shadow: none; }
+.an-setting-grid { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.an-setting { display: inline-flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 600; color: #cbd1d8; }
+.an-setting input { width: 54px; height: 29px; margin: 0; padding: 0 6px; border-radius: 7px; border: 1px solid var(--border); background: #0f1113; color: #eef1f4; font: inherit; font-size: 10px; text-align: center; box-shadow: none; appearance: textfield; -moz-appearance: textfield; }
+.an-setting input::-webkit-outer-spin-button, .an-setting input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.an-setting input:focus { border-color: var(--accent-line); outline: 0; box-shadow: none; }
+.an-setting-hint { margin-top: 9px; font-size: 9px; line-height: 1.5; color: var(--muted-2); }
+
+.anime-video-wrap.is-fullscreen .an-side-panel { position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(78px + env(safe-area-inset-bottom, 0px)); z-index: 7; width: min(340px, calc(100vw - 24px)); max-height: calc(100vh - 170px); overflow: auto; padding: 10px 12px 12px; border: 1px solid #303036; border-radius: 12px; background: rgba(17, 17, 19, .97); box-shadow: 0 12px 30px rgba(0, 0, 0, .5); }
+
+@media (max-width: 1023px) {
+  body.view-anime .page { max-width: none; }
+}
+@media (max-width: 760px) {
+  .an-hero { min-height: 0; }
+  .an-hero-inner { gap: 14px; padding: 17px; min-height: 0; align-items: flex-start; }
+  .an-hero-poster { width: 106px; height: 150px; }
+  .an-hero-copy h2 { font-size: 21px; }
+  .an-hero-desc { -webkit-line-clamp: 2; font-size: 10.5px; }
+  .an-arrow-btn { display: none; }
+  .an-detail-inner { gap: 12px; padding: 14px; }
+  .an-detail-poster { width: 90px; height: 128px; }
+  .an-detail-copy h2 { font-size: 18px; }
+  .an-watch-dl { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  body.view-anime .page { padding-left: max(13px, env(safe-area-inset-left, 0px)); padding-right: max(13px, env(safe-area-inset-right, 0px)); }
+  .an-topbar { gap: 6px; margin-bottom: 12px; }
+  .an-search { min-width: 0; flex: 1 1 100%; }
+  .an-top-actions { width: 100%; }
+  .an-history-btn { flex: 1; height: 34px; justify-content: center; padding: 0 8px; font-size: 9.5px; }
+  .an-hero-inner { padding: 14px; gap: 11px; }
+  .an-hero-poster { width: 86px; height: 124px; }
+  .an-hero-copy h2 { font-size: 18px; margin: 4px 0 6px; }
+  .an-hero-desc { display: none; }
+  .an-hero-actions { margin-top: 10px; gap: 6px; }
+  .an-primary-btn, .an-ghost-btn { height: 34px; font-size: 10px; padding: 0 10px; }
+  .an-hero-dots { display: none; }
+  .an-continue { padding: 9px 10px; gap: 9px; }
+  .an-continue .an-primary-btn { padding: 0 10px; }
+  .an-card { width: 126px; }
+  .an-card-poster { width: 126px; }
+  .an-card-title { font-size: 9.5px; }
+  .an-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 9px; }
+  .an-detail-inner { flex-direction: column; gap: 10px; }
+  .an-detail-poster { width: 88px; height: 126px; }
+  .an-detail-copy h2 { font-size: 18px; }
+  .an-detail-desc { font-size: 10px; }
+  .an-watch-panel { border-radius: 13px; }
+  .an-watch-panel .anime-player-top { padding: 10px 11px 18px; }
+  .an-watch-panel .anime-player-title { font-size: 11px; }
+  .an-watch-panel .anime-player-bottom { padding: 18px 9px 8px; }
+  .an-watch-panel .anime-center-play { width: 48px; height: 48px; }
+  .an-watch-panel .anime-center-play svg { width: 20px; height: 20px; }
+  .an-watch-bar { padding: 9px 10px 10px; gap: 7px; }
+  .an-watch-field { flex: 1 1 90px; }
+  .an-watch-field select { width: 100%; min-width: 0; }
+  .an-watch-meta { order: 5; flex-basis: 100%; padding-bottom: 0; text-align: left; white-space: normal; }
+  .an-watch-dl { order: 6; flex: 1 1 100%; height: 34px; }
+  .an-sub-sliders { grid-template-columns: 1fr; gap: 7px; }
+  .an-side-panel { padding: 10px 11px 12px; }
+  .an-volume-range { width: 44px; }
+  .an-watch-panel .anime-pbtn { padding: 0 6px; min-width: 30px; height: 30px; }
+  .an-watch-panel .anime-skip-btn span { font-size: 8.5px; }
+  .an-seek-row { gap: 6px; }
+  .an-ep-panel { padding: 12px; }
+  .an-ep-head { align-items: flex-start; }
+  .an-ep-search { width: 100%; }
+  .an-ep-grid { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); }
+}
+
 /* ---------- comics ---------- */
 .comic-source-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .comic-source-row label { flex: none; font-size: 0.72rem; font-weight: 600; color: var(--muted); }
@@ -5027,214 +5310,285 @@ body.view-pdf .page-head { margin-bottom: 14px; }
       </div>
 
       <div id="view-anime" hidden>
-        <section class="card anime-search-card" id="animeSearchCard">
-          <div class="anime-search-head">
-            <div>
-              <h2>Cari anime</h2>
-              <p class="hint" id="animeProviderHint">Streaming &amp; download via Miruro (port ani-cli 5.2.4).</p>
-            </div>
-            <div class="anime-top-actions">
-              <button id="animeDownloadHistoryBtn" class="section-tool-btn" type="button" title="Riwayat download anime">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-                <span>Download</span>
-              </button>
-              <button id="animeWatchHistoryBtn" class="section-tool-btn" type="button" title="Riwayat tontonan anime">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-                <span>Riwayat</span>
-              </button>
-            </div>
+        <div class="an-topbar">
+          <label class="an-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="animeQuery" type="search" placeholder="Cari anime..." autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button id="animeSearchBtn" class="an-search-btn" type="button">Cari</button>
+          </label>
+          <div class="an-top-actions">
+            <button id="animeDownloadHistoryBtn" class="an-history-btn" type="button" title="Riwayat download anime">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <span>Riwayat Download</span>
+            </button>
+            <button id="animeWatchHistoryBtn" class="an-history-btn" type="button" title="Riwayat tontonan anime">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+              <span>Riwayat Nonton</span>
+            </button>
           </div>
-          <div class="anime-search-row">
-            <input id="animeQuery" type="search" placeholder="Cari judul anime..." autocomplete="off" autocapitalize="off" spellcheck="false">
-            <button id="animeSearchBtn" class="btn" type="button">Cari</button>
-          </div>
-          <div id="animeSearchSummary" class="anime-search-summary" hidden>
-            <span id="animeSearchSummaryText"></span>
-            <button id="animeBackHome" class="anime-text-btn" type="button">Kembali ke beranda</button>
-          </div>
-          <div id="animeResults" class="anime-results"></div>
-        </section>
-
-        <div id="animeHome" class="anime-home" hidden>
-          <div class="anime-home-head">
-            <div>
-              <h2>Beranda Anime</h2>
-              <p class="hint">Lagi ramai, episode terbaru, dan segera tayang.</p>
-            </div>
-            <button id="animeRefresh" class="anime-text-btn" type="button">Muat ulang</button>
-          </div>
-
-          <div class="card anime-continue" id="animeContinueCard" hidden>
-            <div class="anime-continue-info">
-              <img id="animeContinueCover" class="anime-continue-cover" alt="" referrerpolicy="no-referrer" hidden>
-              <div class="anime-continue-copy">
-                <span class="anime-eyebrow">Lanjut Nonton</span>
-                <h3 id="animeContinueTitle"></h3>
-                <p id="animeContinueMeta"></p>
-              </div>
-            </div>
-            <button id="animeContinueBtn" class="btn" type="button">Lanjut</button>
-          </div>
-
-          <div id="animeHero" class="anime-hero" hidden>
-            <div id="animeHeroBackdrop" class="anime-hero-backdrop"></div>
-            <div class="anime-hero-inner">
-              <img id="animeHeroCover" class="anime-hero-cover" alt="" referrerpolicy="no-referrer">
-              <div class="anime-hero-copy">
-                <span class="anime-eyebrow">Spotlight</span>
-                <h3 id="animeHeroTitle"></h3>
-                <p id="animeHeroMeta" class="anime-hero-meta"></p>
-                <p id="animeHeroDesc" class="anime-hero-desc"></p>
-                <div class="anime-hero-actions">
-                  <button id="animeHeroPlay" class="btn" type="button">Lihat Episode</button>
-                  <div id="animeHeroDots" class="anime-hero-dots"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="animeHomeStatus" class="anime-home-status" hidden>
-            <span id="animeHomeStatusText"></span>
-            <button id="animeHomeRetry" class="btn ghost" type="button" hidden>Coba lagi</button>
-          </div>
-          <div id="animeHomeSections"></div>
+          <p id="animeProviderHint" class="an-provider-hint" hidden>Streaming &amp; download via Miruro (port ani-cli 5.2.4).</p>
         </div>
 
-        <section class="card anime-show-card" id="animeEpCard" hidden>
-          <button id="animeShowBack" class="anime-text-btn" type="button">← Kembali</button>
-          <div class="anime-show-head">
-            <img id="animeDetailCover" class="anime-detail-cover" alt="" referrerpolicy="no-referrer" hidden>
-            <div class="anime-show-copy">
-              <h2 id="animeEpTitle">Pilih episode</h2>
-              <p id="animeDetailMeta" class="anime-detail-meta" hidden></p>
-              <p class="hint" id="animeEpHint"></p>
+        <div id="animeHome" class="an-home" hidden>
+          <div id="animeHero" class="an-hero" hidden>
+            <div id="animeHeroBackdrop" class="an-hero-backdrop"></div>
+            <div class="an-hero-inner">
+              <div class="an-hero-poster">
+                <div id="animeHeroFallback" class="an-poster-fallback"><span class="an-poster-initials">AN</span></div>
+                <img id="animeHeroCover" class="an-hero-cover" alt="" referrerpolicy="no-referrer" hidden>
+              </div>
+              <div class="an-hero-copy">
+                <span class="an-eyebrow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 2.6 6.2L21 9l-5 4.3L17.4 20 12 16.5 6.6 20 8 13.3 3 9l6.4-.8Z"/></svg>Spotlight</span>
+                <h2 id="animeHeroTitle"></h2>
+                <div id="animeHeroMeta" class="an-hero-meta"></div>
+                <p id="animeHeroDesc" class="an-hero-desc"></p>
+                <div class="an-hero-actions">
+                  <button id="animeHeroPlay" class="an-primary-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>Lihat Episode
+                  </button>
+                  <div id="animeHeroDots" class="an-hero-dots"></div>
+                </div>
+              </div>
             </div>
           </div>
-          <p id="animeDetailDesc" class="anime-detail-desc" hidden></p>
-          <div id="animeEpisodes" class="episode-grid"></div>
-        </section>
 
-        <section class="card anime-watch-card" id="animeWatchCard" hidden>
-          <div class="anime-watch-head">
-            <div>
-              <h2 id="animeWatchTitle">Nonton</h2>
-              <p class="hint" id="animeWatchMeta">Pilih episode dulu.</p>
+          <div id="animeContinueCard" class="an-continue" hidden>
+            <div class="an-continue-poster">
+              <div id="animeContinueFallback" class="an-poster-fallback"><span class="an-poster-initials">AN</span></div>
+              <img id="animeContinueCover" class="an-continue-cover" alt="" referrerpolicy="no-referrer" hidden>
             </div>
-            <div class="anime-mode-group">
-              <button id="animeModeSub" class="btn ghost on" type="button">Sub</button>
-              <button id="animeModeDub" class="btn ghost" type="button">Dub</button>
+            <div class="an-continue-copy">
+              <span class="an-eyebrow">Lanjut Nonton</span>
+              <div id="animeContinueTitle" class="an-continue-title"></div>
+              <div id="animeContinueMeta" class="an-continue-meta"></div>
+              <div class="an-continue-progress"><i id="animeContinueBar"></i></div>
+            </div>
+            <button id="animeContinueBtn" class="an-primary-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>Lanjut
+            </button>
+          </div>
+
+          <div id="animeHomeStatus" class="an-home-status" hidden>
+            <span id="animeHomeStatusText"></span>
+            <button id="animeHomeRetry" class="an-ghost-btn an-retry-btn" type="button" hidden>Coba lagi</button>
+          </div>
+          <div id="animeHomeSections"></div>
+          <div class="an-home-foot">
+            <button id="animeRefresh" class="an-refresh-btn" type="button">Muat ulang beranda</button>
+          </div>
+        </div>
+
+        <div id="animeAllView" hidden>
+          <div class="an-all-head">
+            <div class="an-all-head-left">
+              <button id="animeAllBack" class="an-back-btn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>Kembali
+              </button>
+              <div>
+                <div class="an-all-title" id="animeAllTitle">Semua Anime</div>
+                <div class="an-all-count" id="animeAllCount"></div>
+              </div>
             </div>
           </div>
-          <div id="animePlayer" class="anime-video-wrap">
-            <video id="animeVideo" class="anime-video" playsinline preload="metadata"></video>
-            <div id="animeSubtitleOverlay" class="anime-subtitle-overlay" aria-live="polite"></div>
-            <div id="animeBuffering" class="anime-buffering" hidden aria-hidden="true">
-              <span class="anime-spinner"></span>
+          <div id="animeAllGrid" class="an-grid"></div>
+        </div>
+
+        <div id="animeDetailView" hidden>
+          <div class="an-all-head">
+            <div class="an-all-head-left">
+              <button id="animeShowBack" class="an-back-btn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>Kembali
+              </button>
             </div>
-            <div id="animeHoldBadge" class="anime-hold-badge" hidden>2×</div>
-            <div id="animeSkipToast" class="anime-skip-toast" hidden></div>
-            <div id="animePlayerChrome" class="anime-player-chrome">
-              <div class="anime-player-top">
-                <div class="anime-player-title-wrap">
-                  <div id="animePlayerTitle" class="anime-player-title"></div>
-                  <div id="animePlayerEpisode" class="anime-player-episode"></div>
+          </div>
+
+          <section class="an-detail-hero" id="animeDetailHero">
+            <div id="animeDetailBackdrop" class="an-detail-bg"></div>
+            <div class="an-detail-inner">
+              <div class="an-detail-poster">
+                <div id="animeDetailFallback" class="an-poster-fallback"><span class="an-poster-initials">AN</span></div>
+                <img id="animeDetailCover" class="an-detail-cover" alt="" referrerpolicy="no-referrer" hidden>
+              </div>
+              <div class="an-detail-copy">
+                <span class="an-eyebrow">Detail Anime</span>
+                <h2 id="animeEpTitle">Pilih episode</h2>
+                <div id="animeDetailMeta" class="an-detail-meta" hidden></div>
+                <p id="animeDetailDesc" class="an-detail-desc" hidden></p>
+                <div class="an-hero-actions">
+                  <button id="animeDetailPlay" class="an-primary-btn" type="button" disabled>
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg><span id="animeDetailPlayLabel">Putar Episode</span>
+                  </button>
+                  <button id="animeDetailDownload" class="an-ghost-btn" type="button" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Download Episode
+                  </button>
                 </div>
               </div>
-              <div class="anime-player-center">
-                <button id="animeCenterPlay" class="anime-center-play" type="button" aria-label="Putar video">
-                  <svg class="anime-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.54.84l10-6.5a1 1 0 0 0 0-1.68l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>
-                  <svg class="anime-icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
-                </button>
+            </div>
+          </section>
+
+          <section class="an-watch-panel" id="animeWatchCard" hidden>
+            <div id="animePlayer" class="anime-video-wrap an-player">
+              <video id="animeVideo" class="anime-video" playsinline preload="metadata"></video>
+              <div id="animeSubtitleOverlay" class="anime-subtitle-overlay" aria-live="polite"></div>
+              <div id="animeBuffering" class="anime-buffering" hidden aria-hidden="true">
+                <span class="anime-spinner"></span>
               </div>
-              <div class="anime-player-bottom">
-                <div class="anime-seek-wrap">
-                  <div class="anime-seek-track" aria-hidden="true">
-                    <div id="animeSeekBuffer" class="anime-seek-buffer"></div>
-                    <div id="animeSeekFill" class="anime-seek-fill"></div>
+              <div id="animeHoldBadge" class="anime-hold-badge" hidden>2×</div>
+              <div id="animeSkipToast" class="anime-skip-toast" hidden></div>
+              <div id="animePlayerChrome" class="anime-player-chrome">
+                <div class="anime-player-top">
+                  <div class="anime-player-title-wrap">
+                    <div id="animePlayerTitle" class="anime-player-title"></div>
+                    <div id="animePlayerEpisode" class="anime-player-episode"></div>
                   </div>
-                  <input id="animeSeek" class="anime-seek-input" type="range" min="0" max="1000" step="1" value="0" aria-label="Posisi video">
+                  <span id="animeQualityChip" class="an-quality-chip">Auto</span>
                 </div>
-                <div class="anime-player-buttons">
-                  <button id="animePlayBtn" class="anime-pbtn" type="button" aria-label="Putar">
+                <div class="anime-player-center">
+                  <button id="animeCenterPlay" class="anime-center-play" type="button" aria-label="Putar video">
                     <svg class="anime-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.54.84l10-6.5a1 1 0 0 0 0-1.68l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>
                     <svg class="anime-icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
                   </button>
-                  <button id="animeBackBtn" class="anime-pbtn anime-skip-btn" type="button" aria-label="Mundur 10 detik" title="Mundur 10 detik">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6 5 12l6 6"/><path d="m18 6-6 6 6 6"/></svg><span id="animeBackLabel">10s</span>
-                  </button>
-                  <button id="animeForwardBtn" class="anime-pbtn anime-skip-btn" type="button" aria-label="Maju 10 detik" title="Maju 10 detik">
-                    <span id="animeForwardLabel">10s</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 6 6-6 6"/><path d="m13 6 6 6-6 6"/></svg>
-                  </button>
-                  <span class="anime-time" aria-hidden="true"><span id="animeElapsed">0:00</span><span class="anime-time-sep"> / </span><span id="animeDuration">0:00</span></span>
-                  <span class="anime-player-spacer"></span>
-                  <button id="animeSubtitleBtn" class="anime-pbtn anime-aa-btn" type="button" aria-label="Pengaturan subtitle" aria-expanded="false" title="Pengaturan subtitle">Aa</button>
-                  <button id="animeFullscreenBtn" class="anime-pbtn" type="button" aria-label="Layar penuh" title="Layar penuh">
-                    <svg class="anime-icon-fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
-                    <svg class="anime-icon-fs-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
-                  </button>
+                </div>
+                <div class="anime-player-bottom">
+                  <div class="an-seek-row">
+                    <div class="anime-seek-wrap">
+                      <div class="anime-seek-track" aria-hidden="true">
+                        <div id="animeSeekBuffer" class="anime-seek-buffer"></div>
+                        <div id="animeSeekFill" class="anime-seek-fill"></div>
+                      </div>
+                      <input id="animeSeek" class="anime-seek-input" type="range" min="0" max="1000" step="1" value="0" aria-label="Posisi video">
+                    </div>
+                    <span class="anime-time" aria-hidden="true"><span id="animeElapsed">0:00</span><span class="anime-time-sep"> / </span><span id="animeDuration">0:00</span></span>
+                  </div>
+                  <div class="anime-player-buttons">
+                    <button id="animePlayBtn" class="anime-pbtn" type="button" aria-label="Putar">
+                      <svg class="anime-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.54.84l10-6.5a1 1 0 0 0 0-1.68l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>
+                      <svg class="anime-icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
+                    </button>
+                    <button id="animeBackBtn" class="anime-pbtn anime-skip-btn" type="button" aria-label="Mundur 10 detik" title="Mundur 10 detik">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6 5 12l6 6"/><path d="m18 6-6 6 6 6"/></svg><span id="animeBackLabel">10s</span>
+                    </button>
+                    <button id="animeForwardBtn" class="anime-pbtn anime-skip-btn" type="button" aria-label="Maju 10 detik" title="Maju 10 detik">
+                      <span id="animeForwardLabel">10s</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 6 6-6 6"/><path d="m13 6 6 6-6 6"/></svg>
+                    </button>
+                    <span class="anime-player-spacer"></span>
+                    <div class="an-volume" id="animeVolume">
+                      <button id="animeVolumeBtn" class="anime-pbtn an-vol-btn" type="button" aria-label="Volume 100%" title="Volume 100%">
+                        <svg class="an-vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8 8 0 0 1 0 12"/></svg>
+                        <svg class="an-vol-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+                      </button>
+                      <input id="animeVolumeSlider" class="an-volume-range" type="range" min="0" max="100" step="1" value="100" aria-label="Volume">
+                    </div>
+                    <button id="animeSubtitleBtn" class="anime-pbtn anime-aa-btn" type="button" aria-label="Pengaturan subtitle" aria-expanded="false" title="Pengaturan subtitle">Aa</button>
+                    <button id="animeSettingsBtn" class="anime-pbtn an-gear-btn" type="button" aria-label="Pengaturan pemutar" aria-expanded="false" title="Pengaturan pemutar">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.2"/><circle cx="8.5" cy="17" r="2.2"/></svg>
+                    </button>
+                    <button id="animeFullscreenBtn" class="anime-pbtn" type="button" aria-label="Layar penuh" title="Layar penuh">
+                      <svg class="anime-icon-fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+                      <svg class="anime-icon-fs-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-            <div id="animeSubtitlePanel" class="anime-subtitle-panel" hidden>
-              <div class="anime-sub-head">Subtitle</div>
-              <div class="anime-sub-presets" role="group" aria-label="Preset letak subtitle">
-                <button type="button" class="anime-sub-preset" data-sub-preset="left">Kiri</button>
-                <button type="button" class="anime-sub-preset" data-sub-preset="right">Kanan</button>
-                <button type="button" class="anime-sub-preset" data-sub-preset="top">Atas</button>
-                <button type="button" class="anime-sub-preset" data-sub-preset="bottom">Bawah</button>
-              </div>
-              <label class="anime-sub-range"><span>X</span><input type="range" data-sub-range="x" min="0" max="100" step="1" value="50"><span data-sub-val="x">50%</span></label>
-              <label class="anime-sub-range"><span>Y</span><input type="range" data-sub-range="y" min="0" max="100" step="1" value="88"><span data-sub-val="y">88%</span></label>
-              <label class="anime-sub-range"><span>Ukuran</span><input type="range" data-sub-range="size" min="70" max="180" step="5" value="100"><span data-sub-val="size">100%</span></label>
-            </div>
-          </div>
-          <div class="anime-player-settings">
-            <label class="anime-setting" for="animeSkipSeconds">Skip 2× tap
-              <input id="animeSkipSeconds" type="number" min="2" max="60" step="1" value="10" inputmode="numeric"> dtk
-            </label>
-            <label class="anime-setting" for="animeControlsTimeout">Kontrol hilang
-              <input id="animeControlsTimeout" type="number" min="1" max="30" step="1" value="3" inputmode="numeric"> dtk
-            </label>
-            <span class="anime-player-hint">Tahan video = 2× speed · ketuk 2× kiri/kanan = skip</span>
-          </div>
-          <div class="anime-subtitle-settings" id="animeSubtitleSettings">
-            <div class="anime-sub-head">Subtitle</div>
-            <div class="anime-sub-presets" role="group" aria-label="Preset letak subtitle">
-              <button type="button" class="anime-sub-preset" data-sub-preset="left">Kiri</button>
-              <button type="button" class="anime-sub-preset" data-sub-preset="right">Kanan</button>
-              <button type="button" class="anime-sub-preset" data-sub-preset="top">Atas</button>
-              <button type="button" class="anime-sub-preset" data-sub-preset="bottom">Bawah</button>
-            </div>
-            <div class="anime-sub-sliders">
-              <label class="anime-sub-range"><span>X</span><input type="range" data-sub-range="x" min="0" max="100" step="1" value="50"><span data-sub-val="x">50%</span></label>
-              <label class="anime-sub-range"><span>Y</span><input type="range" data-sub-range="y" min="0" max="100" step="1" value="88"><span data-sub-val="y">88%</span></label>
-              <label class="anime-sub-range"><span>Ukuran</span><input type="range" data-sub-range="size" min="70" max="180" step="5" value="100"><span data-sub-val="size">100%</span></label>
-            </div>
-          </div>
-          <div class="anime-controls">
-            <div class="field anime-quality">
-              <label for="animeQuality">Kualitas</label>
-              <select id="animeQuality"><option value="-1">Auto</option></select>
-            </div>
-            <div class="field anime-subtitle-field" id="animeSubtitleField" hidden>
-              <label for="animeSubtitle">Subtitle</label>
-              <select id="animeSubtitle"><option value="-1">Off</option></select>
-            </div>
-            <button id="animeDownload" class="btn" type="button">Download Episode</button>
-          </div>
-        </section>
 
-        <section class="card" id="animeProgCard" hidden>
-          <div class="card-head">
-            <span class="step">↓</span>
-            <div>
-              <h2>Download episode</h2>
-              <p class="hint" id="animeProgText">Memulai...</p>
+            <div class="an-watch-bar">
+              <div class="an-mode-group" role="group" aria-label="Pilih Sub atau Dub">
+                <button id="animeModeSub" class="an-mode on" type="button">Sub</button>
+                <button id="animeModeDub" class="an-mode" type="button">Dub</button>
+              </div>
+              <div class="an-watch-field">
+                <label for="animeQuality">Kualitas</label>
+                <select id="animeQuality"><option value="-1">Auto</option></select>
+              </div>
+              <div class="an-watch-field" id="animeSubtitleField" hidden>
+                <label for="animeSubtitle">Subtitle</label>
+                <select id="animeSubtitle"><option value="-1">Off</option></select>
+              </div>
+              <span class="an-watch-meta" id="animeWatchMeta">Pilih episode dulu.</span>
+              <button id="animeDownload" class="an-ghost-btn an-watch-dl" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Download Episode
+              </button>
             </div>
+
+            <div id="animeSubtitlePanel" class="an-side-panel an-subtitle-panel" hidden>
+              <div class="an-panel-head">
+                <div><b>Pengaturan Subtitle</b><span>Atur posisi &amp; ukuran teks subtitle</span></div>
+                <button id="animeSubtitleClose" class="an-panel-close" type="button" aria-label="Tutup pengaturan subtitle">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+              </div>
+              <div class="an-sub-presets" role="group" aria-label="Preset letak subtitle">
+                <button type="button" class="an-sub-preset" data-sub-preset="left">Kiri</button>
+                <button type="button" class="an-sub-preset" data-sub-preset="right">Kanan</button>
+                <button type="button" class="an-sub-preset" data-sub-preset="top">Atas</button>
+                <button type="button" class="an-sub-preset" data-sub-preset="bottom">Bawah</button>
+              </div>
+              <div class="an-sub-sliders">
+                <label class="an-sub-range"><span>X</span><input type="range" data-sub-range="x" min="0" max="100" step="1" value="50"><span data-sub-val="x">50%</span></label>
+                <label class="an-sub-range"><span>Y</span><input type="range" data-sub-range="y" min="0" max="100" step="1" value="88"><span data-sub-val="y">88%</span></label>
+                <label class="an-sub-range"><span>Ukuran</span><input type="range" data-sub-range="size" min="70" max="180" step="5" value="100"><span data-sub-val="size">100%</span></label>
+              </div>
+            </div>
+
+            <div id="animePlayerSettings" class="an-side-panel" hidden>
+              <div class="an-panel-head">
+                <div><b>Pengaturan Pemutar</b><span>Gestur ketuk 2× &amp; kontrol video</span></div>
+                <button id="animeSettingsClose" class="an-panel-close" type="button" aria-label="Tutup pengaturan pemutar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+              </div>
+              <div class="an-setting-grid">
+                <label class="an-setting" for="animeSkipSeconds">Skip 2× tap
+                  <input id="animeSkipSeconds" type="number" min="2" max="60" step="1" value="10" inputmode="numeric"> dtk
+                </label>
+                <label class="an-setting" for="animeControlsTimeout">Kontrol hilang
+                  <input id="animeControlsTimeout" type="number" min="1" max="30" step="1" value="3" inputmode="numeric"> dtk
+                </label>
+              </div>
+              <div class="an-setting-hint">Tahan video = 2× speed · ketuk 2× kiri/kanan = skip · posisi subtitle diatur lewat tombol <b>Aa</b>.</div>
+            </div>
+          </section>
+
+          <section class="card an-prog-panel" id="animeProgCard" hidden>
+            <div class="card-head">
+              <span class="step">↓</span>
+              <div>
+                <h2>Download episode</h2>
+                <p class="hint" id="animeProgText">Memulai...</p>
+              </div>
+            </div>
+            <div class="job-actions"><button id="animeProgCancel" class="btn ghost job-cancel" type="button" hidden>✕ Batalkan</button></div>
+            <div id="animeFiles" class="file-list"></div>
+          </section>
+
+          <section class="an-ep-panel" id="animeEpCard" hidden>
+            <div class="an-ep-head">
+              <div>
+                <div class="an-ep-title">Daftar Episode</div>
+                <div class="an-ep-sub" id="animeEpHint"></div>
+              </div>
+              <label class="an-ep-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="animeEpSearch" type="search" placeholder="Cari episode..." autocomplete="off" autocapitalize="off" spellcheck="false">
+              </label>
+            </div>
+            <div id="animeEpisodes" class="an-ep-grid"></div>
+          </section>
+        </div>
+
+        <div id="animeSearchView" hidden>
+          <div class="an-search-head">
+            <div>
+              <h2>Hasil pencarian</h2>
+              <p id="animeSearchSummary" class="an-search-sub" hidden><span id="animeSearchSummaryText"></span></p>
+            </div>
+            <button id="animeBackHome" class="an-back-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>Kembali ke beranda
+            </button>
           </div>
-          <div class="job-actions"><button id="animeProgCancel" class="btn ghost job-cancel" type="button" hidden>✕ Batalkan</button></div>
-          <div id="animeFiles" class="file-list"></div>
-        </section>
+          <div id="animeResults" class="an-grid"></div>
+        </div>
       </div>
 
       <div id="view-comic" hidden>
@@ -7037,6 +7391,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     subSeq: 0, subRAF: 0, lastSubText: "",
     home: null, homeLoading: false, heroItems: [], heroIndex: 0, heroTimer: 0,
     resumeTime: 0, returnView: "home", searchOpen: false, searchSeq: 0,
+    allSection: null, view: "home", epFilter: "",
     downloadLabel: "",
     skipSeconds: 10, controlsTimeout: 3,
     subtitleX: 50, subtitleY: 88, subtitleSize: 100,
@@ -7044,7 +7399,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     hideTimer: 0, chromeHidden: false, fullscreen: false, fsPushed: false,
     gesture: null, tapCandidate: null, tapTimer: 0, seeking: false,
     rateBeforeHold: 1, holding: false, skipToastTimer: 0, skipBurst: null,
-    buffering: false,
+    buffering: false, lastVolume: 1,
   };
   const READING_SYNC_DELAY = 500;
   const readingSync = {
@@ -8070,6 +8425,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     document.body.classList.toggle("view-notes", view === "notes");
     document.body.classList.toggle("view-code", view === "code");
     document.body.classList.toggle("view-toolkit", view === "toolkit");
+    document.body.classList.toggle("view-anime", view === "anime");
     const meta = VIEW_META[view];
     $("#pageTitle").textContent = meta[0];
     $("#pageSubtitle").textContent = meta[1];
@@ -8231,10 +8587,79 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     const bits = [];
     if (item.format) bits.push(item.format);
     if (item.year) bits.push(String(item.year));
+    if (item.episodes_count) bits.push(item.episodes_count + " eps");
     const score = animeScoreText(item.score);
     if (score) bits.push("★ " + score);
-    if (item.episodes_count) bits.push(item.episodes_count + " eps");
     return bits.join(" · ") || "Anime";
+  }
+
+  const ANIME_PALETTES = [
+    ["#173a2f", "#2ab06c", "#a7f3d0"], ["#182a4d", "#3b82f6", "#bfdbfe"],
+    ["#3a1e36", "#be185d", "#fbcfe8"], ["#3b2b12", "#d97706", "#fde68a"],
+    ["#2c1e4a", "#7c3aed", "#ddd6fe"], ["#15353b", "#0891b2", "#a5f3fc"],
+    ["#361d22", "#e11d48", "#fecdd3"], ["#1c3220", "#4d7c0f", "#d9f99d"],
+    ["#2a2340", "#6d28d9", "#c4b5fd"], ["#3b2618", "#c2410c", "#fed7aa"],
+    ["#1b2b3c", "#0284c7", "#bae6fd"], ["#33201c", "#9a3412", "#fdba74"],
+  ];
+
+  function animeInitials(title) {
+    const words = String(title || "Anime").replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/)
+      .filter(Boolean).slice(0, 2);
+    return words.map((word) => word[0].toUpperCase()).join("") || "AN";
+  }
+
+  function animeFallbackApply(el, title, label = "AN") {
+    if (!el) return;
+    const text = String(title || "Anime");
+    let hash = 0;
+    for (const ch of text) hash = (hash * 31 + (ch.codePointAt(0) || 0)) >>> 0;
+    const palette = ANIME_PALETTES[hash % ANIME_PALETTES.length];
+    el.style.background = "linear-gradient(145deg, " + palette[0] + " 0%, " + palette[1] +
+      " 58%, " + palette[0] + " 100%)";
+    el.style.color = palette[2];
+    const span = el.querySelector(".an-poster-initials");
+    const initials = animeInitials(text) || label;
+    if (span) span.textContent = initials;
+    else el.textContent = initials;
+  }
+
+  function animeSetCover(img, fallback, title, cover, label = "AN") {
+    if (fallback) animeFallbackApply(fallback, title, label);
+    if (!img) return;
+    if (cover) {
+      img.hidden = false;
+      img.onerror = () => {
+        img.hidden = true;
+        img.removeAttribute("src");
+      };
+      img.src = cover;
+    } else {
+      img.hidden = true;
+      img.onerror = null;
+      img.removeAttribute("src");
+    }
+  }
+
+  function animeMetaChips(item) {
+    const chips = [];
+    if (item.format) chips.push([String(item.format), "green"]);
+    if (item.year) chips.push([String(item.year), ""]);
+    if (item.episodes_count) chips.push([item.episodes_count + " eps", ""]);
+    const score = animeScoreText(item.score);
+    if (score) chips.push(["★ " + score, "amber"]);
+    return chips;
+  }
+
+  function renderAnimeMetaChips(el, item) {
+    if (!el) return;
+    const chips = animeMetaChips(item);
+    if (!chips.length) chips.push(["Anime", ""]);
+    el.replaceChildren(...chips.map(([text, tone]) => {
+      const span = document.createElement("span");
+      span.className = "an-chip" + (tone ? " " + tone : "");
+      span.textContent = text;
+      return span;
+    }));
   }
 
   function animeVttTime(raw) {
@@ -8693,17 +9118,19 @@ body.view-pdf .page-head { margin-bottom: 14px; }
       return;
     }
     card.hidden = false;
-    $("#animeContinueTitle").textContent = saved.showTitle || "Anime";
+    const title = saved.showTitle || "Anime";
+    $("#animeContinueTitle").textContent = title;
     const bits = ["Episode " + saved.episode];
     if (Number(saved.time) > 0) bits.push("sampai " + fmtDuration(Number(saved.time)));
+    if (Number(saved.duration) > 0) bits.push("dari " + fmtDuration(Number(saved.duration)));
     $("#animeContinueMeta").textContent = bits.join(" · ");
-    const cover = $("#animeContinueCover");
-    if (saved.cover) {
-      cover.src = saved.cover;
-      cover.hidden = false;
-    } else {
-      cover.removeAttribute("src");
-      cover.hidden = true;
+    animeSetCover($("#animeContinueCover"), $("#animeContinueFallback"), title, saved.cover || "", "AN");
+    const bar = $("#animeContinueBar");
+    if (bar) {
+      const pct = Number(saved.duration) > 0
+        ? Math.max(0, Math.min(100, ((Number(saved.time) || 0) / Number(saved.duration)) * 100))
+        : 0;
+      bar.style.width = pct.toFixed(1) + "%";
     }
   }
 
@@ -8895,7 +9322,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     writeAnimeSettingsLocal();
     scheduleReadingSync("prefs");
     showAnimeSubtitlePreview();
-    if (!animeState.chromeHidden && animeVideoPlaying() && !animeSubtitlePanelOpen()) {
+    if (!animeState.chromeHidden && animeVideoPlaying() && !animeAnyPanelOpen()) {
       scheduleAnimeHide();
     }
   }
@@ -8905,6 +9332,15 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     return !!(panel && !panel.hidden);
   }
 
+  function animePlayerSettingsPanelOpen() {
+    const panel = $("#animePlayerSettings");
+    return !!(panel && !panel.hidden);
+  }
+
+  function animeAnyPanelOpen() {
+    return animeSubtitlePanelOpen() || animePlayerSettingsPanelOpen();
+  }
+
   function closeAnimeSubtitlePanel() {
     const panel = $("#animeSubtitlePanel");
     if (!panel) return;
@@ -8912,7 +9348,26 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     panel.hidden = true;
     const btn = $("#animeSubtitleBtn");
     if (btn) btn.setAttribute("aria-expanded", "false");
-    if (wasOpen && !animeState.chromeHidden && animeVideoPlaying()) scheduleAnimeHide();
+    if (wasOpen && !animeState.chromeHidden && animeVideoPlaying() && !animeAnyPanelOpen()) {
+      scheduleAnimeHide();
+    }
+  }
+
+  function closeAnimeSettingsPanel() {
+    const panel = $("#animePlayerSettings");
+    if (!panel) return;
+    const wasOpen = !panel.hidden;
+    panel.hidden = true;
+    const btn = $("#animeSettingsBtn");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    if (wasOpen && !animeState.chromeHidden && animeVideoPlaying() && !animeAnyPanelOpen()) {
+      scheduleAnimeHide();
+    }
+  }
+
+  function closeAnimePlayerPanels() {
+    closeAnimeSubtitlePanel();
+    closeAnimeSettingsPanel();
   }
 
   function toggleAnimeSubtitlePanel() {
@@ -8922,6 +9377,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
       closeAnimeSubtitlePanel();
       return;
     }
+    closeAnimeSettingsPanel();
     clearAnimeHideTimer();
     showAnimeChrome(false);
     panel.hidden = false;
@@ -8931,6 +9387,75 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     showAnimeSubtitlePreview();
   }
 
+  function toggleAnimeSettingsPanel() {
+    const panel = $("#animePlayerSettings");
+    if (!panel) return;
+    if (!panel.hidden) {
+      closeAnimeSettingsPanel();
+      return;
+    }
+    closeAnimeSubtitlePanel();
+    clearAnimeHideTimer();
+    showAnimeChrome(false);
+    panel.hidden = false;
+    const btn = $("#animeSettingsBtn");
+    if (btn) btn.setAttribute("aria-expanded", "true");
+    applyAnimeSettingsUi();
+  }
+
+  function updateAnimeVolumeUi() {
+    const video = $("#animeVideo");
+    const wrap = $("#animeVolume");
+    const slider = $("#animeVolumeSlider");
+    const btn = $("#animeVolumeBtn");
+    const effective = video
+      ? (video.muted ? 0 : Math.max(0, Math.min(1, Number(video.volume) || 0)))
+      : 0;
+    const pct = Math.round(effective * 100);
+    if (slider && Number(slider.value) !== pct) slider.value = String(pct);
+    if (wrap) wrap.classList.toggle("muted", pct <= 0);
+    if (btn) {
+      const label = pct > 0 ? "Volume " + pct + "%" : "Volume dibisukan";
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+    }
+  }
+
+  function toggleAnimeMute() {
+    const video = $("#animeVideo");
+    if (!video) return;
+    const effective = video.muted ? 0 : Math.max(0, Number(video.volume) || 0);
+    if (effective > 0) {
+      animeState.lastVolume = effective;
+      video.muted = true;
+    } else {
+      video.muted = false;
+      if (!(Number(video.volume) > 0)) {
+        video.volume = Math.max(0.1, Math.min(1, Number(animeState.lastVolume) || 1));
+      }
+    }
+    updateAnimeVolumeUi();
+  }
+
+  function setAnimeVolumeFromSlider(value) {
+    const video = $("#animeVideo");
+    if (!video) return;
+    const pct = Math.max(0, Math.min(100, Number(value) || 0));
+    const vol = pct / 100;
+    video.volume = vol;
+    video.muted = pct <= 0;
+    if (vol > 0) animeState.lastVolume = vol;
+    updateAnimeVolumeUi();
+  }
+
+  function updateAnimeQualityChip() {
+    const select = $("#animeQuality");
+    const chip = $("#animeQualityChip");
+    if (!select || !chip) return;
+    const option = select.options[select.selectedIndex];
+    chip.textContent = option ? option.textContent : "Auto";
+  }
+
   function updateAnimePlayerMeta() {
     const current = animeState.current;
     const title = (current && current.title) || "Anime";
@@ -8938,7 +9463,11 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     const titleEl = $("#animePlayerTitle");
     const epEl = $("#animePlayerEpisode");
     if (titleEl) titleEl.textContent = title;
-    if (epEl) epEl.textContent = ep != null ? "Episode " + String(ep) : "";
+    if (epEl) {
+      epEl.textContent = ep != null
+        ? "Episode " + String(ep) + " · " + (animeState.mode === "dub" ? "Dub" : "Sub")
+        : "";
+    }
   }
 
   function clearAnimeHideTimer() {
@@ -8956,7 +9485,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
   function scheduleAnimeHide() {
     clearAnimeHideTimer();
     if (!animeVideoPlaying()) return;
-    if (animeSubtitlePanelOpen()) return;
+    if (animeAnyPanelOpen()) return;
     const seconds = Math.max(1, Math.min(30, Number(animeState.controlsTimeout) || 3));
     animeState.hideTimer = setTimeout(() => {
       animeState.hideTimer = 0;
@@ -8978,7 +9507,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
   function hideAnimeChrome() {
     const wrap = $("#animePlayer");
     if (!wrap) return;
-    if (animeSubtitlePanelOpen()) return;
+    if (animeAnyPanelOpen()) return;
     clearAnimeHideTimer();
     wrap.classList.add("chrome-hidden");
     animeState.chromeHidden = true;
@@ -9128,6 +9657,28 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     showAnimeSkipToast(total, side);
   }
 
+  function setAnimePanelsFullscreen(active) {
+    const wrap = $("#animePlayer");
+    const card = $("#animeWatchCard");
+    const sub = $("#animeSubtitlePanel");
+    const settings = $("#animePlayerSettings");
+    if (!wrap || !card || !sub || !settings) return;
+    if (active) {
+      if (sub.parentElement !== wrap) wrap.append(sub);
+      if (settings.parentElement !== wrap) wrap.append(settings);
+      return;
+    }
+    const bar = card.querySelector(".an-watch-bar");
+    if (sub.parentElement !== card) {
+      if (bar) bar.after(sub);
+      else card.append(sub);
+    }
+    if (settings.parentElement !== card) {
+      if (sub.parentElement === card) sub.after(settings);
+      else card.append(settings);
+    }
+  }
+
   function updateAnimeFullscreenUi() {
     const wrap = $("#animePlayer");
     if (!wrap) return;
@@ -9147,8 +9698,9 @@ body.view-pdf .page-head { margin-bottom: 14px; }
   async function enterAnimeFullscreen() {
     const wrap = $("#animePlayer");
     if (!wrap || animeState.fullscreen) return;
-    closeAnimeSubtitlePanel();
+    closeAnimePlayerPanels();
     animeState.fullscreen = true;
+    setAnimePanelsFullscreen(true);
     if (!animeState.fsPushed) {
       try {
         history.pushState({ animeFullscreen: true }, "", location.href);
@@ -9169,8 +9721,9 @@ body.view-pdf .page-head { margin-bottom: 14px; }
 
   function exitAnimeFullscreen(fromPop = false, skipHistory = false) {
     if (!animeState.fullscreen && !animeState.fsPushed) return;
-    closeAnimeSubtitlePanel();
+    closeAnimePlayerPanels();
     animeState.fullscreen = false;
+    setAnimePanelsFullscreen(false);
     const wasPushed = animeState.fsPushed;
     animeState.fsPushed = false;
     updateAnimeFullscreenUi();
@@ -9254,14 +9807,14 @@ body.view-pdf .page-head { margin-bottom: 14px; }
       animeState.tapTimer = 0;
       animeState.tapCandidate = null;
       resetAnimeSkipBurst();
-      if (animeSubtitlePanelOpen()) closeAnimeSubtitlePanel();
+      if (animeAnyPanelOpen()) closeAnimePlayerPanels();
       else toggleAnimeChrome();
     }, 230);
   }
 
   function onAnimePlayerPointerDown(event) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    if (event.target.closest("button, input, .anime-player-bottom, .anime-player-top, .anime-subtitle-panel")) return;
+    if (event.target.closest("button, input, .anime-player-bottom, .anime-player-top, .an-side-panel")) return;
     const video = $("#animeVideo");
     if (!video) return;
     const active = animeState.gesture;
@@ -9323,7 +9876,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
 
   function resetAnimePlayerUi() {
     endAnimeHold();
-    closeAnimeSubtitlePanel();
+    closeAnimePlayerPanels();
     clearAnimeHideTimer();
     if (animeState.subtitlePreviewTimer) {
       clearTimeout(animeState.subtitlePreviewTimer);
@@ -9378,6 +9931,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     }
     const quality = $("#animeQuality");
     if (quality) fillSelect(quality, [["-1", "Auto"]]);
+    updateAnimeQualityChip();
   }
 
   function suspendAnimeView() {
@@ -9389,7 +9943,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
       exitAnimeFullscreen(true, true);
     }
     stopAnimeHero();
-    closeAnimeSubtitlePanel();
+    closeAnimePlayerPanels();
     clearAnimeHideTimer();
     resetAnimeSkipBurst();
     if (animeState.tapTimer) {
@@ -9408,10 +9962,14 @@ body.view-pdf .page-head { margin-bottom: 14px; }
 
   function resumeAnimeView() {
     if (!animeState.current && !animeState.searchOpen) {
-      $("#animeHome").hidden = false;
-      renderAnimeContinue();
-      if (animeState.home) startAnimeHeroRotation();
-      else if (!animeState.homeLoading) loadAnimeHome();
+      if (animeState.view === "all" && animeState.allSection) {
+        setAnimeSubview("all");
+      } else {
+        setAnimeSubview("home");
+        renderAnimeContinue();
+        if (animeState.home) startAnimeHeroRotation();
+        else if (!animeState.homeLoading) loadAnimeHome();
+      }
     }
     const video = $("#animeVideo");
     if (video && animeState.current && animeState.episode) {
@@ -9443,19 +10001,14 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     const item = animeState.heroItems[animeState.heroIndex];
     if (!item) return;
     const backdrop = $("#animeHeroBackdrop");
-    backdrop.style.backgroundImage = item.cover
-      ? 'url("' + String(item.cover).replace(/"/g, "%22") + '")'
-      : "";
-    const cover = $("#animeHeroCover");
-    if (item.cover) {
-      cover.src = item.cover;
-      cover.hidden = false;
-    } else {
-      cover.removeAttribute("src");
-      cover.hidden = true;
+    if (backdrop) {
+      backdrop.style.backgroundImage = item.cover
+        ? 'url("' + String(item.cover).replace(/"/g, "%22") + '")'
+        : "";
     }
+    animeSetCover($("#animeHeroCover"), $("#animeHeroFallback"), item.title || "Anime", item.cover || "", "AN");
     $("#animeHeroTitle").textContent = item.title || "Anime";
-    $("#animeHeroMeta").textContent = animeMetaText(item);
+    renderAnimeMetaChips($("#animeHeroMeta"), item);
     const desc = $("#animeHeroDesc");
     if (item.description) {
       desc.textContent = item.description;
@@ -9470,7 +10023,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
       dots.replaceChildren(...animeState.heroItems.map((hero, index) => {
         const dot = document.createElement("button");
         dot.type = "button";
-        dot.className = "anime-hero-dot" + (index === animeState.heroIndex ? " on" : "");
+        dot.className = "an-hero-dot" + (index === animeState.heroIndex ? " on" : "");
         dot.setAttribute("aria-label", "Spotlight " + (index + 1));
         dot.onclick = () => {
           animeState.heroIndex = index;
@@ -9516,71 +10069,108 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     );
     if (!usable.length) {
       const empty = document.createElement("div");
-      empty.className = "anime-rail";
+      empty.className = "an-rail";
       empty.textContent = "Belum ada rekomendasi anime.";
       wrap.replaceChildren(empty);
       return;
     }
+    const leftSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+    const rightSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
     wrap.replaceChildren(...usable.map((section) => {
       const rail = document.createElement("section");
-      rail.className = "anime-rail";
+      rail.className = "an-rail";
       const head = document.createElement("div");
-      head.className = "anime-rail-head";
+      head.className = "an-rail-head";
+      const titleWrap = document.createElement("div");
+      titleWrap.className = "an-rail-title-wrap";
       const title = document.createElement("h3");
+      title.className = "an-rail-title";
       title.textContent = section.title || "Anime";
       const count = document.createElement("span");
-      count.className = "anime-rail-count";
+      count.className = "an-rail-count";
       count.textContent = section.items.length + " judul";
-      head.append(title, count);
+      titleWrap.append(title, count);
+      const actions = document.createElement("div");
+      actions.className = "an-rail-actions";
+      const prev = document.createElement("button");
+      prev.type = "button";
+      prev.className = "an-arrow-btn";
+      prev.setAttribute("aria-label", "Geser kiri");
+      prev.innerHTML = leftSvg;
+      const next = document.createElement("button");
+      next.type = "button";
+      next.className = "an-arrow-btn";
+      next.setAttribute("aria-label", "Geser kanan");
+      next.innerHTML = rightSvg;
+      const seeAll = document.createElement("button");
+      seeAll.type = "button";
+      seeAll.className = "an-see-all";
+      seeAll.textContent = "Lihat semua (" + section.items.length + ")";
+      actions.append(prev, next, seeAll);
+      head.append(titleWrap, actions);
       const scroll = document.createElement("div");
-      scroll.className = "anime-rail-scroll";
-      scroll.append(...section.items.slice(0, 30).map(makeAnimeCard));
+      scroll.className = "an-rail-scroll";
+      const badge = section.id === "upcoming" ? "upcoming" : "";
+      scroll.append(...section.items.map((item) => makeAnimeCard(item, { badge })));
+      const step = (dir) => scroll.scrollBy({
+        left: dir * Math.max(260, scroll.clientWidth * 0.72),
+        behavior: "smooth",
+      });
+      prev.onclick = () => step(-1);
+      next.onclick = () => step(1);
+      seeAll.onclick = () => openAnimeAllView(section);
       rail.append(head, scroll);
       return rail;
     }));
   }
 
-  function makeAnimeCard(item) {
+  function makeAnimeCard(item, opts = {}) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "anime-card";
+    btn.className = "an-card";
     const poster = document.createElement("div");
-    poster.className = "anime-poster";
-    if (item.cover) {
-      const img = document.createElement("img");
-      img.loading = "lazy";
-      img.referrerPolicy = "no-referrer";
-      img.alt = "";
-      img.onerror = () => {
-        img.remove();
-        if (!poster.querySelector(".anime-poster-empty")) {
-          const placeholder = document.createElement("span");
-          placeholder.className = "anime-poster-empty";
-          placeholder.textContent = "Anime";
-          poster.append(placeholder);
-        }
-      };
-      img.src = item.cover;
-      poster.append(img);
-    } else {
-      const placeholder = document.createElement("span");
-      placeholder.className = "anime-poster-empty";
-      placeholder.textContent = "Anime";
-      poster.append(placeholder);
-    }
+    poster.className = "an-card-poster";
+    const fallback = document.createElement("div");
+    fallback.className = "an-poster-fallback";
+    const initials = document.createElement("span");
+    initials.className = "an-poster-initials";
+    fallback.append(initials);
+    poster.append(fallback);
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.referrerPolicy = "no-referrer";
+    img.alt = "";
+    poster.append(img);
+    animeSetCover(img, fallback, item.title || "Anime", item.cover || "", "AN");
     const score = animeScoreText(item.score);
-    const badgeText = item.episode != null ? "Eps " + item.episode : (score ? "★ " + score : "");
+    let badgeText = "";
+    let badgeTone = "";
+    if (opts.badge === "upcoming") {
+      badgeText = item.year ? String(item.year) : "Segera";
+    } else if (item.episode != null) {
+      badgeText = "Eps " + item.episode;
+      badgeTone = " hot";
+    } else if (score) {
+      badgeText = "★ " + score;
+      badgeTone = " score";
+    } else if (item.year) {
+      badgeText = String(item.year);
+    }
     if (badgeText) {
       const badge = document.createElement("span");
-      badge.className = "anime-card-badge" + (item.episode != null ? "" : " score");
+      badge.className = "an-card-badge" + badgeTone;
       badge.textContent = badgeText;
       poster.append(badge);
     }
+    const play = document.createElement("span");
+    play.className = "an-card-play";
+    play.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>';
+    poster.append(play);
     const title = document.createElement("div");
-    title.className = "anime-card-title";
+    title.className = "an-card-title";
     title.textContent = item.title || "Anime";
     const meta = document.createElement("div");
-    meta.className = "anime-card-meta";
+    meta.className = "an-card-meta";
     meta.textContent = animeMetaText(item);
     btn.append(poster, title, meta);
     const options = item.episode != null ? { autoWatchEpisode: item.episode } : {};
@@ -9591,7 +10181,6 @@ body.view-pdf .page-head { margin-bottom: 14px; }
   async function loadAnimeHome(force = false) {
     if (animeState.homeLoading) return;
     animeState.homeLoading = true;
-    $("#animeHome").hidden = false;
     $("#animeHomeStatus").hidden = false;
     $("#animeHomeRetry").hidden = true;
     $("#animeHomeStatusText").textContent = "Memuat beranda anime...";
@@ -9616,11 +10205,38 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     }
   }
 
+  function setAnimeSubview(view) {
+    const map = {
+      home: $("#animeHome"),
+      all: $("#animeAllView"),
+      detail: $("#animeDetailView"),
+      search: $("#animeSearchView"),
+    };
+    for (const [name, el] of Object.entries(map)) {
+      if (el) el.hidden = name !== view;
+    }
+    animeState.view = view;
+  }
+
+  function openAnimeAllView(section) {
+    if (!section || !Array.isArray(section.items)) return;
+    stopAnimeHero();
+    animeState.allSection = section;
+    const items = section.items.filter((item) => item && item.id);
+    setAnimeSubview("all");
+    $("#animeAllTitle").textContent = section.title || "Semua Anime";
+    $("#animeAllCount").textContent = items.length + " judul";
+    const badge = section.id === "upcoming" ? "upcoming" : "";
+    $("#animeAllGrid").replaceChildren(...items.map((item) => makeAnimeCard(item, { badge })));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function showAnimeHome() {
     stopAnimeHero();
+    animeState.allSection = null;
     $("#animeResults").replaceChildren();
     $("#animeSearchSummary").hidden = true;
-    $("#animeHome").hidden = false;
+    setAnimeSubview("home");
     renderAnimeContinue();
     if (animeState.home) startAnimeHeroRotation();
     else if (!animeState.homeLoading) loadAnimeHome();
@@ -9630,21 +10246,25 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     animeState.searchSeq++;
     animeState.searchOpen = false;
     animeState.results = [];
-    $("#animeQuery").value = "";
+    const query = $("#animeQuery");
+    if (query) query.value = "";
     $("#animeResults").replaceChildren();
     $("#animeSearchSummary").hidden = true;
     if (animeState.busy) {
       animeState.busy = false;
       const btn = $("#animeSearchBtn");
-      btn.disabled = false;
-      btn.textContent = "Cari";
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Cari";
+      }
     }
-    if (!animeState.current) showAnimeHome();
+    if (animeState.current) updateAnimeDetailActions();
+    if (animeState.view === "search" || animeState.view === "home") showAnimeHome();
   }
 
   function showAnimeSearchResults() {
     stopAnimeHero();
-    $("#animeHome").hidden = true;
+    setAnimeSubview("search");
     $("#animeSearchSummary").hidden = false;
     $("#animeSearchSummaryText").textContent =
       animeState.results.length + ' hasil untuk "' + $("#animeQuery").value.trim() + '"';
@@ -9653,31 +10273,15 @@ body.view-pdf .page-head { margin-bottom: 14px; }
 
   function renderAnimeResults() {
     const list = $("#animeResults");
-    list.replaceChildren(...animeState.results.slice(0, 60).map((item) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "anime-result";
-      if (item.cover) {
-        const img = document.createElement("img");
-        img.loading = "lazy";
-        img.referrerPolicy = "no-referrer";
-        img.alt = "";
-        img.onerror = () => img.remove();
-        img.src = item.cover;
-        btn.append(img);
-      }
-      const text = document.createElement("div");
-      const title = document.createElement("div");
-      title.className = "ar-title";
-      title.textContent = item.title || "Anime";
-      const meta = document.createElement("div");
-      meta.className = "ar-meta";
-      meta.textContent = animeMetaText(item);
-      text.append(title, meta);
-      btn.append(text);
-      btn.onclick = () => openAnimeItem(item);
-      return btn;
-    }));
+    const results = Array.isArray(animeState.results) ? animeState.results : [];
+    if (!results.length) {
+      const empty = document.createElement("div");
+      empty.className = "an-empty";
+      empty.textContent = "Anime tidak ditemukan. Coba kata kunci lain.";
+      list.replaceChildren(empty);
+      return;
+    }
+    list.replaceChildren(...results.map((item) => makeAnimeCard(item)));
   }
 
   async function animeSearch() {
@@ -9694,10 +10298,12 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     animeState.current = null;
     animeState.episode = null;
     animeState.episodes = [];
+    animeState.allSection = null;
+    animeState.searchOpen = true;
     $("#animeEpCard").hidden = true;
     $("#animeWatchCard").hidden = true;
     $("#animeProgCard").hidden = true;
-    $("#animeHome").hidden = true;
+    setAnimeSubview("search");
     $("#animeSearchSummary").hidden = false;
     $("#animeSearchSummaryText").textContent = "Mencari...";
     $("#animeResults").replaceChildren();
@@ -9730,18 +10336,17 @@ body.view-pdf .page-head { margin-bottom: 14px; }
   }
 
   function updateAnimeDetail(item) {
-    const cover = $("#animeDetailCover");
-    if (item.cover) {
-      cover.src = item.cover;
-      cover.hidden = false;
-    } else {
-      cover.removeAttribute("src");
-      cover.hidden = true;
+    const title = item.title || "Anime";
+    animeSetCover($("#animeDetailCover"), $("#animeDetailFallback"), title, item.cover || "", "AN");
+    const backdrop = $("#animeDetailBackdrop");
+    if (backdrop) {
+      backdrop.style.backgroundImage = item.cover
+        ? 'url("' + String(item.cover).replace(/"/g, "%22") + '")'
+        : "";
     }
+    renderAnimeMetaChips($("#animeDetailMeta"), item);
     const meta = $("#animeDetailMeta");
-    const text = animeMetaText(item);
-    meta.textContent = text === "Anime" ? "" : text;
-    meta.hidden = !meta.textContent;
+    meta.hidden = !meta.childElementCount;
     const desc = $("#animeDetailDesc");
     if (item.description) {
       desc.textContent = item.description;
@@ -9752,20 +10357,124 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     }
   }
 
+  function animeHistoryForCurrent() {
+    const current = animeState.current;
+    if (!current) return null;
+    return readAnimeWatchHistory().find(
+      (entry) => String(entry.showId) === String(current.id)
+    ) || null;
+  }
+
+  function preferredAnimeEpisode() {
+    const current = animeState.current;
+    if (!current || !animeState.episodes.length) return null;
+    const history = animeHistoryForCurrent();
+    if (history && animeState.episodes.includes(String(history.episode))) {
+      return {
+        ep: String(history.episode),
+        resumeTime: history.completed ? 0 : Number(history.time) || 0,
+        mode: history.mode === "dub" ? "dub" : "sub",
+      };
+    }
+    return {
+      ep: String(animeState.episodes[animeState.episodes.length - 1]),
+      resumeTime: 0,
+      mode: animeState.mode === "dub" ? "dub" : "sub",
+    };
+  }
+
+  function updateAnimeDetailActions() {
+    const play = $("#animeDetailPlay");
+    const download = $("#animeDetailDownload");
+    const label = $("#animeDetailPlayLabel");
+    const target = preferredAnimeEpisode();
+    const activeEp = animeState.episode || (target && target.ep);
+    if (label) label.textContent = activeEp ? "Putar Eps " + activeEp : "Putar Episode";
+    const disabled = !target || !!animeState.busy;
+    if (play) play.disabled = disabled;
+    if (download) download.disabled = disabled;
+  }
+
+  function playSelectedAnimeEpisode() {
+    if (!animeState.current || !animeState.episodes.length || animeState.busy) return;
+    if (animeState.episode) {
+      watchEpisode(animeState.episode, { mode: animeState.mode });
+      return;
+    }
+    const target = preferredAnimeEpisode();
+    if (target) watchEpisode(target.ep, { resumeTime: target.resumeTime, mode: target.mode });
+  }
+
   function renderAnimeEpisodes() {
     const wrap = $("#animeEpisodes");
-    wrap.replaceChildren(...animeState.episodes.map((ep) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "ep-btn" + (String(ep) === String(animeState.episode) ? " selected" : "");
-      btn.textContent = ep;
-      btn.onclick = () => watchEpisode(ep);
-      return btn;
-    }));
+    const filter = String(animeState.epFilter || "").trim().toLowerCase();
+    const total = animeState.episodes.length;
+    const historyByEp = new Map();
+    const currentId = animeState.current ? String(animeState.current.id) : "";
+    if (currentId) {
+      for (const entry of readAnimeWatchHistory()) {
+        const ep = String(entry.episode);
+        if (String(entry.showId) === currentId && !historyByEp.has(ep)) {
+          historyByEp.set(ep, entry);
+        }
+      }
+    }
+    const list = animeState.episodes.filter(
+      (ep) => !filter || String(ep).toLowerCase().includes(filter)
+    );
+    if (!list.length) {
+      const empty = document.createElement("div");
+      empty.className = "an-ep-empty";
+      empty.textContent = total ? "Episode tidak ditemukan." : "Belum ada episode.";
+      wrap.replaceChildren(empty);
+    } else {
+      wrap.replaceChildren(...list.map((ep) => {
+        const epStr = String(ep);
+        const entry = historyByEp.get(epStr);
+        const classes = ["an-ep-btn"];
+        if (epStr === String(animeState.episode)) classes.push("active");
+        if (entry && entry.completed) classes.push("watched");
+        if (entry && !entry.completed && Number(entry.time) >= 1) classes.push("resume");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = classes.join(" ");
+        btn.textContent = "Eps " + epStr;
+        if (entry && !entry.completed && Number(entry.time) >= 1) {
+          btn.title = "Lanjut Eps " + epStr + " · " + fmtDuration(Number(entry.time));
+        } else if (entry && entry.completed) {
+          btn.title = "Eps " + epStr + " · selesai";
+        } else {
+          btn.title = "Episode " + epStr;
+        }
+        btn.onclick = () => {
+          if (entry && !entry.completed && Number(entry.time) >= 1) {
+            watchEpisode(epStr, {
+              resumeTime: Number(entry.time) || 0,
+              mode: entry.mode === "dub" ? "dub" : "sub",
+            });
+          } else {
+            watchEpisode(epStr);
+          }
+        };
+        return btn;
+      }));
+    }
+    const hint = $("#animeEpHint");
+    if (hint) {
+      const history = animeHistoryForCurrent();
+      if (!total) hint.textContent = "Belum ada episode tersedia";
+      else if (filter) hint.textContent = list.length + " dari " + total + " episode";
+      else {
+        hint.textContent = total + " episode" +
+          (history ? " · terakhir ditonton Eps " + history.episode : "");
+      }
+    }
   }
 
   function openAnimeItem(item, options = {}) {
-    animeState.returnView = animeState.searchOpen ? "search" : "home";
+    animeState.returnView = animeState.searchOpen
+      ? "search"
+      : (animeState.view === "all" ? "all" : "home");
     selectAnime(item, options);
   }
 
@@ -9777,24 +10486,26 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     animeState.current = item;
     animeState.episode = null;
     animeState.episodes = [];
+    animeState.epFilter = "";
     animeState.mode = options.mode === "dub" ? "dub" : "sub";
     animeState.resumeTime = Math.max(0, Number(options.resumeTime) || 0);
-    $("#animeHome").hidden = true;
-    $("#animeResults").replaceChildren();
-    $("#animeSearchSummary").hidden = true;
+    setAnimeSubview("detail");
     $("#animeEpTitle").textContent = item.title || "Anime";
     updateAnimeDetail(item);
+    const epSearch = $("#animeEpSearch");
+    if (epSearch) epSearch.value = "";
     $("#animeEpHint").textContent = "Memuat daftar episode...";
     $("#animeEpisodes").replaceChildren();
     $("#animeEpCard").hidden = false;
     $("#animeWatchCard").hidden = true;
     $("#animeProgCard").hidden = true;
     animeState.busy = true;
+    updateAnimeDetailActions();
+    window.scrollTo({ top: 0, behavior: "smooth" });
     let autoEp = null;
     try {
       const data = await api("/api/anime/episodes?show=" + encodeURIComponent(item.id));
       animeState.episodes = Array.isArray(data.episodes) ? data.episodes : [];
-      $("#animeEpHint").textContent = animeState.episodes.length + " episode tersedia";
       renderAnimeEpisodes();
       const wanted = options.autoWatchEpisode != null ? String(options.autoWatchEpisode) : "";
       if (wanted && animeState.episodes.includes(wanted)) {
@@ -9804,12 +10515,12 @@ body.view-pdf .page-head { margin-bottom: 14px; }
           mode: animeState.mode,
         };
       }
-      $("#animeEpCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (e) {
       showError(e.message);
       $("#animeEpHint").textContent = "Gagal memuat episode.";
     } finally {
       animeState.busy = false;
+      updateAnimeDetailActions();
     }
     if (autoEp) watchEpisode(autoEp.ep, { resumeTime: autoEp.resumeTime, mode: autoEp.mode });
   }
@@ -9820,11 +10531,16 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     animeState.episode = null;
     animeState.episodes = [];
     animeState.resumeTime = 0;
+    animeState.epFilter = "";
     $("#animeEpCard").hidden = true;
     $("#animeWatchCard").hidden = true;
     $("#animeProgCard").hidden = true;
+    const epSearch = $("#animeEpSearch");
+    if (epSearch) epSearch.value = "";
     if (animeState.returnView === "search" && animeState.searchOpen) {
       showAnimeSearchResults();
+    } else if (animeState.returnView === "all" && animeState.allSection) {
+      openAnimeAllView(animeState.allSection);
     } else {
       showAnimeHome();
     }
@@ -9837,6 +10553,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     updateAnimePlayerMeta();
     updateAnimeTimeUi();
     updateAnimePlayUi();
+    updateAnimeVolumeUi();
     const wrap = $("#animePlayer");
     if (wrap) wrap.classList.remove("chrome-hidden", "is-playing");
     animeState.chromeHidden = false;
@@ -9888,6 +10605,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
       else video.addEventListener("loadedmetadata", applyResume, { once: true });
     }
     fillSelect(quality, [["-1", "Auto"]]);
+    updateAnimeQualityChip();
     if (window.Hls && window.Hls.isSupported()) {
       const hls = new window.Hls({ enableWorker: true });
       animeState.hls = hls;
@@ -9903,6 +10621,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
         });
         if (levels.length) fillSelect(quality, [["-1", "Auto"], ...levels]);
         else fillSelect(quality, [["-1", "Auto"]]);
+        updateAnimeQualityChip();
       });
       hls.on(window.Hls.Events.ERROR, (_ev, data) => {
         if (!data || !data.fatal) return;
@@ -9931,12 +10650,12 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     renderAnimeEpisodes();
     updateAnimePlayerMeta();
     $("#animeWatchCard").hidden = false;
-    $("#animeWatchTitle").textContent = (animeState.current.title || "Anime") + " — Episode " + epStr;
     $("#animeWatchMeta").textContent = "Memuat stream...";
     $("#animeProgCard").hidden = true;
     $("#animeModeSub").classList.toggle("on", animeState.mode === "sub");
     $("#animeModeDub").classList.toggle("on", animeState.mode === "dub");
     animeState.busy = true;
+    updateAnimeDetailActions();
     try {
       const data = await api("/api/anime/play", {
         show: animeState.current.id,
@@ -9953,6 +10672,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
       $("#animeWatchMeta").textContent = "Stream gagal dimuat.";
     } finally {
       animeState.busy = false;
+      updateAnimeDetailActions();
     }
   }
 
@@ -10039,9 +10759,16 @@ body.view-pdf .page-head { margin-bottom: 14px; }
   $("#animeRefresh").onclick = () => loadAnimeHome(true);
   $("#animeHomeRetry").onclick = () => loadAnimeHome(true);
   $("#animeContinueBtn").onclick = continueAnime;
+  $("#animeAllBack").onclick = () => showAnimeHome();
+  $("#animeEpSearch").addEventListener("input", (event) => {
+    animeState.epFilter = event.target.value || "";
+    renderAnimeEpisodes();
+  });
+  $("#animeDetailPlay").onclick = playSelectedAnimeEpisode;
   $("#animeQuality").onchange = () => {
-    if (!animeState.hls) return;
-    animeState.hls.currentLevel = parseInt($("#animeQuality").value, 10);
+    const level = parseInt($("#animeQuality").value, 10);
+    if (animeState.hls) animeState.hls.currentLevel = level;
+    updateAnimeQualityChip();
   };
   $("#animeSubtitle").onchange = () => {
     const index = parseInt($("#animeSubtitle").value, 10);
@@ -10049,14 +10776,18 @@ body.view-pdf .page-head { margin-bottom: 14px; }
   };
   $("#animeModeSub").onclick = () => switchAnimeMode("sub");
   $("#animeModeDub").onclick = () => switchAnimeMode("dub");
-  $("#animeDownload").onclick = async () => {
-    if (animeState.busy || !animeState.current || !animeState.episode) return;
+
+  async function startAnimeDownload(episodeArg, modeArg) {
+    const ep = episodeArg != null ? String(episodeArg) : String(animeState.episode || "");
+    if (animeState.busy || !animeState.current || !ep) return;
+    const mode = modeArg === "dub" || modeArg === "sub" ? modeArg : animeState.mode;
     showError("");
     ensureNotifyPermission();
     animeState.busy = true;
     const btn = $("#animeDownload");
-    btn.disabled = true;
-    const title = (animeState.current.title || "Anime") + " - E" + animeState.episode;
+    if (btn) btn.disabled = true;
+    updateAnimeDetailActions();
+    const title = (animeState.current.title || "Anime") + " - E" + ep;
     animeState.downloadLabel = title;
     const cancelBtn = $("#animeProgCancel");
     delete cancelBtn.dataset.armed;
@@ -10069,8 +10800,8 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     try {
       const { id } = await api("/api/anime/download", {
         show: animeState.current.id,
-        episode: String(animeState.episode),
-        mode: animeState.mode,
+        episode: ep,
+        mode,
         title,
         show_title: animeState.current.title || "Anime",
         thumbnail: animeState.current.cover || "",
@@ -10083,9 +10814,18 @@ body.view-pdf .page-head { margin-bottom: 14px; }
       $("#animeProgCard").hidden = true;
     } finally {
       animeState.busy = false;
-      btn.disabled = false;
+      if (btn) btn.disabled = false;
       updateJobCancel(cancelBtn, "", false, null);
+      updateAnimeDetailActions();
     }
+  }
+
+  $("#animeDownload").onclick = () => startAnimeDownload();
+  $("#animeDetailDownload").onclick = () => {
+    const target = animeState.episode
+      ? { ep: animeState.episode, mode: animeState.mode }
+      : preferredAnimeEpisode();
+    if (target) startAnimeDownload(target.ep, target.mode);
   };
   $("#animeProgCancel").onclick = () => {
     const btn = $("#animeProgCancel");
@@ -10095,6 +10835,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
   const animeVideoEl = $("#animeVideo");
   const animePlayerEl = $("#animePlayer");
   let lastAnimeProgressSave = 0;
+  updateAnimeVolumeUi();
 
   $("#animePlayBtn").onclick = toggleAnimePlay;
   $("#animeCenterPlay").onclick = toggleAnimePlay;
@@ -10102,6 +10843,16 @@ body.view-pdf .page-head { margin-bottom: 14px; }
   $("#animeForwardBtn").onclick = () => skipAnimeBy(animeState.skipSeconds);
   $("#animeFullscreenBtn").onclick = toggleAnimeFullscreen;
   $("#animeSubtitleBtn").onclick = toggleAnimeSubtitlePanel;
+  $("#animeSettingsBtn").onclick = toggleAnimeSettingsPanel;
+  $("#animeSubtitleClose").onclick = closeAnimeSubtitlePanel;
+  $("#animeSettingsClose").onclick = closeAnimeSettingsPanel;
+  $("#animeVolumeBtn").onclick = (event) => {
+    event.stopPropagation();
+    toggleAnimeMute();
+  };
+  $("#animeVolumeSlider").addEventListener("input", (event) => {
+    setAnimeVolumeFromSlider(event.target.value);
+  });
   $("#animeSkipSeconds").addEventListener("change", updateAnimeSettingsFromInputs);
   $("#animeControlsTimeout").addEventListener("change", updateAnimeSettingsFromInputs);
   document.querySelectorAll("[data-sub-range]").forEach((input) => {
@@ -10119,7 +10870,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
       writeAnimeSettingsLocal();
       scheduleReadingSync("prefs");
       showAnimeSubtitlePreview();
-      if (!animeState.chromeHidden && animeVideoPlaying() && !animeSubtitlePanelOpen()) {
+      if (!animeState.chromeHidden && animeVideoPlaying() && !animeAnyPanelOpen()) {
         scheduleAnimeHide();
       }
     });
@@ -10154,6 +10905,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
   window.addEventListener("pointerup", onAnimePointerUp);
   window.addEventListener("pointercancel", onAnimePointerCancel);
 
+  animeVideoEl.addEventListener("volumechange", updateAnimeVolumeUi);
   animeVideoEl.addEventListener("loadedmetadata", () => {
     animeState.seeking = false;
     updateAnimeTimeUi();

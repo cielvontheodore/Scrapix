@@ -50,42 +50,47 @@ progres dengan log collapsible. TikTok photo posts detect as foto + musik: choos
 The sidebar (desktop) / burger drawer (phone) is grouped into **Ambil Konten**,
 **Media & Dokumen**, **Produktivitas**, and **Sistem & Jaringan**, and opens:
 - **Anime** — YouTube-style home feed + search, stream, and download anime episodes
-  via Miruro (Python port of ani-cli 5.2.4). Home (`/api/anime/home`, cached 10 min with
-  stale fallback when the provider is down) shows a spotlight carousel plus **Lagi
-  Ramai**, **Episode Terbaru**, and **Segera Tayang** rails; cards open a detail view
-  with episode grid, and **Lanjut Nonton** resumes the last episode/time from
-  server-side reading history (mirrored to localStorage). Top-right **Download** / **Riwayat** buttons open a drawer with
-  anime downloads grouped per anime + date, and watch history grouped per anime
-  with `Lanjut 0:12`, `Ditonton ✓`, `Terdownload ✓` badges; unfinished entries
-  resume on tap. Streaming uses bundled hls.js with sub/dub, quality selector, and
-  subtitles (WebVTT/SRT/ASS); downloads become MP4 files in history.
+  via Miruro (Python port of ani-cli 5.2.4). Top bar has a wide search field +
+  **Riwayat Download / Riwayat Nonton** buttons. Home (`/api/anime/home`, cached
+  10 min with stale fallback when the provider is down) shows a spotlight carousel,
+  a **Lanjut Nonton** card that resumes the last episode/time from server-side
+  reading history (mirrored to localStorage), and **Lagi Ramai**, **Episode
+  Terbaru**, **Segera Tayang** rails with all provider items (no 12/24 caps) and
+  arrow scrolling; **Lihat semua (N)** opens a full card grid. Search results use
+  the same card grid. Cards open a detail view with a wide hero, action buttons,
+  **player above the searchable Daftar Episode card**, and watched/resume episode
+  markers. History drawer groups anime downloads per anime + date and watch history
+  per anime with `Lanjut 0:12`, `Ditonton ✓`, `Terdownload ✓` badges; unfinished
+  entries resume on tap. Streaming uses bundled hls.js with sub/dub, quality
+  selector, and subtitles (WebVTT/SRT/ASS); downloads become MP4 files in history.
   Custom anime player (no native `<video controls>`): emerald overlay with green
   seek bar (played/buffer/thumb, draggable), play/pause buttons at bottom-left and
   a large center overlay button (shown in both playing/paused states while chrome
   is visible), green-arrow SVG skip buttons, elapsed/total time, buffering spinner,
-  fullscreen button, and auto-hiding top bar showing the anime title + episode on the
-  left (right side intentionally empty, no close X). Subtitle position is
-  configurable with X/Y sliders (0–100) plus **Kiri / Kanan / Atas / Bawah**
-  presets and a 70–180% size slider; live preview `Contoh subtitle` appears while
-  adjusting, the same controls are available in the fullscreen **Aa** popover, and
-  the subtitle auto-lifts away from top/bottom chrome and returns to exact X/Y when
-  chrome hides. Subtitle changes/relayout are instant (no left/top transition), so
-  cues with different line counts don't slide or glide across the video. Controls +
-  title fade out after a configurable timeout (default 3s,
-  1–30s) while
+  volume button + inline volume slider (mute remembers previous volume), fullscreen
+  button, and auto-hiding top bar with anime title + `Episode N · Sub/Dub` on the
+  left and quality chip on the right. Subtitle position is configurable from the
+  **Aa** button: it opens the **Pengaturan Subtitle** panel below the player/watch
+  bar (above Daftar Episode) with X/Y sliders (0–100), **Kiri / Kanan / Atas /
+  Bawah** presets, a 70–180% size slider, and live preview `Contoh subtitle`.
+  A gear button opens **Pengaturan Pemutar** with **Skip 2× tap** and **Kontrol
+  hilang** inputs plus gesture hints. Both panels float inside the player in
+  fullscreen (and restore under the player on exit). The subtitle auto-lifts away
+  from top/bottom chrome and returns to exact X/Y when chrome hides; changes are
+  instant (no left/top transition), so cues with different line counts don't slide.
+  Controls + title fade after a configurable timeout (default 3s, 1–30s) while
   playing, reappear on tap, and stay visible when paused. Hold the video ~420ms for
   temporary 2× speed (release restores previous rate); double tap/click left/right
   skips backward/forward by the configurable skip amount (default 10s, 2–60s),
   center toggles play/pause, with a green SVG-arrow indicator (no emoji). Rapid
   repeated double-taps on the same side accumulate: e.g. 3× double-tap = +30s, shown
   as an updated total and reset when switching sides or pausing the burst. Player
-  settings (skip, auto-hide, subtitle X/Y/size) live in the player card and persist
-  in server reading prefs (`anime_skip_seconds`, `anime_controls_timeout`,
-  `anime_subtitle_x`, `anime_subtitle_y`, `anime_subtitle_size`). Fullscreen is an
-  in-page fixed overlay using the `ScrapixAndroid.setPlayerFullscreen` bridge on
-  Android (immersive + landscape, restore on exit) or the Fullscreen API on desktop;
-  Back exits fullscreen. The top-left title/episode fades together with the bottom
-  controls.
+  settings persist in server reading prefs (`anime_skip_seconds`,
+  `anime_controls_timeout`, `anime_subtitle_x`, `anime_subtitle_y`,
+  `anime_subtitle_size`). Fullscreen is an in-page fixed overlay using the
+  `ScrapixAndroid.setPlayerFullscreen` bridge on Android (immersive + landscape,
+  restore on exit) or the Fullscreen API on desktop; Back exits fullscreen. The
+  top-left title/episode fades together with the bottom controls.
 - **Komik** — one menu for **Manga / Manhwa / Manhua** with three sources:
   **Shinigami** (`comic_shinigami.py`, Indonesian translations), **KomikIndo**
   (`comic_komikindo.py`), and **KomikCast** / VoraToon (`comic_komikcast.py`),

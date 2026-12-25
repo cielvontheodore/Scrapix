@@ -188,3 +188,48 @@ def test_parse_home_sections_and_latest_titles():
     assert latest[1]["title"] == "Second Latest"
     upcoming = data["sections"][2]["items"]
     assert upcoming[0]["title"] == "Upcoming One" and upcoming[0]["year"] == 2027
+
+
+def _large_home_html():
+    latest = ",".join(
+        f'{{animeId:"latest{i}",title:{{romaji:"Latest {i}"}},'
+        f'coverUrl:"https://x.test/l{i}.jpg",format:"TV",seasonYear:2026,'
+        f'episode:{i},episodeCount:30,track:"sub",airingAt:{i}}}'
+        for i in range(1, 31)
+    )
+    airing = ",".join(
+        f'{{id:"air{i}",title:{{romaji:"Air {i}",english:"Airing {i}"}},'
+        f'cover_url:"https://x.test/a{i}.jpg",format:"TV",episode_count:24,'
+        f'season_year:2026,average_score:{80 + (i % 10)},status:"RELEASING",'
+        f'description:"Desc {i}"}}'
+        for i in range(1, 15)
+    )
+    upcoming = ",".join(
+        f'{{id:"up{i}",title:{{romaji:"Up {i}",english:"Upcoming {i}"}},'
+        f'cover_url:"https://x.test/u{i}.jpg",format:"TV",episode_count:12,'
+        f'season_year:2027,status:"NOT_YET_RELEASED",description:"Soon {i}"}}'
+        for i in range(1, 14)
+    )
+    return (
+        '<script>resolve(1, () => (function(a,b){'
+        'b.romaji="Latest Show";b.english="Latest Show EN";b.native=null;'
+        f'return [{{sub:[{latest}]}}]}})'
+        '</script>'
+        '<script>resolve(2, () => [{airing:['
+        f'{airing}],'
+        f'upcoming:[{upcoming}]'
+        '}])</script>'
+    )
+
+
+def test_parse_home_does_not_truncate_sections():
+    data = anime._parse_home(_large_home_html())
+    assert [s["id"] for s in data["sections"]] == ["trending", "latest", "upcoming"]
+    by_id = {s["id"]: s["items"] for s in data["sections"]}
+    assert len(by_id["trending"]) == 14
+    assert len(by_id["latest"]) == 30
+    assert len(by_id["upcoming"]) == 13
+    assert len(data["spotlight"]) == 5
+    assert [item["id"] for item in data["spotlight"]] == [
+        f"air{i}" for i in range(1, 6)
+    ]
