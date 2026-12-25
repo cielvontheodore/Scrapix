@@ -197,7 +197,11 @@ class MusicService : Service() {
     @Volatile
     private var serviceDestroyed: Boolean = false
     private var albumArt: Bitmap? = null
+    private var fallbackArt: Bitmap? = null
     private var loadedArtUrl: String = ""
+
+    private val displayArt: Bitmap?
+        get() = albumArt ?: fallbackArt
 
     private var tracks: List<Track> = emptyList()
     private var currentIndex: Int = -1
@@ -324,6 +328,7 @@ class MusicService : Service() {
         }
         mediaSession = null
         albumArt = null
+        fallbackArt = null
         loadedArtUrl = ""
         if (foregroundStarted) {
             runCatching { stopForeground(Service.STOP_FOREGROUND_REMOVE) }
@@ -347,7 +352,7 @@ class MusicService : Service() {
             CHANNEL_NAME,
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "Music playback controls"
+            description = "Kontrol pemutaran musik"
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             setShowBadge(false)
             setSound(null, null)
@@ -385,7 +390,7 @@ class MusicService : Service() {
                     Track(
                         url = url,
                         title = optString(obj, "title").ifEmpty { "Unknown title" },
-                        artist = optString(obj, "artist").ifEmpty { "Unknown artist" },
+                        artist = optString(obj, "artist").ifEmpty { "Artis tidak diketahui" },
                         album = optString(obj, "album"),
                         art = art,
                     ),
@@ -784,6 +789,7 @@ class MusicService : Service() {
         resumeOnFocusGain = false
         artGeneration++
         albumArt = null
+        fallbackArt = null
         loadedArtUrl = ""
     }
 
@@ -846,9 +852,10 @@ class MusicService : Service() {
             .putString(MediaMetadata.METADATA_KEY_ARTIST, currentArtist)
             .putString(MediaMetadata.METADATA_KEY_ALBUM, currentAlbum)
             .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs)
-        val art = albumArt
+        val art = displayArt
         if (art != null) {
             builder.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art)
+            builder.putBitmap(MediaMetadata.METADATA_KEY_ART, art)
         }
         session.setMetadata(builder.build())
     }
@@ -876,13 +883,10 @@ class MusicService : Service() {
         val previousIntent = servicePendingIntent(ACTION_PREVIOUS, 101)
         val toggleIntent = servicePendingIntent(ACTION_TOGGLE, 102)
         val nextIntent = servicePendingIntent(ACTION_NEXT, 103)
-        val contentIntent = PendingIntent.getActivity(
+        val contentIntent = NotificationHelper.openRoutePendingIntent(
             this,
+            "#/music",
             100,
-            Intent(this, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
         val playPauseIcon = if (isPlaying) {
@@ -891,8 +895,9 @@ class MusicService : Service() {
             android.R.drawable.ic_media_play
         }
         val playPauseTitle = if (isPlaying) "Pause" else "Play"
-        val largeIcon = albumArt?.let { Icon.createWithBitmap(it) }
-            ?: Icon.createWithResource(this, R.mipmap.ic_launcher)
+        val largeIcon = Icon.createWithBitmap(
+            displayArt ?: NotificationHelper.appIconBitmap(this),
+        )
 
         val actions = listOf(
             Notification.Action.Builder(
@@ -917,9 +922,10 @@ class MusicService : Service() {
 
         val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_scrapix)
+            .setColor(0xFF22C55E.toInt())
             .setContentTitle(currentTitle.ifEmpty { "Scrapix" })
-            .setContentText(currentArtist.ifEmpty { "Unknown artist" })
-            .setSubText(currentAlbum.takeIf { it.isNotEmpty() })
+            .setContentText(currentArtist.ifEmpty { "Artis tidak diketahui" })
+            .setSubText(currentAlbum.ifBlank { "Scrapix Music" })
             .setLargeIcon(largeIcon)
             .setContentIntent(contentIntent)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -928,6 +934,13 @@ class MusicService : Service() {
             .setOngoing(true)
             .setShowWhen(false)
             .setStyle(style)
+        if (durationMs > 0L) {
+            val duration = durationMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            val position = positionMs.coerceIn(0L, durationMs).toInt()
+            builder.setProgress(duration, position, !prepared)
+        } else if (buffering) {
+            builder.setProgress(0, 0, true)
+        }
         for (action in actions) {
             builder.addAction(action)
         }
@@ -947,6 +960,7 @@ class MusicService : Service() {
     private fun prepareArtwork(track: Track) {
         artGeneration++
         val generation = artGeneration
+        fallbackArt = MusicArtwork.fallback(applicationContext, track.url, track.title)
         val artUrl = track.art
         if (artUrl.isEmpty()) {
             albumArt = null

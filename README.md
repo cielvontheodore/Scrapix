@@ -57,9 +57,20 @@ The sidebar (desktop) / burger drawer (phone) is grouped into **Ambil Konten**,
   reading history (mirrored to localStorage), and **Lagi Ramai**, **Episode
   Terbaru**, **Segera Tayang** rails with all provider items (no 12/24 caps) and
   arrow scrolling; **Lihat semua (N)** opens a full card grid. Search results use
-  the same card grid. Cards open a detail view with a wide hero, action buttons,
-  **player above the searchable Daftar Episode card**, and watched/resume episode
-  markers. History drawer groups anime downloads per anime + date and watch history
+  the same card grid. Card titles reserve two lines so 1-line and 2-line titles keep
+  identical card/poster height. Cards open a detail view with a wide hero, action
+  buttons including a bell **Pantau / Diikuti** toggle, **player above the searchable
+  Daftar Episode card**, and watched/resume episode markers.
+  Followed anime are stored locally in `~/.config/scrapix/anime_follows.json`
+  (`GET/POST /api/anime/follows`, `DELETE /api/anime/follows/<id>`,
+  `POST /api/anime/follows/<id>/seen`, `POST /api/anime/updates/check` via
+  `anime_alerts.py`), appear in a **Diikuti** home rail with **Cek sekarang** and an
+  **Eps baru** badge, and new episodes are detected from the provider latest feed
+  with a capped `episodes()` fallback. On Android a daily WorkManager job checks
+  around 19:00 local (flex ±2 hours) only on Wi-Fi and posts an episode notification;
+  foreground checks also respect the 19:00/Wi-Fi rule (manual check is always
+  available), unseen markers clear when detail is opened, and notification taps deep
+  link to `#/anime/show/<show_id>`. History drawer groups anime downloads per anime + date and watch history
   per anime with `Lanjut 0:12`, `Ditonton ✓`, `Terdownload ✓` badges; unfinished
   entries resume on tap. Streaming uses bundled hls.js with sub/dub, quality
   selector, and subtitles (WebVTT/SRT/ASS); downloads become MP4 files in history.
@@ -190,8 +201,10 @@ The sidebar (desktop) / burger drawer (phone) is grouped into **Ambil Konten**,
     menyimpan `note_id`, judul/cuplikatan ikut tersinkron saat catatan disimpan, dan
     reminder terkait ikut terhapus saat catatan dihapus. Smart folder **Pengingat**
     menampilkan catatan berpengingat + pengingat standalone lama (bisa dicentang,
-    diubah tanggal/ulanginya, atau dihapus). Notifikasi memakai `ScrapixAndroid.notifyLocal`
-    / Notification browser dan polling tetap jalan global walau section Notes tidak dibuka.
+    diubah tanggal/ulanginya, atau dihapus). Notifikasi memakai channel Android
+    **Pengingat catatan** (aksen amber, tombol **Buka Catatan** ke `#/notes`) lewat
+    `ScrapixAndroid.notifyLocal` / Notification browser (icon + badge + tag) dan
+    polling tetap jalan global walau section Notes tidak dibuka.
 - **Music** — section sidebar sendiri (`#/music`, semua icon inline SVG tanpa emoji):
   - **Download dari YouTube** di paling atas: tempel link video (preview judul/channel/
     durasi via `/api/probe`), atau ketik judul lagu lalu **Cari** (`POST /api/music/search`
@@ -210,7 +223,11 @@ The sidebar (desktop) / burger drawer (phone) is grouped into **Ambil Konten**,
   - Di Android playback memakai **Kotlin MusicService** foreground service +
     `MediaPlayer` + `MediaSession` + notifikasi **MediaStyle** (kontrol prev/play-pause/
     next + lock screen, tetap jalan saat app di background); desktop fallback ke
-    HTMLAudio + MediaSession browser.
+    HTMLAudio + MediaSession browser. Lagu dengan cover memakai cover aslinya; lagu
+    tanpa cover memakai artwork fallback custom Scrapix di `MusicArtwork.kt` (logo
+    maskot + wordmark `SCRAPIX MUSIC` + variasi palet Emerald/Violet/Sunset/Ocean)
+    yang dipakai untuk notifikasi, lockscreen, dan media carousel lewat
+    `MediaMetadata`; tap notifikasi membuka `#/music`.
   - Download YouTube memakai **QuickJS-ng** yang dibundle untuk solver JS yt-dlp
     (`SCRAPIX_QUICKJS` + `yt-dlp-ejs`) dan retry otomatis bila YouTube merespons
     403 (client alternatif lalu force IPv4), jadi tidak terkunci ke client `visionos`
@@ -321,6 +338,8 @@ The sidebar (desktop) / burger drawer (phone) is grouped into **Ambil Konten**,
   thumbnails + expandable file list. Reading history + comic source/mode prefs are
   stored server-side at `~/.config/scrapix/reading.json` (localStorage is only a
   cache/migration source), so they survive Android WebView origin/port changes.
+  Anime follows/alerts are stored separately at `~/.config/scrapix/anime_follows.json`
+  with atomic private writes.
 - **Penyimpanan** (burger menu) — storage manager showing sizes/counts for downloader,
   converter, anime, comic PDFs, PDF library + inbox, DOCX library, Android WebView
   cache, reading history, and metadata. Scoped cleanup actions: clear history only or
@@ -330,8 +349,14 @@ The sidebar (desktop) / burger drawer (phone) is grouped into **Ambil Konten**,
   anime, comic PDF) shows a **✕ Batalkan** button while queued/running; cancel is
   cooperative, removes partial/temp files, and does not add history entries. Android
   “Simpan ke Galeri” transfers can be cancelled too from the file row. Completed or
-  failed jobs show an in-app toast; on the Android APK a system notification is posted
-  when the app is in the background (Android 13+ asks notification permission once).
+  failed jobs show an in-app toast; on the Android APK notifications use the Scrapix
+  logo small icon + shared large icon and separate channels: **Download & konversi
+  selesai** (tap/aksi ke `#/history`), **Pengingat catatan** (amber, **Buka Catatan**
+  ke `#/notes`), **Episode anime baru** (cover anime, judul, “Episode X baru sudah
+  tayang”, **Tonton** ke detail, group + summary kalau banyak), dan **Scrapix Music**
+  (media card custom). Browser/PWA notifications use `/icon-192.png` icon/badge, tag
+  per topik, dan klik fokus ke route terkait. Android 13+ asks notification permission
+  once (saat mulai follow/pengingat).
 - **Pindah menu = tab-like**: switching sections no longer resets state. Anime keeps
   detail/search/player (position, subtitles, quality), pausing while away and
   auto-resuming at the same second on return; Comic keeps detail/search and a

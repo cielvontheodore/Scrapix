@@ -24,6 +24,7 @@ from werkzeug.exceptions import HTTPException
 
 from . import __version__
 from . import anime as anime_mod
+from . import anime_alerts
 from . import comic_base
 from . import comic_download
 from . import comic_komikcast
@@ -390,6 +391,9 @@ def create_app(
         else history_path.parent / "reading.json"
     )
     reading = ReadingStore(reading_path)
+    anime_alerts_store = anime_alerts.AnimeAlertsStore(
+        history_path.parent / "anime_follows.json"
+    )
     if pdf_store is None:
         if history_store is not None:
             pdf_store_path = Path(history_store).expanduser().parent / "pdfs"
@@ -1115,6 +1119,64 @@ def create_app(
             status = 400 if "tidak valid" in str(e).lower() else 502
             return jsonify(error=_short(str(e))), status
         return jsonify(episodes=episodes)
+
+    @app.get("/api/anime/follows")
+    def anime_follows():
+        return jsonify(anime_alerts_store.snapshot())
+
+    @app.post("/api/anime/follows")
+    def anime_follow_add():
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            abort(400, "Data anime tidak valid")
+        try:
+            saved = anime_alerts_store.add_follow(data)
+        except anime_alerts.AnimeAlertsError as exc:
+            abort(400, str(exc))
+        return jsonify(
+            ok=True,
+            follow=saved,
+            follows=anime_alerts_store.follows(),
+        )
+
+    @app.delete("/api/anime/follows/<show_id>")
+    def anime_follow_remove(show_id: str):
+        if not anime_alerts.is_valid_show_id(show_id):
+            abort(400, "ID anime tidak valid")
+        if not anime_alerts_store.remove_follow(show_id):
+            abort(404, "Anime tidak diikuti")
+        return jsonify(
+            ok=True,
+            removed=True,
+            follows=anime_alerts_store.follows(),
+        )
+
+    @app.post("/api/anime/follows/<show_id>/seen")
+    def anime_follow_seen(show_id: str):
+        try:
+            follow = anime_alerts_store.mark_seen(show_id)
+        except anime_alerts.AnimeAlertsError as exc:
+            abort(404, str(exc))
+        return jsonify(
+            ok=True,
+            follow=follow,
+            follows=anime_alerts_store.follows(),
+        )
+
+    @app.post("/api/anime/updates/check")
+    def anime_updates_check():
+        data = request.get_json(silent=True)
+        raw_force = data.get("force") if isinstance(data, dict) else None
+        force = request.args.get("force", "").strip().lower() in ("1", "true", "yes")
+        if not force and raw_force is not None:
+            if isinstance(raw_force, bool):
+                force = raw_force
+            elif isinstance(raw_force, (int, float)):
+                force = raw_force != 0
+            elif isinstance(raw_force, str):
+                force = raw_force.strip().lower() in ("1", "true", "yes")
+        result = anime_alerts_store.check(force)
+        return jsonify(result)
 
     @app.post("/api/anime/play")
     def anime_play():

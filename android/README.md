@@ -108,10 +108,21 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
    atau **Gagal · tekan lagi**. Selama menyimpan muncul tombol ✕ di samping file yang
    memanggil `ScrapixAndroid.cancelSave(callbackId)`: koneksi diputus, flag `cancelled`
    dicek di loop copy, file/MediaStore parsial dihapus, dan label menjadi **Dibatalkan**.
-   `ScrapixAndroid.notifyDone(title, message, ok)` menampilkan notifikasi sistem (channel
-   `scrapix_downloads`) saat app di background; `requestNotificationPermission()` meminta
-   izin `POST_NOTIFICATIONS` (Android 13+) sekali; `getCacheBytes()` / `clearCache()`
-   untuk halaman Penyimpanan (hanya cache HTTP/Code WebView, bukan localStorage).
+   Notifikasi Android sekarang memakai ikon kecil logo Scrapix (`ic_stat_scrapix.xml`,
+   bukan ikon download lagi) dan helper `NotificationHelper.kt` dengan channel terpisah:
+   `scrapix_downloads` (Download & konversi selesai, aksi **Buka Riwayat** → `#/history`),
+   `scrapix_reminders` (Pengingat catatan, aksen amber, **Buka Catatan** → `#/notes`),
+   `scrapix_anime_updates` (Episode anime baru, cover + **Tonton** → `#/anime/show/<id>`,
+   group + summary kalau banyak), dan `scrapix_music` (lihat bawah). Bridge
+   `notifyDone(title, message, ok)`/`notifyLocal(title, message)` tetap ada;
+   `notifyAnimeUpdate(showId, title, episode, cover)` posting notif anime dari WebView
+   (background thread); `requestNotificationPermission()` meminta izin
+   `POST_NOTIFICATIONS` (Android 13+) sekali; `isWifiConnected()` mengecek Wi-Fi;
+   `consumePendingRoute()` mengambil route deep-link saat cold start, sedangkan saat app
+   sudah hidup MainActivity memanggil `window.__scrapixOpenRoute(route)`; notifikasi
+   memakai extra intent `open_route` untuk membuka `#/history`, `#/notes`,
+   `#/anime/show/<id>`, atau `#/music`. `getCacheBytes()` / `clearCache()` untuk halaman
+   Penyimpanan (hanya cache HTTP/Code WebView, bukan localStorage).
    `ScrapixAndroid.setPlayerFullscreen(active)` untuk fullscreen anime custom in-page:
    menyembunyikan system bar + `FLAG_KEEP_SCREEN_ON`, memaksa landscape, dan restore
    orientasi sebelumnya saat keluar; Back Android memakai history WebView/popstate
@@ -226,7 +237,9 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     `scrapix-anime-continue-v1`) dan `scrapix-comic-history-v1` (maks 300 chapter).
     Saat boot, data server di-merge dengan localStorage lokal lalu disimpan balik;
     perubahan ditulis debounce 500ms + flush `visibilitychange/pagehide` keepalive.
-    Server juga menyimpan preferensi `comic_source`/`comic_reader_mode`. Riwayat tontonan anime dikelompokkan per anime:
+    Server juga menyimpan preferensi `comic_source`/`comic_reader_mode`. Follow anime
+    (notifikasi episode baru) disimpan terpisah di `~/.config/scrapix/anime_follows.json`
+    (`anime_alerts.py`). Riwayat tontonan anime dikelompokkan per anime:
     badge `Lanjut mm:ss` (dengan progress bar), `Ditonton ✓`, `Terdownload ✓` (match
     `show_id` + `episode` dari history download); tap baris langsung resume episode.
     Riwayat download anime dikelompokkan per anime + tanggal dengan tombol simpan file.
@@ -245,7 +258,20 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
     `scrapix-anime-watch-history-v1`: show/episode/detik/complete; kartu beranda ambil
     entry belum selesai terbaru; riwayat lengkap + grouping per anime ada di tombol
     pojok kanan atas). Top bar berisi search field lebar + tombol **Riwayat Download /
-    Riwayat Nonton**. Streaming memakai hls.js bundled
+    Riwayat Nonton**. Card memakai tinggi judul tetap 2 baris supaya card 1 baris vs 2
+    baris (mis. Frieren) tetap sama tinggi. Tombol lonceng **Pantau / Diikuti** di hero
+    detail menyimpan follow ke `anime_alerts.py` (`GET/POST /api/anime/follows`,
+    `DELETE /api/anime/follows/<show_id>`, `POST /api/anime/follows/<show_id>/seen`,
+    `POST /api/anime/updates/check?force=1`): section **Diikuti** di beranda menampilkan
+    **Cek sekarang**, badge **Eps baru**, dan penanda episode baru; membuka detail
+    menghapus unseen; tap notifikasi membuka `#/anime/show/<id>`. Deteksi memakai feed
+    latest `anime.home()` + fallback `anime.episodes()` (maks 8 per siklus, cooldown 30
+    menit; error provider tidak menaikkan baseline), baseline diambil saat follow.
+    `AnimeUpdateWorker.kt` (WorkManager `work-runtime-ktx`, `android.useAndroidX=true`)
+    menjadwalkan cek harian unik `scrapix_anime_update_daily` ke jam **19:00 lokal**
+    berikutnya, periodik 24 jam, constraint `NetworkType.UNMETERED` + cek Wi-Fi di worker;
+    foreground auto-check hormati jam 19:00/Wi-Fi lewat bridge dan manual **Cek sekarang**
+    selalu bisa. Streaming memakai hls.js bundled
     (`src/scrapix/static/vendor/hls.min.js`, ikut di-cache service worker) lewat proxy
     HLS lokal bertoken `/api/anime/hls/<token>` (rewrite m3u8 + URI key/subtitle,
     teruskan `Range`, inject `Origin`/`Referer` provider, token berlaku 4 jam).
@@ -429,14 +455,22 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       `POST_NOTIFICATIONS`) dengan `MediaPlayer`, audio focus, queue dari JS bridge
       (`musicPlayQueue`, `musicToggle`, `musicNext`, `musicPrevious`, `musicSeek`,
       `musicSetRepeat`, `musicStop`, `musicGetState`), `MediaSession`, dan notifikasi
-      **MediaStyle** (prev/play-pause/next, judul/artis/cover, kontrol lock screen).
-      Listener `MusicService.stateListener` push state ke
-      `window.__scrapixMusicState`; UI polling posisi 500ms. Desktop fallback
-      HTMLAudio + MediaSession browser.
+      **MediaStyle** (prev/play-pause/next, judul/artis/cover, progress, kontrol lock
+      screen). Lagu dengan cover memakai cover aslinya; lagu tanpa cover memakai
+      fallback artwork 512×512 dari `MusicArtwork.kt` (gradient Emerald/Violet/Sunset/
+      Ocean, ring vinyl, maskot Scrapix, wordmark `SCRAPIX MUSIC`) yang juga dipasang ke
+      `MediaMetadata.METADATA_KEY_ALBUM_ART` + `METADATA_KEY_ART` supaya lockscreen dan
+      media carousel ikut; tap notifikasi membuka `#/music`. Listener
+      `MusicService.stateListener` push state ke `window.__scrapixMusicState`; UI
+      polling posisi 500ms. Desktop fallback HTMLAudio + MediaSession browser.
     - `notes_store.py`: JSON atomik `notes.json` (catatan: checklist/tag/pin/cari;
       pengingat: due_at/repeat/done) + endpoint `/api/notes`, `/api/reminders`;
-      notifikasi via bridge Kotlin `notifyLocal` (tidak butuh izin exact alarm untuk
-      MVP in-app polling 15 detik).
+      notifikasi via bridge Kotlin `notifyLocal` ke channel `scrapix_reminders` (judul
+      `Pengingat: <judul>`, aksen amber, tombol Buka Catatan ke `#/notes`; browser
+      memakai icon/badge/tag + klik route) dan polling 15 detik (tidak butuh exact alarm).
+    - `anime_alerts.py`: store follow `anime_follows.json` + checker episode baru
+      (`anime.home()` latest, fallback `anime.episodes()`), dipakai endpoint web dan
+      WorkManager lewat `check_default_json(false)`.
     - `nebeng.py` + `static/nebeng/`: HTTP server LAN sementara (`0.0.0.0` random
       port, PIN 6 digit + login Username, session cookie `HttpOnly; SameSite=Strict`,
       rate-limit 8 percobaan PIN / 5 menit). UI ala Discord dengan navbar Scrapix

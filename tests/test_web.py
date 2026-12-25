@@ -85,6 +85,7 @@ def test_anime_v2_markup(client):
         "animeAllView", "animeAllGrid", "animeAllBack", "animeSearchView",
         "animeResults", "animeBackHome", "animeShowBack",
         "animeSubtitleOverlay", "animeSubtitleClose", "animeSettingsClose",
+        "animeFollowRail", "animeFollowBtn", "animeFollowLabel",
     ]
     for element_id in public_ids:
         assert f'id="{element_id}"' in html, element_id
@@ -97,6 +98,18 @@ def test_anime_v2_markup(client):
     ]
     for marker in new_markup:
         assert marker in html, marker
+
+    for marker in (
+        "an-follow-btn", "an-follow-check", "an-follow-status",
+        "animeFollowCheckBtn", "notifyAnimeUpdate", "__scrapixOpenRoute",
+        "consumePendingRoute", "Diikuti", "Cek sekarang",
+    ):
+        assert marker in html, marker
+
+    # Card rail: fixed title height and non-stretching cards/posters.
+    assert "align-items: flex-start" in html
+    assert "min-height: 2.64em" in html
+    assert "flex: none" in html
 
     # Detail view order: hero, then watch/player card, then episode card.
     assert (

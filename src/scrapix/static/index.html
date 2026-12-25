@@ -1536,20 +1536,21 @@ body.view-anime .page-head { margin-bottom: 14px; }
 .an-arrow-btn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: #dbe1e7; cursor: pointer; }
 .an-arrow-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
 .an-arrow-btn svg { width: 13px; height: 13px; }
-.an-rail-scroll { display: flex; gap: 10px; overflow-x: auto; padding: 2px 1px 8px; scroll-snap-type: x proximity; scrollbar-width: thin; scroll-behavior: smooth; scrollbar-color: #2a2c31 transparent; }
-.an-card { flex: none; width: 146px; padding: 0; border: 0; background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; scroll-snap-align: start; }
+.an-rail-scroll { display: flex; align-items: flex-start; gap: 10px; overflow-x: auto; padding: 2px 1px 8px; scroll-snap-type: x proximity; scrollbar-width: thin; scroll-behavior: smooth; scrollbar-color: #2a2c31 transparent; }
+.an-card { flex: none; display: flex; flex-direction: column; align-self: flex-start; width: 146px; padding: 0; border: 0; background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; scroll-snap-align: start; }
 .an-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
-.an-card-poster { position: relative; width: 146px; aspect-ratio: 2 / 3; border-radius: 11px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); box-shadow: 0 10px 22px rgba(0, 0, 0, .2); transition: transform .18s ease, border-color .18s ease; }
+.an-card-poster { position: relative; flex: none; width: 146px; aspect-ratio: 2 / 3; border-radius: 11px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); box-shadow: 0 10px 22px rgba(0, 0, 0, .2); transition: transform .18s ease, border-color .18s ease; }
 .an-card:hover .an-card-poster { transform: translateY(-2px); border-color: var(--border-strong); }
 .an-card-poster img { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; }
 .an-card-poster .an-poster-initials { font-size: 34px; }
 .an-card-badge { position: absolute; left: 6px; top: 6px; z-index: 2; padding: 3px 6px; border-radius: 6px; background: rgba(5, 8, 7, .74); color: #f1f5f4; font-size: 8px; font-weight: 700; backdrop-filter: blur(5px); }
 .an-card-badge.score { color: #fcd34d; }
 .an-card-badge.hot { color: #86efac; }
+.an-card-badge.follow { color: #86efac; }
 .an-card-play { position: absolute; right: 7px; bottom: 7px; z-index: 2; width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; background: rgba(34, 197, 94, .94); color: #04150a; opacity: 0; transform: translateY(4px); transition: opacity .16s ease, transform .16s ease; }
 .an-card:hover .an-card-play { opacity: 1; transform: none; }
 .an-card-play svg { width: 12px; height: 12px; margin-left: 1px; }
-.an-card-title { margin-top: 6px; font-size: 10.5px; font-weight: 650; line-height: 1.32; color: #eef1f4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.an-card-title { margin-top: 6px; min-height: 2.64em; font-size: 10.5px; font-weight: 650; line-height: 1.32; color: #eef1f4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .an-card-meta { margin-top: 2px; font-size: 8.5px; color: var(--muted); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* all + search views */
@@ -1641,6 +1642,16 @@ body.view-anime .page-head { margin-bottom: 14px; }
 .an-watch-field label { display: block; margin: 0; font-size: 8.5px; font-weight: 600; color: var(--muted-2); }
 .an-watch-field select { width: auto; min-width: 104px; height: 31px; margin: 0; padding: 0 25px 0 8px; border-radius: 8px; border: 1px solid var(--border); background-color: #0f1113; color: #dfe5ea; font: inherit; font-size: 9.5px; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2390929b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; background-size: 11px; box-shadow: none; }
 .an-watch-field select:hover, .an-watch-field select:focus { border-color: var(--accent-line); background-color: #0f1113; box-shadow: none; }
+.an-follow-btn.active { border-color: var(--accent-line); background: var(--accent-soft); color: #86efac; }
+.an-follow-btn.active:hover:not(:disabled) { background: rgba(34, 197, 94, .18); border-color: var(--accent-line); }
+.an-follow-btn svg { width: 14px; height: 14px; }
+.an-follow-status { padding-bottom: 7px; font-size: 9px; color: var(--muted-2); white-space: nowrap; }
+.an-follow-check { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 28px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: #dbe1e7; font: inherit; font-size: 9.5px; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.an-follow-check:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+.an-follow-check:disabled { opacity: .55; cursor: wait; }
+.an-follow-check svg { width: 12px; height: 12px; flex: none; }
+.an-ep-btn.new { border-color: rgba(34, 197, 94, .48); }
+.an-ep-btn.new::before { content: ""; position: absolute; left: 6px; top: 6px; width: 5px; height: 5px; border-radius: 50%; background: #86efac; }
 .an-watch-meta { flex: 1 1 140px; min-width: 0; padding-bottom: 7px; font-size: 9px; color: var(--muted-2); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .an-watch-dl { margin-left: auto; height: 32px; padding: 0 11px; font-size: 9.5px; flex: none; border-color: var(--border); background: var(--surface-2); color: #dbe1e7; backdrop-filter: none; }
 .an-watch-dl:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
@@ -1727,6 +1738,7 @@ body.view-anime .page-head { margin-bottom: 14px; }
   .an-watch-panel .anime-pbtn { padding: 0 6px; min-width: 30px; height: 30px; }
   .an-watch-panel .anime-skip-btn span { font-size: 8.5px; }
   .an-seek-row { gap: 6px; }
+  .an-follow-status { display: none; }
   .an-ep-panel { padding: 12px; }
   .an-ep-head { align-items: flex-start; }
   .an-ep-search { width: 100%; }
@@ -5368,6 +5380,8 @@ body.view-pdf .page-head { margin-bottom: 14px; }
             </button>
           </div>
 
+          <div id="animeFollowRail" class="an-rail an-follow-rail" hidden></div>
+
           <div id="animeHomeStatus" class="an-home-status" hidden>
             <span id="animeHomeStatusText"></span>
             <button id="animeHomeRetry" class="an-ghost-btn an-retry-btn" type="button" hidden>Coba lagi</button>
@@ -5417,6 +5431,9 @@ body.view-pdf .page-head { margin-bottom: 14px; }
                 <div class="an-hero-actions">
                   <button id="animeDetailPlay" class="an-primary-btn" type="button" disabled>
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg><span id="animeDetailPlayLabel">Putar Episode</span>
+                  </button>
+                  <button id="animeFollowBtn" class="an-ghost-btn an-follow-btn" type="button" aria-label="Pantau episode baru" aria-pressed="false" title="Pantau episode baru" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="animeFollowLabel">Pantau</span>
                   </button>
                   <button id="animeDetailDownload" class="an-ghost-btn" type="button" disabled>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Download Episode
@@ -7400,6 +7417,10 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     gesture: null, tapCandidate: null, tapTimer: 0, seeking: false,
     rateBeforeHold: 1, holding: false, skipToastTimer: 0, skipBurst: null,
     buffering: false, lastVolume: 1,
+    follows: [], followsLoaded: false, followsLoading: false,
+    followBusy: false, updateChecking: false,
+    lastAutoCheckDate: "", lastCheckAt: 0,
+    followTimer: 0, newEpisodeMark: "",
   };
   const READING_SYNC_DELAY = 500;
   const readingSync = {
@@ -7464,6 +7485,41 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     if (bridge && typeof bridge.requestNotificationPermission === "function") {
       try { bridge.requestNotificationPermission(); } catch {}
     }
+    if ("Notification" in window && Notification.permission === "default" &&
+        typeof Notification.requestPermission === "function") {
+      try {
+        const pending = Notification.requestPermission();
+        if (pending && typeof pending.catch === "function") pending.catch(() => {});
+      } catch {}
+    }
+  }
+
+  function showBrowserNotification(title, body, options = {}) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return null;
+    try {
+      const n = new Notification(title, {
+        body: body || "",
+        icon: "/icon-192.png",
+        badge: "/icon-192.png",
+        tag: options.tag || "scrapix",
+        data: options.data || undefined,
+      });
+      n.onclick = () => {
+        try { window.focus(); } catch {}
+        const target = options.route;
+        if (target) {
+          if (typeof window.__scrapixOpenRoute === "function") {
+            window.__scrapixOpenRoute(target);
+          } else if (location.hash !== target) {
+            location.hash = target;
+          }
+        }
+        try { n.close(); } catch {}
+      };
+      return n;
+    } catch {
+      return null;
+    }
   }
 
   function notifyResult(title, message, ok = true) {
@@ -7476,10 +7532,12 @@ body.view-pdf .page-head { margin-bottom: 14px; }
       try { bridge.notifyDone(title, message || "", !!ok); } catch {}
       return;
     }
-    if (!visible && "Notification" in window && Notification.permission === "granted") {
-      try {
-        new Notification(title, { body: message || "", icon: "/icon-192.png" });
-      } catch {}
+    if (!visible) {
+      showBrowserNotification(title, message || "", {
+        tag: "scrapix-result",
+        route: "#/history",
+        data: { kind: "result" },
+      });
     }
   }
 
@@ -8459,6 +8517,10 @@ body.view-pdf .page-head { margin-bottom: 14px; }
         if (viewName() === view) window.scrollTo(0, savedScroll);
       });
     }
+    if (view === "anime") {
+      const animeShowMatch = (location.hash || "").match(/^#\/anime\/show\/([A-Za-z0-9_-]+)/i);
+      if (animeShowMatch) openAnimeShowById(animeShowMatch[1]);
+    }
     currentView = view;
   }
 
@@ -9154,6 +9216,376 @@ body.view-pdf .page-head { margin-bottom: 14px; }
   function continueAnime() {
     const saved = readAnimeContinue();
     if (saved) continueAnimeEntry(saved);
+  }
+
+  let animeFollowsLoadPromise = null;
+
+  function animeFollowFor(showId) {
+    return animeState.follows.find(
+      (follow) => String(follow.show_id) === String(showId)
+    ) || null;
+  }
+
+  function animeEpisodeNumber(value) {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    const text = String(value == null ? "" : value).trim();
+    if (!text) return null;
+    const parsed = Number(text);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  function animeMaxEpisode(episodes) {
+    let best = null;
+    let bestNum = -Infinity;
+    for (const ep of Array.isArray(episodes) ? episodes : []) {
+      const num = animeEpisodeNumber(ep);
+      if (num != null && num > bestNum) {
+        bestNum = num;
+        best = String(ep);
+      }
+    }
+    return best;
+  }
+
+  function animeLocalDateKey(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return year + "-" + month + "-" + day;
+  }
+
+  function animeAutoWifiOk() {
+    const bridge = window.ScrapixAndroid;
+    if (bridge && typeof bridge.isWifiConnected === "function") {
+      try { return !!bridge.isWifiConnected(); } catch {}
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
+    return true;
+  }
+
+  async function loadAnimeFollows(force = false) {
+    if (animeFollowsLoadPromise) return animeFollowsLoadPromise;
+    if (animeState.followsLoaded && !force) return animeState.follows;
+    animeState.followsLoading = true;
+    animeFollowsLoadPromise = (async () => {
+      try {
+        const data = await api("/api/anime/follows");
+        animeState.follows = Array.isArray(data.follows) ? data.follows : [];
+        animeState.lastAutoCheckDate = data.last_auto_check_date || "";
+        animeState.lastCheckAt = Number(data.last_check_at) || 0;
+        animeState.followsLoaded = true;
+      } catch {
+        if (!animeState.followsLoaded) animeState.follows = animeState.follows || [];
+      } finally {
+        animeState.followsLoading = false;
+        renderAnimeFollowRail();
+        updateAnimeDetailActions();
+      }
+      return animeState.follows;
+    })();
+    try {
+      return await animeFollowsLoadPromise;
+    } finally {
+      animeFollowsLoadPromise = null;
+    }
+  }
+
+  function renderAnimeFollowRail() {
+    const rail = $("#animeFollowRail");
+    if (!rail) return;
+    const follows = Array.isArray(animeState.follows) ? animeState.follows : [];
+    if (!follows.length) {
+      rail.hidden = true;
+      rail.replaceChildren();
+      return;
+    }
+    rail.hidden = false;
+    const head = document.createElement("div");
+    head.className = "an-rail-head";
+    const titleWrap = document.createElement("div");
+    titleWrap.className = "an-rail-title-wrap";
+    const title = document.createElement("h3");
+    title.className = "an-rail-title";
+    title.textContent = "Diikuti";
+    const count = document.createElement("span");
+    count.className = "an-rail-count";
+    count.textContent = follows.length + " judul";
+    titleWrap.append(title, count);
+    const actions = document.createElement("div");
+    actions.className = "an-rail-actions";
+    const status = document.createElement("span");
+    status.className = "an-follow-status";
+    status.textContent = "Otomatis 19:00 · Wi-Fi";
+    const check = document.createElement("button");
+    check.type = "button";
+    check.id = "animeFollowCheckBtn";
+    check.className = "an-follow-check";
+    check.disabled = !!animeState.updateChecking;
+    check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+    const label = document.createElement("span");
+    label.textContent = animeState.updateChecking ? "Mengecek..." : "Cek sekarang";
+    check.append(label);
+    check.onclick = () => checkAnimeUpdates(true);
+    actions.append(status, check);
+    head.append(titleWrap, actions);
+    const scroll = document.createElement("div");
+    scroll.className = "an-rail-scroll";
+    scroll.append(...follows.map((follow) => {
+      const unseen = follow.unseen_episode ? String(follow.unseen_episode) : "";
+      const item = {
+        id: follow.show_id,
+        title: follow.title || "Anime",
+        cover: follow.cover || "",
+      };
+      return makeAnimeCard(item, {
+        badge: "follow",
+        unseen,
+        meta: unseen ? "Episode " + unseen + " baru" : "Diikuti · cek 19:00",
+      });
+    }));
+    rail.replaceChildren(head, scroll);
+  }
+
+  async function toggleAnimeFollow() {
+    const current = animeState.current;
+    if (!current || animeState.busy || animeState.followBusy) return;
+    const existing = animeFollowFor(current.id);
+    animeState.followBusy = true;
+    updateAnimeDetailActions();
+    try {
+      if (existing) {
+        await api("/api/anime/follows/" + encodeURIComponent(current.id), null, "DELETE");
+        animeState.follows = animeState.follows.filter(
+          (follow) => String(follow.show_id) !== String(current.id)
+        );
+        showToast("Berhenti memantau " + (current.title || "anime") + ".");
+      } else {
+        const baseline = animeMaxEpisode(animeState.episodes) ||
+          (current.episode != null ? String(current.episode) : "");
+        if (!baseline) throw new Error("Episode belum tersedia.");
+        ensureNotifyPermission();
+        const data = await api("/api/anime/follows", {
+          show_id: String(current.id),
+          title: current.title || "Anime",
+          cover: current.cover || "",
+          last_episode: baseline,
+        });
+        if (Array.isArray(data.follows)) {
+          animeState.follows = data.follows;
+        } else if (data.follow) {
+          animeState.follows = [
+            data.follow,
+            ...animeState.follows.filter(
+              (follow) => String(follow.show_id) !== String(current.id)
+            ),
+          ];
+        }
+        animeState.followsLoaded = true;
+        showToast("Notif episode baru aktif untuk " + (current.title || "anime") + ".");
+      }
+      renderAnimeFollowRail();
+    } catch (e) {
+      showToast(e.message || "Gagal mengubah status pantau.", { ok: false });
+      loadAnimeFollows(true).catch(() => {});
+    } finally {
+      animeState.followBusy = false;
+      updateAnimeDetailActions();
+    }
+  }
+
+  function clearAnimeFollowUnseen(showId) {
+    const follow = animeFollowFor(showId);
+    if (!follow || !follow.unseen_episode) return false;
+    follow.unseen_episode = "";
+    renderAnimeFollowRail();
+    updateAnimeDetailActions();
+    return true;
+  }
+
+  async function markAnimeFollowSeen(showId) {
+    if (!clearAnimeFollowUnseen(showId)) return;
+    try {
+      const data = await api(
+        "/api/anime/follows/" + encodeURIComponent(showId) + "/seen",
+        {},
+        "POST",
+      );
+      if (Array.isArray(data.follows)) {
+        animeState.follows = data.follows;
+        renderAnimeFollowRail();
+        updateAnimeDetailActions();
+      }
+    } catch {}
+  }
+
+  function notifyAnimeUpdateSystem(update) {
+    const showId = String((update && update.show_id) || "");
+    const title = (update && update.title) || "Anime";
+    const episode = String((update && update.episode) || "");
+    const body = "Episode " + episode + " baru sudah tayang";
+    const bridge = window.ScrapixAndroid;
+    if (bridge && typeof bridge.notifyAnimeUpdate === "function") {
+      try {
+        bridge.notifyAnimeUpdate(showId, title, episode, (update && update.cover) || "");
+        return;
+      } catch {}
+    }
+    showBrowserNotification(title, body, {
+      tag: "scrapix-anime-" + showId,
+      route: "#/anime/show/" + encodeURIComponent(showId),
+      data: { showId, kind: "anime-update" },
+    });
+  }
+
+  async function checkAnimeUpdates(force = false) {
+    if (animeState.updateChecking) return null;
+    if (!animeState.followsLoaded) await loadAnimeFollows();
+    if (!animeState.follows.length) {
+      if (force) showToast("Belum ada anime yang diikuti.");
+      return null;
+    }
+    if (force && typeof navigator !== "undefined" && navigator.onLine === false) {
+      showToast("Tidak ada koneksi internet.", { ok: false });
+      return null;
+    }
+    animeState.updateChecking = true;
+    renderAnimeFollowRail();
+    let result = null;
+    try {
+      const data = await api(
+        "/api/anime/updates/check" + (force ? "?force=1" : ""),
+        {},
+        "POST",
+      );
+      result = data;
+      if (Array.isArray(data.follows)) animeState.follows = data.follows;
+      animeState.lastAutoCheckDate = data.last_auto_check_date || animeState.lastAutoCheckDate;
+      animeState.lastCheckAt = Number(data.checked_at || data.last_check_at) || animeState.lastCheckAt;
+      animeState.followsLoaded = true;
+      const updates = Array.isArray(data.updates) ? data.updates : [];
+      if (data.error) {
+        if (force) showToast("Gagal cek update: " + data.error, { ok: false });
+        return data;
+      }
+      if (updates.length) {
+        if (document.visibilityState !== "hidden") {
+          if (updates.length === 1) {
+            const update = updates[0];
+            showToast(
+              (update.title || "Anime") + " — Episode " + update.episode +
+              " baru sudah tayang",
+              { duration: 6000 },
+            );
+          } else {
+            const names = updates.slice(0, 2).map((item) => item.title || "Anime").join(", ");
+            showToast(
+              updates.length + " anime punya episode baru: " + names +
+              (updates.length > 2 ? ", dll" : ""),
+              { duration: 6000 },
+            );
+          }
+        } else {
+          for (const update of updates) notifyAnimeUpdateSystem(update);
+        }
+      } else if (force) {
+        showToast(data.skipped
+          ? "Sudah dicek otomatis hari ini. Coba lagi nanti atau tunggu jadwal 19:00."
+          : "Belum ada episode baru.");
+      }
+      return data;
+    } catch (e) {
+      if (force) showToast("Gagal cek update: " + (e.message || "Error"), { ok: false });
+      return null;
+    } finally {
+      animeState.updateChecking = false;
+      renderAnimeFollowRail();
+      updateAnimeDetailActions();
+    }
+  }
+
+  function animeAutoCheckDue() {
+    if (!animeState.follows.length || animeState.updateChecking) return false;
+    const now = new Date();
+    if (now.getHours() < 19) return false;
+    if (animeState.lastAutoCheckDate === animeLocalDateKey(now)) return false;
+    return animeAutoWifiOk();
+  }
+
+  function maybeAutoCheckAnimeUpdates() {
+    if (animeAutoCheckDue()) checkAnimeUpdates(false).catch(() => {});
+  }
+
+  function startAnimeUpdatePolling() {
+    if (animeState.followTimer) return;
+    animeState.followTimer = setInterval(() => {
+      loadAnimeFollows()
+        .then(() => maybeAutoCheckAnimeUpdates())
+        .catch(() => {});
+    }, 15 * 60 * 1000);
+  }
+
+  function animeFindCachedItem(showId) {
+    const id = String(showId || "");
+    const lists = [];
+    const home = animeState.home;
+    if (home) {
+      if (Array.isArray(home.spotlight)) lists.push(...home.spotlight);
+      if (Array.isArray(home.sections)) {
+        for (const section of home.sections) {
+          if (section && Array.isArray(section.items)) lists.push(...section.items);
+        }
+      }
+    }
+    if (Array.isArray(animeState.results)) lists.push(...animeState.results);
+    return lists.find((item) => item && String(item.id) === id) || null;
+  }
+
+  async function openAnimeShowById(showId) {
+    const id = String(showId || "");
+    if (!id) return;
+    if (animeState.current && String(animeState.current.id) === id) return;
+    if (animeState.busy) return;
+    await loadAnimeFollows();
+    const follow = animeFollowFor(id);
+    const cached = animeFindCachedItem(id);
+    const base = follow || cached;
+    const item = {
+      id,
+      title: (base && base.title) || "Anime",
+      cover: (base && base.cover) || "",
+      format: (cached && cached.format) || "",
+      year: (cached && cached.year) || null,
+      episodes_count: (cached && cached.episodes_count) || null,
+      description: (cached && cached.description) || "",
+      score: (cached && cached.score != null) ? cached.score : null,
+    };
+    animeState.returnView = "home";
+    await selectAnime(item, {});
+  }
+
+  window.__scrapixOpenRoute = function(rawRoute) {
+    if (!rawRoute || typeof rawRoute !== "string") return false;
+    let target = rawRoute.trim();
+    if (!target) return false;
+    if (!target.startsWith("#")) {
+      target = "#" + (target.startsWith("/") ? target : "/" + target);
+    }
+    if (!target.startsWith("#/")) return false;
+    if (location.hash === target) {
+      try { route(); } catch {}
+    } else {
+      location.hash = target;
+    }
+    return true;
+  };
+
+  function consumeNativeRoute() {
+    const bridge = window.ScrapixAndroid;
+    if (!bridge || typeof bridge.consumePendingRoute !== "function") return;
+    try {
+      const target = bridge.consumePendingRoute();
+      if (target) window.__scrapixOpenRoute(target);
+    } catch {}
   }
 
   const ANIME_SUB_PRESETS = {
@@ -9990,6 +10422,9 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     }
     animeState.resumeOnReturn = false;
     updateAnimeSubtitleLayout();
+    loadAnimeFollows()
+      .then(() => maybeAutoCheckAnimeUpdates())
+      .catch(() => {});
   }
 
   function stopAnimeHero() {
@@ -10145,7 +10580,11 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     const score = animeScoreText(item.score);
     let badgeText = "";
     let badgeTone = "";
-    if (opts.badge === "upcoming") {
+    if (opts.badge === "follow") {
+      const unseen = String(opts.unseen || "");
+      badgeText = unseen ? "Eps " + unseen + " baru" : "Diikuti";
+      badgeTone = " follow";
+    } else if (opts.badge === "upcoming") {
       badgeText = item.year ? String(item.year) : "Segera";
     } else if (item.episode != null) {
       badgeText = "Eps " + item.episode;
@@ -10171,7 +10610,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     title.textContent = item.title || "Anime";
     const meta = document.createElement("div");
     meta.className = "an-card-meta";
-    meta.textContent = animeMetaText(item);
+    meta.textContent = opts.meta || animeMetaText(item);
     btn.append(poster, title, meta);
     const options = item.episode != null ? { autoWatchEpisode: item.episode } : {};
     btn.onclick = () => openAnimeItem(item, options);
@@ -10387,12 +10826,31 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     const play = $("#animeDetailPlay");
     const download = $("#animeDetailDownload");
     const label = $("#animeDetailPlayLabel");
+    const followBtn = $("#animeFollowBtn");
+    const followLabel = $("#animeFollowLabel");
     const target = preferredAnimeEpisode();
     const activeEp = animeState.episode || (target && target.ep);
     if (label) label.textContent = activeEp ? "Putar Eps " + activeEp : "Putar Episode";
     const disabled = !target || !!animeState.busy;
     if (play) play.disabled = disabled;
     if (download) download.disabled = disabled;
+    const follow = animeState.current ? animeFollowFor(animeState.current.id) : null;
+    if (followBtn) {
+      followBtn.disabled = !animeState.current || !!animeState.busy ||
+        !!animeState.followBusy || (!follow && !target);
+      followBtn.classList.toggle("active", !!follow);
+      followBtn.setAttribute("aria-pressed", follow ? "true" : "false");
+      const title = follow ? "Berhenti memantau episode baru" : "Pantau episode baru";
+      followBtn.title = title;
+      followBtn.setAttribute("aria-label", title);
+    }
+    if (followLabel) {
+      followLabel.textContent = follow
+        ? (follow.unseen_episode
+          ? "Diikuti · Eps " + follow.unseen_episode + " baru"
+          : "Diikuti")
+        : "Pantau";
+    }
   }
 
   function playSelectedAnimeEpisode() {
@@ -10435,6 +10893,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
         if (epStr === String(animeState.episode)) classes.push("active");
         if (entry && entry.completed) classes.push("watched");
         if (entry && !entry.completed && Number(entry.time) >= 1) classes.push("resume");
+        if (epStr === String(animeState.newEpisodeMark || "")) classes.push("new");
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = classes.join(" ");
@@ -10443,6 +10902,8 @@ body.view-pdf .page-head { margin-bottom: 14px; }
           btn.title = "Lanjut Eps " + epStr + " · " + fmtDuration(Number(entry.time));
         } else if (entry && entry.completed) {
           btn.title = "Eps " + epStr + " · selesai";
+        } else if (epStr === String(animeState.newEpisodeMark || "")) {
+          btn.title = "Episode " + epStr + " · baru";
         } else {
           btn.title = "Episode " + epStr;
         }
@@ -10478,8 +10939,25 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     selectAnime(item, options);
   }
 
-  async function selectAnime(item, options = {}) {
+  function animeEnrichItem(item) {
+    const cached = animeFindCachedItem(item && item.id);
+    if (!cached) return item;
+    return {
+      ...cached,
+      ...item,
+      title: item.title || cached.title || "Anime",
+      cover: item.cover || cached.cover || "",
+      format: item.format || cached.format || "",
+      year: item.year || cached.year || null,
+      episodes_count: item.episodes_count || cached.episodes_count || null,
+      description: item.description || cached.description || "",
+      score: (item.score != null && item.score !== "") ? item.score : (cached.score != null ? cached.score : null),
+    };
+  }
+
+  async function selectAnime(rawItem, options = {}) {
     if (animeState.busy) return;
+    const item = animeEnrichItem(rawItem);
     showError("");
     stopAnimePlayer();
     stopAnimeHero();
@@ -10487,6 +10965,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     animeState.episode = null;
     animeState.episodes = [];
     animeState.epFilter = "";
+    animeState.newEpisodeMark = "";
     animeState.mode = options.mode === "dub" ? "dub" : "sub";
     animeState.resumeTime = Math.max(0, Number(options.resumeTime) || 0);
     setAnimeSubview("detail");
@@ -10506,6 +10985,12 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     try {
       const data = await api("/api/anime/episodes?show=" + encodeURIComponent(item.id));
       animeState.episodes = Array.isArray(data.episodes) ? data.episodes : [];
+      if (!animeState.followsLoaded) await loadAnimeFollows();
+      const follow = animeFollowFor(item.id);
+      if (follow && follow.unseen_episode) {
+        animeState.newEpisodeMark = String(follow.unseen_episode);
+        markAnimeFollowSeen(item.id).catch(() => {});
+      }
       renderAnimeEpisodes();
       const wanted = options.autoWatchEpisode != null ? String(options.autoWatchEpisode) : "";
       if (wanted && animeState.episodes.includes(wanted)) {
@@ -10532,11 +11017,17 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     animeState.episodes = [];
     animeState.resumeTime = 0;
     animeState.epFilter = "";
+    animeState.newEpisodeMark = "";
     $("#animeEpCard").hidden = true;
     $("#animeWatchCard").hidden = true;
     $("#animeProgCard").hidden = true;
     const epSearch = $("#animeEpSearch");
     if (epSearch) epSearch.value = "";
+    if (/^#\/anime\/show\//i.test(location.hash || "")) {
+      try {
+        history.replaceState(null, "", location.pathname + location.search + "#/anime");
+      } catch {}
+    }
     if (animeState.returnView === "search" && animeState.searchOpen) {
       showAnimeSearchResults();
     } else if (animeState.returnView === "all" && animeState.allSection) {
@@ -10765,6 +11256,7 @@ body.view-pdf .page-head { margin-bottom: 14px; }
     renderAnimeEpisodes();
   });
   $("#animeDetailPlay").onclick = playSelectedAnimeEpisode;
+  $("#animeFollowBtn").onclick = toggleAnimeFollow;
   $("#animeQuality").onchange = () => {
     const level = parseInt($("#animeQuality").value, 10);
     if (animeState.hls) animeState.hls.currentLevel = level;
@@ -18585,8 +19077,13 @@ body.view-pdf .page-head { margin-bottom: 14px; }
             window.ScrapixAndroid.requestNotificationPermission();
           }
           window.ScrapixAndroid.notifyLocal(title, message);
-        } else if (window.Notification && Notification.permission === "granted") {
-          new Notification(title, { body: message });
+        } else {
+          const notifTitle = /^pengingat\b/i.test(title) ? title : "Pengingat: " + title;
+          showBrowserNotification(notifTitle, message, {
+            tag: "scrapix-reminder-" + (rem.id || title),
+            route: "#/notes",
+            data: { reminderId: rem.id || "" },
+          });
         }
       } catch {}
       try {
@@ -27729,7 +28226,14 @@ body.view-pdf .page-head { margin-bottom: 14px; }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") flushAllReadingSync(true);
+    if (document.visibilityState === "hidden") {
+      flushAllReadingSync(true);
+      return;
+    }
+    consumeNativeRoute();
+    loadAnimeFollows(true)
+      .then(() => maybeAutoCheckAnimeUpdates())
+      .catch(() => {});
   });
   window.addEventListener("pagehide", () => flushAllReadingSync(true));
   window.addEventListener("beforeunload", () => flushAllReadingSync(true));
@@ -27739,6 +28243,9 @@ body.view-pdf .page-head { margin-bottom: 14px; }
   initToolkitAndShare();
   loadReadingState();
   route();
+  loadAnimeFollows().catch(() => {});
+  startAnimeUpdatePolling();
+  consumeNativeRoute();
 
   api("/api/config")
     .then((cfg) => {

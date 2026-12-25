@@ -2,10 +2,6 @@ package com.scrapix.app
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -45,7 +41,6 @@ import android.webkit.WebViewClient
 import android.widget.TextView
 import android.widget.Toast
 import com.chaquo.python.Python
-import com.chaquo.python.android.AndroidPlatform
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -74,7 +69,6 @@ class MainActivity : Activity() {
         private const val REQ_NOTIFICATIONS = 1004
         private const val REQ_FULL_STORAGE = 1005
         private const val REQ_TERMUX = 1006
-        private const val CHANNEL_DOWNLOADS = "scrapix_downloads"
         private const val TERMUX_RUN_PERMISSION = "com.termux.permission.RUN_COMMAND"
     }
 
@@ -169,7 +163,8 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun notifyDone(title: String?, message: String?, ok: Boolean) {
             if (appVisible) return
-            postDownloadNotification(
+            NotificationHelper.postDownload(
+                applicationContext,
                 (title ?: "Scrapix").take(100),
                 (message ?: "").take(500),
                 ok,
@@ -178,12 +173,47 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun notifyLocal(title: String?, message: String?) {
-            postDownloadNotification(
+            NotificationHelper.postReminder(
+                applicationContext,
                 (title ?: "Scrapix").take(100),
                 (message ?: "").take(500),
-                true,
             )
         }
+
+        @JavascriptInterface
+        fun notifyAnimeUpdate(showId: String?, title: String?, episode: String?, cover: String?) {
+            val cleanTitle = title?.trim().orEmpty().ifEmpty { "Anime" }.take(160)
+            val cleanShowId = showId?.trim().orEmpty().ifEmpty { cleanTitle }
+            if (cleanShowId.isEmpty()) return
+            val cleanEpisode = episode?.trim().orEmpty().ifEmpty { "?" }.take(40)
+            val cleanCover = cover?.trim().orEmpty().take(2048)
+            Thread {
+                runCatching {
+                    NotificationHelper.postAnimeUpdates(
+                        applicationContext,
+                        listOf(
+                            AnimeUpdate(
+                                showId = cleanShowId,
+                                title = cleanTitle,
+                                episode = cleanEpisode,
+                                cover = cleanCover,
+                            ),
+                        ),
+                    )
+                }.onFailure { t ->
+                    Log.e(TAG, "notifyAnimeUpdate gagal", t)
+                }
+            }.apply {
+                name = "scrapix-anime-notify"
+                start()
+            }
+        }
+
+        @JavascriptInterface
+        fun isWifiConnected(): Boolean = NetworkState.isWifiConnected(this@MainActivity)
+
+        @JavascriptInterface
+        fun consumePendingRoute(): String = takePendingRoute()
 
         @JavascriptInterface
         fun musicPlayQueue(queueJson: String?, index: Int, repeatMode: String?): Boolean {
@@ -708,6 +738,10 @@ class MainActivity : Activity() {
     private var pendingSharedText: String? = null
 
     @Volatile
+    private var pendingRoute: String? = null
+    private val routeLock = Any()
+
+    @Volatile
     private var serverError: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -719,8 +753,10 @@ class MainActivity : Activity() {
         fullscreenSubtitle = findViewById(R.id.fullscreenSubtitle)
         findViewById<View>(R.id.fullscreenClose).setOnClickListener { exitFullscreen() }
         configureWebView()
+        AnimeUpdateWorker.schedule(this)
         handleIncomingPdfIntent(intent)
         handleIncomingShareIntent(intent)
+        handleIncomingRouteIntent(intent)
         startBackend()
     }
 
@@ -802,44 +838,6 @@ class MainActivity : Activity() {
                 runCatching { child.deleteRecursively() }
             }
         } catch (_: Throwable) {
-        }
-    }
-
-    private fun postDownloadNotification(title: String, message: String, ok: Boolean) {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED) return
-        try {
-            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val channel = NotificationChannel(
-                CHANNEL_DOWNLOADS,
-                "Download selesai",
-                NotificationManager.IMPORTANCE_DEFAULT,
-            ).apply {
-                description = "Notifikasi saat download atau konversi selesai"
-            }
-            manager.createNotificationChannel(channel)
-            val intent = Intent(this, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            }
-            val pending = PendingIntent.getActivity(
-                this,
-                0,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-            val builder = Notification.Builder(this, CHANNEL_DOWNLOADS)
-                .setSmallIcon(R.drawable.ic_stat_scrapix)
-                .setContentTitle(title.ifEmpty { "Scrapix" })
-                .setContentText(message.ifEmpty { if (ok) "Selesai." else "Gagal." })
-                .setStyle(Notification.BigTextStyle().bigText(message.ifEmpty { title }))
-                .setContentIntent(pending)
-                .setAutoCancel(true)
-                .setOnlyAlertOnce(true)
-            val id = ((title + message).hashCode() and 0x7fffffff)
-            manager.notify(id, builder.build())
-        } catch (t: Throwable) {
-            Log.e(TAG, "Gagal menampilkan notifikasi", t)
         }
     }
 
@@ -1266,6 +1264,49 @@ class MainActivity : Activity() {
         deliverSharedTextIfReady()
     }
 
+    private fun isValidRoute(route: String): Boolean {
+        if (!route.startsWith("#/")) return false
+        if (route.length < 2 || route.length > 512) return false
+        return route.none { it == '\n' || it == '\r' || it == '\u0000' }
+    }
+
+    private fun setPendingRoute(route: String?) {
+        synchronized(routeLock) { pendingRoute = route }
+    }
+
+    private fun takePendingRoute(): String {
+        synchronized(routeLock) {
+            val route = pendingRoute ?: ""
+            pendingRoute = null
+            return route
+        }
+    }
+
+    private fun handleIncomingRouteIntent(intent: Intent?) {
+        val route = intent?.getStringExtra(NotificationHelper.EXTRA_OPEN_ROUTE)?.trim() ?: return
+        if (!isValidRoute(route)) return
+        setPendingRoute(route)
+        deliverPendingRouteToWeb()
+    }
+
+    private fun deliverPendingRouteToWeb() {
+        if (!webAppReady || isFinishing || isDestroyed || !::webView.isInitialized) return
+        val route = synchronized(routeLock) { pendingRoute } ?: return
+        runOnUiThread {
+            if (!webAppReady || isFinishing || isDestroyed || !::webView.isInitialized) {
+                return@runOnUiThread
+            }
+            webView.evaluateJavascript(
+                "window.__scrapixOpenRoute && window.__scrapixOpenRoute(" +
+                    JSONObject.quote(route) + ")",
+                null,
+            )
+            synchronized(routeLock) {
+                if (pendingRoute == route) pendingRoute = null
+            }
+        }
+    }
+
     private fun deliverSharedTextIfReady() {
         val text = pendingSharedText ?: return
         if (!webAppReady || isFinishing || isDestroyed || !::webView.isInitialized) return
@@ -1384,9 +1425,7 @@ class MainActivity : Activity() {
     private fun startBackend() {
         Thread {
             try {
-                if (!Python.isStarted()) {
-                    Python.start(AndroidPlatform(applicationContext))
-                }
+                PythonBootstrap.ensureStarted(applicationContext)
                 val module = Python.getInstance().getModule("main_server")
                 val outdir = File(filesDir, "downloads").apply { mkdirs() }.absolutePath
                 val ffmpeg = File(applicationInfo.nativeLibraryDir, "libffmpeg.so").absolutePath
@@ -1540,6 +1579,7 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
+        handleIncomingRouteIntent(intent)
         handleIncomingPdfIntent(intent)
         handleIncomingShareIntent(intent)
     }
@@ -1596,6 +1636,7 @@ class MainActivity : Activity() {
         super.onResume()
         appVisible = true
         webView.onResume()
+        if (webAppReady) deliverPendingRouteToWeb()
     }
 
     override fun onDestroy() {
