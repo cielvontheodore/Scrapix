@@ -576,7 +576,11 @@ class MainActivity : Activity() {
                     )
                     putExtra("com.termux.RUN_COMMAND_WORKDIR", cwd)
                     putExtra("com.termux.RUN_COMMAND_BACKGROUND", background)
-                    putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", 0)
+                    putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0")
+                    putExtra(
+                        "com.termux.RUN_COMMAND_COMMAND_LABEL",
+                        "Scrapix: " + command.replace('\n', ' ').take(80),
+                    )
                 }
                 applicationContext.startService(intent)
                 termuxLastErrorText = ""

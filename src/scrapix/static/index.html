@@ -18138,13 +18138,18 @@ body.fx-selecting .fx-sel-toolbar { display: flex; }
     }
     let command = "exec bash -l";
     if (!shellOnly) {
-      const ext = codeExt(target.filename || (tab && tab.name) || "");
+      const filename = target.filename || (tab && tab.name) || "";
+      const ext = codeExt(filename);
       const runners = { py: "python", js: "node", mjs: "node", cjs: "node", sh: "bash", bash: "bash", rb: "ruby", php: "php", lua: "lua" };
       const runner = runners[ext];
       if (!runner) {
+        const note = "[Scrapix] Belum ada runner otomatis untuk ." + ext + ". Jalankan manual di shell ini.";
         showToast("Belum ada runner otomatis untuk ." + ext + " — membuka shell di folder.", { duration: 4500 });
+        command = "printf '%s\\n' " + codeShellQuote(note) + "; exec bash -l";
       } else {
-        command = runner + " " + codeShellQuote(target.filename || (tab && tab.name) || "");
+        const script = runner + " " + codeShellQuote(filename);
+        command = "printf '%s\\n' " + codeShellQuote("$ " + script) + "; " + script +
+          "; __scrapix_sc=$?; printf '[Scrapix] selesai (kode %s)\\n' \"$__scrapix_sc\"; exec bash -l";
       }
     }
     let ok = false;

@@ -1340,6 +1340,7 @@ def test_code_section_markup(client):
     assert "termuxPermissionGranted" in html and "termuxRequestPermission" in html
     assert "termuxLastError" in html and "__scrapixTermuxPermission" in html
     assert "Hentikan paksa" in html and "RUN_COMMAND" in html
+    assert "__scrapix_sc=$?" in html and "[Scrapix] selesai (kode %s)" in html
 
 
 def test_nebeng_section_markup(client):

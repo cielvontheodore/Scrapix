@@ -374,7 +374,10 @@ Di Android: buka halaman release itu → download `Scrapix-android.apk` → inst
       `allow-external-apps=true` + restart paksa setelah diubah (panduan ada di modal
       Code). File harus di shared storage `/storage/emulated/0/...` karena Termux tidak
       bisa membaca folder private app; `.py`→python, `.js`→node, `.sh`→bash, dll, atau
-      buka shell di folder. Kegagalan bridge menyimpan diagnosa di `termuxLastError()`.
+      buka shell di folder. `RUN_COMMAND_SESSION_ACTION` dikirim sebagai string `"0"` +
+      label sesi; sesi hasil “Jalankan di Termux” ditahan dengan `exec bash -l` setelah
+      command selesai agar output/exit code tidak hilang saat sesi langsung tertutup.
+      Kegagalan bridge menyimpan diagnosa di `termuxLastError()`.
     - **Notes** (`#/notes`) ala Apple Notes: desktop 3 panel (smart folder + tag, daftar
       catatan dengan search/group tanggal, editor autosave dengan checklist/tag/pin),
       mobile single-pane dengan FAB + Back Android menutup editor/modal; reminder

@@ -257,8 +257,10 @@ The sidebar (desktop) / burger drawer (phone) opens:
     setelah diizinkan), lalu menampilkan diagnosa error dari bridge bila gagal. Termux
     perlu `allow-external-apps=true` dan harus di-restart paksa setelah properti diubah.
     Interpreter otomatis `.py`→`python`, `.js`→`node`, `.sh`→`bash`, dll; file harus di
-    penyimpanan bersama (bukan folder private app). Ada panduan setup + tombol buka
-    halaman unduh Termux. Tanpa Termux, tombol menampilkan panduan.
+    penyimpanan bersama (bukan folder private app). Perintah dijalankan di sesi terminal
+    baru lalu sesi ditahan dengan `exec bash -l` supaya output dan exit code tetap terlihat;
+    ekstensi tanpa runner menampilkan catatan lalu membuka shell. Ada panduan setup + tombol
+    buka halaman unduh Termux. Tanpa Termux, tombol menampilkan panduan.
 - **Update APK** — tombol **Cek update** di bagian bawah sidebar/burger menu:
   - Backend `GET /api/update/check` membaca release GitHub `android-latest`
     (cache 5 menit; cek manual bypass cache) dan membandingkan commit build APK (`BuildConfig.BUILD_COMMIT`
